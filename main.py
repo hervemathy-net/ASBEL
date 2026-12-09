@@ -7,7 +7,8 @@ Conception, relecture et tests : Hervé Mathy.
 Licence GNU General Public License v3.0 (GPLv3).
 """
 
-import sys, os
+import os
+import sys
 
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
@@ -40,12 +41,16 @@ def main():
                 pass
 
     try:
-        from ui.qt_compat import QApplication, QLocale, QTranslator
-        from core.utils.helpers import get_qicon, charger_polices_custom, installer_fichier_desktop_linux
         from core.storage.config import ConfigManager
         from core.storage.session import SessionManager
+        from core.utils.helpers import (
+            charger_polices_custom,
+            get_qicon,
+            installer_fichier_desktop_linux,
+        )
+        from ui.managers import ThemeManager
+        from ui.qt_compat import QApplication, QLocale, QTranslator
         from ui.views.main_window import MainWindow
-        from ui.managers import ThemeManager, I18nManager
 
         app = QApplication(sys.argv)
         if hasattr(app, "setStyle"):
