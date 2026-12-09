@@ -4,14 +4,20 @@ basé sur une liste de participants CSV et un modèle PDF de fond.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, re, json, shutil, tempfile, unicodedata, copy
+import copy
+import os
+import re
+import shutil
+import tempfile
+import unicodedata
+
 import pandas as pd
-from pathlib import Path
+from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
-from reportlab.lib.colors import HexColor
-from core.sepa.qr_generator import generer_sepa_qr, supprimer_accents_qr
+
+from core.sepa.qr_generator import generer_sepa_qr
 from core.utils.helpers import get_asbl_metadata
 
 try:
@@ -155,9 +161,8 @@ class BonCommandePdfExporter:
         Génère un fichier PDF prêt à imprimer (Recto/Verso) pour tous les participants du CSV.
         mode_layout: 1 = 2 coupons par page, 2 = 1 coupon par page.
         """
-        from core.utils.helpers import get_asbl_metadata
         meta_info = get_asbl_metadata()
-        if 'nom_asbel' in kwargs and kwargs['nom_asbel']:
+        if kwargs.get('nom_asbel'):
             nom_asbl = kwargs['nom_asbel']
         if not nom_asbl or nom_asbl in ["ASBL", "ASBL Belge", "Votre Nano-ASBL"]:
             nom_asbl = meta_info["nom"] or "Votre ASBL"

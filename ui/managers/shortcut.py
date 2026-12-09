@@ -4,9 +4,11 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from typing import Callable, List, Dict, Any, Optional
+from collections.abc import Callable
+from typing import Any
+
 from core.managers.i18n import I18nManager
-from ui.qt_compat import QShortcut, QKeySequence, QT_AVAILABLE, Qt
+from ui.qt_compat import QT_AVAILABLE, QKeySequence, QShortcut, Qt
 
 
 def _log_ignored(err):
@@ -18,7 +20,7 @@ def _log_ignored(err):
         pass
 
 
-def _translate(key: Optional[str], params: Optional[Dict[str, Any]], fallback: str) -> str:
+def _translate(key: str | None, params: dict[str, Any] | None, fallback: str) -> str:
     """Traduit une clé i18n (avec paramètres optionnels) ; repli sur le texte d'origine."""
     if not key:
         return fallback
@@ -38,7 +40,7 @@ class ShortcutManager:
     Gestionnaire centralisé pour enregistrer, répertorier et exécuter
     les raccourcis clavier globaux et contextuels de l'application ASB€L.
     """
-    _registry: List[Dict[str, Any]] = []
+    _registry: list[dict[str, Any]] = []
 
     @classmethod
     def clear_registry(cls):
@@ -53,9 +55,9 @@ class ShortcutManager:
         callback: Callable,
         description: str = "",
         category: str = "Général",
-        description_key: Optional[str] = None,
-        category_key: Optional[str] = None,
-        description_params: Optional[Dict[str, Any]] = None
+        description_key: str | None = None,
+        category_key: str | None = None,
+        description_params: dict[str, Any] | None = None
     ) -> Any:
         """
         Enregistre un raccourci clavier sur un widget parent (ex. MainWindow).
@@ -88,7 +90,7 @@ class ShortcutManager:
         return shortcut_obj
 
     @classmethod
-    def get_registered_shortcuts(cls) -> List[Dict[str, Any]]:
+    def get_registered_shortcuts(cls) -> list[dict[str, Any]]:
         """
         Retourne la liste structurée de tous les raccourcis actuellement enregistrés,
         avec description et catégorie traduites dans la langue active.
@@ -108,7 +110,7 @@ class ShortcutManager:
     @classmethod
     def _register_i18n(cls, parent_widget, key_sequence: str, callback: Callable,
                        description_key: str, category_key: str,
-                       description_params: Optional[Dict[str, Any]] = None) -> Any:
+                       description_params: dict[str, Any] | None = None) -> Any:
         """Enregistre un raccourci dont la description et la catégorie sont traduites."""
         return cls.register_shortcut(
             parent_widget, key_sequence, callback,
@@ -120,7 +122,7 @@ class ShortcutManager:
         )
 
     @classmethod
-    def setup_window_shortcuts(cls, main_window) -> List[Any]:
+    def setup_window_shortcuts(cls, main_window) -> list[Any]:
         """
         Configure l'ensemble des raccourcis clavier standards de la fenêtre principale ASB€L.
         """
@@ -219,9 +221,9 @@ class ShortcutManager:
         Affiche une fenêtre modale récapitulant tous les raccourcis clavier actifs.
         """
         from ui.managers.dialog import DialogManager
-        from ui.managers.table import TableManager
         from ui.managers.factory import create_button
-        from ui.qt_compat import QVBoxLayout, QLabel
+        from ui.managers.table import TableManager
+        from ui.qt_compat import QLabel, QVBoxLayout
 
         dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("sc_dialog_title"), min_width=640, min_height=480)
 

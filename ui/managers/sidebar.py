@@ -4,10 +4,19 @@ ASB€L v0.7.73
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from ui.qt_compat import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QStackedWidget, Qt
-from ui.managers.theme import ThemeManager
-from ui.managers.icons import get_icon
 from core.managers.i18n import I18nManager
+from ui.managers.icons import get_icon
+from ui.managers.theme import ThemeManager
+from ui.qt_compat import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    Qt,
+    QVBoxLayout,
+    QWidget,
+)
+
 
 class SidebarManager(QWidget):
     """

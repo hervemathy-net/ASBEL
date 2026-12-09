@@ -3,9 +3,12 @@ Tests unitaires pour le module Membres et Cotisations (Édition, Colonnes, Suppr
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, json, tempfile
-from pathlib import Path
+import json
+import tempfile
+import unittest
+
 from core.storage.session import SessionManager
+
 
 class TestMembersDues(unittest.TestCase):
 

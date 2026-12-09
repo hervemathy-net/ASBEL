@@ -4,33 +4,32 @@ ASB€L v0.7.73
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os
 from pathlib import Path
-from typing import Dict, Any, Optional
+
 from core.storage.config import ConfigManager
 
-SUPPORTED_LANGUAGES: Dict[str, str] = {
+SUPPORTED_LANGUAGES: dict[str, str] = {
     "fr": "Français (Belgique)",
     "nl": "Nederlands (België / VZW)",
     "de": "Deutsch (Belgien / WBO)",
     "en": "English (UK / International)"
 }
 
-ENTITY_ACRONYMS: Dict[str, str] = {
+ENTITY_ACRONYMS: dict[str, str] = {
     "fr": "ASBL",
     "nl": "VZW",
     "de": "WBO",
     "en": "NPO"
 }
 
-ENTITY_FULL_NAMES: Dict[str, str] = {
+ENTITY_FULL_NAMES: dict[str, str] = {
     "fr": "Association sans but lucratif",
     "nl": "Vereniging zonder winstoogmerk",
     "de": "Vereinigung ohne Gewinnzweck",
     "en": "Non-profit Organization"
 }
 
-TRANSLATIONS: Dict[str, Dict[str, str]] = {
+TRANSLATIONS: dict[str, dict[str, str]] = {
     # Navigation Sidebar Concise Labels (Fits cleanly in 240px sidebar)
     "nav_dashboard": {
         "fr": "Tableau de Bord",
@@ -1177,7 +1176,7 @@ class I18nManager:
     _active_translator = None
 
     @classmethod
-    def get_supported_languages(cls) -> Dict[str, str]:
+    def get_supported_languages(cls) -> dict[str, str]:
         """Retourne le dictionnaire des langues supportées et leurs libellés."""
         return dict(SUPPORTED_LANGUAGES)
 
@@ -1199,7 +1198,7 @@ class I18nManager:
         return clean_code
 
     @classmethod
-    def tr(cls, key: str, lang: Optional[str] = None) -> str:
+    def tr(cls, key: str, lang: str | None = None) -> str:
         """
         Traduit une clé selon la langue spécifiée ou la langue configurée.
         Repli sur le français puis la clé d'origine si non trouvée.
@@ -1214,13 +1213,13 @@ class I18nManager:
         return key
 
     @classmethod
-    def get_entity_acronym(cls, lang: Optional[str] = None) -> str:
+    def get_entity_acronym(cls, lang: str | None = None) -> str:
         """Retourne l'acronyme officiel de l'association (ASBL, VZW, WBO, NPO)."""
         target_lang = lang or cls.get_current_language()
         return ENTITY_ACRONYMS.get(target_lang, "ASBL")
 
     @classmethod
-    def get_entity_full_name(cls, lang: Optional[str] = None) -> str:
+    def get_entity_full_name(cls, lang: str | None = None) -> str:
         """Retourne la dénomination légale complète de l'association."""
         target_lang = lang or cls.get_current_language()
         return ENTITY_FULL_NAMES.get(target_lang, "Association sans but lucratif")

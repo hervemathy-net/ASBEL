@@ -4,15 +4,17 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime, logging
+import datetime
+import json
+import logging
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Dict, Any, Optional, Tuple
+from typing import Any
 
-from core.storage.session import SessionManager
-from core.models.comptoir import SessionComptoir, TicketVente, ProduitCatalogue
-from core.models.ecriture import EcritureComptable
 from core.managers.pcmn import PCMNManager
+from core.models.comptoir import TicketVente
+from core.models.ecriture import EcritureComptable
+from core.storage.session import SessionManager
 
 logger = logging.getLogger("ASBEL.CounterManager")
 
@@ -31,7 +33,7 @@ class CounterManager:
         return SessionManager.get_path("caisse_session.json")
 
     @classmethod
-    def load_session_config(cls) -> Dict[str, Any]:
+    def load_session_config(cls) -> dict[str, Any]:
         p = cls.get_session_file_path()
         if p.exists():
             try:
@@ -50,7 +52,7 @@ class CounterManager:
         }
 
     @classmethod
-    def save_session_config(cls, config: Dict[str, Any]):
+    def save_session_config(cls, config: dict[str, Any]):
         p = cls.get_session_file_path()
         try:
             with open(p, "w", encoding="utf-8") as f:
@@ -59,7 +61,7 @@ class CounterManager:
             logger.error(f"Erreur d'écriture caisse_session.json : {err}")
 
     @classmethod
-    def load_tickets(cls) -> List[TicketVente]:
+    def load_tickets(cls) -> list[TicketVente]:
         p = cls.get_caisse_file_path()
         tickets = []
         if p.exists():
@@ -74,7 +76,7 @@ class CounterManager:
         return tickets
 
     @classmethod
-    def save_tickets(cls, tickets: List[TicketVente]):
+    def save_tickets(cls, tickets: list[TicketVente]):
         p = cls.get_caisse_file_path()
         try:
             data = [t.to_dict() if isinstance(t, TicketVente) else t for t in tickets]
@@ -84,7 +86,7 @@ class CounterManager:
             logger.error(f"Erreur d'écriture caisse.json : {err}")
 
     @classmethod
-    def open_session(cls, evenement: str, formule: str = "tickets", fond_initial: Decimal = Decimal("100.00")) -> Dict[str, Any]:
+    def open_session(cls, evenement: str, formule: str = "tickets", fond_initial: Decimal = Decimal("100.00")) -> dict[str, Any]:
         config = {
             "evenement": str(evenement or "Activité Comptoir").strip(),
             "formule": formule if formule in ["tickets", "produits"] else "tickets",
@@ -116,7 +118,7 @@ class CounterManager:
         return ticket
 
     @classmethod
-    def calculate_totals(cls) -> Dict[str, Any]:
+    def calculate_totals(cls) -> dict[str, Any]:
         cfg = cls.load_session_config()
         tickets = cls.load_tickets()
         
@@ -153,7 +155,7 @@ class CounterManager:
         }
 
     @classmethod
-    def close_session(cls, comptage_especes_reel: Decimal) -> Dict[str, Any]:
+    def close_session(cls, comptage_especes_reel: Decimal) -> dict[str, Any]:
         totals = cls.calculate_totals()
         reel = Decimal(str(comptage_especes_reel or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         solde_theo = totals["solde_theorique_caisse"]

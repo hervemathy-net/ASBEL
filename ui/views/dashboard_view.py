@@ -1,21 +1,35 @@
 from ui.utils.assets import get_hd_action_icon
+
 """
 Dashboard View — ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json
-from ui.qt_compat import QLabel, QPushButton, QFrame, QVBoxLayout, QTableWidgetItem
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel, traiter_importation_avec_doublons
-from ui.dialogs.import_model_dialog import editer_modele_importation_dialog
+import json
+import os
+
+from core.managers.i18n import I18nManager
+from core.managers.legal_calendar import LegalCalendarManager
+from core.utils.helpers import (
+    SessionManager,
+    afficher_calendrier_echeances_qt,
+    afficher_fiche_detaillee_operation,
+    afficher_piece_justificative,
+    check_exercise_or_prompt,
+)
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.components.stat_card import StatCard
-from ui.components.material_table import MaterialTable
-from core.managers.i18n import I18nManager
+from ui.dialogs.import_model_dialog import editer_modele_importation_dialog
+from ui.dialogs.messages import (
+    afficher_message_asbel,
+    demander_fichier_asbel,
+    traiter_importation_avec_doublons,
+)
 from ui.managers import TableManager
-from ui.components.responsive_grid import ResponsiveGrid
-from core.utils.helpers import SessionManager, check_exercise_or_prompt, afficher_piece_justificative, afficher_fiche_detaillee_operation, afficher_calendrier_echeances_qt
-from core.managers.legal_calendar import LegalCalendarManager
+from ui.qt_compat import QFrame, QLabel, QPushButton, QVBoxLayout
+
 
 class DashboardView(BaseResponsiveView):
     def __init__(self, parent=None):

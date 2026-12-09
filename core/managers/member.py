@@ -4,19 +4,21 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime, logging
+import datetime
+import json
+import logging
+from decimal import Decimal
 from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Dict, Any, Optional
+from typing import Any
 
-from core.storage.session import SessionManager
 from core.models.membre import MembreASBL
+from core.storage.session import SessionManager
 
 try:
+    from reportlab.lib.colors import HexColor
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
     from reportlab.pdfgen import canvas
-    from reportlab.lib.colors import HexColor
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -34,7 +36,7 @@ class MemberManager:
         return SessionManager.get_path("membres.json")
 
     @classmethod
-    def load_members(cls) -> List[MembreASBL]:
+    def load_members(cls) -> list[MembreASBL]:
         p = cls.get_members_file_path()
         members = []
         if p.exists():
@@ -49,7 +51,7 @@ class MemberManager:
         return members
 
     @classmethod
-    def save_members(cls, members: List[MembreASBL]):
+    def save_members(cls, members: list[MembreASBL]):
         p = cls.get_members_file_path()
         try:
             data = [m.to_dict() if isinstance(m, MembreASBL) else m for m in members]
@@ -77,7 +79,7 @@ class MemberManager:
         return False
 
     @classmethod
-    def delete_member(cls, index: int) -> Optional[MembreASBL]:
+    def delete_member(cls, index: int) -> MembreASBL | None:
         members = cls.load_members()
         if 0 <= index < len(members):
             removed = members.pop(index)
@@ -87,7 +89,7 @@ class MemberManager:
         return None
 
     @classmethod
-    def calculate_stats(cls) -> Dict[str, Any]:
+    def calculate_stats(cls) -> dict[str, Any]:
         members = cls.load_members()
         tot_members = len(members)
         nb_effectifs = 0
@@ -214,7 +216,7 @@ class MemberManager:
         c.rect(0, H - 30 * mm, W, 30 * mm, fill=1, stroke=0)
         c.setFillColor(HexColor("#ffffff"))
         c.setFont("Helvetica-Bold", 16)
-        c.drawString(15 * mm, H - 15 * mm, f"APPEL DE COTISATION ANNUELLE 2026")
+        c.drawString(15 * mm, H - 15 * mm, "APPEL DE COTISATION ANNUELLE 2026")
         c.setFont("Helvetica", 9)
         c.drawString(15 * mm, H - 22 * mm, f"{asbl_info['nom']} — N° BCE : {asbl_info['bce']}")
 

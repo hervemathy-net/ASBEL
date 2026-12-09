@@ -5,10 +5,8 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import logging
-from decimal import Decimal, ROUND_HALF_UP
-from typing import List, Dict, Any, Tuple
-from core.models.campagne import CommandeCampagne
-from core.utils.validators import valider_communication_structuree
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
 
 logger = logging.getLogger("ASBEL.CampaignManager")
 
@@ -19,7 +17,7 @@ class CampaignManager:
     """
 
     @classmethod
-    def calculate_campaign_stats(cls, orders_list: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def calculate_campaign_stats(cls, orders_list: list[dict[str, Any]]) -> dict[str, Any]:
         """
         Calcule la synthèse financière et le suivi des règlements d'une campagne.
         """
@@ -30,7 +28,7 @@ class CampaignManager:
         paid_count = 0
         pending_count = 0
 
-        product_breakdown: Dict[str, Decimal] = {}
+        product_breakdown: dict[str, Decimal] = {}
 
         for item in orders_list:
             amt = Decimal(str(item.get("montant", item.get("total", 0.0)) or 0.0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -58,13 +56,13 @@ class CampaignManager:
         }
 
     @classmethod
-    def reconcile_vcs_payments(cls, orders_list: List[Dict[str, Any]], journal_data: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], int]:
+    def reconcile_vcs_payments(cls, orders_list: list[dict[str, Any]], journal_data: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
         """
         Compare les écritures bancaires au Livre-Journal avec les communications VCS des commandes.
         Marque automatiquement les commandes comme 'Payé' en cas de correspondance.
         """
         matched_count = 0
-        journal_vcs_map: Dict[str, Decimal] = {}
+        journal_vcs_map: dict[str, Decimal] = {}
 
         for op in journal_data:
             rec = Decimal(str(op.get("recette", 0) or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

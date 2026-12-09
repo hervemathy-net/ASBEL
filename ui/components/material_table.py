@@ -6,7 +6,9 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import inspect
-from ui.qt_compat import QTableWidget, QHeaderView, QTableWidgetItem, Qt
+
+from ui.qt_compat import QHeaderView, Qt, QTableWidget, QTableWidgetItem
+
 
 class MaterialTable(QTableWidget):
     def __init__(self, headers=None, parent=None):

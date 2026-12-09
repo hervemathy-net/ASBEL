@@ -3,12 +3,17 @@ Tests unitaires pour l'éditeur de modèles d'importation CSV bancaires, l'auto-
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os
-from ui.dialogs.import_model_dialog import (
-    charger_modeles_importation, auto_detect_csv_config, DEFAULT_IMPORT_MODELS,
-    editer_configuration_avancee_dialog
-)
+import os
+import tempfile
+import unittest
+
 from core.utils.formatters import filtrer_doublons_importation
+from ui.dialogs.import_model_dialog import (
+    auto_detect_csv_config,
+    charger_modeles_importation,
+    editer_configuration_avancee_dialog,
+)
+
 
 class TestImportModels(unittest.TestCase):
 

@@ -1,19 +1,34 @@
+import os
+
 from core.managers.i18n import I18nManager
 from ui.managers import create_button
-import os
+
 """
 Messages et Boîtes de Dialogue Interactives — ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import sys
-from pathlib import Path
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QLineEdit, QSpinBox, QFileDialog, QToolButton, QIcon, Qt, QT_AVAILABLE, QSize, QDialogButtonBox, QSizeGrip
-)
-from ui.utils.assets import appliquer_icone, get_asbel_file_icon_provider, get_hd_action_icon, get_asset_path
 from ui.managers import ThemeManager
+from ui.qt_compat import (
+    QT_AVAILABLE,
+    QDialog,
+    QDialogButtonBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSize,
+    QSizeGrip,
+    QSpinBox,
+    QToolButton,
+    QVBoxLayout,
+)
+from ui.utils.assets import (
+    appliquer_icone,
+    get_asbel_file_icon_provider,
+    get_asset_path,
+)
 
 
 def _get_valid_qwidget_parent(parent):
@@ -420,7 +435,7 @@ def traiter_importation_avec_doublons(parent, anciennes_ecritures: list[dict], n
             afficher_message_asbel(
                 parent,
                 "Importation Ignorée",
-                f"ℹ️ Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.",
+                "ℹ️ Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.",
                 "info"
             )
             return []
@@ -463,8 +478,16 @@ def choisir_doublons_a_conserver_dialog(parent_widget, doublons: list[dict]) ->l
 
     try:
         from ui.qt_compat import (
-            QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
-            QWidget, QCheckBox, QFormLayout, Qt
+            QCheckBox,
+            QDialog,
+            QFormLayout,
+            QHBoxLayout,
+            QLabel,
+            QPushButton,
+            QScrollArea,
+            Qt,
+            QVBoxLayout,
+            QWidget,
         )
     except ImportError:
         return []
@@ -560,7 +583,7 @@ def afficher_visuel_modele_dialog(mode_num: int, parent_dialog=None):
     officiel (modele_1.png ou modele_2.png).
     """
     try:
-        from ui.qt_compat import QDialog, QVBoxLayout, QLabel, QPushButton, QPixmap, Qt
+        from ui.qt_compat import QDialog, QLabel, QPixmap, QPushButton, Qt, QVBoxLayout
     except ImportError:
         return
 

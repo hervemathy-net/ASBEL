@@ -5,8 +5,15 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit, QListWidget,
-    QListWidgetItem, QScrollArea, QWidget, QT_AVAILABLE, Qt
+    QT_AVAILABLE,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    Qt,
+    QTextEdit,
+    QVBoxLayout,
 )
 
 HELP_TOPICS = {

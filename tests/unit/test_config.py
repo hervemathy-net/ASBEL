@@ -3,9 +3,14 @@ Tests unitaires pour le gestionnaire de configuration globale ConfigManager.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, os, tempfile, shutil
+import os
+import shutil
+import tempfile
+import unittest
 from pathlib import Path
-from core.storage.config import ConfigManager, DEFAULT_CONFIG
+
+from core.storage.config import ConfigManager
+
 
 class TestConfigManager(unittest.TestCase):
 

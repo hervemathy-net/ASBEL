@@ -3,10 +3,11 @@ Modèle typé de Bien Immobilisé et Amortissements PCMN (Decimal)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_HALF_UP
 import datetime
-from typing import Dict, Any
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
+
 
 @dataclass
 class BienImmobilise:
@@ -31,7 +32,7 @@ class BienImmobilise:
     def dotation_annuelle(self, val: Any):
         pass
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "designation": self.designation,
             "date_acquisition": self.date_acquisition,
@@ -42,7 +43,7 @@ class BienImmobilise:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "BienImmobilise":
+    def from_dict(cls, data: dict[str, Any]) -> "BienImmobilise":
         return cls(
             designation=str(data.get("designation", "Équipement")),
             date_acquisition=str(data.get("date_acquisition", datetime.date.today().strftime("%Y-%m-%d"))),

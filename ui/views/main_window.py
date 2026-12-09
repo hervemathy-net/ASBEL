@@ -1,4 +1,11 @@
-from ui.managers import ThemeManager, IconManager, UIFactory, create_button, DialogManager, TableManager, SidebarManager, ShortcutManager, HelpManager, I18nManager
+from ui.managers import (
+    I18nManager,
+    ShortcutManager,
+    SidebarManager,
+    ThemeManager,
+    create_button,
+)
+
 """
 Main Window — ASB€L v0.7.73
 Barre latérale réductible (icônes uniquement / développée), défilement fluide et gestionnaire d'exercice (.asbel).
@@ -6,28 +13,41 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import os
-from pathlib import Path
-from core.storage.session import SessionManager
-from core.storage.container import AsbelContainerManager
+
 from core.storage.config import ConfigManager
-from ui.utils.assets import get_icon_path, appliquer_icone, get_hd_action_icon
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
+from core.storage.container import AsbelContainerManager
+from core.storage.session import SessionManager
 from ui.dialogs.exercise_wizard import assistant_nouveau_conteneur_qt
-from ui.dialogs.legal_dialogs import editer_coordonnees_asbel_qt, afficher_calendrier_echeances_qt
-from ui.qt_compat import (
-    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QFrame, QStackedWidget, QScrollArea, Qt, QPixmap, QApplication
+from ui.dialogs.legal_dialogs import (
+    afficher_calendrier_echeances_qt,
+    editer_coordonnees_asbel_qt,
 )
-from ui.views.dashboard_view import DashboardView
-from ui.views.journal_view import JournalView
+from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
+from ui.qt_compat import (
+    QApplication,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QPixmap,
+    QPushButton,
+    QStackedWidget,
+    Qt,
+    QVBoxLayout,
+    QWidget,
+)
+from ui.utils.assets import appliquer_icone, get_hd_action_icon, get_icon_path
 from ui.views.campaigns_view import CampaignsView
 from ui.views.counter_view import CounterView
-from ui.views.members_dues_view import MembersDuesView
-from ui.views.satellites_view import SatellitesView
-from ui.views.governance_view import GovernanceView
+from ui.views.dashboard_view import DashboardView
 from ui.views.documents_archive_view import DocumentsArchiveView
+from ui.views.governance_view import GovernanceView
+from ui.views.journal_view import JournalView
+from ui.views.members_dues_view import MembersDuesView
 from ui.views.reports_view import ReportsView
+from ui.views.satellites_view import SatellitesView
 from ui.views.settings_view import SettingsView
+
 
 class MainWindow(QMainWindow):
     def __init__(self, parent=None):
@@ -165,7 +185,6 @@ class MainWindow(QMainWindow):
             view_instance = view_class(self)
             self.stacked_widget.addWidget(view_instance)
 
-        from ui.managers import SidebarManager
         self.sidebar_manager = SidebarManager(self, self.modules, lambda idx: self.switch_view(idx, from_sidebar=True))
 
         middle_layout.addWidget(self.sidebar_manager.get_widget())
@@ -339,7 +358,8 @@ class MainWindow(QMainWindow):
 
     def ouvrir_exercice(self):
         """Ouvre un conteneur d'exercice .asbel existant."""
-        import tempfile, shutil
+        import shutil
+        import tempfile
         sel = demander_fichier_asbel(
             self,
             "Ouvrir un conteneur d'exercice (.asbel)",
@@ -357,7 +377,9 @@ class MainWindow(QMainWindow):
                 self.refresh_all_views()
                 afficher_message_asbel(self, "Exercice Chargé", f"<b>Conteneur d'exercice chargé avec succès !</b><br><br><b>Année :</b>{self.annee_active}<br><b>Fichier :</b>{os.path.basename(sel)}", "success")
                 if ConfigManager.get("show_legal_reminders", True):
-                    from ui.dialogs.legal_dialogs import verifier_et_afficher_rappel_echeances_qt
+                    from ui.dialogs.legal_dialogs import (
+                        verifier_et_afficher_rappel_echeances_qt,
+                    )
                     verifier_et_afficher_rappel_echeances_qt(self)
             else:
                 shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -396,7 +418,6 @@ class MainWindow(QMainWindow):
         self.refresh_all_views()
 
     def apply_theme_update(self, theme_name: str = "light"):
-        from ui.managers import ThemeManager
         from ui.qt_compat import QApplication
         qss = ThemeManager.get_theme_qss(theme_name)
         app = QApplication.instance()

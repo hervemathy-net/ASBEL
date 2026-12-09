@@ -4,8 +4,8 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
-from typing import Dict, Any
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Any
 
 _CENT = Decimal("0.01")
 
@@ -15,7 +15,7 @@ def _d(value) -> Decimal:
     try:
         return Decimal(str(value))
     except (InvalidOperation, ValueError, TypeError):
-        return Decimal("0")
+        return Decimal(0)
 
 
 def _q(value: Decimal) -> Decimal:
@@ -27,7 +27,7 @@ class VATCalculator:
     VAT_EXEMPTION_THRESHOLD = 25000.0
 
     @classmethod
-    def check_exemption_status(cls, annual_turnover: float) -> Dict[str, Any]:
+    def check_exemption_status(cls, annual_turnover: float) -> dict[str, Any]:
         exceeded = _d(annual_turnover) > _d(cls.VAT_EXEMPTION_THRESHOLD)
         return {
             "turnover": annual_turnover,
@@ -47,7 +47,7 @@ class HeritageTaxCalculator:
     TAX_RATE = 0.0015
 
     @classmethod
-    def calculate_tax(cls, net_patrimony: float) -> Dict[str, Any]:
+    def calculate_tax(cls, net_patrimony: float) -> dict[str, Any]:
         patrimony = _d(net_patrimony)
         threshold = _d(cls.EXEMPTION_THRESHOLD)
         if patrimony <= threshold:
@@ -67,7 +67,7 @@ class VolunteerExpenseCalculator:
     MAX_ANNUAL_ALLOWANCE = 1659.29
 
     @classmethod
-    def validate_allowance(cls, daily_amount: float, annual_amount: float) -> Dict[str, Any]:
+    def validate_allowance(cls, daily_amount: float, annual_amount: float) -> dict[str, Any]:
         daily_ok = _d(daily_amount) <= _d(cls.MAX_DAILY_ALLOWANCE)
         annual_ok = _d(annual_amount) <= _d(cls.MAX_ANNUAL_ALLOWANCE)
         is_valid = daily_ok and annual_ok

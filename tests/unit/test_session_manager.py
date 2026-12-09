@@ -3,8 +3,12 @@ Tests unitaires pour SessionManager (Backups automatiques et Logs)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os
+import os
+import tempfile
+import unittest
+
 from core.managers import SessionManager
+
 
 class TestSessionManager(unittest.TestCase):
 

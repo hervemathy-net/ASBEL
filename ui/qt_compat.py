@@ -3,19 +3,70 @@ Compatibilité PySide6 / PyQt6 avec gestion de secours
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import sys
 
 try:
-    from PySide6.QtWidgets import (
-        QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
-        QLabel, QPushButton, QFrame, QGroupBox, QLineEdit, QComboBox, QCheckBox,
-        QTableWidget, QTableWidgetItem, QHeaderView, QStackedWidget, QScrollArea, QFormLayout, QSizePolicy,
-        QFileDialog, QInputDialog, QMessageBox, QMenu, QDialog, QTextEdit,
-        QRadioButton, QSpinBox, QDoubleSpinBox, QToolButton, QListWidget, QListWidgetItem,
-        QFileIconProvider, QSizeGrip, QDialogButtonBox, QButtonGroup, QProgressBar
+    from PySide6.QtCore import (
+        QEvent,
+        QLibraryInfo,
+        QLocale,
+        QSize,
+        Qt,
+        QTimer,
+        QTranslator,
+        QUrl,
     )
-    from PySide6.QtCore import Qt, QSize, QEvent, QLocale, QTranslator, QLibraryInfo, QUrl, QTimer
-    from PySide6.QtGui import QIcon, QFont, QPixmap, QFontDatabase, QPalette, QColor, QImage, QPainter, QDesktopServices, QKeySequence, QGuiApplication
+    from PySide6.QtGui import (
+        QColor,
+        QDesktopServices,
+        QFont,
+        QFontDatabase,
+        QGuiApplication,
+        QIcon,
+        QImage,
+        QKeySequence,
+        QPainter,
+        QPalette,
+        QPixmap,
+    )
+    from PySide6.QtWidgets import (
+        QApplication,
+        QButtonGroup,
+        QCheckBox,
+        QComboBox,
+        QDialog,
+        QDialogButtonBox,
+        QDoubleSpinBox,
+        QFileDialog,
+        QFileIconProvider,
+        QFormLayout,
+        QFrame,
+        QGridLayout,
+        QGroupBox,
+        QHBoxLayout,
+        QHeaderView,
+        QInputDialog,
+        QLabel,
+        QLineEdit,
+        QListWidget,
+        QListWidgetItem,
+        QMainWindow,
+        QMenu,
+        QMessageBox,
+        QProgressBar,
+        QPushButton,
+        QRadioButton,
+        QScrollArea,
+        QSizeGrip,
+        QSizePolicy,
+        QSpinBox,
+        QStackedWidget,
+        QTableWidget,
+        QTableWidgetItem,
+        QTextEdit,
+        QToolButton,
+        QVBoxLayout,
+        QWidget,
+    )
     try:
         from PySide6.QtGui import QShortcut
     except ImportError:
@@ -25,22 +76,74 @@ try:
     except ImportError:
         QSvgRenderer = None
     try:
-        from PySide6.QtPrintSupport import QPrinter, QPrintDialog, QPrintPreviewDialog
+        from PySide6.QtPrintSupport import QPrintDialog, QPrinter, QPrintPreviewDialog
     except ImportError:
         QPrinter = QPrintDialog = QPrintPreviewDialog = None
     QT_AVAILABLE = True
 except ImportError:
     try:
-        from PyQt6.QtWidgets import (
-            QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
-            QLabel, QPushButton, QFrame, QGroupBox, QLineEdit, QComboBox, QCheckBox,
-            QTableWidget, QTableWidgetItem, QHeaderView, QStackedWidget, QScrollArea, QFormLayout, QSizePolicy,
-            QFileDialog, QInputDialog, QMessageBox, QMenu, QDialog, QTextEdit,
-            QRadioButton, QSpinBox, QDoubleSpinBox, QToolButton, QListWidget, QListWidgetItem,
-            QFileIconProvider, QSizeGrip, QDialogButtonBox, QButtonGroup, QProgressBar
+        from PyQt6.QtCore import (
+            QEvent,
+            QLibraryInfo,
+            QLocale,
+            QSize,
+            Qt,
+            QTimer,
+            QTranslator,
+            QUrl,
         )
-        from PyQt6.QtCore import Qt, QSize, QEvent, QLocale, QTranslator, QLibraryInfo, QUrl, QTimer
-        from PyQt6.QtGui import QIcon, QFont, QPixmap, QFontDatabase, QPalette, QColor, QImage, QPainter, QDesktopServices, QKeySequence, QGuiApplication
+        from PyQt6.QtGui import (
+            QColor,
+            QDesktopServices,
+            QFont,
+            QFontDatabase,
+            QGuiApplication,
+            QIcon,
+            QImage,
+            QKeySequence,
+            QPainter,
+            QPalette,
+            QPixmap,
+        )
+        from PyQt6.QtWidgets import (
+            QApplication,
+            QButtonGroup,
+            QCheckBox,
+            QComboBox,
+            QDialog,
+            QDialogButtonBox,
+            QDoubleSpinBox,
+            QFileDialog,
+            QFileIconProvider,
+            QFormLayout,
+            QFrame,
+            QGridLayout,
+            QGroupBox,
+            QHBoxLayout,
+            QHeaderView,
+            QInputDialog,
+            QLabel,
+            QLineEdit,
+            QListWidget,
+            QListWidgetItem,
+            QMainWindow,
+            QMenu,
+            QMessageBox,
+            QProgressBar,
+            QPushButton,
+            QRadioButton,
+            QScrollArea,
+            QSizeGrip,
+            QSizePolicy,
+            QSpinBox,
+            QStackedWidget,
+            QTableWidget,
+            QTableWidgetItem,
+            QTextEdit,
+            QToolButton,
+            QVBoxLayout,
+            QWidget,
+        )
         try:
             from PyQt6.QtGui import QShortcut
         except ImportError:
@@ -50,7 +153,7 @@ except ImportError:
         except ImportError:
             QSvgRenderer = None
         try:
-            from PyQt6.QtPrintSupport import QPrinter, QPrintDialog, QPrintPreviewDialog
+            from PyQt6.QtPrintSupport import QPrintDialog, QPrinter, QPrintPreviewDialog
         except ImportError:
             QPrinter = QPrintDialog = QPrintPreviewDialog = None
         QT_AVAILABLE = True

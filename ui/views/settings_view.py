@@ -3,13 +3,22 @@ Settings View — ASB€L v0.7.72
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json
-from ui.utils.assets import get_hd_action_icon, appliquer_echelle_police
-from ui.qt_compat import QLabel, QComboBox, QPushButton, QFormLayout, QGroupBox, QCheckBox, QHBoxLayout, QVBoxLayout, QApplication
-from ui.dialogs.messages import afficher_message_asbel
-from ui.components.responsive_scroll import BaseResponsiveView
 from core.storage.config import ConfigManager
-from ui.managers import create_button, ShortcutManager, HelpManager, I18nManager, ThemeManager
+from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.messages import afficher_message_asbel
+from ui.managers import I18nManager, ShortcutManager, ThemeManager, create_button
+from ui.qt_compat import (
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+)
+from ui.utils.assets import appliquer_echelle_police, get_hd_action_icon
+
 
 class SettingsView(BaseResponsiveView):
     def __init__(self, parent=None):

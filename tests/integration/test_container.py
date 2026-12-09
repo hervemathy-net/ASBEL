@@ -3,9 +3,15 @@ Tests d'intégration pour le gestionnaire d'archives conteneurs (.asbel).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, os, json, tempfile, shutil
+import json
+import os
+import shutil
+import tempfile
+import unittest
+
 from core.modules.business import ArchiveManager
 from core.utils.helpers import SessionManager
+
 
 class TestContainerIntegration(unittest.TestCase):
 

@@ -5,7 +5,9 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
-from ui.managers.responsive import ResponsiveManager, ResponsiveBreakpoint
+
+from ui.managers.responsive import ResponsiveBreakpoint, ResponsiveManager
+
 
 class TestResponsiveManager(unittest.TestCase):
 

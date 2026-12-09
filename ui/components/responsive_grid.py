@@ -3,8 +3,11 @@ Composant de grille réactive (4 ->3 ->2 ->1 colonne) sans défilement horizonta
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import math, re
-from ui.qt_compat import QWidget, QGridLayout, QSize, QSizePolicy
+import math
+import re
+
+from ui.qt_compat import QGridLayout, QSize, QSizePolicy, QWidget
+
 
 class ResponsiveGrid(QWidget):
     def __init__(self, items=None, min_item_width=None, parent=None):
@@ -115,8 +118,7 @@ class ResponsiveGrid(QWidget):
             if txt:
                 clean = re.sub(r'<[^>]+>', '', str(txt))
                 req = len(clean) * 8.5 + 36
-                if req >max_req:
-                    max_req = req
+                max_req = max(max_req, req)
 
         return max(150, min(int(max_req), 230))
 
@@ -196,8 +198,7 @@ class ResponsiveGrid(QWidget):
                     except Exception:
 
                         pass
-            if h >max_item_h:
-                max_item_h = h
+            max_item_h = max(max_item_h, h)
 
         top_m = self.grid_layout.contentsMargins().top() if hasattr(self.grid_layout.contentsMargins(), 'top') else 0
         bot_m = self.grid_layout.contentsMargins().bottom() if hasattr(self.grid_layout.contentsMargins(), 'bottom') else 0

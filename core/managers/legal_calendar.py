@@ -3,9 +3,11 @@ LegalCalendarManager — Gestionnaire Centralisé des Échéances Légales, Fisc
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import json, datetime, re, logging
-from pathlib import Path
-from typing import List, Dict, Any, Optional
+import datetime
+import json
+import logging
+from typing import Any
+
 from core.models.echeance import EcheanceLegale
 from core.storage.session import SessionManager
 
@@ -34,12 +36,12 @@ class LegalCalendarManager:
     """
 
     @classmethod
-    def get_default_deadlines(cls, annee: int = 2026) -> List[EcheanceLegale]:
+    def get_default_deadlines(cls, annee: int = 2026) -> list[EcheanceLegale]:
         """Retourne la liste par défaut des échéances légales typées pour l'exercice."""
         return [EcheanceLegale.from_dict(d) for d in DEFAULT_LEGAL_DEADLINES]
 
     @classmethod
-    def load_echeances(cls, annee: int = 2026) -> List[EcheanceLegale]:
+    def load_echeances(cls, annee: int = 2026) -> list[EcheanceLegale]:
         """Charge la liste des échéances depuis le fichier echeances.json du conteneur actif."""
         ech_path = SessionManager.get_path("echeances.json")
         if ech_path.exists():
@@ -57,7 +59,7 @@ class LegalCalendarManager:
         return defaults
 
     @classmethod
-    def save_echeances(cls, echeances: List[EcheanceLegale]) -> bool:
+    def save_echeances(cls, echeances: list[EcheanceLegale]) -> bool:
         """Enregistre les échéances légales dans le fichier echeances.json du conteneur actif."""
         ech_path = SessionManager.get_path("echeances.json")
         try:
@@ -70,7 +72,7 @@ class LegalCalendarManager:
             return False
 
     @classmethod
-    def add_echeance(cls, titre: str, date_limite: str, dest: str = "Administration", annee: int = 2026) -> List[EcheanceLegale]:
+    def add_echeance(cls, titre: str, date_limite: str, dest: str = "Administration", annee: int = 2026) -> list[EcheanceLegale]:
         """Ajoute une nouvelle échéance personnalisée."""
         echeances = cls.load_echeances(annee)
         nouvelle = EcheanceLegale(
@@ -84,7 +86,7 @@ class LegalCalendarManager:
         return echeances
 
     @classmethod
-    def toggle_echeance_status(cls, index: int, annee: int = 2026) -> List[EcheanceLegale]:
+    def toggle_echeance_status(cls, index: int, annee: int = 2026) -> list[EcheanceLegale]:
         """Bascule le statut d'une échéance (À réaliser <-> Effectuée)."""
         echeances = cls.load_echeances(annee)
         if 0 <= index < len(echeances):
@@ -126,13 +128,13 @@ class LegalCalendarManager:
         return False
 
     @classmethod
-    def get_overdue_echeances(cls, annee_active: int = 2026) -> List[EcheanceLegale]:
+    def get_overdue_echeances(cls, annee_active: int = 2026) -> list[EcheanceLegale]:
         """Retourne la liste des échéances en retard non effectuées."""
         echeances = cls.load_echeances(annee_active)
         return [e for e in echeances if cls.is_overdue(e, annee_active)]
 
     @classmethod
-    def get_next_upcoming_echeance(cls, annee_active: int = 2026) -> Optional[EcheanceLegale]:
+    def get_next_upcoming_echeance(cls, annee_active: int = 2026) -> EcheanceLegale | None:
         """Retourne la prochaine échéance prioritaire à réaliser."""
         echeances = cls.load_echeances(annee_active)
         overdues = cls.get_overdue_echeances(annee_active)
@@ -145,7 +147,7 @@ class LegalCalendarManager:
         return None
 
     @classmethod
-    def get_summary(cls, annee_active: int = 2026) -> Dict[str, Any]:
+    def get_summary(cls, annee_active: int = 2026) -> dict[str, Any]:
         """Retourne un résumé synthétique réactif pour le tableau de bord."""
         echeances = cls.load_echeances(annee_active)
         overdues = cls.get_overdue_echeances(annee_active)

@@ -3,8 +3,9 @@ Modèle typé de Modèle d'Importation Bancaire CSV/OFX
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from dataclasses import dataclass, field
-from typing import Dict, Any
+from dataclasses import dataclass
+from typing import Any
+
 
 @dataclass
 class ModeleImportationCSV:
@@ -20,7 +21,7 @@ class ModeleImportationCSV:
     col_solde: int = -1
     encoding: str = "utf-8"
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "delimiter": self.delimiter,
@@ -36,7 +37,7 @@ class ModeleImportationCSV:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ModeleImportationCSV":
+    def from_dict(cls, data: dict[str, Any]) -> "ModeleImportationCSV":
         return cls(
             name=str(data.get("name", "Modèle Personnalisé")),
             delimiter=str(data.get("delimiter", ";")),

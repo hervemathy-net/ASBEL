@@ -3,11 +3,14 @@ Tests unitaires pour GovernanceManager (Quorum, PV PDF, Publication Moniteur et 
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os
-from pathlib import Path
+import os
+import tempfile
+import unittest
+
 from core.managers.governance import GovernanceManager
-from core.models.gouvernance import AssembleeGenerale, ResolutionAG
 from core.managers.session import SessionManager
+from core.models.gouvernance import AssembleeGenerale, ResolutionAG
+
 
 class TestGovernanceManager(unittest.TestCase):
 

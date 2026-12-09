@@ -5,12 +5,20 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 from decimal import Decimal
-from core.models import (
-    EcritureComptable, MembreASBL, EcheanceLegale, CommandeCampagne,
-    ProduitCatalogue, TicketVente, SessionComptoir,
-    ResolutionAG, AssembleeGenerale, BienImmobilise, ModeleImportationCSV
-)
+
 from core.managers.pcmn import PCMNManager
+from core.models import (
+    AssembleeGenerale,
+    BienImmobilise,
+    EcritureComptable,
+    MembreASBL,
+    ModeleImportationCSV,
+    ProduitCatalogue,
+    ResolutionAG,
+    SessionComptoir,
+    TicketVente,
+)
+
 
 class TestModels(unittest.TestCase):
 

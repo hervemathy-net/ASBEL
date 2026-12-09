@@ -3,9 +3,13 @@ Tests statiques (Analyse AST, vérification des ressources et icônes, vérifica
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, os, ast, importlib
+import ast
+import importlib
+import os
+import unittest
 from contextlib import contextmanager
 from unittest.mock import patch
+
 
 class TestStaticStructure(unittest.TestCase):
 
@@ -62,7 +66,7 @@ class TestStaticStructure(unittest.TestCase):
             self.assertTrue(os.path.exists(i18n_file), f"Le fichier de traduction assets/i18n/qtbase_{lang}.qm doit exister")
 
     def test_window_icon(self):
-        from ui.utils.assets import get_qicon, get_icon_path
+        from ui.utils.assets import get_icon_path, get_qicon
         path = get_icon_path()
         self.assertIsInstance(path, str)
         icon = get_qicon()
@@ -139,7 +143,7 @@ class TestStaticStructure(unittest.TestCase):
         self.assertEqual(len(violations), 0, f"Styles en ligne interdits avec couleurs fixes dans UI: {violations}")
 
     def test_saisir_texte_asbel_keyword_arguments(self):
-        from ui.dialogs.messages import saisir_texte_asbel, demander_texte_asbel
+        from ui.dialogs.messages import demander_texte_asbel, saisir_texte_asbel
         with self._auto_accept_modal_dialogs():
             val1, ok1 = saisir_texte_asbel(None, "Titre", "Msg", default_text="Test1")
             val2, ok2 = demander_texte_asbel(None, "Titre", "Msg", valeur_defaut="Test2")
@@ -150,7 +154,7 @@ class TestStaticStructure(unittest.TestCase):
 
     def test_detail_dialogs_use_hd_icons(self):
         """Vérifie que les icônes d'action HD vectorielles Lucide SVG sont bien chargées et disponibles."""
-        from ui.utils.assets import get_hd_action_icon, get_base_dir
+        from ui.utils.assets import get_base_dir, get_hd_action_icon
         base_dir = get_base_dir()
         lucide_dir = base_dir / "assets" / "icons" / "lucide"
         
@@ -261,10 +265,7 @@ class TestStaticStructure(unittest.TestCase):
                             tree = ast.parse(fp.read(), filename=file_path)
                             imported_names = set()
                             for node in ast.walk(tree):
-                                if isinstance(node, ast.Import):
-                                    for alias in node.names:
-                                        imported_names.add(alias.asname or alias.name)
-                                elif isinstance(node, ast.ImportFrom):
+                                if isinstance(node, ast.Import) or isinstance(node, ast.ImportFrom):
                                     for alias in node.names:
                                         imported_names.add(alias.asname or alias.name)
 
@@ -280,7 +281,7 @@ class TestStaticStructure(unittest.TestCase):
 
     def test_asbl_metadata_helper_integrity(self):
         """Vérifie que get_asbl_metadata() et generer_prochaine_vcs_asbel() sont présents et opérationnels."""
-        from core.utils.helpers import get_asbl_metadata, generer_prochaine_vcs_asbel
+        from core.utils.helpers import generer_prochaine_vcs_asbel, get_asbl_metadata
         meta = get_asbl_metadata()
         self.assertIn("nom", meta)
         self.assertIn("iban", meta)
@@ -345,10 +346,7 @@ class TestStaticStructure(unittest.TestCase):
                                     for node in ast.walk(tree):
                                         if isinstance(node, ast.FunctionDef) or isinstance(node, ast.ClassDef):
                                             globals_defined.add(node.name)
-                                        elif isinstance(node, ast.Import):
-                                            for alias in node.names:
-                                                globals_defined.add(alias.asname or alias.name)
-                                        elif isinstance(node, ast.ImportFrom):
+                                        elif isinstance(node, ast.Import) or isinstance(node, ast.ImportFrom):
                                             for alias in node.names:
                                                 globals_defined.add(alias.asname or alias.name)
 
@@ -365,7 +363,7 @@ class TestStaticStructure(unittest.TestCase):
 
     def test_lucide_svg_assets_integrity(self):
         """Vérifie que la bibliothèque d'icônes vectorielles Lucide SVG est présente et fonctionnelle."""
-        from ui.utils.assets import get_lucide_icon, get_base_dir
+        from ui.utils.assets import get_base_dir, get_lucide_icon
         base = get_base_dir()
         lucide_dir = base / "assets" / "icons" / "lucide"
         self.assertTrue(lucide_dir.exists(), "Le dossier assets/icons/lucide/ doit exister")

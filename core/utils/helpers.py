@@ -4,12 +4,11 @@ Separation stricte core / ui sans imports circulaires.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json
+import json
+import os
 from pathlib import Path
+
 from core.storage.session import SessionManager
-from core.storage.container import ArchiveManager, AsbelContainerManager
-from core.calculators.regulatory import VATCalculator, HeritageTaxCalculator, VolunteerExpenseCalculator, DepreciationCalculator
-from core.utils.formatters import clean_float, filtrer_doublons_importation
 
 
 def get_asbl_metadata() -> dict:
@@ -123,7 +122,8 @@ def ouvrir_fichier_systeme(filepath_or_dir) -> bool:
 
             pass
     try:
-        import subprocess, sys
+        import subprocess
+        import sys
         if sys.platform.startswith('linux'):
             subprocess.run(['xdg-open', str(p)], check=False)
             return True

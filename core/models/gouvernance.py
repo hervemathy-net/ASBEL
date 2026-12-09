@@ -3,9 +3,10 @@ Modèles typés de Gouvernance et Procès-Verbaux d'AG
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from dataclasses import dataclass, field
 import datetime
-from typing import Dict, Any, List
+from dataclasses import dataclass, field
+from typing import Any
+
 
 @dataclass
 class ResolutionAG:
@@ -14,7 +15,7 @@ class ResolutionAG:
     statut: str = "Approuvée"  # Approuvée / Rejetée / Reportée
     majorite: str = "Unanimité"
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "titre": self.titre,
             "description": self.description,
@@ -23,7 +24,7 @@ class ResolutionAG:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ResolutionAG":
+    def from_dict(cls, data: dict[str, Any]) -> "ResolutionAG":
         return cls(
             titre=str(data.get("titre", "Résolution")),
             description=str(data.get("description", "")),
@@ -40,7 +41,7 @@ class AssembleeGenerale:
     membres_representes: int = 0
     statut_greffe: str = "À déposer"  # À déposer / Déposé / Non requis
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "type_ag": self.type_ag,
             "date_reunion": self.date_reunion,
@@ -51,7 +52,7 @@ class AssembleeGenerale:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "AssembleeGenerale":
+    def from_dict(cls, data: dict[str, Any]) -> "AssembleeGenerale":
         return cls(
             type_ag=str(data.get("type_ag", "AGO")),
             date_reunion=str(data.get("date_reunion", datetime.date.today().strftime("%Y-%m-%d"))),

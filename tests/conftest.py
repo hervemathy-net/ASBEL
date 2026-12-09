@@ -23,7 +23,11 @@ def _no_blocking_modal_dialogs(monkeypatch):
     """
     try:
         from PySide6.QtWidgets import (
-            QDialog, QMessageBox, QFileDialog, QInputDialog, QMenu
+            QDialog,
+            QFileDialog,
+            QInputDialog,
+            QMenu,
+            QMessageBox,
         )
     except ImportError:
         yield

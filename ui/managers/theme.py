@@ -4,8 +4,8 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os
 from pathlib import Path
+
 
 class ThemeManager:
     current_theme = "light"
@@ -165,7 +165,7 @@ class ThemeManager:
         if not app or not hasattr(app, "setPalette"):
             return
         try:
-            from ui.qt_compat import QPalette, QColor
+            from ui.qt_compat import QColor, QPalette
             colors = cls.get_theme_colors(theme_name)
             p = QPalette()
             p.setColor(QPalette.Window, QColor(colors["bg"]))

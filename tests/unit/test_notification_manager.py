@@ -5,8 +5,10 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
+
+from ui.managers.notification import ToastNotification
 from ui.qt_compat import QT_AVAILABLE, QApplication
-from ui.managers.notification import NotificationManager, ToastNotification
+
 
 class TestNotificationManager(unittest.TestCase):
 

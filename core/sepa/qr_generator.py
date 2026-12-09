@@ -3,7 +3,9 @@ Générateur EPC-QR SEPA conforme ISO 18004.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import re, unicodedata
+import re
+import unicodedata
+
 
 def supprimer_accents_qr(text: str) -> str:
     if not text:
@@ -247,7 +249,7 @@ class PureQRCode:
 def matrix_to_qpixmap(matrix: list[list[bool]], target_px: int = 260, border: int = 4):
     """Convertit la matrice QR Code en QPixmap Qt."""
     try:
-        from ui.qt_compat import QImage, QPixmap, QColor, QPainter, Qt
+        from ui.qt_compat import QColor, QImage, QPainter, QPixmap, Qt
         if not matrix:
             return None
         size = len(matrix)

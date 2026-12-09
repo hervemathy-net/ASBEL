@@ -4,8 +4,9 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
-from ui.qt_compat import QT_AVAILABLE, QLineEdit, QLabel, QPushButton
+
 from ui.managers import FormManager, FormValidator
+
 
 class TestFormManager(unittest.TestCase):
 

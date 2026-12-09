@@ -4,8 +4,8 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, sys
 from pathlib import Path
+
 
 class IconKey:
     """Clés d'icônes typées et normalisées pour l'ensemble de l'interface ASB€L."""
@@ -176,7 +176,7 @@ class IconManager:
             return cls._cache[cache_key]
 
         try:
-            from ui.qt_compat import QIcon, QPixmap, QPainter, Qt, QSvgRenderer
+            from ui.qt_compat import QIcon, QPainter, QPixmap, QSvgRenderer, Qt
             base_dir = get_base_dir()
             svg_file = base_dir / "assets" / "icons" / "lucide" / f"{target_name}.svg"
 

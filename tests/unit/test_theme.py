@@ -3,8 +3,11 @@ Tests unitaires poussés pour le gestionnaire de thèmes visuels (Thèmes Clair,
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, os
+import os
+import unittest
+
 from ui.managers import ThemeManager
+
 
 class TestThemeManager(unittest.TestCase):
 
@@ -50,7 +53,7 @@ class TestThemeManager(unittest.TestCase):
 
     def test_apply_theme_palette(self):
         try:
-            from ui.qt_compat import QApplication, QT_AVAILABLE
+            from ui.qt_compat import QT_AVAILABLE, QApplication
             if QT_AVAILABLE and hasattr(QApplication, "instance"):
                 app = QApplication.instance()
                 for t_name in ['light', 'dark', 'contrast']:

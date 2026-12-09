@@ -3,8 +3,9 @@ Badge de statut (Conforme / En attente / Attention).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from ui.qt_compat import QLabel
 from ui.managers.theme import ThemeManager
+from ui.qt_compat import QLabel
+
 
 class StatusBadge(QLabel):
     def __init__(self, text: str, status_type: str = "success", parent=None):

@@ -1,24 +1,43 @@
 from pathlib import Path
+
 """
 Gouvernance et Assemblée Générale View — ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime
-from ui.qt_compat import (
-    QLabel, QPushButton, QFrame, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
-    QTextEdit, QComboBox, QDialog, QTableWidgetItem, QMessageBox, Qt
-)
-from ui.components.responsive_scroll import BaseResponsiveView
-from ui.components.responsive_grid import ResponsiveGrid
-from ui.components.material_table import MaterialTable
-from core.managers.i18n import I18nManager
-from ui.managers import TableManager
-from core.utils.helpers import SessionManager, check_exercise_or_prompt, get_asbl_metadata, afficher_fiche_detaillee_operation, afficher_calendrier_echeances_qt
-from core.models.gouvernance import AssembleeGenerale, ResolutionAG
+import datetime
+import json
+
 from core.managers.governance import GovernanceManager
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
+from core.managers.i18n import I18nManager
+from core.models.gouvernance import AssembleeGenerale, ResolutionAG
+from core.utils.helpers import (
+    SessionManager,
+    afficher_calendrier_echeances_qt,
+    afficher_fiche_detaillee_operation,
+    check_exercise_or_prompt,
+    get_asbl_metadata,
+)
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
+from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.messages import afficher_message_asbel
+from ui.managers import TableManager
+from ui.qt_compat import (
+    QComboBox,
+    QDialog,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QTextEdit,
+    QVBoxLayout,
+)
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
+
 
 class GovernanceView(BaseResponsiveView):
     def __init__(self, parent=None):

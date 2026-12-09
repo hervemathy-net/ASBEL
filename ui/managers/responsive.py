@@ -6,6 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 from ui.qt_compat import QT_AVAILABLE
 
+
 class ResponsiveBreakpoint:
     NARROW = "narrow"    # < 950px (écrans compacts/portables)
     MEDIUM = "medium"    # 950px - 1280px (résolution standard)

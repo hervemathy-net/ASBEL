@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import json
 from pathlib import Path
-from typing import Dict, Any, List
+
 
 class PCMNManager:
     _cached_pcmn = None
@@ -16,7 +16,7 @@ class PCMNManager:
         return base_dir / "regulatory" / "pcmn_asbel.json"
 
     @classmethod
-    def load_accounts(cls) -> Dict[str, Dict[str, str]]:
+    def load_accounts(cls) -> dict[str, dict[str, str]]:
         if cls._cached_pcmn is not None:
             return dict(cls._cached_pcmn)
         

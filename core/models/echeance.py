@@ -4,7 +4,8 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from dataclasses import dataclass
-from typing import Dict, Any
+from typing import Any
+
 
 @dataclass
 class EcheanceLegale:
@@ -13,7 +14,7 @@ class EcheanceLegale:
     dest: str
     statut: str = "À réaliser"
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "ech": self.ech,
             "titre": self.titre,
@@ -22,7 +23,7 @@ class EcheanceLegale:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "EcheanceLegale":
+    def from_dict(cls, data: dict[str, Any]) -> "EcheanceLegale":
         return cls(
             ech=str(data.get("ech", "")),
             titre=str(data.get("titre", "")),

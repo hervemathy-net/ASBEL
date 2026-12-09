@@ -3,7 +3,8 @@ Conteneur de défilement vertical réactif sans défilement horizontal.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from ui.qt_compat import QWidget, QVBoxLayout, QScrollArea, Qt
+from ui.qt_compat import QScrollArea, Qt, QVBoxLayout, QWidget
+
 
 class BaseResponsiveView(QWidget):
     def __init__(self, parent=None):

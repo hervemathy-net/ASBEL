@@ -4,21 +4,19 @@ Registre des Membres et Cotisations avec édition, colonnes dédiées et rappels
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime
-from ui.qt_compat import (
-    QLabel, QPushButton, QFrame, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
-    QComboBox, QDoubleSpinBox, QDialog, QTableWidgetItem, QMessageBox, Qt
-)
-from ui.components.responsive_scroll import BaseResponsiveView
-from ui.components.responsive_grid import ResponsiveGrid
-from ui.components.material_table import MaterialTable
-from core.managers.i18n import I18nManager
-from ui.managers import TableManager, FormManager
-from core.utils.helpers import SessionManager, check_exercise_or_prompt, afficher_fiche_detaillee_operation
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
+import json
 
+from core.managers.i18n import I18nManager
+from core.utils.helpers import SessionManager, check_exercise_or_prompt
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
+from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.member_dialogs import editer_membre_dialog
+from ui.dialogs.messages import afficher_message_asbel
+from ui.managers import TableManager
+from ui.qt_compat import QFrame, QLabel, QMessageBox, QPushButton, QVBoxLayout
+from ui.utils.assets import get_hd_action_icon
+
 
 class MembersDuesView(BaseResponsiveView):
     def __init__(self, parent=None):

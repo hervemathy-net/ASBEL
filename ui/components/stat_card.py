@@ -3,9 +3,10 @@ Carte d'indicateur financier (KPI Card).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from ui.qt_compat import QFrame, QVBoxLayout, QHBoxLayout, QLabel, Qt, QSizePolicy, QSize
 from ui.managers.icons import get_icon
 from ui.managers.theme import ThemeManager
+from ui.qt_compat import QFrame, QHBoxLayout, QLabel, QSize, QSizePolicy, QVBoxLayout
+
 
 class StatCard(QFrame):
     def __init__(self, title: str, value: str, subtext: str = "", icon: str = "", color: str = None, parent=None):

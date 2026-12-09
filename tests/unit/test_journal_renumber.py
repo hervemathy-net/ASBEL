@@ -3,8 +3,8 @@ Tests unitaires pour la renumérotation du Livre-Journal et des pièces justific
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, json, os, tempfile
-from pathlib import Path
+import unittest
+
 
 class TestJournalRenumber(unittest.TestCase):
 

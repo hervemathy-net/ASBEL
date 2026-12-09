@@ -4,9 +4,12 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os
-from pathlib import Path
+import os
+import tempfile
+import unittest
 from decimal import Decimal
+from pathlib import Path
+
 from core.managers.pdf_report import PdfReportManager
 from core.models.ecriture import EcritureComptable
 

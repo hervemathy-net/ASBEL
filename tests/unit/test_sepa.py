@@ -4,7 +4,9 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
+
 from core.sepa.qr_generator import generer_sepa_qr
+
 
 class TestSEPA(unittest.TestCase):
 

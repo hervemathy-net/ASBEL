@@ -9,20 +9,28 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import html
 import json
-from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
-from ui.qt_compat import QLabel, QFrame, QVBoxLayout
-from ui.components.responsive_scroll import BaseResponsiveView
-from ui.components.responsive_grid import ResponsiveGrid
-from ui.components.material_table import MaterialTable
-from core.managers.i18n import I18nManager
-from ui.managers import TableManager, ThemeManager, create_button
-from core.utils.helpers import SessionManager, check_exercise_or_prompt, afficher_fiche_detaillee_operation
-from ui.dialogs.messages import afficher_message_asbel
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-from ui.dialogs.counter_dialogs import (
-    ouvrir_comptoir_dialog, encaissement_direct_dialog, arrete_caisse_dialog,
-    supprimer_comptoir_dialog, exporter_caisse_nomade_dialog, fusionner_caisse_nomade_dialog
+from core.managers.i18n import I18nManager
+from core.utils.helpers import (
+    SessionManager,
+    afficher_fiche_detaillee_operation,
+    check_exercise_or_prompt,
 )
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
+from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.counter_dialogs import (
+    arrete_caisse_dialog,
+    encaissement_direct_dialog,
+    exporter_caisse_nomade_dialog,
+    fusionner_caisse_nomade_dialog,
+    ouvrir_comptoir_dialog,
+    supprimer_comptoir_dialog,
+)
+from ui.dialogs.messages import afficher_message_asbel
+from ui.managers import TableManager, ThemeManager, create_button
+from ui.qt_compat import QFrame, QLabel, QVBoxLayout
 
 
 def _fmt_eur(value) -> str:

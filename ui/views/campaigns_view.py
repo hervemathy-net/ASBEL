@@ -4,29 +4,38 @@ Gestion des Campagnes de Vente et Précommandes par lot avec catalogue structur�
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime, shutil
-from pathlib import Path
-from ui.qt_compat import (
-    QLabel, QPushButton, QFrame, QVBoxLayout, QHBoxLayout, QTableWidgetItem,
-    QDialog, QFormLayout, QLineEdit, QTextEdit, QComboBox, QDoubleSpinBox,
-    QFileDialog, QSpinBox, QMessageBox, QTableWidget, QHeaderView, QApplication, QGroupBox, QRadioButton, QProgressBar, QScrollArea, QWidget, Qt
-)
-from ui.components.responsive_scroll import BaseResponsiveView
-from ui.components.responsive_grid import ResponsiveGrid
-from ui.components.material_table import MaterialTable
+import json
+
 from core.managers.i18n import I18nManager
-from ui.managers import TableManager
-from core.utils.helpers import SessionManager, check_exercise_or_prompt, afficher_fiche_detaillee_operation, generer_prochaine_vcs_asbel, get_asbl_metadata
-from ui.dialogs.messages import afficher_message_asbel, demander_confirmation_asbel, demander_fichier_asbel, saisir_texte_asbel, afficher_visuel_modele_dialog
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
-from core.modules.bon_commande import BonCommandePdfExporter
-
-
-from ui.dialogs.campaign_dialogs import (
-    editer_commande_rendu_dialog, lancer_campagne_csv_dialog, rapprocher_paiements_vcs_dialog,
-    synthese_fournisseur_dialog, cloturer_operation_dialog, supprimer_campagne_ou_bon_dialog,
-    exporter_nomade_dialog, fusionner_nomade_dialog
+from core.utils.helpers import (
+    SessionManager,
+    afficher_fiche_detaillee_operation,
+    check_exercise_or_prompt,
 )
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
+from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.campaign_dialogs import (
+    cloturer_operation_dialog,
+    editer_commande_rendu_dialog,
+    exporter_nomade_dialog,
+    fusionner_nomade_dialog,
+    lancer_campagne_csv_dialog,
+    rapprocher_paiements_vcs_dialog,
+    supprimer_campagne_ou_bon_dialog,
+    synthese_fournisseur_dialog,
+)
+from ui.dialogs.messages import afficher_message_asbel
+from ui.managers import TableManager
+from ui.qt_compat import (
+    QComboBox,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+)
+from ui.utils.assets import get_hd_action_icon
 
 
 class CampaignsView(BaseResponsiveView):

@@ -3,10 +3,13 @@ Tests unitaires pour l'avertissement 'Exercice Gelé' et le classement par caté
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, os, json
+import json
+import unittest
 from unittest.mock import patch
+
 from core.storage.session import SessionManager
 from ui.dialogs.exercise_wizard import check_exercise_or_prompt
+
 
 class DummyWindow:
     def __init__(self, active_asbel="exercice.asbel", exercice_gele=False):

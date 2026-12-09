@@ -3,12 +3,15 @@ Tests unitaires pour ExerciseManager, CampaignManager et ExportManager
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os
+import os
+import tempfile
+import unittest
 from decimal import Decimal
-from pathlib import Path
-from core.managers.exercise import ExerciseManager
+
 from core.managers.campaign import CampaignManager
+from core.managers.exercise import ExerciseManager
 from ui.managers.export import ExportManager
+
 
 class TestNewManagers(unittest.TestCase):
 

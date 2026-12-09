@@ -4,10 +4,14 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
+
 from core.modules.business import (
-    VATCalculator, HeritageTaxCalculator,
-    VolunteerExpenseCalculator, DepreciationCalculator
+    DepreciationCalculator,
+    HeritageTaxCalculator,
+    VATCalculator,
+    VolunteerExpenseCalculator,
 )
+
 
 class TestCalculators(unittest.TestCase):
 

@@ -1,22 +1,53 @@
 from core.managers.i18n import I18nManager
+
 """
 Campaign Dialogs — Dialogues pour la Gestion des Campagnes et Bons de Commande
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, datetime, shutil
+import datetime
+import os
+import shutil
 from pathlib import Path
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
-    QComboBox, QDoubleSpinBox, QTableWidget, QTableWidgetItem, QHeaderView,
-    QPushButton, QLabel, QRadioButton, QGroupBox, QScrollArea, QWidget, QProgressBar, QApplication, Qt
+
+from core.utils.helpers import (
+    SessionManager,
+    generer_prochaine_vcs_asbel,
+    get_asbl_metadata,
 )
-from ui.managers import DialogManager, TableManager, FormManager, create_button
-from core.utils.helpers import SessionManager, generer_prochaine_vcs_asbel, get_asbl_metadata
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel, demander_confirmation_asbel, saisir_texte_asbel, afficher_visuel_modele_dialog
 from ui.dialogs.exercise_wizard import check_exercise_or_prompt
+from ui.dialogs.messages import (
+    afficher_message_asbel,
+    afficher_visuel_modele_dialog,
+    demander_confirmation_asbel,
+    demander_fichier_asbel,
+    saisir_texte_asbel,
+)
+from ui.managers import DialogManager, create_button
+from ui.qt_compat import (
+    QApplication,
+    QComboBox,
+    QDialog,
+    QDoubleSpinBox,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QProgressBar,
+    QPushButton,
+    QRadioButton,
+    QScrollArea,
+    Qt,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
+
 
 def editer_commande_rendu_dialog(parent_widget, item: dict, all_campaigns: list = None, on_updated_cb=None):
     """Dialogue d'édition détaillée d'une commande."""

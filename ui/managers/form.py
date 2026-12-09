@@ -4,9 +4,11 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import re, datetime
-from ui.qt_compat import QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QFormLayout, QLabel, QPushButton, QT_AVAILABLE
+import datetime
+
 from ui.managers.theme import ThemeManager
+from ui.qt_compat import QLabel, QLineEdit, QPushButton
+
 
 class FormValidator:
     """

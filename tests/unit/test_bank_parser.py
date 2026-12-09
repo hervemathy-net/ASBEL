@@ -4,10 +4,14 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os
+import os
+import tempfile
+import unittest
 from decimal import Decimal
+
 from core.managers.bank_parser import BankParserManager
 from core.models.ecriture import EcritureComptable
+
 
 class TestBankParserManager(unittest.TestCase):
 

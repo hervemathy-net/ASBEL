@@ -4,8 +4,9 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, Any
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
+
 
 @dataclass
 class CommandeCampagne:
@@ -18,7 +19,7 @@ class CommandeCampagne:
         if not isinstance(self.montant, Decimal):
             self.montant = Decimal(str(self.montant or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "ref": self.ref,
             "nom": self.nom,
@@ -27,7 +28,7 @@ class CommandeCampagne:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "CommandeCampagne":
+    def from_dict(cls, data: dict[str, Any]) -> "CommandeCampagne":
         return cls(
             ref=str(data.get("ref", "")),
             nom=str(data.get("nom", "")),

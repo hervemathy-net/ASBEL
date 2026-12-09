@@ -48,6 +48,7 @@ asbel = "main:main"
 packages = ["core", "ui", "assets"]
 
 [tool.pytest.ini_options]
+timeout = 10
 minversion = "7.0"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
@@ -63,4 +64,6 @@ filterwarnings = [
 dev = [
     "pytest>=9.2.0",
     "pytest-qt>=4.5.0",
+    "pytest-timeout>=2.4.0",
 ]
+

@@ -1,22 +1,41 @@
 from core.managers.i18n import I18nManager
-from ui.managers import DialogManager
-from ui.managers import create_button
+from ui.managers import DialogManager, create_button
+
 """
 Exercise Wizard — Assistant pas-à-pas de création/reprise d'exercice comptable .asbel
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, tempfile, shutil
+import json
+import os
+import shutil
+import tempfile
 from pathlib import Path
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGroupBox, QRadioButton,
-    QCheckBox, QSpinBox, QLineEdit, QPushButton, QLabel, QDoubleSpinBox, QSizePolicy,
-    QScrollArea, QWidget, QListWidget, QListWidgetItem, Qt
-)
-from ui.dialogs.messages import demander_fichier_asbel, afficher_message_asbel
-from core.storage.session import SessionManager
+
 from core.storage.container import AsbelContainerManager
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
+from core.storage.session import SessionManager
+from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
+from ui.qt_compat import (
+    QCheckBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    QRadioButton,
+    QScrollArea,
+    QSizePolicy,
+    QSpinBox,
+    Qt,
+    QVBoxLayout,
+    QWidget,
+)
+from ui.utils.assets import get_hd_action_icon
+
 
 def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_frozen: bool = False) ->bool:
     """
@@ -576,7 +595,9 @@ def assistant_nouveau_conteneur_qt(parent_widget):
         with open(Path(tmp_dir) / "meta.json", "w", encoding="utf-8") as f:
             json.dump(meta_data, f, indent=2, ensure_ascii=False)
 
-        from ui.dialogs.legal_dialogs import DEFAULT_ECHEANCES, verifier_et_afficher_rappel_echeances_qt
+        from ui.dialogs.legal_dialogs import (
+            DEFAULT_ECHEANCES,
+        )
         with open(Path(tmp_dir) / "echeances.json", "w", encoding="utf-8") as f:
             json.dump(DEFAULT_ECHEANCES, f, indent=2, ensure_ascii=False)
 

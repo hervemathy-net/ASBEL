@@ -3,17 +3,25 @@ Générateur de Rapports et Annexes PDF View — ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime, shutil
+import datetime
+import json
+import shutil
 from pathlib import Path
-from ui.qt_compat import QLabel, QPushButton, QFrame, QVBoxLayout, QTableWidgetItem
-from ui.components.responsive_scroll import BaseResponsiveView
-from ui.components.responsive_grid import ResponsiveGrid
-from ui.components.material_table import MaterialTable
+
+from core.managers import PdfReportManager, SessionManager
 from core.managers.i18n import I18nManager
-from ui.managers import TableManager, PrintManager, create_button
-from core.managers import SessionManager, PdfReportManager
-from core.utils.helpers import check_exercise_or_prompt, get_asbl_metadata, afficher_piece_justificative
+from core.utils.helpers import (
+    afficher_piece_justificative,
+    check_exercise_or_prompt,
+    get_asbl_metadata,
+)
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
+from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
+from ui.managers import PrintManager, TableManager, create_button
+from ui.qt_compat import QFrame, QLabel, QVBoxLayout
+
 
 class ReportsView(BaseResponsiveView):
     def __init__(self, parent=None):

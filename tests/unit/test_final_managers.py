@@ -4,18 +4,20 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os
+import os
+import tempfile
+import unittest
 from decimal import Decimal
-from pathlib import Path
 
-from core.storage.session import SessionManager
 from core.managers.counter import CounterManager
 from core.managers.member import MemberManager
-from core.models.membre import MembreASBL
-from core.models.comptoir import TicketVente, SessionComptoir, ProduitCatalogue
+from core.models.comptoir import SessionComptoir, TicketVente
 from core.models.ecriture import EcritureComptable
 from core.models.immobilisation import BienImmobilise
+from core.models.membre import MembreASBL
+from core.storage.session import SessionManager
 from ui.managers.filter import SearchFilterManager
+
 
 class TestFinalManagers(unittest.TestCase):
 

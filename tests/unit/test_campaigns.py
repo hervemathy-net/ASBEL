@@ -3,12 +3,16 @@ Tests unitaires pour les campagnes, les communications structurées VCS uniques 
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os, json
-from pathlib import Path
+import json
+import os
+import tempfile
+import unittest
+
 from core.storage.session import SessionManager
 from core.utils.helpers import generer_prochaine_vcs_asbel
 from core.utils.validators import validate_structured_communication
 from ui.utils.assets import get_asset_path
+
 
 class TestCampaignsAndVCS(unittest.TestCase):
 

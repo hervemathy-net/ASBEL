@@ -3,10 +3,10 @@ Tests unitaires pour LegalCalendarManager (Gestion des échéances et formalité
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os
-from pathlib import Path
+import tempfile
+import unittest
+
 from core.managers.legal_calendar import LegalCalendarManager
-from core.models.echeance import EcheanceLegale
 from core.storage.session import SessionManager
 
 

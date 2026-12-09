@@ -4,14 +4,23 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os
-from pathlib import Path
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFileDialog, QToolButton, QIcon,
-    QSize, QDialogButtonBox, QSizeGrip, QT_AVAILABLE, Qt
-)
+from ui.managers.factory import create_button
 from ui.managers.theme import ThemeManager
-from ui.managers.factory import UIFactory, create_button
+from ui.qt_compat import (
+    QT_AVAILABLE,
+    QDialog,
+    QDialogButtonBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSize,
+    QSizeGrip,
+    Qt,
+    QToolButton,
+    QVBoxLayout,
+)
+
 
 class DialogManager:
     """

@@ -4,7 +4,14 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
-from ui.utils.icons import IconManager, IconKey, get_icon, get_hd_action_icon, get_lucide_icon
+
+from ui.utils.icons import (
+    IconKey,
+    IconManager,
+    get_hd_action_icon,
+    get_lucide_icon,
+)
+
 
 class TestIconManager(unittest.TestCase):
 

@@ -1,16 +1,31 @@
 from core.managers.i18n import I18nManager
-from ui.managers import DialogManager
-from ui.managers import create_button
+from ui.managers import DialogManager, create_button
+
 """
 Detail Dialogs — Visuel des pièces justificatives et fiches détaillées d'écritures
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from pathlib import Path
-from ui.qt_compat import QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QTextEdit, QPushButton, QPixmap, QScrollArea, QWidget, QMessageBox, Qt
+
 from core.storage.session import SessionManager
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
 from ui.dialogs.messages import afficher_message_asbel
+from ui.qt_compat import (
+    QDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPixmap,
+    QPushButton,
+    QScrollArea,
+    Qt,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+from ui.utils.assets import appliquer_icone, get_hd_action_icon
+
 
 def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
     """

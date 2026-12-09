@@ -1,24 +1,30 @@
 from core.managers.i18n import I18nManager
-from ui.managers import ThemeManager
-from ui.managers import DialogManager
-from ui.managers import create_button
+
 """
 Module de Recherche Globale et Filtres Avancés dans le Livre-Journal.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime, re
-from pathlib import Path
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QLineEdit,
-    QComboBox, QPushButton, QTableWidgetItem, QFrame, Qt
-)
+import datetime
+import json
+
 from core.storage.session import SessionManager
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
+from ui.components.material_table import MaterialTable
 from ui.dialogs.messages import afficher_message_asbel, demander_confirmation_asbel
 from ui.dialogs.motifs_dialog import charger_motifs_categories
-from ui.components.material_table import MaterialTable
 from ui.managers import TableManager
+from ui.qt_compat import (
+    QComboBox,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+)
+from ui.utils.assets import appliquer_icone, get_hd_action_icon
+
 
 def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
     """
@@ -376,7 +382,6 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
         row = tbl_w_obj.currentRow() if tbl_w_obj else -1
         if row >= 0 and row < len(current_filtered):
             item = current_filtered[row]
-            from ui.views.journal_view import JournalView
             # Modifie l'écriture via le parent widget s'il possède la méthode de saisie
             if hasattr(parent_widget, "_saisie_manuelle_action"):
                 parent_widget._saisie_manuelle_action(item_to_edit=item)

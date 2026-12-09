@@ -1,20 +1,26 @@
 from core.managers.i18n import I18nManager
+
 """
 Document Dialogs — Dialogues pour l'Archivage et la Catégorisation de Documents
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
-    QComboBox, QPushButton, QLabel, QListWidget, QListWidgetItem, Qt
-)
-from ui.managers import DialogManager, create_button
-from core.storage.session import SessionManager
-from core.utils.helpers import check_exercise_or_prompt
+import os
+
 from ui.dialogs.messages import afficher_message_asbel, saisir_texte_asbel
+from ui.managers import DialogManager
+from ui.qt_compat import (
+    QComboBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+)
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
+
 
 def affecter_categorie_dialog(parent_widget, fpath: str, categories_list: list, is_new: bool = False, on_updated_cb=None):
     fname = fpath.name if isinstance(fpath, Path) else os.path.basename(str(fpath))
@@ -30,7 +36,7 @@ def affecter_categorie_dialog(parent_widget, fpath: str, categories_list: list, 
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel(f"<b>️ Classement et Catégorie de Document</b>")
+    hdr = QLabel("<b>️ Classement et Catégorie de Document</b>")
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -60,7 +66,6 @@ def affecter_categorie_dialog(parent_widget, fpath: str, categories_list: list, 
             "note": txt_note.text().strip()
         }
         self.meta_data["files"] = files_dict
-        pass
         if on_updated_cb: on_updated_cb()
         if is_new:
             afficher_message_asbel(dlg, "Document Archivé", f"<b>Fichier {fname} archivé dans la catégorie '{combo_cat.currentText()}'!</b>", "success")
@@ -117,7 +122,6 @@ def gerer_categories_dialog(parent_widget, categories_list: list, on_updated_cb=
             if c_clean not in cats:
                 cats.append(c_clean)
                 self.meta_data["categories"] = cats
-                pass
                 if on_updated_cb: on_updated_cb()
                 afficher_message_asbel(dlg, "Catégorie Ajoutée", f"Catégorie <b>'{c_clean}'</b>ajoutée avec succès !", "success")
                 dlg.accept()

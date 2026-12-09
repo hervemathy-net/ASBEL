@@ -1,7 +1,6 @@
 from core.managers.i18n import I18nManager
-from ui.managers import ThemeManager
-from core.managers.i18n import I18nManager
-from ui.managers import create_button
+from ui.managers import ThemeManager, create_button
+
 """
 Journal View — ASB€L v0.7.64
 Livre-Journal réactif avec grille d'actions ResponsiveGrid, filtrage rapide,
@@ -9,25 +8,37 @@ recherche avancée, bannière de Solde Initial au 01/01, Bilan Annuel et dédoub
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime, shutil, re
-from pathlib import Path
-from ui.qt_compat import (
-    QLabel, QPushButton, QFrame, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
-    QComboBox, QDoubleSpinBox, QDialog, QTableWidgetItem, QMessageBox, Qt
-)
-from ui.components.responsive_scroll import BaseResponsiveView
-from ui.components.responsive_grid import ResponsiveGrid
-from ui.components.material_table import MaterialTable
-from core.managers.i18n import I18nManager
-from ui.managers import TableManager, FormManager
-from core.utils.helpers import SessionManager, check_exercise_or_prompt, afficher_piece_justificative, afficher_fiche_detaillee_operation
-from ui.dialogs.messages import afficher_message_asbel, demander_confirmation_asbel, demander_fichier_asbel, saisir_texte_asbel, traiter_importation_avec_doublons
-from ui.dialogs.import_model_dialog import editer_modele_importation_dialog
-from ui.dialogs.motifs_dialog import editer_motifs_categories_dialog, charger_motifs_categories, ajouter_ou_mettre_a_jour_motif_categorie
-from ui.dialogs.search_dialog import recherche_filtres_journal_dialog
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
+import json
+import os
+import shutil
 
+from core.utils.helpers import (
+    SessionManager,
+    afficher_piece_justificative,
+    check_exercise_or_prompt,
+)
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
+from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.import_model_dialog import editer_modele_importation_dialog
 from ui.dialogs.journal_dialogs import saisie_ecriture_dialog
+from ui.dialogs.messages import (
+    afficher_message_asbel,
+    demander_confirmation_asbel,
+    demander_fichier_asbel,
+    traiter_importation_avec_doublons,
+)
+from ui.dialogs.motifs_dialog import editer_motifs_categories_dialog
+from ui.dialogs.search_dialog import recherche_filtres_journal_dialog
+from ui.managers import TableManager
+from ui.qt_compat import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QVBoxLayout,
+)
+
 
 class JournalView(BaseResponsiveView):
     def __init__(self, parent=None):

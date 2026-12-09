@@ -4,8 +4,10 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
-from ui.qt_compat import QT_AVAILABLE, QApplication
+
 from ui.components.material_table import MaterialTable
+from ui.qt_compat import QT_AVAILABLE, QApplication
+
 
 class TestDragDrop(unittest.TestCase):
 

@@ -3,14 +3,15 @@ Modèle typé d'Écriture Comptable ASB€L (Decimal et PCMN)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_HALF_UP
 import datetime
-from typing import Optional, Dict, Any
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
+
 
 @dataclass
 class EcritureComptable:
-    id_op: Optional[int] = None
+    id_op: int | None = None
     date: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
     tiers: str = "Divers"
     motif: str = "Opération comptable"
@@ -53,7 +54,7 @@ class EcritureComptable:
             self.recette = Decimal("0.00")
             self.depense = abs(val_dec)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id_op": self.id_op,
             "date": self.date,
@@ -70,7 +71,7 @@ class EcritureComptable:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "EcritureComptable":
+    def from_dict(cls, data: dict[str, Any]) -> "EcritureComptable":
         return cls(
             id_op=data.get("id_op"),
             date=str(data.get("date", datetime.date.today().strftime("%Y-%m-%d"))),

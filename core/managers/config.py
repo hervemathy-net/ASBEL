@@ -4,7 +4,9 @@ ASB€L v0.7.73
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, sys, json
+import json
+import os
+import sys
 from pathlib import Path
 
 DEFAULT_CONFIG = {

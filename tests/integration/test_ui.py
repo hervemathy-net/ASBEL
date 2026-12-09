@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 
+
 class TestUIIntegration(unittest.TestCase):
 
     def test_ui_structure_and_window(self):

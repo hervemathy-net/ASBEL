@@ -6,12 +6,19 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import os
 from pathlib import Path
-from ui.qt_compat import (
-    QT_AVAILABLE, QPrinter, QPrintDialog, QPrintPreviewDialog,
-    QPainter, QDesktopServices, QUrl
-)
+
 from core.storage.session import SessionManager
 from ui.managers.notification import NotificationManager
+from ui.qt_compat import (
+    QT_AVAILABLE,
+    QDesktopServices,
+    QPainter,
+    QPrintDialog,
+    QPrinter,
+    QPrintPreviewDialog,
+    QUrl,
+)
+
 
 class PrintManager:
     """
@@ -38,7 +45,8 @@ class PrintManager:
                 url = QUrl.fromLocalFile(str(p))
                 QDesktopServices.openUrl(url)
             else:
-                import subprocess, sys
+                import subprocess
+                import sys
                 if sys.platform == "win32":
                     os.startfile(str(p))
                 elif sys.platform == "darwin":

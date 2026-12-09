@@ -4,7 +4,8 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from ui.qt_compat import QT_AVAILABLE, QFrame, QLabel, QHBoxLayout, Qt, QTimer
+from ui.qt_compat import QT_AVAILABLE, QFrame, QHBoxLayout, QLabel, Qt, QTimer
+
 
 class ToastNotification(QFrame):
     """
@@ -19,8 +20,8 @@ class ToastNotification(QFrame):
             self.setAttribute(Qt.WA_StyledBackground, True)
 
         try:
-            from ui.managers.theme import ThemeManager
             from ui.managers.icons import get_icon
+            from ui.managers.theme import ThemeManager
 
             cur_theme = getattr(ThemeManager, "current_theme", "light")
             colors = ThemeManager.get_theme_colors(cur_theme)

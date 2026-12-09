@@ -5,8 +5,10 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
-from ui.qt_compat import QApplication, QScrollArea, QT_AVAILABLE
+
 from ui.managers import SidebarManager
+from ui.qt_compat import QT_AVAILABLE, QApplication, QScrollArea
+
 
 class TestSidebarManager(unittest.TestCase):
 

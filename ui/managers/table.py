@@ -4,9 +4,10 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from ui.qt_compat import QTableWidget, QTableWidgetItem, QPushButton, Qt
 from ui.components.material_table import MaterialTable
-from ui.managers.factory import UIFactory, create_button
+from ui.managers.factory import create_button
+from ui.qt_compat import QPushButton, Qt, QTableWidgetItem
+
 
 class TableManager:
     """

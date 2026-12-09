@@ -4,9 +4,13 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, zipfile, hashlib, logging
+import hashlib
+import json
+import logging
+import os
+import zipfile
 from pathlib import Path
-from typing import Union, Dict, Any, Optional
+from typing import Any
 
 logger = logging.getLogger("ASBEL.ContainerManager")
 
@@ -43,7 +47,7 @@ class AsbelContainerManager:
     """
 
     @staticmethod
-    def is_exercise_frozen(dossier_session: Union[str, Path]) -> bool:
+    def is_exercise_frozen(dossier_session: str | Path) -> bool:
         """Vérifie au niveau Core si l'exercice comptable est gelé/clôturé."""
         p_src = Path(dossier_session).resolve()
         meta_path = p_src / "meta.json"
@@ -57,7 +61,7 @@ class AsbelContainerManager:
         return False
 
     @staticmethod
-    def validate_container_integrity(dossier_session: Union[str, Path]) -> Dict[str, Any]:
+    def validate_container_integrity(dossier_session: str | Path) -> dict[str, Any]:
         """Vérifie la présence et la validité syntaxique des fichiers JSON clés du conteneur."""
         p_src = Path(dossier_session).resolve()
         errors = []
@@ -89,7 +93,7 @@ class AsbelContainerManager:
         }
 
     @staticmethod
-    def pack_asbel(chemin_asbel: Union[str, Path], dossier_source: Union[str, Path], annee: Optional[int] = None) -> Path:
+    def pack_asbel(chemin_asbel: str | Path, dossier_source: str | Path, annee: int | None = None) -> Path:
         p_asbel = Path(chemin_asbel).resolve()
         p_src = Path(dossier_source).resolve()
 
@@ -139,7 +143,7 @@ class AsbelContainerManager:
         return p_asbel
 
     @staticmethod
-    def unpack_asbel(chemin_asbel: Union[str, Path], dossier_destination: Union[str, Path]) -> Dict[str, Any]:
+    def unpack_asbel(chemin_asbel: str | Path, dossier_destination: str | Path) -> dict[str, Any]:
         p_asbel = Path(chemin_asbel).resolve()
         p_dest = Path(dossier_destination).resolve()
         p_dest.mkdir(parents=True, exist_ok=True)

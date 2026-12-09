@@ -1,19 +1,28 @@
 from core.managers.i18n import I18nManager
-from ui.managers import DialogManager
-from ui.managers import create_button
+from ui.managers import DialogManager, create_button
+
 """
 Éditeur de Motifs et Sous-catégories d'Opérations — ASB€L v0.6.5
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
-    QPushButton, QGroupBox, QInputDialog, QMessageBox, Qt
-)
+import json
+
 from core.storage.session import SessionManager
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
 from ui.dialogs.messages import afficher_message_asbel
+from ui.qt_compat import (
+    QDialog,
+    QGroupBox,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+)
+from ui.utils.assets import get_hd_action_icon
 
 DEFAULT_MOTIFS_CATEGORIES = {
     "Cotisations": [

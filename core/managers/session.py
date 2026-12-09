@@ -4,9 +4,12 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, sys, tempfile, shutil, logging
+import logging
+import os
+import shutil
+import tempfile
 from pathlib import Path
-from typing import Optional
+
 
 class SessionManager:
     """
@@ -35,7 +38,7 @@ class SessionManager:
         return s_dir / rel_path
 
     @classmethod
-    def create_automatic_backup(cls, active_asbel_file: str) -> Optional[Path]:
+    def create_automatic_backup(cls, active_asbel_file: str) -> Path | None:
         """
         Crée une sauvegarde automatique de sécurité (.asbel.bak) avant toute opération critique.
         """

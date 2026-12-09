@@ -1,22 +1,33 @@
 from core.managers.i18n import I18nManager
+
 """
 Member Dialogs — Dialogues pour le Registre des Membres et Cotisations
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, datetime, json
+import datetime
+import json
 from decimal import Decimal
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
-    QComboBox, QDoubleSpinBox, QPushButton, QLabel, QMessageBox, Qt
-)
-from ui.managers import DialogManager, FormManager, create_button
-from core.storage.session import SessionManager
+
 from core.models.membre import MembreASBL
+from core.storage.session import SessionManager
 from core.utils.helpers import check_exercise_or_prompt
 from ui.dialogs.messages import afficher_message_asbel
+from ui.managers import DialogManager, FormManager
+from ui.qt_compat import (
+    QComboBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+)
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
+
 
 def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, on_updated_cb=None):
     is_edit = item is not None
@@ -95,8 +106,6 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
             afficher_message_asbel(dlg, "Champ Requis", "️ Le nom du membre est obligatoire.", "error")
             return
 
-        from core.models.membre import MembreASBL
-        from decimal import Decimal
 
         m_obj = MembreASBL(
             nom=nom,
@@ -116,7 +125,6 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
         else:
             members_data.append(data_entry)
 
-        pass
         if on_updated_cb: on_updated_cb()
         afficher_message_asbel(dlg, "Membre Enregistré", f"Fiche membre de <b>{nom}</b>enregistrée avec succès !", "success")
         dlg.accept()
@@ -145,7 +153,6 @@ def _supprimer_membre_item(self, item):
         nom_m = item.get("nom", "le membre")
         qual_m = item.get("qualite", "Membre")
         members_data.remove(item)
-        pass
         if on_updated_cb: on_updated_cb()
         afficher_message_asbel(parent_widget, "Suppression", f"Le membre <b>{nom_m}</b>a été supprimé du registre.", "success")
         proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m)

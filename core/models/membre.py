@@ -3,10 +3,11 @@ Modèle typé de Membre ASBL (Cotisation et Identité)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_HALF_UP
 import datetime
-from typing import Dict, Any
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
+
 
 @dataclass
 class MembreASBL:
@@ -23,7 +24,7 @@ class MembreASBL:
         if not isinstance(self.cotisation_montant, Decimal):
             self.cotisation_montant = Decimal(str(self.cotisation_montant or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "nom": self.nom,
             "qualite": self.qualite,
@@ -36,7 +37,7 @@ class MembreASBL:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "MembreASBL":
+    def from_dict(cls, data: dict[str, Any]) -> "MembreASBL":
         return cls(
             nom=str(data.get("nom", "Membre")),
             qualite=str(data.get("qualite", "Membre Effectif")),

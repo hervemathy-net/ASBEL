@@ -3,10 +3,11 @@ Modèles typés pour la Caisse et Comptoir Vente (Decimal)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_HALF_UP
 import datetime
-from typing import List, Dict, Any, Optional
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
+
 
 @dataclass
 class ProduitCatalogue:
@@ -21,7 +22,7 @@ class ProduitCatalogue:
             except Exception:
                 self.price = Decimal("0.00")
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "price": float(self.price),
@@ -29,7 +30,7 @@ class ProduitCatalogue:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ProduitCatalogue":
+    def from_dict(cls, data: dict[str, Any]) -> "ProduitCatalogue":
         return cls(
             name=str(data.get("name", data.get("nom", "Article"))),
             price=Decimal(str(data.get("price", data.get("prix", 0.0)) or 0.0)).quantize(Decimal("0.01")),
@@ -87,7 +88,7 @@ class TicketVente:
     def description(self, val: str):
         self.detail = str(val or "")
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "ticket_id": self.ticket_id,
             "numero": self.ticket_id,
@@ -102,7 +103,7 @@ class TicketVente:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "TicketVente":
+    def from_dict(cls, data: dict[str, Any]) -> "TicketVente":
         t_id = str(data.get("ticket_id", data.get("numero", "")))
         t_stamp = str(data.get("timestamp", data.get("horodatage", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))))
         mode_val = str(data.get("mode", "Cash"))
@@ -174,7 +175,7 @@ class SessionComptoir:
     def ecart_caisse(self, val: Any):
         pass
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "event_name": self.event_name,
             "evenement": self.event_name,
@@ -188,7 +189,7 @@ class SessionComptoir:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "SessionComptoir":
+    def from_dict(cls, data: dict[str, Any]) -> "SessionComptoir":
         return cls(
             event_name=str(data.get("event_name", data.get("evenement", "Comptoir"))),
             date_ouverture=str(data.get("date_ouverture", datetime.date.today().strftime("%Y-%m-%d"))),

@@ -4,17 +4,20 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from core.managers.regulatory import (
-    VATCalculator, HeritageTaxCalculator, VolunteerExpenseCalculator,
-    DepreciationCalculator, RegulatoryManager
+    DepreciationCalculator,
+    HeritageTaxCalculator,
+    RegulatoryManager,
+    VATCalculator,
+    VolunteerExpenseCalculator,
 )
 
 VATFranchiseCalculator = VATCalculator
 
 __all__ = [
+    "DepreciationCalculator",
+    "HeritageTaxCalculator",
+    "RegulatoryManager",
     "VATCalculator",
     "VATFranchiseCalculator",
-    "HeritageTaxCalculator",
-    "VolunteerExpenseCalculator",
-    "DepreciationCalculator",
-    "RegulatoryManager"
+    "VolunteerExpenseCalculator"
 ]

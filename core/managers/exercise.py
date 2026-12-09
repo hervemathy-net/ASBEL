@@ -4,10 +4,11 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import json, logging
+import json
+import logging
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
-from typing import Union, Dict, Any, List
+from typing import Any
 
 logger = logging.getLogger("ASBEL.ExerciseManager")
 
@@ -18,7 +19,7 @@ class ExerciseManager:
     """
 
     @classmethod
-    def calculate_totals_and_carryover(cls, journal_data: List[Dict[str, Any]], initial_bank: Decimal = Decimal("0.00"), initial_cash: Decimal = Decimal("0.00")) -> Dict[str, Decimal]:
+    def calculate_totals_and_carryover(cls, journal_data: list[dict[str, Any]], initial_bank: Decimal = Decimal("0.00"), initial_cash: Decimal = Decimal("0.00")) -> dict[str, Decimal]:
         """
         Calcule les recettes, dépenses, résultat net et la trésorerie finale pour le report à nouveau N+1.
         """
@@ -56,7 +57,7 @@ class ExerciseManager:
         }
 
     @classmethod
-    def get_exercise_info(cls, session_dir: Union[str, Path]) -> Dict[str, Any]:
+    def get_exercise_info(cls, session_dir: str | Path) -> dict[str, Any]:
         """Retourne un dictionnaire récapitulatif complet de l'exercice actif."""
         p_dir = Path(session_dir).resolve()
         meta_path = p_dir / "meta.json"
@@ -95,7 +96,7 @@ class ExerciseManager:
         }
 
     @classmethod
-    def freeze_exercise(cls, session_dir: Union[str, Path]) -> bool:
+    def freeze_exercise(cls, session_dir: str | Path) -> bool:
         """Gèle/clôture l'exercice en positionnant 'exercice_gele': True dans meta.json."""
         p_dir = Path(session_dir).resolve()
         meta_path = p_dir / "meta.json"
@@ -116,7 +117,7 @@ class ExerciseManager:
             return False
 
     @classmethod
-    def unfreeze_exercise(cls, session_dir: Union[str, Path]) -> bool:
+    def unfreeze_exercise(cls, session_dir: str | Path) -> bool:
         """Dégèle/réouvre un exercice pour corrections exceptionnelles."""
         p_dir = Path(session_dir).resolve()
         meta_path = p_dir / "meta.json"

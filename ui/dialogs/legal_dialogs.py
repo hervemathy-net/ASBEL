@@ -1,25 +1,33 @@
 from core.managers.i18n import I18nManager
-from ui.managers import DialogManager
-from ui.managers import create_button
+from ui.managers import DialogManager, create_button
+
 """
 Legal Dialogs — Dialogues pour l'Échéancier réglementaire et l'Édition des coordonnées de l'ASBL
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import json, datetime
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit, QTextEdit,
-    QPushButton, QLabel, QScrollArea, QWidget
-)
-from core.storage.session import SessionManager
-from core.utils.helpers import get_asbl_metadata
+import json
+
 from core.managers.legal_calendar import LegalCalendarManager
 from core.models.echeance import EcheanceLegale
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
-from ui.dialogs.messages import afficher_message_asbel, saisir_texte_asbel
-from ui.dialogs.exercise_wizard import check_exercise_or_prompt
+from core.storage.session import SessionManager
+from core.utils.helpers import get_asbl_metadata
 from ui.components.material_table import MaterialTable
-from ui.managers import TableManager, FormManager, HelpManager, create_button
+from ui.dialogs.exercise_wizard import check_exercise_or_prompt
+from ui.dialogs.messages import afficher_message_asbel, saisir_texte_asbel
+from ui.managers import FormManager, HelpManager, TableManager
+from ui.qt_compat import (
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QScrollArea,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+from ui.utils.assets import get_hd_action_icon
 
 DEFAULT_ECHEANCES = [
     {"ech": "31 Mars", "titre": "Déclaration Taxe sur le Patrimoine (IPM)", "dest": "SPF Finances", "statut": "À réaliser"},

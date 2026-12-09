@@ -4,8 +4,10 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
+
+from ui.managers import HELP_TOPICS, HelpManager
 from ui.qt_compat import QT_AVAILABLE, QPushButton
-from ui.managers import HelpManager, HELP_TOPICS
+
 
 class TestHelpManager(unittest.TestCase):
 

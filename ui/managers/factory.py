@@ -4,8 +4,9 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from ui.qt_compat import QPushButton, QLabel, QLineEdit, QComboBox, QCheckBox, QHBoxLayout, QVBoxLayout, QFrame
-from ui.managers.icons import get_hd_action_icon, get_icon, IconKey
+from ui.managers.icons import get_hd_action_icon, get_icon
+from ui.qt_compat import QFrame, QLabel, QPushButton
+
 
 class UIFactory:
     @staticmethod

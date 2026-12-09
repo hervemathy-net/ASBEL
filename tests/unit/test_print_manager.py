@@ -5,8 +5,9 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
-from ui.qt_compat import QT_AVAILABLE
+
 from ui.managers import PrintManager
+
 
 class TestPrintManager(unittest.TestCase):
 

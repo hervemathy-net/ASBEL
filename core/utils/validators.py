@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import re
 
+
 def validate_modulo97(number_str: str) -> bool:
     digits = re.sub(r'\D', '', str(number_str or ''))
     if len(digits) < 3:

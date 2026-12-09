@@ -1,23 +1,47 @@
 from core.managers.i18n import I18nManager
+
 """
 Counter Dialogs — Dialogues pour la Gestion de la Caisse et du Comptoir
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime, shutil
+import datetime
+import json
+import os
+import shutil
 from pathlib import Path
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit, QComboBox, QDoubleSpinBox,
-    QSpinBox, QRadioButton, QButtonGroup, QScrollArea, QWidget, QPixmap, QMessageBox, QLabel, QPushButton, QFrame, QGroupBox, Qt
-)
-from ui.managers import DialogManager, TableManager, FormManager, ThemeManager, create_button
-from core.storage.session import SessionManager
-from core.managers.counter import CounterManager
-from core.utils.helpers import check_exercise_or_prompt, get_asbl_metadata
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel, saisir_texte_asbel
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
+
 from core.sepa.qr_generator import generer_sepa_qr, matrix_to_qpixmap
+from core.storage.session import SessionManager
+from core.utils.helpers import check_exercise_or_prompt, get_asbl_metadata
+from ui.dialogs.messages import (
+    afficher_message_asbel,
+    demander_fichier_asbel,
+)
+from ui.managers import (
+    DialogManager,
+    ThemeManager,
+)
+from ui.qt_compat import (
+    QComboBox,
+    QDialog,
+    QDoubleSpinBox,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QScrollArea,
+    QSpinBox,
+    Qt,
+    QVBoxLayout,
+    QWidget,
+)
+from ui.utils.assets import appliquer_icone, get_hd_action_icon
 
 
 def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):

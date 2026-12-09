@@ -4,17 +4,35 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import json
-from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
-from ui.qt_compat import (
-    QLabel, QFrame, QVBoxLayout, QHBoxLayout, QFormLayout, QDoubleSpinBox, QSpinBox
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+from core.calculators.regulatory import (
+    DepreciationCalculator,
+    HeritageTaxCalculator,
+    VATCalculator,
+    VolunteerExpenseCalculator,
 )
-from ui.components.responsive_scroll import BaseResponsiveView
-from ui.components.responsive_grid import ResponsiveGrid
-from ui.components.material_table import MaterialTable
 from core.managers.i18n import I18nManager
-from ui.managers import TableManager, HelpManager, ThemeManager, DialogManager, create_button
 from core.utils.helpers import SessionManager, afficher_fiche_detaillee_operation
-from core.calculators.regulatory import VATCalculator, HeritageTaxCalculator, VolunteerExpenseCalculator, DepreciationCalculator
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
+from ui.components.responsive_scroll import BaseResponsiveView
+from ui.managers import (
+    DialogManager,
+    HelpManager,
+    TableManager,
+    ThemeManager,
+    create_button,
+)
+from ui.qt_compat import (
+    QDoubleSpinBox,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QSpinBox,
+    QVBoxLayout,
+)
 
 
 def _dec(value) -> Decimal:
@@ -22,7 +40,7 @@ def _dec(value) -> Decimal:
     try:
         return Decimal(str(value if value not in (None, "") else 0))
     except (InvalidOperation, ValueError):
-        return Decimal("0")
+        return Decimal(0)
 
 
 def _q(value: Decimal) -> Decimal:
@@ -103,8 +121,8 @@ class SatellitesView(BaseResponsiveView):
         if not isinstance(meta, dict):
             meta = {}
 
-        recettes = sum((_dec(x.get("recette")) for x in journal if isinstance(x, dict)), Decimal("0"))
-        depenses = sum((_dec(x.get("depense")) for x in journal if isinstance(x, dict)), Decimal("0"))
+        recettes = sum((_dec(x.get("recette")) for x in journal if isinstance(x, dict)), Decimal(0))
+        depenses = sum((_dec(x.get("depense")) for x in journal if isinstance(x, dict)), Decimal(0))
         initial = _dec(meta.get("solde_initial_banque")) + _dec(meta.get("solde_initial_caisse"))
         return _q(recettes), _q(initial + recettes - depenses)
 
@@ -182,7 +200,7 @@ class SatellitesView(BaseResponsiveView):
         f_lay = QFormLayout()
         spn_assets = QDoubleSpinBox()
         spn_assets.setRange(0.0, 10000000.0)
-        spn_assets.setValue(float(max(avoir, Decimal("0"))))
+        spn_assets.setValue(float(max(avoir, Decimal(0))))
         spn_assets.setSuffix(" €")
 
         f_lay.addRow("Avoir net global au 31/12 :", spn_assets)
@@ -311,7 +329,7 @@ class SatellitesView(BaseResponsiveView):
         if has_ex:
             ca, avoir = self._charger_chiffres_exercice()
             tva = VATCalculator.check_threshold(float(ca))
-            ipm = HeritageTaxCalculator.calculate_tax(float(max(avoir, Decimal("0"))))
+            ipm = HeritageTaxCalculator.calculate_tax(float(max(avoir, Decimal(0))))
 
             seuil_ipm = _fmt_eur(HeritageTaxCalculator.EXEMPTION_THRESHOLD)
             if ipm["is_exempt"]:

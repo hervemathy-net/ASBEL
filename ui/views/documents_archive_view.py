@@ -4,19 +4,36 @@ Gestion et Archivage des Documents avec Système de Catégories, Filtrage et Gli
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, hashlib, shutil, datetime
-from pathlib import Path
-from ui.qt_compat import (
-    QLabel, QPushButton, QFrame, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
-    QComboBox, QTableWidgetItem, QMessageBox, QDialog, Qt
-)
-from ui.components.responsive_scroll import BaseResponsiveView
-from ui.components.responsive_grid import ResponsiveGrid
-from ui.components.material_table import MaterialTable
+import datetime
+import hashlib
+import json
+import os
+import shutil
+
 from core.managers.i18n import I18nManager
+from core.utils.helpers import (
+    SessionManager,
+    afficher_piece_justificative,
+    check_exercise_or_prompt,
+)
+from ui.components.material_table import MaterialTable
+from ui.components.responsive_grid import ResponsiveGrid
+from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.messages import (
+    afficher_message_asbel,
+    demander_fichier_asbel,
+)
 from ui.managers import TableManager
-from core.utils.helpers import SessionManager, check_exercise_or_prompt, afficher_piece_justificative
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel, saisir_texte_asbel
+from ui.qt_compat import (
+    QComboBox,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+)
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
 
 DEFAULT_CATEGORIES = [
@@ -28,7 +45,11 @@ DEFAULT_CATEGORIES = [
     "Documents Divers"
 ]
 
-from ui.dialogs.document_dialogs import affecter_categorie_dialog, gerer_categories_dialog
+from ui.dialogs.document_dialogs import (
+    affecter_categorie_dialog,
+    gerer_categories_dialog,
+)
+
 
 class DocumentsArchiveView(BaseResponsiveView):
     def __init__(self, parent=None):

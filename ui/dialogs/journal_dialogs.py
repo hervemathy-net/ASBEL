@@ -1,25 +1,38 @@
 from core.managers.i18n import I18nManager
+
 """
 Journal Dialogs — Dialogues pour l'Encodage du Livre-Journal
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, datetime, shutil
-from pathlib import Path
+import datetime
+import os
+import shutil
 from decimal import Decimal
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit,
-    QComboBox, QDoubleSpinBox, QPushButton, QLabel, Qt
-)
-from ui.managers import DialogManager, FormManager, create_button
-from core.storage.session import SessionManager
+
 from core.managers.pcmn import PCMNManager
 from core.models.ecriture import EcritureComptable
+from core.storage.session import SessionManager
 from core.utils.helpers import check_exercise_or_prompt
 from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
-from ui.dialogs.motifs_dialog import charger_motifs_categories, ajouter_ou_mettre_a_jour_motif_categorie
+from ui.dialogs.motifs_dialog import (
+    ajouter_ou_mettre_a_jour_motif_categorie,
+    charger_motifs_categories,
+)
+from ui.managers import DialogManager, FormManager
+from ui.qt_compat import (
+    QComboBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+)
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
+
 
 def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict = None, on_updated_cb=None):
     is_edit = item_to_edit is not None
@@ -90,9 +103,6 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
     if is_edit and float(item_to_edit.get("depense", 0)) >0:
         combo_type.setCurrentIndex(1)
 
-    from core.managers.pcmn import PCMNManager
-    from core.models.ecriture import EcritureComptable
-    from decimal import Decimal
 
     combo_pcmn = QComboBox()
     pcmn_accs = PCMNManager.load_accounts()
@@ -216,7 +226,6 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
         else:
             journal_data.append(entry)
 
-        pass
         if on_updated_cb: on_updated_cb()
         afficher_message_asbel(dlg, "Écriture Enregistrée", f"<b>Écriture de {m_val:,.2f} € enregistrée avec succès !</b>".replace(",", "").replace(".", ","), "success")
         dlg.accept()

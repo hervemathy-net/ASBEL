@@ -4,8 +4,9 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import datetime, re
-from typing import List, Dict, Any, Optional, Callable
+from collections.abc import Callable
+from typing import Any
+
 
 class SearchFilterManager:
     """
@@ -14,7 +15,7 @@ class SearchFilterManager:
     """
 
     @classmethod
-    def filter_dataset(cls, dataset: List[Any], keyword: str = "", filters: Optional[Dict[str, Any]] = None) -> List[Any]:
+    def filter_dataset(cls, dataset: list[Any], keyword: str = "", filters: dict[str, Any] | None = None) -> list[Any]:
         """
         Filtre une liste de dictionnaires ou d'objets dataclass selon un mot-clé global et des critères ciblés.
         """
@@ -82,7 +83,7 @@ class SearchFilterManager:
         return filtered
 
     @classmethod
-    def apply_to_table(cls, material_table, dataset: List[Any], check_fn: Callable[[Any], List[Any]], empty_message: str = "Aucune donnée correspondant aux critères."):
+    def apply_to_table(cls, material_table, dataset: list[Any], check_fn: Callable[[Any], list[Any]], empty_message: str = "Aucune donnée correspondant aux critères."):
         """
         Formate et peuple un MaterialTable avec un jeu de données filtré.
         """

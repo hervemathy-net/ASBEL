@@ -4,21 +4,18 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, datetime
-from pathlib import Path
 from decimal import Decimal
-from typing import Dict, Any, List, Union, Optional
+from pathlib import Path
+from typing import Any
 
-from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
-)
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfgen import canvas
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from core.models.ecriture import EcritureComptable
 from core.managers.pcmn import PCMNManager
+from core.models.ecriture import EcritureComptable
 
 
 class NumberedCanvas(canvas.Canvas):
@@ -117,7 +114,7 @@ class PdfReportManager:
         }
 
     @classmethod
-    def generate_journal_pdf(cls, journal_items: List[Dict[str, Any]], asbl_meta: Dict[str, Any], output_path: Union[str, Path]) -> str:
+    def generate_journal_pdf(cls, journal_items: list[dict[str, Any]], asbl_meta: dict[str, Any], output_path: str | Path) -> str:
         """Génère le document PDF officiel du Livre-Journal en A4 Paysage."""
         output_p = Path(output_path).resolve()
         output_p.parent.mkdir(parents=True, exist_ok=True)
@@ -159,8 +156,8 @@ class PdfReportManager:
             tot_rec += ecr.recette
             tot_dep += ecr.depense
 
-            rec_str = f"+{ecr.recette:,.2f} €".replace(",", " ").replace(".", ",") if ecr.recette > Decimal("0") else "—"
-            dep_str = f"-{ecr.depense:,.2f} €".replace(",", " ").replace(".", ",") if ecr.depense > Decimal("0") else "—"
+            rec_str = f"+{ecr.recette:,.2f} €".replace(",", " ").replace(".", ",") if ecr.recette > Decimal(0) else "—"
+            dep_str = f"-{ecr.depense:,.2f} €".replace(",", " ").replace(".", ",") if ecr.depense > Decimal(0) else "—"
 
             row = [
                 Paragraph(str(ecr.id_op or idx), styles['cell']),
@@ -212,7 +209,7 @@ class PdfReportManager:
         return str(output_p)
 
     @classmethod
-    def generate_annexe_8_pdf(cls, journal_items: List[Dict[str, Any]], asbl_meta: Dict[str, Any], output_path: Union[str, Path]) -> str:
+    def generate_annexe_8_pdf(cls, journal_items: list[dict[str, Any]], asbl_meta: dict[str, Any], output_path: str | Path) -> str:
         """Génère l'Annexe 8 PDF (Compte de résultats Recettes / Dépenses) en A4 Portrait."""
         output_p = Path(output_path).resolve()
         output_p.parent.mkdir(parents=True, exist_ok=True)
@@ -236,11 +233,11 @@ class PdfReportManager:
         elements.append(Paragraph(f"<b>{nom_asbl}</b> (N° BCE : {bce})", styles['meta']))
         elements.append(Spacer(1, 6))
 
-        elements.append(Paragraph(f"Compte de Résultats — Recettes et Dépenses (Annexe 8 AR CSA)", styles['title']))
+        elements.append(Paragraph("Compte de Résultats — Recettes et Dépenses (Annexe 8 AR CSA)", styles['title']))
         elements.append(Paragraph(f"Modèle légal abrégé d'état des recettes et dépenses pour l'Exercice {annee}", styles['subtitle']))
 
         # Ventiler par compte PCMN
-        pcmn_totals: Dict[str, Decimal] = {}
+        pcmn_totals: dict[str, Decimal] = {}
         tot_recettes = Decimal("0.00")
         tot_depenses = Decimal("0.00")
 
@@ -311,8 +308,8 @@ class PdfReportManager:
 
         # Bilan Net / Excédent ou Déficit
         solde = tot_recettes - tot_depenses
-        solde_label = "EXCÉDENT DE L'EXERCICE (Bénéfice)" if solde >= Decimal("0") else "DÉFICIT DE L'EXERCICE (Perte)"
-        solde_color = "#059669" if solde >= Decimal("0") else "#dc2626"
+        solde_label = "EXCÉDENT DE L'EXERCICE (Bénéfice)" if solde >= Decimal(0) else "DÉFICIT DE L'EXERCICE (Perte)"
+        solde_color = "#059669" if solde >= Decimal(0) else "#dc2626"
         solde_str = f"{solde:,.2f} €".replace(",", " ").replace(".", ",")
 
         table_res = [
@@ -330,7 +327,7 @@ class PdfReportManager:
         return str(output_p)
 
     @classmethod
-    def generate_annexe_7_pdf(cls, asbl_meta: Dict[str, Any], output_path: Union[str, Path]) -> str:
+    def generate_annexe_7_pdf(cls, asbl_meta: dict[str, Any], output_path: str | Path) -> str:
         """Génère l'Annexe 7 PDF (État du Patrimoine et Bilan simplifie) en A4 Portrait."""
         output_p = Path(output_path).resolve()
         output_p.parent.mkdir(parents=True, exist_ok=True)
@@ -386,7 +383,7 @@ class PdfReportManager:
         return str(output_p)
 
     @classmethod
-    def generate_budget_pdf(cls, asbl_meta: Dict[str, Any], output_path: Union[str, Path]) -> str:
+    def generate_budget_pdf(cls, asbl_meta: dict[str, Any], output_path: str | Path) -> str:
         """Génère le Budget Prévisionnel PDF en A4 Portrait."""
         output_p = Path(output_path).resolve()
         output_p.parent.mkdir(parents=True, exist_ok=True)

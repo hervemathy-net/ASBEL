@@ -4,8 +4,9 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
-from core.managers.i18n import I18nManager, SUPPORTED_LANGUAGES, ENTITY_ACRONYMS
-from core.storage.config import ConfigManager
+
+from core.managers.i18n import I18nManager
+
 
 class TestI18nManager(unittest.TestCase):
 

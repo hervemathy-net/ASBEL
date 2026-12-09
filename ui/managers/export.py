@@ -4,12 +4,14 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, csv, logging
+import csv
+import logging
 from pathlib import Path
-from typing import List, Dict, Any, Optional
-from ui.qt_compat import QT_AVAILABLE, QGuiApplication
+from typing import Any
+
 from ui.managers.notification import NotificationManager
 from ui.managers.print import PrintManager
+from ui.qt_compat import QT_AVAILABLE, QGuiApplication
 
 logger = logging.getLogger("ASBEL.ExportManager")
 
@@ -19,7 +21,7 @@ class ExportManager:
     """
 
     @classmethod
-    def export_to_csv(cls, parent_widget, data: List[Dict[str, Any]], target_path: str, headers: Optional[List[str]] = None) -> bool:
+    def export_to_csv(cls, parent_widget, data: list[dict[str, Any]], target_path: str, headers: list[str] | None = None) -> bool:
         """
         Exporte une liste de données au format CSV encodé en UTF-8 avec signature BOM (lisibilité Excel sans bogue d'accent).
         """
@@ -54,7 +56,7 @@ class ExportManager:
             return False
 
     @classmethod
-    def export_to_excel(cls, parent_widget, data: List[Dict[str, Any]], target_path: str) -> bool:
+    def export_to_excel(cls, parent_widget, data: list[dict[str, Any]], target_path: str) -> bool:
         """
         Exporte les données vers un classeur Excel (.xlsx).
         """
@@ -88,7 +90,7 @@ class ExportManager:
         return PrintManager.export_and_preview_report(parent_widget, title, default_filename, text_content)
 
     @classmethod
-    def copy_to_clipboard(cls, parent_widget, data: List[Dict[str, Any]]) -> bool:
+    def copy_to_clipboard(cls, parent_widget, data: list[dict[str, Any]]) -> bool:
         """
         Copie les données tabulées dans le presse-papier système.
         """

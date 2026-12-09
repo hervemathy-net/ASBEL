@@ -3,11 +3,13 @@ Tests unitaires pour la gestion et l'adaptation dynamique des Motifs et Sous-cat
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import unittest, tempfile, os, json
+import unittest
+
 from ui.dialogs.motifs_dialog import (
-    charger_motifs_categories, sauvegarder_motifs_categories,
-    ajouter_ou_mettre_a_jour_motif_categorie, DEFAULT_MOTIFS_CATEGORIES
+    ajouter_ou_mettre_a_jour_motif_categorie,
+    charger_motifs_categories,
 )
+
 
 class TestMotifsCategories(unittest.TestCase):
 

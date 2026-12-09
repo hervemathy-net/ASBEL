@@ -4,12 +4,16 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, csv, re, logging
-from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
-from typing import Dict, Any, List, Optional
-from core.models.ecriture import EcritureComptable
+import csv
+import json
+import logging
+import os
+import re
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any
+
 from core.managers.pcmn import PCMNManager
+from core.models.ecriture import EcritureComptable
 from core.storage.session import SessionManager
 
 logger = logging.getLogger("ASBEL.BankParserManager")
@@ -122,7 +126,7 @@ class BankParserManager:
     }
 
     @classmethod
-    def load_import_presets(cls) -> Dict[str, Dict[str, Any]]:
+    def load_import_presets(cls) -> dict[str, dict[str, Any]]:
         p = SessionManager.get_path("import_models.json")
         if p.exists():
             try:
@@ -139,7 +143,7 @@ class BankParserManager:
         return dict(cls.DEFAULT_IMPORT_MODELS)
 
     @classmethod
-    def save_import_presets(cls, presets_dict: Dict[str, Dict[str, Any]]):
+    def save_import_presets(cls, presets_dict: dict[str, dict[str, Any]]):
         p = SessionManager.get_path("import_models.json")
         try:
             with open(p, "w", encoding="utf-8") as f:
@@ -164,7 +168,7 @@ class BankParserManager:
         return d
 
     @classmethod
-    def auto_detect_config(cls, filepath: str) -> Optional[Dict[str, Any]]:
+    def auto_detect_config(cls, filepath: str) -> dict[str, Any] | None:
         if not filepath or not os.path.exists(filepath):
             return None
 
@@ -343,7 +347,7 @@ class BankParserManager:
         }
 
     @classmethod
-    def parse_file(cls, filepath: str, model_config: Optional[Dict[str, Any]] = None) -> List[EcritureComptable]:
+    def parse_file(cls, filepath: str, model_config: dict[str, Any] | None = None) -> list[EcritureComptable]:
         """
         Parse un fichier d'extrait bancaire CSV ou CODA et retourne la liste des écritures typées EcritureComptable.
         """

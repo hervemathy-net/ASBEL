@@ -3,11 +3,13 @@ GovernanceManager — Gestionnaire de Gouvernance, AG, Quorum et PV Officiels (L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime
+import json
 from pathlib import Path
-from typing import Dict, Any, List, Optional
-from core.models.gouvernance import AssembleeGenerale, ResolutionAG
+from typing import Any
+
 from core.managers.session import SessionManager
+from core.models.gouvernance import AssembleeGenerale, ResolutionAG
+
 
 class GovernanceManager:
     """
@@ -18,7 +20,7 @@ class GovernanceManager:
     """
 
     @classmethod
-    def calculate_member_stats(cls, members: List[Dict[str, Any]]) -> Dict[str, int]:
+    def calculate_member_stats(cls, members: list[dict[str, Any]]) -> dict[str, int]:
         """
         Analyse le registre des membres et retourne le décompte par qualité.
         """
@@ -47,7 +49,7 @@ class GovernanceManager:
         }
 
     @classmethod
-    def verify_quorum(cls, type_ag: str, total_effectifs: int, presents: int, representes: int) -> Dict[str, Any]:
+    def verify_quorum(cls, type_ag: str, total_effectifs: int, presents: int, representes: int) -> dict[str, Any]:
         """
         Vérifie la validité du quorum pour une AGO ou une AGE selon le droit belge des ASBL (CSA).
         - AGO : Majorité simple des membres effectifs présent/représentés (>= 50%).
@@ -84,7 +86,7 @@ class GovernanceManager:
         }
 
     @classmethod
-    def check_publication_requirements(cls, type_ag: str, resolutions: List[ResolutionAG]) -> Dict[str, Any]:
+    def check_publication_requirements(cls, type_ag: str, resolutions: list[ResolutionAG]) -> dict[str, Any]:
         """
         Détermine si les résolutions adoptées nécessitent un dépôt au Greffe / Moniteur Belge
         ou une mise à jour du Registre UBO.
@@ -124,9 +126,9 @@ class GovernanceManager:
     def generate_pv_pdf(
         cls,
         ag: AssembleeGenerale,
-        resolutions: List[ResolutionAG],
-        asbl_info: Dict[str, Any],
-        output_path: Optional[str] = None
+        resolutions: list[ResolutionAG],
+        asbl_info: dict[str, Any],
+        output_path: str | None = None
     ) -> str:
         """
         Génère un Procès-Verbal officiel d'Assemblée Générale ou de CA en PDF (ReportLab).
@@ -138,10 +140,10 @@ class GovernanceManager:
         filename = f"{ag.date_reunion[:4]}-PV_{clean_type}_{ag.date_reunion}.pdf"
         target_path = Path(output_path) if output_path else doc_dir / filename
 
+        from reportlab.lib.colors import HexColor
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.units import mm
         from reportlab.pdfgen import canvas
-        from reportlab.lib.colors import HexColor
 
         c = canvas.Canvas(str(target_path), pagesize=A4)
         c.setTitle(f"PV {ag.type_ag} - {asbl_info.get('nom', 'ASBL')}")
@@ -223,7 +225,7 @@ class GovernanceManager:
         return str(target_path)
 
     @classmethod
-    def load_governance_acts(cls) -> List[Dict[str, Any]]:
+    def load_governance_acts(cls) -> list[dict[str, Any]]:
         """
         Charge la liste des actes enregistrés dans gouvernance.json.
         """
@@ -239,7 +241,7 @@ class GovernanceManager:
         return []
 
     @classmethod
-    def save_governance_acts(cls, acts: List[Dict[str, Any]]) -> bool:
+    def save_governance_acts(cls, acts: list[dict[str, Any]]) -> bool:
         """
         Enregistre les actes de gouvernance dans gouvernance.json.
         """

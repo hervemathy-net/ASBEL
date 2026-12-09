@@ -1,23 +1,33 @@
 from core.managers.i18n import I18nManager
-from ui.managers import ThemeManager
-from ui.managers import DialogManager
-from ui.managers import TableManager
-from ui.managers import create_button
+from ui.managers import DialogManager, TableManager, ThemeManager, create_button
+
 """
 Éditeur de Modèles d'Importation Bancaire (CSV Column Mapping Editor) — ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, csv, re
-from pathlib import Path
-from ui.qt_compat import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout, QLabel, QLineEdit, QGroupBox,
-    QComboBox, QSpinBox, QPushButton, QTableWidgetItem, QWidget, QScrollArea, QFrame, Qt
-)
-from core.storage.session import SessionManager
+import json
+import os
+import re
+
 from core.managers.bank_parser import BankParserManager
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
+from core.storage.session import SessionManager
 from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
+from ui.qt_compat import (
+    QComboBox,
+    QDialog,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+    QTableWidgetItem,
+    QVBoxLayout,
+)
+from ui.utils.assets import get_hd_action_icon
 
 DEFAULT_IMPORT_MODELS = {
     "Beobank CSV": {
@@ -395,7 +405,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
             "col_debit": spn_debit.value(),
             "col_credit": spn_credit.value(),
             "col_amount": spn_amount.value(),
-            "col_solde": spn_solde.value() if spn_solde.value() > 0 else 0
+            "col_solde": max(0, spn_solde.value())
         }
 
         try:

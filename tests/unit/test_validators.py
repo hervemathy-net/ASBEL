@@ -4,11 +4,16 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
+
 from core.utils.validators import (
-    validate_bce_number, validate_belgian_iban,
-    validate_structured_communication, validate_nrn,
-    validate_email, validate_postal_code
+    validate_bce_number,
+    validate_belgian_iban,
+    validate_email,
+    validate_nrn,
+    validate_postal_code,
+    validate_structured_communication,
 )
+
 
 class TestValidators(unittest.TestCase):
 
