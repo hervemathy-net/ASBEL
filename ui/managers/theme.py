@@ -107,6 +107,20 @@ class ThemeManager:
         return cls.THEME_PALETTES.get(t, cls.THEME_PALETTES["light"])
 
     @classmethod
+    def get_font_family(cls) -> str:
+        """
+        Nom de famille réel de la police principale (celle enregistrée par Qt depuis assets/fonts).
+        Import différé pour éviter tout import circulaire avec ui.utils.assets.
+        """
+        try:
+            from ui.utils.assets import get_qss_font_family
+
+            return get_qss_font_family("main")
+        except Exception as err:
+            _log_ignored(err)
+        return "Andika"
+
+    @classmethod
     def ensure_icon_assets(cls) -> Path:
         base_dir = Path(__file__).resolve().parent.parent.parent
         icons_dir = base_dir / "assets" / "icons"
@@ -207,6 +221,10 @@ class ThemeManager:
         icons_dir = cls.ensure_icon_assets()
         palette = cls.get_theme_colors(theme_name)
 
+        # Nom de famille réel de la police embarquée (un seul nom, sans liste de repli :
+        # une liste « 'Andika', sans-serif » est lue par Qt comme un nom de famille unique inexistant).
+        font_family = cls.get_font_family()
+
         if density == "compact":
             btn_padding = "4px 10px"
             btn_min_h = "28px"
@@ -234,7 +252,7 @@ class ThemeManager:
 
         qss = f"""
         * {{
-            font-family: 'Andika', sans-serif;
+            font-family: "{font_family}";
             font-size: {font_size}px;
             color: {palette["text"]};
         }}

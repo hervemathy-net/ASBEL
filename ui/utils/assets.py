@@ -17,6 +17,9 @@ FONTS_CONFIG = {"main": "Andika", "monospace": "Hack"}
 # Familles réellement enregistrées auprès de Qt lors du dernier chargement.
 FONTS_LOADED: list[str] = []
 
+# Noms de familles effectivement utilisables (résolus depuis FONTS_LOADED) : rôle -> famille Qt.
+FONTS_RESOLVED: dict[str, str] = {}
+
 _FONT_EXTENSIONS = {".ttf", ".otf"}
 
 # Taille de police selon l'échelle choisie : en points (QFont) et en pixels (feuille de style QSS).
@@ -41,6 +44,33 @@ def _log_font_problem(message: str):
 def get_qss_font_px(font_scale: str = "normal") -> int:
     """Taille de police (en pixels) à passer à ThemeManager.get_theme_qss selon l'échelle choisie."""
     return FONT_SCALE_PX.get(font_scale, FONT_SCALE_PX["normal"])
+
+
+def get_qss_font_family(role: str = "main") -> str:
+    """
+    Nom de famille réel (tel que connu de Qt) de la police d'un rôle ('main' ou 'monospace').
+    Avant tout chargement, retourne le nom attendu par défaut.
+    """
+    return FONTS_RESOLVED.get(role) or FONTS_CONFIG.get(role, FONTS_CONFIG["main"])
+
+
+def _resolve_family(wanted: str) -> str | None:
+    """
+    Trouve parmi les familles chargées celle qui correspond au nom souhaité
+    (exacte, puis préfixe, puis inclusion, sans tenir compte de la casse).
+    """
+    loaded = sorted(set(FONTS_LOADED))
+    wl = wanted.lower()
+    for fam in loaded:
+        if fam.lower() == wl:
+            return fam
+    for fam in loaded:
+        if fam.lower().startswith(wl):
+            return fam
+    for fam in loaded:
+        if wl in fam.lower():
+            return fam
+    return None
 
 
 def get_base_dir() -> Path:
@@ -128,8 +158,19 @@ def appliquer_echelle_police(app, font_scale: str = "normal"):
         return
     try:
         pt_size = FONT_SCALE_PT.get(font_scale, FONT_SCALE_PT["normal"])
+        main_family = get_qss_font_family("main")
+
         font = app.font()
-        font.setFamily(FONTS_CONFIG["main"])
+        font.setFamily(main_family)
+
+        # Police de repli (emoji) si elle a été chargée : évite les carrés vides pour les symboles.
+        if hasattr(font, "setFamilies"):
+            families = [main_family]
+            emoji_family = FONTS_RESOLVED.get("emoji")
+            if emoji_family and emoji_family != main_family:
+                families.append(emoji_family)
+            font.setFamilies(families)
+
         if hasattr(font, "setPointSizeF"):
             font.setPointSizeF(float(pt_size))
         else:
@@ -159,12 +200,14 @@ def _get_font_database():
 def charger_polices_custom(app, font_scale: str = "normal"):
     """
     Enregistre les polices embarquées (assets/fonts : .ttf et .otf, sous-dossiers inclus)
-    auprès de Qt, puis applique l'échelle de police. Tout problème est signalé explicitement.
+    auprès de Qt, résout les noms de familles réellement disponibles, puis applique l'échelle
+    de police. Tout problème est signalé explicitement.
     """
     if not app:
         return FONTS_CONFIG
 
     FONTS_LOADED.clear()
+    FONTS_RESOLVED.clear()
 
     db = _get_font_database()
     if db is None:
@@ -196,11 +239,18 @@ def charger_polices_custom(app, font_scale: str = "normal"):
         except Exception as err:
             _log_ignored(err)
 
-    loaded_lower = {f.lower() for f in FONTS_LOADED}
+    # Résolution des noms réels : le nom déclaré dans le fichier peut différer du nom attendu.
     for role in ("main", "monospace"):
         wanted = FONTS_CONFIG[role]
-        if font_files and wanted.lower() not in loaded_lower:
+        resolved = _resolve_family(wanted)
+        if resolved:
+            FONTS_RESOLVED[role] = resolved
+        elif font_files:
             _log_font_problem(f"La famille '{wanted}' n'a pas été trouvée. Familles chargées : {sorted(set(FONTS_LOADED)) or 'aucune'}")
+
+    emoji_family = next((f for f in sorted(set(FONTS_LOADED)) if "emoji" in f.lower()), None)
+    if emoji_family:
+        FONTS_RESOLVED["emoji"] = emoji_family
 
     appliquer_echelle_police(app, font_scale)
     return FONTS_CONFIG
