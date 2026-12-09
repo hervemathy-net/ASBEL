@@ -60,23 +60,28 @@ class GovernanceView(BaseResponsiveView):
         b1 = QPushButton(I18nManager.tr("draft_ag_minutes"))
         b1.setObjectName("secondaryBtn")
         icon_b1 = get_hd_action_icon("new")
-        if icon_b1: b1.setIcon(icon_b1)
+        if icon_b1:
+            b1.setIcon(icon_b1)
         b2 = QPushButton(I18nManager.tr("publish_gazette"))
         b2.setObjectName("secondaryBtn")
         icon_b2 = get_hd_action_icon("export")
-        if icon_b2: b2.setIcon(icon_b2)
+        if icon_b2:
+            b2.setIcon(icon_b2)
         b3 = QPushButton(I18nManager.tr("legal_calendar"))
         b3.setObjectName("secondaryBtn")
         icon_b3 = get_hd_action_icon("calendar")
-        if icon_b3: b3.setIcon(icon_b3)
+        if icon_b3:
+            b3.setIcon(icon_b3)
         b4 = QPushButton(I18nManager.tr("ubo_administrators"))
         b4.setObjectName("secondaryBtn")
         icon_b4 = get_hd_action_icon("members")
-        if icon_b4: b4.setIcon(icon_b4)
+        if icon_b4:
+            b4.setIcon(icon_b4)
         b5 = QPushButton(I18nManager.tr("delete"))
         b5.setObjectName("secondaryBtn")
         icon_b5 = get_hd_action_icon("delete")
-        if icon_b5: b5.setIcon(icon_b5)
+        if icon_b5:
+            b5.setIcon(icon_b5)
 
         b1.clicked.connect(self._rediger_pv_dialog)
         b2.clicked.connect(self._publier_moniteur_dialog)
@@ -135,7 +140,7 @@ class GovernanceView(BaseResponsiveView):
         m_path = SessionManager.get_path("membres.json")
         if m_path.exists():
             try:
-                with open(m_path, "r", encoding="utf-8") as f:
+                with open(m_path, encoding="utf-8") as f:
                     members = json.load(f)
             except Exception as err:
                 SessionManager.get_logger().warning(f"Erreur de lecture membres.json dans AG : {err}")
@@ -148,7 +153,9 @@ class GovernanceView(BaseResponsiveView):
 
         txt_resolutions = QTextEdit()
         txt_resolutions.setPlaceholderText("Résolutions adoptées, approbation des comptes, nomination d'administrateurs...")
-        txt_resolutions.setText("1. Approbation des comptes annuels de l'exercice.\n2. Décharge accordée aux administrateurs.\n3. Adoption du budget prévisionnel.")
+        txt_resolutions.setText(
+            "1. Approbation des comptes annuels de l'exercice.\n2. Décharge accordée aux administrateurs.\n3. Adoption du budget prévisionnel."
+        )
 
         combo_statut = QComboBox()
         combo_statut.addItems(["Signé et Approuvé", "En attente de signature", "À publier au Moniteur Belge"])
@@ -166,8 +173,7 @@ class GovernanceView(BaseResponsiveView):
         def enregistrer_pv():
             nature = combo_nature.currentText()
             dt_str = txt_date.text().strip()
-            clean_nature = nature.replace(" ", "_").replace("'", "_")
-            pj_filename = f"2026-PV_{clean_nature}.pdf"
+            nature.replace(" ", "_").replace("'", "_")
 
             try:
                 n_presents = int(txt_presents.text().strip() or "1")
@@ -181,7 +187,7 @@ class GovernanceView(BaseResponsiveView):
                 lieu="Siège Social",
                 membres_presents=n_presents,
                 membres_representes=n_representes,
-                statut_greffe=combo_statut.currentText()
+                statut_greffe=combo_statut.currentText(),
             )
 
             res_lines = txt_resolutions.toPlainText().strip().split("\n")
@@ -191,7 +197,9 @@ class GovernanceView(BaseResponsiveView):
                     res_objs.append(ResolutionAG(titre="Décision AG", description=line.strip(), statut="Approuvée"))
 
             if not res_objs:
-                res_objs.append(ResolutionAG(titre="Approbation générale", description="Acceptation des rapports d'activité et de comptabilité.", statut="Approuvée"))
+                res_objs.append(
+                    ResolutionAG(titre="Approbation générale", description="Acceptation des rapports d'activité et de comptabilité.", statut="Approuvée")
+                )
 
             asbl_info = get_asbl_metadata()
             pdf_path = GovernanceManager.generate_pv_pdf(ag_obj, res_objs, asbl_info)
@@ -202,7 +210,7 @@ class GovernanceView(BaseResponsiveView):
                 "organe": txt_organe.text().strip(),
                 "fichier": Path(pdf_path).name,
                 "statut": combo_statut.currentText(),
-                "resolutions": txt_resolutions.toPlainText().strip()
+                "resolutions": txt_resolutions.toPlainText().strip(),
             }
 
             self.gov_data.append(entry)
@@ -212,22 +220,23 @@ class GovernanceView(BaseResponsiveView):
             afficher_message_asbel(
                 dlg,
                 "PV Enregistré",
-                f"<b>Procès-Verbal enregistré et généré avec succès !</b><br><br>"
-                f"<b>Document archivé :</b> {Path(pdf_path).name}",
-                "success"
+                f"<b>Procès-Verbal enregistré et généré avec succès !</b><br><br><b>Document archivé :</b> {Path(pdf_path).name}",
+                "success",
             )
             dlg.accept()
 
         btn_save = QPushButton("Enregistrer le PV et Générer PDF")
         btn_save.setObjectName("primaryBtn")
         icon_btn_save = get_hd_action_icon("save")
-        if icon_btn_save: btn_save.setIcon(icon_btn_save)
+        if icon_btn_save:
+            btn_save.setIcon(icon_btn_save)
         btn_save.clicked.connect(enregistrer_pv)
 
         btn_cancel = QPushButton(I18nManager.tr("cancel"))
         btn_cancel.setObjectName("cancelBtn")
         icon_btn_cancel = get_hd_action_icon("close")
-        if icon_btn_cancel: btn_cancel.setIcon(icon_btn_cancel)
+        if icon_btn_cancel:
+            btn_cancel.setIcon(icon_btn_cancel)
         btn_cancel.clicked.connect(dlg.reject)
 
         b_lay = QHBoxLayout()
@@ -265,7 +274,8 @@ class GovernanceView(BaseResponsiveView):
         btn_close = QPushButton(I18nManager.tr("close"))
         btn_close.setObjectName("cancelBtn")
         icon_btn_close = get_hd_action_icon("close")
-        if icon_btn_close: btn_close.setIcon(icon_btn_close)
+        if icon_btn_close:
+            btn_close.setIcon(icon_btn_close)
         btn_close.clicked.connect(dlg.accept)
         lay.addWidget(btn_close)
 
@@ -298,7 +308,8 @@ class GovernanceView(BaseResponsiveView):
         btn_close = QPushButton(I18nManager.tr("close"))
         btn_close.setObjectName("cancelBtn")
         icon_btn_close = get_hd_action_icon("close")
-        if icon_btn_close: btn_close.setIcon(icon_btn_close)
+        if icon_btn_close:
+            btn_close.setIcon(icon_btn_close)
         btn_close.clicked.connect(dlg.accept)
         lay.addWidget(btn_close)
 
@@ -327,10 +338,9 @@ class GovernanceView(BaseResponsiveView):
             rep = QMessageBox.question(
                 self,
                 "ASB€L — Confirmation de Suppression",
-                f"️ <b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>"
-                f"• {item.get('nature','—')} ({item.get('date','—')}) ?",
+                f"️ <b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>• {item.get('nature', '—')} ({item.get('date', '—')}) ?",
                 QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No
+                QMessageBox.No,
             )
             if rep == QMessageBox.Yes:
                 self.gov_data.pop(cur_row)

@@ -19,11 +19,13 @@ try:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
     from reportlab.pdfgen import canvas
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
 logger = logging.getLogger("ASBEL.MemberManager")
+
 
 class MemberManager:
     """
@@ -41,7 +43,7 @@ class MemberManager:
         members = []
         if p.exists():
             try:
-                with open(p, "r", encoding="utf-8") as f:
+                with open(p, encoding="utf-8") as f:
                     raw_data = json.load(f)
                     if isinstance(raw_data, list):
                         for item in raw_data:
@@ -121,7 +123,7 @@ class MemberManager:
             "nb_adherents": nb_adherents,
             "nb_administrateurs": nb_admins,
             "total_cotisations_encaissees": tot_paye,
-            "total_cotisations_en_attente": tot_a_payer
+            "total_cotisations_en_attente": tot_a_payer,
         }
 
     @classmethod
@@ -130,6 +132,7 @@ class MemberManager:
         Génère le Registre Officiel des Membres (PDF A4 Portrait) conforme aux obligations légales belges.
         """
         from core.utils.helpers import get_asbl_metadata
+
         members = cls.load_members()
         asbl_info = get_asbl_metadata()
         out_p = Path(output_path).resolve()
@@ -143,7 +146,7 @@ class MemberManager:
 
         c = canvas.Canvas(str(out_p), pagesize=A4)
         W, H = A4
-        
+
         # Header
         c.setFillColor(HexColor("#047857"))
         c.rect(0, H - 35 * mm, W, 35 * mm, fill=1, stroke=0)
@@ -158,7 +161,7 @@ class MemberManager:
         c.setFillColor(HexColor("#0f172a"))
         c.setFont("Helvetica-Bold", 11)
         c.drawString(15 * mm, y, f"Registre mis à jour le : {datetime.date.today().strftime('%d/%m/%Y')} | Total : {len(members)} membre(s)")
-        
+
         # Table Header
         y -= 10 * mm
         c.setFillColor(HexColor("#f1f5f9"))
@@ -182,7 +185,7 @@ class MemberManager:
             c.drawString(70 * mm, y, str(m.qualite)[:20])
             c.drawString(110 * mm, y, str(m.email or m.telephone or "—")[:25])
             c.drawString(160 * mm, y, str(m.date_admission))
-            
+
             c.setStrokeColor(HexColor("#e2e8f0"))
             c.setLineWidth(0.5)
             c.line(15 * mm, y - 2 * mm, W - 15 * mm, y - 2 * mm)
@@ -198,6 +201,7 @@ class MemberManager:
         Génère une lettre d'appel de cotisation individuelle avec bulletin SEPA.
         """
         from core.utils.helpers import get_asbl_metadata
+
         asbl_info = get_asbl_metadata()
         out_p = Path(output_path).resolve()
         out_p.parent.mkdir(parents=True, exist_ok=True)
@@ -236,7 +240,7 @@ class MemberManager:
         c.drawString(15 * mm, y, f"Madame, Monsieur, Cher Membre ({member.qualite}),")
         y -= 8 * mm
         c.drawString(15 * mm, y, "Nous vous prions de bien vouloir trouver ci-dessous le détail de votre cotisation annuelle pour l'exercice 2026.")
-        
+
         y -= 12 * mm
         c.setFillColor(HexColor("#f8fafc"))
         c.rect(15 * mm, y - 10 * mm, W - 30 * mm, 15 * mm, fill=1, stroke=1)

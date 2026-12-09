@@ -18,6 +18,7 @@ from core.storage.session import SessionManager
 
 logger = logging.getLogger("ASBEL.CounterManager")
 
+
 class CounterManager:
     """
     Gestionnaire centralisé pour la caisse enregistreuse, les ventes directes de buvette/comptoir,
@@ -37,19 +38,14 @@ class CounterManager:
         p = cls.get_session_file_path()
         if p.exists():
             try:
-                with open(p, "r", encoding="utf-8") as f:
+                with open(p, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
                         return data
             except Exception as err:
                 logger.warning(f"Impossible de lire caisse_session.json : {err}")
-        
-        return {
-            "evenement": "Activité ASBL",
-            "formule": "tickets",
-            "fond_initial": 100.0,
-            "statut": "fermee"
-        }
+
+        return {"evenement": "Activité ASBL", "formule": "tickets", "fond_initial": 100.0, "statut": "fermee"}
 
     @classmethod
     def save_session_config(cls, config: dict[str, Any]):
@@ -66,7 +62,7 @@ class CounterManager:
         tickets = []
         if p.exists():
             try:
-                with open(p, "r", encoding="utf-8") as f:
+                with open(p, encoding="utf-8") as f:
                     raw_data = json.load(f)
                     if isinstance(raw_data, list):
                         for item in raw_data:
@@ -92,7 +88,7 @@ class CounterManager:
             "formule": formule if formule in ["tickets", "produits"] else "tickets",
             "fond_initial": float(Decimal(str(fond_initial or "100.00")).quantize(Decimal("0.01"))),
             "statut": "ouverte",
-            "date_ouverture": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            "date_ouverture": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
         cls.save_session_config(config)
         logger.info(f"Session de caisse ouverte : {config['evenement']} (Fond initial: {config['fond_initial']} €)")
@@ -103,14 +99,14 @@ class CounterManager:
         tickets = cls.load_tickets()
         num_ticket = f"TK-{len(tickets) + 1:04d}"
         now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        
+
         ticket = TicketVente(
             ticket_id=num_ticket,
             timestamp=now_str,
             mode=str(mode_encaissement or "Cash").strip(),
             total=Decimal(str(montant or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
             detail=str(description or "Vente comptoir").strip(),
-            quantite_tickets=max(1, int(nb_tickets))
+            quantite_tickets=max(1, int(nb_tickets)),
         )
         tickets.append(ticket)
         cls.save_tickets(tickets)
@@ -121,7 +117,7 @@ class CounterManager:
     def calculate_totals(cls) -> dict[str, Any]:
         cfg = cls.load_session_config()
         tickets = cls.load_tickets()
-        
+
         fond_init = Decimal(str(cfg.get("fond_initial", 100.0))).quantize(Decimal("0.01"))
         cash_total = Decimal("0.00")
         qr_total = Decimal("0.00")
@@ -151,7 +147,7 @@ class CounterManager:
             "solde_theorique_caisse": solde_theorique_caisse,
             "nb_tickets_total": len(tickets),
             "nb_tickets_cash": nb_cash,
-            "nb_tickets_qr": nb_qr
+            "nb_tickets_qr": nb_qr,
         }
 
     @classmethod
@@ -170,7 +166,7 @@ class CounterManager:
 
         recette_nette = totals["cash_total"]
         code_pcmn = PCMNManager.detect_pcmn_code("Ventes, Buvette, Comptoir et Événements", is_recipe=True)
-        
+
         ecriture_recette = EcritureComptable(
             date=datetime.date.today().strftime("%Y-%m-%d"),
             tiers="Clients Comptoir / Buvette",
@@ -181,14 +177,9 @@ class CounterManager:
             depense=Decimal("0.00"),
             compte="Caisse",
             note=f"Clôture Caisse. Espèces comptées: {reel:.2f} € (Écart: {ecart:+.2f} €)",
-            pj="—"
+            pj="—",
         )
 
         logger.info(f"Session caisse fermée. Recette cash : {recette_nette} €, Écart: {ecart} €")
 
-        return {
-            "summary": totals,
-            "comptage_reel": reel,
-            "ecart": ecart,
-            "ecriture_journal": ecriture_recette
-        }
+        return {"summary": totals, "comptage_reel": reel, "ecart": ecart, "ecriture_journal": ecriture_recette}
