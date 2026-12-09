@@ -4,6 +4,7 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import csv
 import json
 import logging
@@ -17,6 +18,7 @@ from core.models.ecriture import EcritureComptable
 from core.storage.session import SessionManager
 
 logger = logging.getLogger("ASBEL.BankParserManager")
+
 
 class BankParserManager:
     """
@@ -37,7 +39,7 @@ class BankParserManager:
             "col_tiers": 5,
             "col_solde": 6,
             "col_motif": 7,
-            "col_amount": 0
+            "col_amount": 0,
         },
         "Belfius CSV": {
             "delimiter": ";",
@@ -51,7 +53,7 @@ class BankParserManager:
             "col_motif": 15,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0
+            "col_solde": 0,
         },
         "BNP Paribas Fortis CSV": {
             "delimiter": ";",
@@ -65,7 +67,7 @@ class BankParserManager:
             "col_motif": 10,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0
+            "col_solde": 0,
         },
         "KBC / CBC CSV": {
             "delimiter": ";",
@@ -79,7 +81,7 @@ class BankParserManager:
             "col_debit": 12,
             "col_tiers": 15,
             "col_motif": 18,
-            "col_amount": 0
+            "col_amount": 0,
         },
         "ING Belgique CSV": {
             "delimiter": ";",
@@ -93,7 +95,7 @@ class BankParserManager:
             "col_motif": 11,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0
+            "col_solde": 0,
         },
         "Argenta CSV": {
             "delimiter": ";",
@@ -107,7 +109,7 @@ class BankParserManager:
             "col_motif": 11,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0
+            "col_solde": 0,
         },
         "Modèle Personnalisé": {
             "delimiter": ";",
@@ -121,8 +123,8 @@ class BankParserManager:
             "col_amount": 4,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0
-        }
+            "col_solde": 0,
+        },
     }
 
     @classmethod
@@ -130,7 +132,7 @@ class BankParserManager:
         p = SessionManager.get_path("import_models.json")
         if p.exists():
             try:
-                with open(p, "r", encoding="utf-8") as f:
+                with open(p, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
                         merged = dict(data)
@@ -156,9 +158,9 @@ class BankParserManager:
         d = str(d_str or "").strip()
         if not d:
             return ""
-        if re.match(r'^\d{4}-\d{2}-\d{2}$', d):
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", d):
             return d
-        parts = re.split(r'[/.\\-]', d)
+        parts = re.split(r"[/.\\-]", d)
         if len(parts) == 3:
             p0, p1, p2 = parts[0].zfill(2), parts[1].zfill(2), parts[2]
             if len(p2) == 4 and fmt in ["JJ/MM/AAAA", "JJ-MM-AAAA"]:
@@ -178,7 +180,7 @@ class BankParserManager:
 
         for enc in encodings:
             try:
-                with open(filepath, "r", encoding=enc) as f:
+                with open(filepath, encoding=enc) as f:
                     lines = [f.readline() for _ in range(25)]
                 lines = [l for l in lines if l.strip()]
                 if lines:
@@ -204,7 +206,10 @@ class BankParserManager:
         for idx, line in enumerate(lines, 1):
             parts = [p.strip().lower() for p in line.split(best_delim)]
             line_txt = "".join(parts)
-            if any(k in line_txt for k in ["date", "datum", "tiers", "libellé", "libelle", "nom", "montant", "débit", "debit", "crédit", "credit", "solde", "compte"]):
+            if any(
+                k in line_txt
+                for k in ["date", "datum", "tiers", "libellé", "libelle", "nom", "montant", "débit", "debit", "crédit", "credit", "solde", "compte"]
+            ):
                 start_line = idx + 1
                 header_row = [p.strip().lower() for p in line.split(best_delim)]
                 break
@@ -225,7 +230,7 @@ class BankParserManager:
                 "col_tiers": 5,
                 "col_solde": 6,
                 "col_motif": 7,
-                "col_amount": 0
+                "col_amount": 0,
             }
         elif "fortis" in fn_lower or "bnp" in fn_lower or "numéro de séquence" in header_str or "date d'exécution" in header_str:
             return {
@@ -240,7 +245,7 @@ class BankParserManager:
                 "col_motif": 10,
                 "col_debit": 0,
                 "col_credit": 0,
-                "col_solde": 0
+                "col_solde": 0,
             }
         elif "belfius" in fn_lower or "date de comptabilisation" in header_str or "nom contrepartie" in header_str:
             return {
@@ -255,9 +260,14 @@ class BankParserManager:
                 "col_motif": 15,
                 "col_debit": 0,
                 "col_credit": 0,
-                "col_solde": 0
+                "col_solde": 0,
             }
-        elif "kbc" in fn_lower or "cbc" in fn_lower or "nom de la rubrique" in header_str or ("crédit" in header_str and "débit" in header_str and "contrepartie" in header_str):
+        elif (
+            "kbc" in fn_lower
+            or "cbc" in fn_lower
+            or "nom de la rubrique" in header_str
+            or ("crédit" in header_str and "débit" in header_str and "contrepartie" in header_str)
+        ):
             return {
                 "preset": "KBC / CBC CSV",
                 "delimiter": ";",
@@ -270,7 +280,7 @@ class BankParserManager:
                 "col_debit": 12,
                 "col_tiers": 15,
                 "col_motif": 18,
-                "col_amount": 0
+                "col_amount": 0,
             }
         elif "ing" in fn_lower or ("date comptable" in header_str and "détails du mouvement" in header_str):
             return {
@@ -285,7 +295,7 @@ class BankParserManager:
                 "col_motif": 11,
                 "col_debit": 0,
                 "col_credit": 0,
-                "col_solde": 0
+                "col_solde": 0,
             }
         elif "argenta" in fn_lower or "date de l'opération" in header_str or "communication 1" in header_str:
             return {
@@ -300,7 +310,7 @@ class BankParserManager:
                 "col_motif": 11,
                 "col_debit": 0,
                 "col_credit": 0,
-                "col_solde": 0
+                "col_solde": 0,
             }
 
         col_date = 1
@@ -343,7 +353,7 @@ class BankParserManager:
             "col_amount": col_amount,
             "col_debit": col_debit,
             "col_credit": col_credit,
-            "col_solde": col_solde
+            "col_solde": col_solde,
         }
 
     @classmethod
@@ -377,28 +387,25 @@ class BankParserManager:
         extracted_ops = []
         lines = []
         try:
-            with open(filepath, "r", encoding=enc_code, errors="replace") as f:
+            with open(filepath, encoding=enc_code, errors="replace") as f:
                 lines = f.readlines()
         except Exception as err:
             logger.warning(f"Échec de lecture avec encodage {enc_code}, bascule latin1 : {err}")
             try:
-                with open(filepath, "r", encoding="latin1", errors="replace") as f:
+                with open(filepath, encoding="latin1", errors="replace") as f:
                     lines = f.readlines()
             except Exception as e2:
                 logger.error(f"Erreur critique de lecture du fichier : {e2}")
                 return []
 
         if start_line - 1 < len(lines):
-            reader = csv.reader(lines[start_line-1:], delimiter=d_str)
+            reader = csv.reader(lines[start_line - 1 :], delimiter=d_str)
             for row in reader:
                 if not row:
                     continue
 
                 max_req = max(idx_date, idx_tiers, idx_motif)
-                if is_double:
-                    max_req = max(max_req, idx_debit, idx_credit)
-                else:
-                    max_req = max(max_req, idx_amt)
+                max_req = max(max_req, idx_debit, idx_credit) if is_double else max(max_req, idx_amt)
 
                 if len(row) > max_req:
                     dt_raw = row[idx_date].strip() if idx_date < len(row) else ""
@@ -421,15 +428,11 @@ class BankParserManager:
                         cred_raw = row[idx_credit].replace("", "").replace(",", ".").strip() if idx_credit >= 0 and idx_credit < len(row) else ""
                         deb_raw = row[idx_debit].replace("", "").replace(",", ".").strip() if idx_debit >= 0 and idx_debit < len(row) else ""
                         if cred_raw:
-                            try:
+                            with contextlib.suppress(Exception):
                                 recette = abs(Decimal(cred_raw)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                            except Exception:
-                                pass
                         if deb_raw:
-                            try:
+                            with contextlib.suppress(Exception):
                                 depense = abs(Decimal(deb_raw)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                            except Exception:
-                                pass
                     else:
                         amt_raw = row[idx_amt].replace("", "").replace(",", ".").strip() if idx_amt >= 0 and idx_amt < len(row) else ""
                         try:
@@ -454,7 +457,7 @@ class BankParserManager:
                             solde=solde_val,
                             compte="Banque",
                             note=f"Import {cfg.get('preset', 'CSV')}",
-                            pj="—"
+                            pj="—",
                         )
                         extracted_ops.append(ecr)
 
