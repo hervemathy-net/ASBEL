@@ -19,12 +19,13 @@ _HASH_CHUNK_SIZE = 1024 * 1024  # 1 Mo
 
 class ArchiveManager:
     """Gestionnaire de création et contrôle de somme de contrôle d'archives ZIP."""
+
     @classmethod
     def create_asbel_archive(cls, source_dir: str, output_asbel_path: str) -> str:
         os.makedirs(os.path.dirname(os.path.abspath(output_asbel_path)), exist_ok=True)
         output_abs = os.path.abspath(output_asbel_path)
         sha = hashlib.sha256()
-        with zipfile.ZipFile(output_asbel_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+        with zipfile.ZipFile(output_asbel_path, "w", zipfile.ZIP_DEFLATED) as zf:
             for root, dirs, files in os.walk(source_dir):
                 dirs.sort()
                 for file in sorted(files):
@@ -34,7 +35,7 @@ class ArchiveManager:
                         continue
                     rel_p = os.path.relpath(full_p, source_dir)
                     zf.write(full_p, rel_p)
-                    with open(full_p, 'rb') as fp:
+                    with open(full_p, "rb") as fp:
                         for chunk in iter(lambda: fp.read(_HASH_CHUNK_SIZE), b""):
                             sha.update(chunk)
         return sha.hexdigest()
@@ -53,7 +54,7 @@ class AsbelContainerManager:
         meta_path = p_src / "meta.json"
         if meta_path.exists():
             try:
-                with open(meta_path, 'r', encoding='utf-8') as f:
+                with open(meta_path, encoding="utf-8") as f:
                     meta = json.load(f)
                     return bool(meta.get("exercice_gele", False) or meta.get("cloture", False))
             except Exception as err:
@@ -72,7 +73,7 @@ class AsbelContainerManager:
             warnings.append("Fichier 'meta.json' manquant dans le conteneur.")
         else:
             try:
-                with open(meta_file, 'r', encoding='utf-8') as f:
+                with open(meta_file, encoding="utf-8") as f:
                     json.load(f)
             except Exception as err:
                 errors.append(f"Structure JSON invalide dans 'meta.json': {err}")
@@ -81,16 +82,12 @@ class AsbelContainerManager:
             jf = p_src / json_name
             if jf.exists():
                 try:
-                    with open(jf, 'r', encoding='utf-8') as f:
+                    with open(jf, encoding="utf-8") as f:
                         json.load(f)
                 except Exception as err:
                     errors.append(f"Fichier JSON corrompu '{json_name}': {err}")
 
-        return {
-            "valid": len(errors) == 0,
-            "errors": errors,
-            "warnings": warnings
-        }
+        return {"valid": len(errors) == 0, "errors": errors, "warnings": warnings}
 
     @staticmethod
     def pack_asbel(chemin_asbel: str | Path, dossier_source: str | Path, annee: int | None = None) -> Path:
@@ -102,7 +99,7 @@ class AsbelContainerManager:
         meta_data = {}
         if meta_path.exists():
             try:
-                with open(meta_path, 'r', encoding='utf-8') as f:
+                with open(meta_path, encoding="utf-8") as f:
                     meta_data = json.load(f)
             except Exception as err:
                 logger.warning(f"Erreur de lecture meta.json lors du pack : {err}")
@@ -116,16 +113,16 @@ class AsbelContainerManager:
             meta_data["annee"] = 2026
 
         try:
-            with open(meta_path, 'w', encoding='utf-8') as f:
+            with open(meta_path, "w", encoding="utf-8") as f:
                 json.dump(meta_data, f, indent=2, ensure_ascii=False)
         except Exception as err:
             logger.error(f"Erreur d'écriture meta.json lors du pack : {err}")
 
         tmp_asbel = p_asbel.with_suffix(p_asbel.suffix + ".tmp")
         try:
-            with zipfile.ZipFile(tmp_asbel, 'w', zipfile.ZIP_DEFLATED) as zf:
-                for item in p_src.rglob('*'):
-                    if item.is_file() and not item.name.endswith('.tmp') and item.resolve() != p_asbel:
+            with zipfile.ZipFile(tmp_asbel, "w", zipfile.ZIP_DEFLATED) as zf:
+                for item in p_src.rglob("*"):
+                    if item.is_file() and not item.name.endswith(".tmp") and item.resolve() != p_asbel:
                         rel_p = item.relative_to(p_src)
                         zf.write(item, str(rel_p))
         except Exception:
@@ -153,7 +150,7 @@ class AsbelContainerManager:
             return {"success": False, "error": "Fichier conteneur introuvable."}
 
         try:
-            with zipfile.ZipFile(p_asbel, 'r') as zf:
+            with zipfile.ZipFile(p_asbel, "r") as zf:
                 zf.extractall(p_dest)
         except Exception as err:
             logger.error(f"Fichier conteneur '.asbel' corrompu ou illisible : {err}")
@@ -167,15 +164,9 @@ class AsbelContainerManager:
         meta = {"annee": 2026}
         if meta_file.exists():
             try:
-                with open(meta_file, 'r', encoding='utf-8') as f:
+                with open(meta_file, encoding="utf-8") as f:
                     meta = json.load(f)
             except Exception as err:
                 logger.warning(f"Lecture meta.json incomplète lors de unpack : {err}")
 
-        return {
-            "success": True,
-            "annee": meta.get("annee", 2026),
-            "meta": meta,
-            "path": str(p_asbel),
-            "integrity": integrity
-        }
+        return {"success": True, "annee": meta.get("annee", 2026), "meta": meta, "path": str(p_asbel), "integrity": integrity}

@@ -33,5 +33,5 @@ __all__ = [
     "PCMNManager",
     "PdfReportManager",
     "RegulatoryManager",
-    "SessionManager"
+    "SessionManager",
 ]

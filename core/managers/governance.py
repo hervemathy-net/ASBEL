@@ -25,28 +25,14 @@ class GovernanceManager:
         Analyse le registre des membres et retourne le décompte par qualité.
         """
         total = len(members)
-        effectifs = sum(
-            1 for m in members
-            if "effectif" in str(m.get("qualite", "")).lower() or "administrateur" in str(m.get("qualite", "")).lower()
-        )
-        adherents = sum(
-            1 for m in members
-            if "adhérent" in str(m.get("qualite", "")).lower() or "adherent" in str(m.get("qualite", "")).lower()
-        )
-        administrateurs = sum(
-            1 for m in members
-            if "administrateur" in str(m.get("qualite", "")).lower()
-        )
+        effectifs = sum(1 for m in members if "effectif" in str(m.get("qualite", "")).lower() or "administrateur" in str(m.get("qualite", "")).lower())
+        adherents = sum(1 for m in members if "adhérent" in str(m.get("qualite", "")).lower() or "adherent" in str(m.get("qualite", "")).lower())
+        administrateurs = sum(1 for m in members if "administrateur" in str(m.get("qualite", "")).lower())
 
         if effectifs == 0 and total > 0:
             effectifs = total
 
-        return {
-            "total": total,
-            "effectifs": effectifs,
-            "adherents": adherents,
-            "administrateurs": administrateurs
-        }
+        return {"total": total, "effectifs": effectifs, "adherents": adherents, "administrateurs": administrateurs}
 
     @classmethod
     def verify_quorum(cls, type_ag: str, total_effectifs: int, presents: int, representes: int) -> dict[str, Any]:
@@ -63,7 +49,7 @@ class GovernanceManager:
                 "required_percentage": 50.0 if type_ag.upper() == "AGO" else 66.67,
                 "total_votes": total_votes,
                 "total_effectifs": 0,
-                "message": "Aucun membre effectif enregistré (Quorum réputé atteint)."
+                "message": "Aucun membre effectif enregistré (Quorum réputé atteint).",
             }
 
         pct = (total_votes / total_effectifs) * 100.0
@@ -72,8 +58,8 @@ class GovernanceManager:
 
         msg = (
             f"Quorum atteint ({pct:.1f}% des membres effectifs présents ou représentés)."
-            if valid else
-            f"Quorum insuffisant ({pct:.1f}% présents/représentés sur {req_pct:.1f}% requis)."
+            if valid
+            else f"Quorum insuffisant ({pct:.1f}% présents/représentés sur {req_pct:.1f}% requis)."
         )
 
         return {
@@ -82,7 +68,7 @@ class GovernanceManager:
             "required_percentage": req_pct,
             "total_votes": total_votes,
             "total_effectifs": total_effectifs,
-            "message": msg
+            "message": msg,
         }
 
     @classmethod
@@ -115,21 +101,10 @@ class GovernanceManager:
                     formulaire = "Formulaire I (Modification de siège)"
                 reasons.append("Modification de l'adresse du siège social")
 
-        return {
-            "moniteur_required": moniteur_required,
-            "formulaire": formulaire,
-            "ubo_required": ubo_required,
-            "reasons": reasons
-        }
+        return {"moniteur_required": moniteur_required, "formulaire": formulaire, "ubo_required": ubo_required, "reasons": reasons}
 
     @classmethod
-    def generate_pv_pdf(
-        cls,
-        ag: AssembleeGenerale,
-        resolutions: list[ResolutionAG],
-        asbl_info: dict[str, Any],
-        output_path: str | None = None
-    ) -> str:
+    def generate_pv_pdf(cls, ag: AssembleeGenerale, resolutions: list[ResolutionAG], asbl_info: dict[str, Any], output_path: str | None = None) -> str:
         """
         Génère un Procès-Verbal officiel d'Assemblée Générale ou de CA en PDF (ReportLab).
         """
@@ -232,7 +207,7 @@ class GovernanceManager:
         p = SessionManager.get_path("gouvernance.json")
         if p.exists():
             try:
-                with open(p, "r", encoding="utf-8") as f:
+                with open(p, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, list):
                         return data

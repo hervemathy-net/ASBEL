@@ -14,9 +14,21 @@ from core.storage.session import SessionManager
 logger = logging.getLogger("ASBEL.LegalCalendarManager")
 
 MOIS_FR = {
-    "janvier": 1, "fevrier": 2, "février": 2, "mars": 3, "avril": 4,
-    "mai": 5, "juin": 6, "juillet": 7, "aout": 8, "août": 8,
-    "septembre": 9, "octobre": 10, "novembre": 11, "decembre": 12, "décembre": 12
+    "janvier": 1,
+    "fevrier": 2,
+    "février": 2,
+    "mars": 3,
+    "avril": 4,
+    "mai": 5,
+    "juin": 6,
+    "juillet": 7,
+    "aout": 8,
+    "août": 8,
+    "septembre": 9,
+    "octobre": 10,
+    "novembre": 11,
+    "decembre": 12,
+    "décembre": 12,
 }
 
 DEFAULT_LEGAL_DEADLINES = [
@@ -24,7 +36,7 @@ DEFAULT_LEGAL_DEADLINES = [
     {"ech": "31 Mars", "titre": "Listing Clients TVA (Franchise Art. 56bis)", "dest": "SPF Finances (TVA)", "statut": "À réaliser"},
     {"ech": "30 Juin", "titre": "AG Ordinaire d'Approbation des Comptes", "dest": "Membres / AG", "statut": "À réaliser (Prioritaire)"},
     {"ech": "31 Juillet", "titre": "Dépôt Comptes Annuels (Annexe 8 PDF)", "dest": "Greffe Tribunal Entreprise", "statut": "À réaliser"},
-    {"ech": "31 Décembre", "titre": "Confirmation Annuelle Registre UBO", "dest": "Registre UBO / Myminfin", "statut": "À réaliser"}
+    {"ech": "31 Décembre", "titre": "Confirmation Annuelle Registre UBO", "dest": "Registre UBO / Myminfin", "statut": "À réaliser"},
 ]
 
 
@@ -46,7 +58,7 @@ class LegalCalendarManager:
         ech_path = SessionManager.get_path("echeances.json")
         if ech_path.exists():
             try:
-                with open(ech_path, "r", encoding="utf-8") as f:
+                with open(ech_path, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, list) and data:
                         return [EcheanceLegale.from_dict(x) if isinstance(x, dict) else x for x in data]
@@ -75,12 +87,7 @@ class LegalCalendarManager:
     def add_echeance(cls, titre: str, date_limite: str, dest: str = "Administration", annee: int = 2026) -> list[EcheanceLegale]:
         """Ajoute une nouvelle échéance personnalisée."""
         echeances = cls.load_echeances(annee)
-        nouvelle = EcheanceLegale(
-            ech=date_limite.strip(),
-            titre=titre.strip(),
-            dest=dest.strip() or "Interne",
-            statut="À réaliser"
-        )
+        nouvelle = EcheanceLegale(ech=date_limite.strip(), titre=titre.strip(), dest=dest.strip() or "Interne", statut="À réaliser")
         echeances.append(nouvelle)
         cls.save_echeances(echeances)
         return echeances
@@ -160,5 +167,5 @@ class LegalCalendarManager:
             "overdue_count": len(overdues),
             "next_title": next_ech.titre if next_ech else "Toutes formalités à jour",
             "next_date": next_ech.ech if next_ech else "—",
-            "has_overdue": len(overdues) > 0
+            "has_overdue": len(overdues) > 0,
         }

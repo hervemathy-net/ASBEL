@@ -3,6 +3,7 @@ PCMNManager — Gestionnaire du Plan Comptable Normalisé Belge (Modèle Abrég�
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import json
 from pathlib import Path
 
@@ -11,10 +12,8 @@ from core.managers.session import SessionManager
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans pcmn.py: {err}")
-    except Exception:
-        pass
 
 
 class PCMNManager:
@@ -33,7 +32,7 @@ class PCMNManager:
         p = cls.get_pcmn_file_path()
         if p.exists():
             try:
-                with open(p, "r", encoding="utf-8") as f:
+                with open(p, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
                         cls._cached_pcmn = data
@@ -51,12 +50,11 @@ class PCMNManager:
             "620000": {"label": "Rémunérations et Indemnités Volontaires", "type": "Dépense", "classe": "62"},
             "650000": {"label": "Frais financiers et bancaires", "type": "Dépense", "classe": "65"},
             "660000": {"label": "Dotations aux amortissements", "type": "Dépense", "classe": "66"},
-
             "700000": {"label": "Cotisations et adhésions des membres", "type": "Recette", "classe": "70"},
             "701000": {"label": "Ventes, Buvette, Comptoir et Événements", "type": "Recette", "classe": "70"},
             "730000": {"label": "Subsides et Subventions publiques", "type": "Recette", "classe": "73"},
             "740000": {"label": "Dons, Legs et Mécénat", "type": "Recette", "classe": "74"},
-            "750000": {"label": "Produits financiers et divers", "type": "Recette", "classe": "75"}
+            "750000": {"label": "Produits financiers et divers", "type": "Recette", "classe": "75"},
         }
         cls._cached_pcmn = default_pcmn
         return dict(default_pcmn)

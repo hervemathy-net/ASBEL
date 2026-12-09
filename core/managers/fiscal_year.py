@@ -12,6 +12,7 @@ from typing import Any
 
 logger = logging.getLogger("ASBEL.ExerciseManager")
 
+
 class ExerciseManager:
     """
     Gestionnaire centralisé pour la création, le calcul du report à nouveau,
@@ -19,7 +20,9 @@ class ExerciseManager:
     """
 
     @classmethod
-    def calculate_totals_and_carryover(cls, journal_data: list[dict[str, Any]], initial_bank: Decimal = Decimal("0.00"), initial_cash: Decimal = Decimal("0.00")) -> dict[str, Decimal]:
+    def calculate_totals_and_carryover(
+        cls, journal_data: list[dict[str, Any]], initial_bank: Decimal = Decimal("0.00"), initial_cash: Decimal = Decimal("0.00")
+    ) -> dict[str, Decimal]:
         """
         Calcule les recettes, dépenses, résultat net et la trésorerie finale pour le report à nouveau N+1.
         """
@@ -33,12 +36,12 @@ class ExerciseManager:
             dep = Decimal(str(item.get("depense", 0) or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             tot_rec += rec
             tot_dep += dep
-            
+
             mode_str = str(item.get("compte", item.get("mode", "")))
             if "Espèces" in mode_str or "Caisse" in mode_str or "Cash" in mode_str:
-                cash_ops += (rec - dep)
+                cash_ops += rec - dep
             else:
-                bank_ops += (rec - dep)
+                bank_ops += rec - dep
 
         net_result = tot_rec - tot_dep
         final_bank = initial_bank + bank_ops
@@ -53,7 +56,7 @@ class ExerciseManager:
             "initial_caisse": initial_cash,
             "final_banque": final_bank,
             "final_caisse": final_cash,
-            "trésorerie_totale": final_treasury
+            "trésorerie_totale": final_treasury,
         }
 
     @classmethod
@@ -68,14 +71,14 @@ class ExerciseManager:
 
         if meta_path.exists():
             try:
-                with open(meta_path, "r", encoding="utf-8") as f:
+                with open(meta_path, encoding="utf-8") as f:
                     meta_data = json.load(f)
             except Exception as err:
                 logger.warning(f"Erreur de lecture meta.json : {err}")
 
         if journal_path.exists():
             try:
-                with open(journal_path, "r", encoding="utf-8") as f:
+                with open(journal_path, encoding="utf-8") as f:
                     journal_data = json.load(f)
             except Exception as err:
                 logger.warning(f"Erreur de lecture journal.json : {err}")
@@ -92,7 +95,7 @@ class ExerciseManager:
             "iban": str(meta_data.get("iban", "")),
             "exercice_gele": bool(meta_data.get("exercice_gele", False) or meta_data.get("cloture", False)),
             "nombre_ecritures": len(journal_data),
-            "totaux": {k: float(v) for k, v in calc.items()}
+            "totaux": {k: float(v) for k, v in calc.items()},
         }
 
     @classmethod
@@ -104,7 +107,7 @@ class ExerciseManager:
             return False
 
         try:
-            with open(meta_path, "r", encoding="utf-8") as f:
+            with open(meta_path, encoding="utf-8") as f:
                 meta = json.load(f)
             meta["exercice_gele"] = True
             meta["cloture"] = True
@@ -125,7 +128,7 @@ class ExerciseManager:
             return False
 
         try:
-            with open(meta_path, "r", encoding="utf-8") as f:
+            with open(meta_path, encoding="utf-8") as f:
                 meta = json.load(f)
             meta["exercice_gele"] = False
             meta["cloture"] = False

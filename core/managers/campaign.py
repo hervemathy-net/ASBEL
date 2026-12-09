@@ -10,6 +10,7 @@ from typing import Any
 
 logger = logging.getLogger("ASBEL.CampaignManager")
 
+
 class CampaignManager:
     """
     Gestionnaire métier pour le traitement des campagnes, des statistiques de commandes
@@ -52,7 +53,7 @@ class CampaignManager:
             "montant_en_attente": pending_amount,
             "commandes_payees": paid_count,
             "commandes_en_attente": pending_count,
-            "ventes_par_produit": product_breakdown
+            "ventes_par_produit": product_breakdown,
         }
 
     @classmethod
@@ -71,7 +72,8 @@ class CampaignManager:
 
             txt = f"{op.get('motif', '')} {op.get('note', '')} {op.get('tiers', '')}"
             import re
-            m = re.search(r'\+{3}\s*\d{3}/\d{4}/\d{5}\s*\+{3}', txt)
+
+            m = re.search(r"\+{3}\s*\d{3}/\d{4}/\d{5}\s*\+{3}", txt)
             if m:
                 vcs_clean = m.group(0).replace(" ", "")
                 journal_vcs_map[vcs_clean] = rec

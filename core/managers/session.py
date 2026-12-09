@@ -4,6 +4,7 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import logging
 import os
 import shutil
@@ -16,6 +17,7 @@ class SessionManager:
     Gestionnaire centralisé pour l'isolation, l'accès au répertoire
     temporaire de travail de l'exercice actif, les sauvegardes de sécurité (.bak) et les logs.
     """
+
     _session_dir = None
     _logger = None
 
@@ -44,7 +46,7 @@ class SessionManager:
         """
         if not active_asbel_file or not os.path.exists(active_asbel_file):
             return None
-        
+
         try:
             src_p = Path(active_asbel_file).resolve()
             bak_p = src_p.with_suffix(src_p.suffix + ".bak")
@@ -75,14 +77,8 @@ class SessionManager:
             try:
                 shutil.rmtree(cls._session_dir, ignore_errors=True)
             except Exception as err:
-
-                try:
-
-                    
+                with contextlib.suppress(Exception):
                     SessionManager.get_logger().debug(f"Incident ignoré dans session.py: {err}")
 
-                except Exception:
-
-                    pass
         cls._session_dir = None
         cls._logger = None

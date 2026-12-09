@@ -33,7 +33,7 @@ class VATCalculator:
             "turnover": annual_turnover,
             "threshold": cls.VAT_EXEMPTION_THRESHOLD,
             "exceeded": exceeded,
-            "status": "Franchise Dépassée (TVA Due)" if exceeded else "Régime Franchise Valide"
+            "status": "Franchise Dépassée (TVA Due)" if exceeded else "Régime Franchise Valide",
         }
 
     check_threshold = check_exemption_status
@@ -50,16 +50,8 @@ class HeritageTaxCalculator:
     def calculate_tax(cls, net_patrimony: float) -> dict[str, Any]:
         patrimony = _d(net_patrimony)
         threshold = _d(cls.EXEMPTION_THRESHOLD)
-        if patrimony <= threshold:
-            tax = Decimal("0.00")
-        else:
-            tax = _q((patrimony - threshold) * _d(cls.TAX_RATE))
-        return {
-            "patrimony": net_patrimony,
-            "exemption_limit": cls.EXEMPTION_THRESHOLD,
-            "tax_due": float(tax),
-            "is_exempt": tax == 0
-        }
+        tax = Decimal("0.00") if patrimony <= threshold else _q((patrimony - threshold) * _d(cls.TAX_RATE))
+        return {"patrimony": net_patrimony, "exemption_limit": cls.EXEMPTION_THRESHOLD, "tax_due": float(tax), "is_exempt": tax == 0}
 
 
 class VolunteerExpenseCalculator:
@@ -76,7 +68,7 @@ class VolunteerExpenseCalculator:
             "annual_ok": annual_ok,
             "is_valid": is_valid,
             "compliant": is_valid,
-            "status": "Conforme ONSS / Fisc" if is_valid else "Dépassement de Plafond Légitime"
+            "status": "Conforme ONSS / Fisc" if is_valid else "Dépassement de Plafond Légitime",
         }
 
 
@@ -90,6 +82,7 @@ class DepreciationCalculator:
 
 class RegulatoryManager:
     """Façade regroupant l'ensemble des contrôles et calculateurs réglementaires ASBL."""
+
     vat = VATCalculator
     heritage_tax = HeritageTaxCalculator
     volunteer = VolunteerExpenseCalculator
