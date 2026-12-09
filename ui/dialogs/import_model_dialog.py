@@ -6,6 +6,7 @@ from ui.managers import DialogManager, TableManager, ThemeManager, create_button
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import json
 import os
 import re
@@ -42,7 +43,7 @@ DEFAULT_IMPORT_MODELS = {
         "col_tiers": 5,
         "col_solde": 6,
         "col_motif": 7,
-        "col_amount": 0
+        "col_amount": 0,
     },
     "Belfius CSV": {
         "delimiter": ";",
@@ -56,7 +57,7 @@ DEFAULT_IMPORT_MODELS = {
         "col_motif": 15,
         "col_debit": 0,
         "col_credit": 0,
-        "col_solde": 0
+        "col_solde": 0,
     },
     "BNP Paribas Fortis CSV": {
         "delimiter": ";",
@@ -70,7 +71,7 @@ DEFAULT_IMPORT_MODELS = {
         "col_motif": 10,
         "col_debit": 0,
         "col_credit": 0,
-        "col_solde": 0
+        "col_solde": 0,
     },
     "KBC / CBC CSV": {
         "delimiter": ";",
@@ -84,7 +85,7 @@ DEFAULT_IMPORT_MODELS = {
         "col_debit": 12,
         "col_tiers": 15,
         "col_motif": 18,
-        "col_amount": 0
+        "col_amount": 0,
     },
     "ING Belgique CSV": {
         "delimiter": ";",
@@ -98,7 +99,7 @@ DEFAULT_IMPORT_MODELS = {
         "col_motif": 11,
         "col_debit": 0,
         "col_credit": 0,
-        "col_solde": 0
+        "col_solde": 0,
     },
     "Argenta CSV": {
         "delimiter": ";",
@@ -112,7 +113,7 @@ DEFAULT_IMPORT_MODELS = {
         "col_motif": 11,
         "col_debit": 0,
         "col_credit": 0,
-        "col_solde": 0
+        "col_solde": 0,
     },
     "Modèle Personnalisé": {
         "delimiter": ";",
@@ -126,15 +127,16 @@ DEFAULT_IMPORT_MODELS = {
         "col_amount": 4,
         "col_debit": 0,
         "col_credit": 0,
-        "col_solde": 0
-    }
+        "col_solde": 0,
+    },
 }
 
-def charger_modeles_importation() ->dict:
+
+def charger_modeles_importation() -> dict:
     p = SessionManager.get_path("import_models.json")
     if p.exists():
         try:
-            with open(p, "r", encoding="utf-8") as f:
+            with open(p, encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, dict):
                     for k, v in DEFAULT_IMPORT_MODELS.items():
@@ -142,16 +144,11 @@ def charger_modeles_importation() ->dict:
                             data[k] = v
                     return data
         except Exception as err:
-
-            try:
-
-                
+            with contextlib.suppress(Exception):
                 SessionManager.get_logger().debug(f"Incident ignoré dans import_model_dialog.py: {err}")
 
-            except Exception:
-
-                pass
     return dict(DEFAULT_IMPORT_MODELS)
+
 
 def sauvegarder_modeles_importation(models_dict: dict):
     p = SessionManager.get_path("import_models.json")
@@ -159,23 +156,17 @@ def sauvegarder_modeles_importation(models_dict: dict):
         with open(p, "w", encoding="utf-8") as f:
             json.dump(models_dict, f, indent=2, ensure_ascii=False)
     except Exception as err:
-
-        try:
-
-            
+        with contextlib.suppress(Exception):
             SessionManager.get_logger().debug(f"Incident ignoré dans import_model_dialog.py: {err}")
 
-        except Exception:
 
-            pass
-
-def normaliser_date_str(d_str: str, fmt: str = "JJ/MM/AAAA") ->str:
+def normaliser_date_str(d_str: str, fmt: str = "JJ/MM/AAAA") -> str:
     d = str(d_str or "").strip()
     if not d:
         return ""
-    if re.match(r'^\d{4}-\d{2}-\d{2}$', d):
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", d):
         return d
-    parts = re.split(r'[/.\\-]', d)
+    parts = re.split(r"[/.\\-]", d)
     if len(parts) == 3:
         p0, p1, p2 = parts[0].zfill(2), parts[1].zfill(2), parts[2]
         if len(p2) == 4 and fmt in ["JJ/MM/AAAA", "JJ-MM-AAAA"]:
@@ -184,11 +175,12 @@ def normaliser_date_str(d_str: str, fmt: str = "JJ/MM/AAAA") ->str:
             return f"{p0}-{p1}-{p2.zfill(2)}"
     return d
 
+
 def auto_detect_csv_config(filepath: str) -> dict:
     return BankParserManager.auto_detect_config(filepath)
 
 
-def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple[list[dict], bool]:
+def editer_modele_importation_dialog(parent_widget, file_to_import=None) -> tuple[list[dict], bool]:
     """
     Assistant et éditeur de modèle d'importation CSV bancaire.
     Interface 100% intégrée sur une seule fenêtre avec aperçu dynamique instantané.
@@ -210,7 +202,9 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
     hdr.setObjectName("viewTitle")
     main_lay.addWidget(hdr)
 
-    sub = QLabel("<i>Choisissez votre banque ou ajustez directement la correspondance des colonnes ci-dessous. L'aperçu du tableau se rafraîchit en temps réel.</i>")
+    sub = QLabel(
+        "<i>Choisissez votre banque ou ajustez directement la correspondance des colonnes ci-dessous. L'aperçu du tableau se rafraîchit en temps réel.</i>"
+    )
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     main_lay.addWidget(sub)
@@ -362,7 +356,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
     cur_file = [file_to_import]
 
     def on_mode_changed():
-        is_double = (combo_mode.currentIndex() == 0)
+        is_double = combo_mode.currentIndex() == 0
         spn_debit.setEnabled(is_double)
         spn_credit.setEnabled(is_double)
         spn_amount.setEnabled(not is_double)
@@ -390,7 +384,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
         d_str = ";" if combo_delim.currentIndex() == 0 else ("," if combo_delim.currentIndex() == 1 else "	")
         start_line = spn_start.value()
         fmt_date = combo_fmt.currentText()
-        is_double = (combo_mode.currentIndex() == 0)
+        is_double = combo_mode.currentIndex() == 0
 
         cfg_mapping = {
             "preset": combo_preset.currentText(),
@@ -405,7 +399,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
             "col_debit": spn_debit.value(),
             "col_credit": spn_credit.value(),
             "col_amount": spn_amount.value(),
-            "col_solde": max(0, spn_solde.value())
+            "col_solde": max(0, spn_solde.value()),
         }
 
         try:
@@ -424,7 +418,9 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
                     sol_item = TableManager.format_amount_item(op.get("solde", 0))
                     rows.append([dt_item, t_item, m_item, rec_item, dep_item, sol_item])
                 TableManager.populate_table(tbl_prev, rows)
-                lbl_prev_status.setText(f"<b>Aperçu dynamique : <font color='{ThemeManager.get_color_hex('success')}'>{len(extracted_ops)} opération(s) extraite(s)</font></b> de <code>{os.path.basename(f_path)}</code>")
+                lbl_prev_status.setText(
+                    f"<b>Aperçu dynamique : <font color='{ThemeManager.get_color_hex('success')}'>{len(extracted_ops)} opération(s) extraite(s)</font></b> de <code>{os.path.basename(f_path)}</code>"
+                )
             else:
                 TableManager.populate_table(tbl_prev, [], empty_message="Aucune ligne valide extraite. Vérifiez les numéros de colonnes.")
                 lbl_prev_status.setText(f"⚠️ <font color='{ThemeManager.get_color_hex('warning')}'>Aucune donnée extraite avec les colonnes actuelles.</font>")
@@ -435,10 +431,10 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
         cfg = models.get(preset_name, DEFAULT_IMPORT_MODELS.get("Modèle Personnalisé"))
         if not cfg:
             return
-        
+
         d_val = cfg.get("delimiter", ";")
         combo_delim.blockSignals(True)
-        combo_delim.setCurrentIndex(0 if d_val == ";"else (1 if d_val == ","else 2))
+        combo_delim.setCurrentIndex(0 if d_val == ";" else (1 if d_val == "," else 2))
         combo_delim.blockSignals(False)
 
         spn_start.blockSignals(True)
@@ -451,9 +447,9 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
 
         enc_cfg = cfg.get("encoding", "ISO-8859-1")
         combo_encoding.blockSignals(True)
-        if "ISO"in enc_cfg or "latin"in enc_cfg.lower():
+        if "ISO" in enc_cfg or "latin" in enc_cfg.lower():
             combo_encoding.setCurrentIndex(0)
-        elif "UTF"in enc_cfg:
+        elif "UTF" in enc_cfg:
             combo_encoding.setCurrentIndex(1)
         else:
             combo_encoding.setCurrentIndex(2)
@@ -465,9 +461,13 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
         combo_mode.blockSignals(False)
 
         for spn, key in [
-            (spn_date, "col_date"), (spn_tiers, "col_tiers"), (spn_motif, "col_motif"),
-            (spn_debit, "col_debit"), (spn_credit, "col_credit"),
-            (spn_amount, "col_amount"), (spn_solde, "col_solde")
+            (spn_date, "col_date"),
+            (spn_tiers, "col_tiers"),
+            (spn_motif, "col_motif"),
+            (spn_debit, "col_debit"),
+            (spn_credit, "col_credit"),
+            (spn_amount, "col_amount"),
+            (spn_solde, "col_solde"),
         ]:
             spn.blockSignals(True)
             spn.setValue(cfg.get(key, 0))
@@ -498,12 +498,12 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
             auto_cfg = auto_detect_csv_config(sel)
             if auto_cfg:
                 d_val = auto_cfg.get("delimiter", ";")
-                combo_delim.setCurrentIndex(0 if d_val == ";"else (1 if d_val == ","else 2))
+                combo_delim.setCurrentIndex(0 if d_val == ";" else (1 if d_val == "," else 2))
                 spn_start.setValue(auto_cfg.get("start_line", 2))
                 spn_date.setValue(auto_cfg.get("col_date", 1))
                 spn_tiers.setValue(auto_cfg.get("col_tiers", 2))
                 spn_motif.setValue(auto_cfg.get("col_motif", 3))
-                combo_mode.setCurrentIndex(0 if auto_cfg.get("amount_mode") == "double"else 1)
+                combo_mode.setCurrentIndex(0 if auto_cfg.get("amount_mode") == "double" else 1)
                 spn_debit.setValue(auto_cfg.get("col_debit", 3))
                 spn_credit.setValue(auto_cfg.get("col_credit", 4))
                 spn_amount.setValue(auto_cfg.get("col_amount", 5))
@@ -514,21 +514,21 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
 
     def enregistrer_modele():
         m_name = combo_preset.currentText().strip() or "Modèle Personnalisé"
-        d_val = ";"if combo_delim.currentIndex() == 0 else (","if combo_delim.currentIndex() == 1 else "\t")
-        enc_sel = "ISO-8859-1"if combo_encoding.currentIndex() == 0 else ("UTF-8"if combo_encoding.currentIndex() == 1 else "CP1252")
+        d_val = ";" if combo_delim.currentIndex() == 0 else ("," if combo_delim.currentIndex() == 1 else "\t")
+        enc_sel = "ISO-8859-1" if combo_encoding.currentIndex() == 0 else ("UTF-8" if combo_encoding.currentIndex() == 1 else "CP1252")
         models[m_name] = {
             "delimiter": d_val,
             "start_line": spn_start.value(),
             "date_format": combo_fmt.currentText(),
             "encoding": enc_sel,
-            "amount_mode": "double"if combo_mode.currentIndex() == 0 else "single",
+            "amount_mode": "double" if combo_mode.currentIndex() == 0 else "single",
             "col_date": spn_date.value(),
             "col_tiers": spn_tiers.value(),
             "col_motif": spn_motif.value(),
             "col_debit": spn_debit.value(),
             "col_credit": spn_credit.value(),
             "col_amount": spn_amount.value(),
-            "col_solde": spn_solde.value()
+            "col_solde": spn_solde.value(),
         }
         sauvegarder_modeles_importation(models)
         afficher_message_asbel(dlg, "Modèle Enregistré", f"Configuration sauvegardée pour <b>'{m_name}'</b>!", "success")
@@ -537,14 +537,16 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
     btn_save_mod = QPushButton("Enregistrer ce Modèle")
     btn_save_mod.setObjectName("secondaryBtn")
     icon_btn_save_mod = get_hd_action_icon("save")
-    if icon_btn_save_mod: btn_save_mod.setIcon(icon_btn_save_mod)
+    if icon_btn_save_mod:
+        btn_save_mod.setIcon(icon_btn_save_mod)
     btn_save_mod.setMinimumHeight(36)
     btn_save_mod.clicked.connect(enregistrer_modele)
 
     btn_import_now = QPushButton("Valider et Importer les données")
     btn_import_now.setObjectName("primaryBtn")
     icon_btn_import_now = get_hd_action_icon("import")
-    if icon_btn_import_now: btn_import_now.setIcon(icon_btn_import_now)
+    if icon_btn_import_now:
+        btn_import_now.setIcon(icon_btn_import_now)
     btn_import_now.setMinimumHeight(36)
 
     def valider_et_importer():
@@ -561,7 +563,8 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
     btn_cancel = QPushButton(I18nManager.tr("cancel"))
     btn_cancel.setObjectName("cancelBtn")
     icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel: btn_cancel.setIcon(icon_btn_cancel)
+    if icon_btn_cancel:
+        btn_cancel.setIcon(icon_btn_cancel)
     btn_cancel.setMinimumHeight(36)
     btn_cancel.clicked.connect(dlg.reject)
 
@@ -577,17 +580,17 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
         cur_file[0] = file_to_import
         txt_file_path.setText(file_to_import)
         fn_lower = os.path.basename(file_to_import).lower()
-        if "beobank"in fn_lower and "Beobank CSV"in models:
+        if "beobank" in fn_lower and "Beobank CSV" in models:
             combo_preset.setCurrentText("Beobank CSV")
-        elif "fortis"in fn_lower or "bnp"in fn_lower:
+        elif "fortis" in fn_lower or "bnp" in fn_lower:
             combo_preset.setCurrentText("BNP Paribas Fortis CSV")
-        elif "belfius"in fn_lower:
+        elif "belfius" in fn_lower:
             combo_preset.setCurrentText("Belfius CSV")
-        elif "kbc"in fn_lower or "cbc"in fn_lower:
+        elif "kbc" in fn_lower or "cbc" in fn_lower:
             combo_preset.setCurrentText("KBC / CBC CSV")
-        elif "ing"in fn_lower:
+        elif "ing" in fn_lower:
             combo_preset.setCurrentText("ING Belgique CSV")
-        elif "argenta"in fn_lower:
+        elif "argenta" in fn_lower:
             combo_preset.setCurrentText("Argenta CSV")
         else:
             auto_cfg = auto_detect_csv_config(file_to_import)
@@ -597,5 +600,6 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) ->tuple
     charger_preset_UI(combo_preset.currentText())
 
     return (extracted_ops if dlg.exec() == QDialog.Accepted else []), (dlg.result() == QDialog.Accepted)
+
 
 editer_configuration_avancee_dialog = editer_modele_importation_dialog

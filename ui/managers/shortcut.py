@@ -15,6 +15,7 @@ def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
     try:
         from core.storage.session import SessionManager
+
         SessionManager.get_logger().debug(f"Incident ignoré dans shortcut.py: {err}")
     except Exception:
         pass
@@ -40,6 +41,7 @@ class ShortcutManager:
     Gestionnaire centralisé pour enregistrer, répertorier et exécuter
     les raccourcis clavier globaux et contextuels de l'application ASB€L.
     """
+
     _registry: list[dict[str, Any]] = []
 
     @classmethod
@@ -57,7 +59,7 @@ class ShortcutManager:
         category: str = "Général",
         description_key: str | None = None,
         category_key: str | None = None,
-        description_params: dict[str, Any] | None = None
+        description_params: dict[str, Any] | None = None,
     ) -> Any:
         """
         Enregistre un raccourci clavier sur un widget parent (ex. MainWindow).
@@ -71,7 +73,7 @@ class ShortcutManager:
             try:
                 seq = QKeySequence(key_sequence)
                 shortcut_obj = QShortcut(seq, parent_widget)
-                if hasattr(shortcut_obj, 'activated') and hasattr(shortcut_obj.activated, 'connect'):
+                if hasattr(shortcut_obj, "activated") and hasattr(shortcut_obj.activated, "connect"):
                     shortcut_obj.activated.connect(callback)
             except Exception as err:
                 _log_ignored(err)
@@ -84,7 +86,7 @@ class ShortcutManager:
             "category_key": category_key,
             "description_params": description_params,
             "callback": callback,
-            "shortcut_obj": shortcut_obj
+            "shortcut_obj": shortcut_obj,
         }
         cls._registry.append(entry)
         return shortcut_obj
@@ -98,27 +100,25 @@ class ShortcutManager:
         result = []
         for entry in cls._registry:
             item = dict(entry)
-            item["description"] = _translate(
-                entry.get("description_key"), entry.get("description_params"), entry.get("description", "")
-            )
-            item["category"] = _translate(
-                entry.get("category_key"), None, entry.get("category", "Général")
-            )
+            item["description"] = _translate(entry.get("description_key"), entry.get("description_params"), entry.get("description", ""))
+            item["category"] = _translate(entry.get("category_key"), None, entry.get("category", "Général"))
             result.append(item)
         return result
 
     @classmethod
-    def _register_i18n(cls, parent_widget, key_sequence: str, callback: Callable,
-                       description_key: str, category_key: str,
-                       description_params: dict[str, Any] | None = None) -> Any:
+    def _register_i18n(
+        cls, parent_widget, key_sequence: str, callback: Callable, description_key: str, category_key: str, description_params: dict[str, Any] | None = None
+    ) -> Any:
         """Enregistre un raccourci dont la description et la catégorie sont traduites."""
         return cls.register_shortcut(
-            parent_widget, key_sequence, callback,
+            parent_widget,
+            key_sequence,
+            callback,
             description=_translate(description_key, description_params, ""),
             category=_translate(category_key, None, "Général"),
             description_key=description_key,
             category_key=category_key,
-            description_params=description_params
+            description_params=description_params,
         )
 
     @classmethod
@@ -133,85 +133,77 @@ class ShortcutManager:
             return created
 
         # 1. Gestion de l'exercice comptable
-        if hasattr(main_window, 'creer_nouvel_exercice'):
-            created.append(cls._register_i18n(
-                main_window, "Ctrl+Shift+N", main_window.creer_nouvel_exercice,
-                "sc_desc_new_exercise", "sc_cat_exercise"
-            ))
+        if hasattr(main_window, "creer_nouvel_exercice"):
+            created.append(cls._register_i18n(main_window, "Ctrl+Shift+N", main_window.creer_nouvel_exercice, "sc_desc_new_exercise", "sc_cat_exercise"))
 
-        if hasattr(main_window, 'ouvrir_exercice'):
-            created.append(cls._register_i18n(
-                main_window, "Ctrl+O", main_window.ouvrir_exercice,
-                "sc_desc_open_exercise", "sc_cat_exercise"
-            ))
+        if hasattr(main_window, "ouvrir_exercice"):
+            created.append(cls._register_i18n(main_window, "Ctrl+O", main_window.ouvrir_exercice, "sc_desc_open_exercise", "sc_cat_exercise"))
 
-        if hasattr(main_window, 'enregistrer_exercice'):
-            created.append(cls._register_i18n(
-                main_window, "Ctrl+S", main_window.enregistrer_exercice,
-                "sc_desc_save_exercise", "sc_cat_exercise"
-            ))
+        if hasattr(main_window, "enregistrer_exercice"):
+            created.append(cls._register_i18n(main_window, "Ctrl+S", main_window.enregistrer_exercice, "sc_desc_save_exercise", "sc_cat_exercise"))
 
         # 2. Navigation entre les modules (Ctrl+1 à Ctrl+0)
         def make_switch_fn(idx):
-            return lambda: main_window.switch_view(idx) if hasattr(main_window, 'switch_view') else None
+            return lambda: main_window.switch_view(idx) if hasattr(main_window, "switch_view") else None
 
         module_name_keys = [
-            "nav_dashboard", "nav_journal", "nav_campaigns", "nav_counter",
-            "nav_members", "nav_satellites", "nav_governance",
-            "nav_documents", "nav_reports", "nav_settings"
+            "nav_dashboard",
+            "nav_journal",
+            "nav_campaigns",
+            "nav_counter",
+            "nav_members",
+            "nav_satellites",
+            "nav_governance",
+            "nav_documents",
+            "nav_reports",
+            "nav_settings",
         ]
 
         for i in range(min(10, len(module_name_keys))):
             key_num = str((i + 1) % 10)
-            created.append(cls._register_i18n(
-                main_window, f"Ctrl+{key_num}", make_switch_fn(i),
-                "sc_desc_switch_module", "sc_cat_navigation",
-                description_params={"module": I18nManager.tr(module_name_keys[i])}
-            ))
+            created.append(
+                cls._register_i18n(
+                    main_window,
+                    f"Ctrl+{key_num}",
+                    make_switch_fn(i),
+                    "sc_desc_switch_module",
+                    "sc_cat_navigation",
+                    description_params={"module": I18nManager.tr(module_name_keys[i])},
+                )
+            )
 
         # 3. Actions rapides contextuelles
         def on_action_new():
-            cur_widget = main_window.stacked_widget.currentWidget() if hasattr(main_window, 'stacked_widget') else None
-            if cur_widget and hasattr(cur_widget, '_saisie_manuelle_action'):
+            cur_widget = main_window.stacked_widget.currentWidget() if hasattr(main_window, "stacked_widget") else None
+            if cur_widget and hasattr(cur_widget, "_saisie_manuelle_action"):
                 cur_widget._saisie_manuelle_action()
-            elif cur_widget and hasattr(cur_widget, '_editer_membre_dialog'):
+            elif cur_widget and hasattr(cur_widget, "_editer_membre_dialog"):
                 cur_widget._editer_membre_dialog()
-            elif cur_widget and hasattr(cur_widget, '_lancer_campagne_csv'):
+            elif cur_widget and hasattr(cur_widget, "_lancer_campagne_csv"):
                 cur_widget._lancer_campagne_csv()
-            elif cur_widget and hasattr(cur_widget, '_ouvrir_comptoir'):
+            elif cur_widget and hasattr(cur_widget, "_ouvrir_comptoir"):
                 cur_widget._ouvrir_comptoir()
 
-        created.append(cls._register_i18n(
-            main_window, "Ctrl+N", on_action_new,
-            "sc_desc_new_item", "sc_cat_quick"
-        ))
+        created.append(cls._register_i18n(main_window, "Ctrl+N", on_action_new, "sc_desc_new_item", "sc_cat_quick"))
 
         def on_action_search():
-            cur_widget = main_window.stacked_widget.currentWidget() if hasattr(main_window, 'stacked_widget') else None
-            if cur_widget and hasattr(cur_widget, '_rechercher_filtres_action'):
+            cur_widget = main_window.stacked_widget.currentWidget() if hasattr(main_window, "stacked_widget") else None
+            if cur_widget and hasattr(cur_widget, "_rechercher_filtres_action"):
                 cur_widget._rechercher_filtres_action()
-            elif hasattr(main_window, 'switch_view'):
-                main_window.switch_view(1) # Bascule sur le Livre-Journal
+            elif hasattr(main_window, "switch_view"):
+                main_window.switch_view(1)  # Bascule sur le Livre-Journal
 
-        created.append(cls._register_i18n(
-            main_window, "Ctrl+F", on_action_search,
-            "sc_desc_search", "sc_cat_quick"
-        ))
+        created.append(cls._register_i18n(main_window, "Ctrl+F", on_action_search, "sc_desc_search", "sc_cat_quick"))
 
         # 4. Aide contextuelle : F1 et Ctrl+H ouvrent le guide d'aide,
         #    qui propose lui-même un bouton vers la liste des raccourcis.
         def open_help():
             from ui.managers.help import HelpManager
+
             HelpManager.show_help_dialog(main_window)
 
-        created.append(cls._register_i18n(
-            main_window, "F1", open_help,
-            "sc_desc_help_guide", "sc_cat_help"
-        ))
-        created.append(cls._register_i18n(
-            main_window, "Ctrl+H", open_help,
-            "sc_desc_help_guide", "sc_cat_help"
-        ))
+        created.append(cls._register_i18n(main_window, "F1", open_help, "sc_desc_help_guide", "sc_cat_help"))
+        created.append(cls._register_i18n(main_window, "Ctrl+H", open_help, "sc_desc_help_guide", "sc_cat_help"))
 
         return created
 
@@ -241,11 +233,7 @@ class ShortcutManager:
         lay.addWidget(sub)
 
         # Tableau des raccourcis
-        headers = [
-            I18nManager.tr("sc_col_keys"),
-            I18nManager.tr("sc_col_action"),
-            I18nManager.tr("sc_col_category")
-        ]
+        headers = [I18nManager.tr("sc_col_keys"), I18nManager.tr("sc_col_action"), I18nManager.tr("sc_col_category")]
         tbl_shortcuts = TableManager.create_table(headers=headers, parent=dlg)
 
         shortcuts = cls.get_registered_shortcuts()

@@ -10,18 +10,20 @@ import sys
 from pathlib import Path
 
 DEFAULT_CONFIG = {
-    "theme": "light",              # "light", "dark", "contrast"
-    "font_scale": "normal",        # "normal", "large", "xlarge"
-    "density": "comfortable",      # "comfortable", "compact"
-    "language": "fr",              # "fr", "nl", "de", "en"
-    "show_legal_reminders": True
+    "theme": "light",  # "light", "dark", "contrast"
+    "font_scale": "normal",  # "normal", "large", "xlarge"
+    "density": "comfortable",  # "comfortable", "compact"
+    "language": "fr",  # "fr", "nl", "de", "en"
+    "show_legal_reminders": True,
 }
+
 
 class ConfigManager:
     """
     Gestionnaire centralisé pour la persistance et l'accès aux préférences
     utilisateur globales de l'application.
     """
+
     _config_path = None
     _cached_config = None
 
@@ -30,16 +32,10 @@ class ConfigManager:
         """Retourne le dossier de configuration utilisateur selon la plateforme OS."""
         if sys.platform == "win32":
             appdata = os.getenv("APPDATA")
-            if appdata:
-                base = Path(appdata) / "ASBEL"
-            else:
-                base = Path.home() / "AppData" / "Roaming" / "ASBEL"
+            base = Path(appdata) / "ASBEL" if appdata else Path.home() / "AppData" / "Roaming" / "ASBEL"
         else:
             xdg = os.getenv("XDG_CONFIG_HOME")
-            if xdg:
-                base = Path(xdg) / "asbel"
-            else:
-                base = Path.home() / ".config" / "asbel"
+            base = Path(xdg) / "asbel" if xdg else Path.home() / ".config" / "asbel"
         try:
             base.mkdir(parents=True, exist_ok=True)
         except Exception:
@@ -67,7 +63,7 @@ class ConfigManager:
         cfg = dict(DEFAULT_CONFIG)
         if config_file.exists() and config_file.is_file():
             try:
-                with open(config_file, "r", encoding="utf-8") as f:
+                with open(config_file, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
                         for k, v in data.items():
@@ -76,6 +72,7 @@ class ConfigManager:
             except Exception as err:
                 try:
                     from core.storage.session import SessionManager
+
                     SessionManager.get_logger().debug(f"Incident ignoré dans config.py: {err}")
                 except Exception:
                     pass
@@ -97,6 +94,7 @@ class ConfigManager:
         except Exception as err:
             try:
                 from core.storage.session import SessionManager
+
                 SessionManager.get_logger().debug(f"Incident ignoré dans config.py: {err}")
             except Exception:
                 pass
