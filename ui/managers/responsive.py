@@ -4,7 +4,16 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+from core.storage.session import SessionManager
 from ui.qt_compat import QT_AVAILABLE
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans responsive.py: {err}")
+    except Exception:
+        pass
 
 
 class ResponsiveBreakpoint:
@@ -53,15 +62,7 @@ class ResponsiveManager:
             try:
                 window.update_exercise_display()
             except Exception as err:
-
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans responsive.py: {err}")
-
-                except Exception:
-
-                    pass
+                _log_ignored(err)
 
         if hasattr(window, "stacked_widget") and window.stacked_widget:
             try:
@@ -72,22 +73,6 @@ class ResponsiveManager:
                         try:
                             grid._rearrange(force=True)
                         except Exception as err:
-
-                            try:
-
-                                
-                                SessionManager.get_logger().debug(f"Incident ignoré dans responsive.py: {err}")
-
-                            except Exception:
-
-                                pass
+                            _log_ignored(err)
             except Exception as err:
-
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans responsive.py: {err}")
-
-                except Exception:
-
-                    pass
+                _log_ignored(err)

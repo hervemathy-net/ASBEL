@@ -4,6 +4,7 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+from core.storage.session import SessionManager
 from ui.managers.factory import create_button
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
@@ -20,6 +21,14 @@ from ui.qt_compat import (
     QToolButton,
     QVBoxLayout,
 )
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
+    except Exception:
+        pass
 
 
 class DialogManager:
@@ -41,26 +50,18 @@ class DialogManager:
                 if isinstance(win, QWidget):
                     return win
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
         return None
 
     @classmethod
-    def create_dialog(cls, parent, title: str, min_width: int = 400, min_height: int = None) -> QDialog:
+    def create_dialog(cls, parent, title: str, min_width: int = 400, min_height: int | None = None) -> QDialog:
         parent_widget = cls._get_valid_parent(parent)
         dlg = QDialog(parent_widget)
         dlg.setWindowTitle(f"ASB€L — {title}")
         dlg.setMinimumWidth(min_width)
         if min_height:
             dlg.setMinimumHeight(min_height)
-            
+
         if hasattr(Qt, "WA_StyledBackground"):
             dlg.setAttribute(Qt.WA_StyledBackground, True)
 
@@ -68,15 +69,7 @@ class DialogManager:
             from ui.utils.assets import appliquer_icone
             appliquer_icone(dlg)
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
         cur_theme = getattr(ThemeManager, "current_theme", "light")
         colors = ThemeManager.get_theme_colors(cur_theme)
@@ -116,7 +109,7 @@ class DialogManager:
         return dlg
 
     @classmethod
-    def setup_header(cls, dlg: QDialog, title: str, icon_key: str = None, subtext: str = None) -> QVBoxLayout:
+    def setup_header(cls, dlg: QDialog, title: str, icon_key: str | None = None, subtext: str | None = None) -> QVBoxLayout:
         lay = QVBoxLayout(dlg)
         lay.setContentsMargins(18, 18, 18, 18)
         lay.setSpacing(12)
@@ -179,15 +172,7 @@ class DialogManager:
                 if hasattr(QFileDialog.DialogLabel, "FileType"):
                     dlg.setLabelText(QFileDialog.DialogLabel.FileType, "Type de fichier :")
             except Exception as err:
-
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
-
-                except Exception:
-
-                    pass
+                _log_ignored(err)
 
         try:
             from ui.utils.assets import get_asbel_file_icon_provider
@@ -195,15 +180,7 @@ class DialogManager:
             if provider:
                 dlg.setIconProvider(provider)
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
         try:
             for grip in dlg.findChildren(QSizeGrip):
@@ -211,27 +188,11 @@ class DialogManager:
                 try:
                     grip.setVisible(False)
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
             for box in dlg.findChildren(QDialogButtonBox):
                 box.setStyleSheet("QDialogButtonBox { margin-right: 14px; margin-bottom: 4px; }")
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
         from ui.managers.icons import get_icon
         cur_theme = getattr(ThemeManager, "current_theme", "light")
@@ -251,32 +212,38 @@ class DialogManager:
             if "back" in obj_name or "back" in tooltip_cur or "back" in text_cur:
                 btn.setToolTip("Dossier précédent")
                 ic = get_icon("nav_back", color_hex=nav_icon_color, size=20)
-                if ic: btn.setIcon(ic)
+                if ic:
+                    btn.setIcon(ic)
                 btn.setText("")
             elif "forward" in obj_name or "forward" in tooltip_cur or "forward" in text_cur:
                 btn.setToolTip("Dossier suivant")
                 ic = get_icon("nav_forward", color_hex=nav_icon_color, size=20)
-                if ic: btn.setIcon(ic)
+                if ic:
+                    btn.setIcon(ic)
                 btn.setText("")
             elif "parent" in obj_name or "up" in obj_name or "toparent" in obj_name or "parent" in tooltip_cur or "up" in tooltip_cur:
                 btn.setToolTip("Dossier parent (remonter)")
                 ic = get_icon("nav_up", color_hex=nav_icon_color, size=20)
-                if ic: btn.setIcon(ic)
+                if ic:
+                    btn.setIcon(ic)
                 btn.setText("")
             elif "new" in obj_name or "create" in obj_name or "folder" in obj_name or "new" in tooltip_cur or "folder" in tooltip_cur:
                 btn.setToolTip("Créer un nouveau dossier")
                 ic = get_icon("nav_new_folder", color_hex=nav_icon_color, size=20)
-                if ic: btn.setIcon(ic)
+                if ic:
+                    btn.setIcon(ic)
                 btn.setText("")
             elif "list" in obj_name or "list" in tooltip_cur:
                 btn.setToolTip("Affichage en liste")
                 ic = get_icon("nav_list", color_hex=nav_icon_color, size=20)
-                if ic: btn.setIcon(ic)
+                if ic:
+                    btn.setIcon(ic)
                 btn.setText("")
             elif "detail" in obj_name or "detail" in tooltip_cur:
                 btn.setToolTip("Affichage détaillé")
                 ic = get_icon("nav_details", color_hex=nav_icon_color, size=20)
-                if ic: btn.setIcon(ic)
+                if ic:
+                    btn.setIcon(ic)
                 btn.setText("")
 
         for btn in dlg.findChildren(QPushButton):

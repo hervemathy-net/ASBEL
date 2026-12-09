@@ -19,6 +19,10 @@ from core.utils.helpers import (
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.document_dialogs import (
+    affecter_categorie_dialog,
+    gerer_categories_dialog,
+)
 from ui.dialogs.messages import (
     afficher_message_asbel,
     demander_fichier_asbel,
@@ -38,17 +42,20 @@ from ui.utils.assets import appliquer_icone, get_hd_action_icon
 
 DEFAULT_CATEGORIES = [
     "Pièces Justificatives",
-    "️ Statuts et Moniteur",
+    "Statuts et Moniteur",
     "Extraits Bancaires",
     "Membres et Cotisations",
-    "️ Rapports et Annexes",
+    "Rapports et Annexes",
     "Documents Divers"
 ]
 
-from ui.dialogs.document_dialogs import (
-    affecter_categorie_dialog,
-    gerer_categories_dialog,
-)
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans documents_archive_view.py: {err}")
+    except Exception:
+        pass
 
 
 class DocumentsArchiveView(BaseResponsiveView):
@@ -67,34 +74,40 @@ class DocumentsArchiveView(BaseResponsiveView):
         act_frame = QFrame()
         act_frame.setProperty("class", "card-frame")
         act_lay = QVBoxLayout(act_frame)
-        
+
         lbl_sub = QLabel("<b>Classement des Pièces, Catégories et Conteneurs .asbel :</b>")
         act_lay.addWidget(lbl_sub)
 
         b1 = QPushButton(I18nManager.tr("attach_doc"))
         b1.setObjectName("secondaryBtn")
         icon_b1 = get_hd_action_icon("add")
-        if icon_b1: b1.setIcon(icon_b1)
+        if icon_b1:
+            b1.setIcon(icon_b1)
         b2 = QPushButton(I18nManager.tr("manage_categories"))
         b2.setObjectName("secondaryBtn")
         icon_b2 = get_hd_action_icon("edit")
-        if icon_b2: b2.setIcon(icon_b2)
+        if icon_b2:
+            b2.setIcon(icon_b2)
         b3 = QPushButton(I18nManager.tr("save_exercise"))
         b3.setObjectName("secondaryBtn")
         icon_b3 = get_hd_action_icon("save")
-        if icon_b3: b3.setIcon(icon_b3)
+        if icon_b3:
+            b3.setIcon(icon_b3)
         b4 = QPushButton(I18nManager.tr("sha256_fingerprint"))
         b4.setObjectName("secondaryBtn")
         icon_b4 = get_hd_action_icon("fingerprint")
-        if icon_b4: b4.setIcon(icon_b4)
+        if icon_b4:
+            b4.setIcon(icon_b4)
         b5 = QPushButton(I18nManager.tr("cloud_backup"))
         b5.setObjectName("secondaryBtn")
         icon_b5 = get_hd_action_icon("cloud")
-        if icon_b5: b5.setIcon(icon_b5)
+        if icon_b5:
+            b5.setIcon(icon_b5)
         b6 = QPushButton(I18nManager.tr("delete"))
         b6.setObjectName("secondaryBtn")
         icon_b6 = get_hd_action_icon("delete")
-        if icon_b6: b6.setIcon(icon_b6)
+        if icon_b6:
+            b6.setIcon(icon_b6)
 
         b1.clicked.connect(self._joindre_piece_action)
         b2.clicked.connect(self._gerer_categories_action)
@@ -142,15 +155,7 @@ class DocumentsArchiveView(BaseResponsiveView):
                         data["categories"] = cats
                         self.meta_data = data
             except Exception as err:
-
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans documents_archive_view.py: {err}")
-
-                except Exception:
-
-                    pass
+                _log_ignored(err)
 
     def _sauvegarder_meta(self):
         meta_p = SessionManager.get_path("documents_meta.json")
@@ -158,15 +163,7 @@ class DocumentsArchiveView(BaseResponsiveView):
             with open(meta_p, "w", encoding="utf-8") as f:
                 json.dump(self.meta_data, f, indent=2, ensure_ascii=False)
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans documents_archive_view.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
     def _on_cell_double_clicked(self, row, col):
         data_src = self.filtered_files if self.filtered_files else self.files
@@ -208,17 +205,9 @@ class DocumentsArchiveView(BaseResponsiveView):
                     self.meta_data["files"] = files_dict
                     added_count += 1
                 except Exception as err:
+                    _log_ignored(err)
 
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans documents_archive_view.py: {err}")
-
-                    except Exception:
-
-                        pass
-
-        if added_count >0:
+        if added_count > 0:
             self._sauvegarder_meta()
             self.refresh_data()
             afficher_message_asbel(self, "Glisser-Déposer", f"<b>{added_count} fichier(s) archivé(s) avec succès !</b>", "success")
@@ -236,17 +225,26 @@ class DocumentsArchiveView(BaseResponsiveView):
                 shutil.copy(sel, target)
                 self._affecter_categorie_dialog(target, is_new=True)
             except Exception as e:
-                afficher_message_asbel(self, "Erreur", f"️ Erreur lors de l'archivage : {e}", "error")
+                afficher_message_asbel(self, "Erreur", f"Erreur lors de l'archivage : {e}", "error")
+
+    def _categories(self) -> list:
+        """Liste (mutable) des catégories de classement de l'exercice."""
+        cats = self.meta_data.get("categories")
+        if not isinstance(cats, list) or not cats:
+            cats = list(DEFAULT_CATEGORIES)
+            self.meta_data["categories"] = cats
+        return cats
 
     def _affecter_categorie_dialog(self, fpath, is_new=False):
         if not check_exercise_or_prompt(self, "Classification du document"):
             return
-        affecter_categorie_dialog(self, fpath, self.doc_categories, is_new=is_new, on_updated_cb=lambda: (self._sauvegarder_meta(), self.refresh_data()))
+        affecter_categorie_dialog(self, fpath, self._categories(), is_new=is_new, on_updated_cb=lambda: (self._sauvegarder_meta(), self.refresh_data()))
 
     def _gerer_categories_action(self):
         if not check_exercise_or_prompt(self, "Gestion des catégories"):
             return
-        gerer_categories_dialog(self, self.doc_categories, on_updated_cb=lambda: (self._sauvegarder_meta(), self.refresh_data()))
+        gerer_categories_dialog(self, self._categories(), on_updated_cb=lambda: (self._sauvegarder_meta(), self.refresh_data()))
+
     def _sauvegarder_exercice_action(self):
         main_win = self.window()
         if main_win and hasattr(main_win, "enregistrer_exercice"):
@@ -254,7 +252,7 @@ class DocumentsArchiveView(BaseResponsiveView):
 
     def _calculer_sha256_action(self):
         if not self.files:
-            afficher_message_asbel(self, "Empreinte SHA-256", "ℹ️ Aucun document archivé pour calculer l'empreinte.", "info")
+            afficher_message_asbel(self, "Empreinte SHA-256", "Aucun document archivé pour calculer l'empreinte.", "info")
             return
 
         hashes_txt = "<b>Empreintes Cryptographiques SHA-256 des Documents :</b><br><br>"
@@ -262,20 +260,12 @@ class DocumentsArchiveView(BaseResponsiveView):
             try:
                 with open(fpath, "rb") as f:
                     h = hashlib.sha256(f.read()).hexdigest()
-                hashes_txt += f"• <b>{fpath.name} :</b><br><font face='monospace'size='2'>{h}</font><br><br>"
+                hashes_txt += f"• <b>{fpath.name} :</b><br><font face='monospace' size='2'>{h}</font><br><br>"
             except Exception as err:
-
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans documents_archive_view.py: {err}")
-
-                except Exception:
-
-                    pass
+                _log_ignored(err)
 
         dlg = QDialog(self)
-        dlg.setWindowTitle("ASB€L —  Empreinte Cryptographique SHA-256")
+        dlg.setWindowTitle("ASB€L — Empreinte Cryptographique SHA-256")
         dlg.resize(620, 420)
         appliquer_icone(dlg)
 
@@ -294,7 +284,8 @@ class DocumentsArchiveView(BaseResponsiveView):
         btn_close = QPushButton(I18nManager.tr("close"))
         btn_close.setObjectName("cancelBtn")
         icon_btn_close = get_hd_action_icon("close")
-        if icon_btn_close: btn_close.setIcon(icon_btn_close)
+        if icon_btn_close:
+            btn_close.setIcon(icon_btn_close)
         btn_close.clicked.connect(dlg.accept)
         lay.addWidget(btn_close)
 
@@ -321,7 +312,7 @@ class DocumentsArchiveView(BaseResponsiveView):
 
     def _supprimer_document_action(self):
         if not self.files:
-            afficher_message_asbel(self, "Suppression", "ℹ️ Aucun document archivé à supprimer.", "info")
+            afficher_message_asbel(self, "Suppression", "Aucun document archivé à supprimer.", "info")
             return
 
         tbl_w = self.mat_tbl.get_widget(self.container)
@@ -334,7 +325,7 @@ class DocumentsArchiveView(BaseResponsiveView):
             rep = QMessageBox.question(
                 self,
                 "ASB€L — Confirmation de Suppression",
-                f"️ <b>Voulez-vous supprimer définitivement le document archivé :</b><br><br>"
+                f"<b>Voulez-vous supprimer définitivement le document archivé :</b><br><br>"
                 f"• {fpath.name} ?",
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No
@@ -351,9 +342,9 @@ class DocumentsArchiveView(BaseResponsiveView):
                     self.refresh_data()
                     afficher_message_asbel(self, "Suppression", "Le document a été supprimé de l'archive.", "success")
                 except Exception as e:
-                    afficher_message_asbel(self, "Erreur", f"️ Impossible de supprimer le fichier : {e}", "error")
+                    afficher_message_asbel(self, "Erreur", f"Impossible de supprimer le fichier : {e}", "error")
         else:
-            afficher_message_asbel(self, "Sélection Requise", "ℹ️ Veuillez cliquer sur un document dans le tableau pour le sélectionner avant de supprimer.", "info")
+            afficher_message_asbel(self, "Sélection Requise", "Veuillez cliquer sur un document dans le tableau pour le sélectionner avant de supprimer.", "info")
 
     def _appliquer_filtre_categorie(self):
         sel_cat = self.combo_filter.currentText()

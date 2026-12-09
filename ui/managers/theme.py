@@ -5,12 +5,23 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from pathlib import Path
+from typing import ClassVar
+
+from core.storage.session import SessionManager
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans theme.py: {err}")
+    except Exception:
+        pass
 
 
 class ThemeManager:
     current_theme = "light"
 
-    THEME_PALETTES = {
+    THEME_PALETTES: ClassVar[dict[str, dict[str, str]]] = {
         "light": {
             "bg": "#f8fafc",
             "card_bg": "#ffffff",
@@ -92,7 +103,7 @@ class ThemeManager:
     }
 
     @classmethod
-    def get_theme_colors(cls, theme_name: str = None) -> dict:
+    def get_theme_colors(cls, theme_name: str | None = None) -> dict:
         t = theme_name or cls.current_theme
         return cls.THEME_PALETTES.get(t, cls.THEME_PALETTES["light"])
 
@@ -181,15 +192,7 @@ class ThemeManager:
             p.setColor(QPalette.HighlightedText, QColor("#ffffff"))
             app.setPalette(p)
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans theme.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
     @classmethod
     def get_theme_qss(cls, theme_name: str = "light", font_size: int = 13, density: str = "comfortable") -> str:
@@ -198,15 +201,7 @@ class ThemeManager:
             from ui.managers.icons import IconManager
             IconManager.clear_cache()
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans theme.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
         icons_dir = cls.ensure_icon_assets()
         palette = cls.get_theme_colors(theme_name)
@@ -640,7 +635,7 @@ class ThemeManager:
         return qss
 
     @classmethod
-    def get_color_hex(cls, color_key: str, theme_name: str = None) -> str:
+    def get_color_hex(cls, color_key: str, theme_name: str | None = None) -> str:
         colors = cls.get_theme_colors(theme_name)
         key_map = {
             "success": colors.get("success", colors.get("accent", "#059669")),

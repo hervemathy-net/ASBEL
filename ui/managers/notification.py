@@ -4,7 +4,16 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+from core.storage.session import SessionManager
 from ui.qt_compat import QT_AVAILABLE, QFrame, QHBoxLayout, QLabel, Qt, QTimer
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans notification.py: {err}")
+    except Exception:
+        pass
 
 
 class ToastNotification(QFrame):
@@ -80,15 +89,7 @@ class ToastNotification(QFrame):
             if QT_AVAILABLE and hasattr(QTimer, "singleShot"):
                 QTimer.singleShot(duration_ms, self.close)
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans notification.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
 
 class NotificationManager:
@@ -104,15 +105,7 @@ class NotificationManager:
             try:
                 ToastNotification(parent, message, type_msg=type_msg, duration_ms=duration_ms)
             except Exception as err:
-
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans notification.py: {err}")
-
-                except Exception:
-
-                    pass
+                _log_ignored(err)
 
     @staticmethod
     def show_info(parent, title: str, message: str):

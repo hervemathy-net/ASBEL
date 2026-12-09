@@ -6,6 +6,16 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import json
 from pathlib import Path
 
+from core.managers.session import SessionManager
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans pcmn.py: {err}")
+    except Exception:
+        pass
+
 
 class PCMNManager:
     _cached_pcmn = None
@@ -19,7 +29,7 @@ class PCMNManager:
     def load_accounts(cls) -> dict[str, dict[str, str]]:
         if cls._cached_pcmn is not None:
             return dict(cls._cached_pcmn)
-        
+
         p = cls.get_pcmn_file_path()
         if p.exists():
             try:
@@ -29,16 +39,8 @@ class PCMNManager:
                         cls._cached_pcmn = data
                         return dict(data)
             except Exception as err:
+                _log_ignored(err)
 
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans pcmn.py: {err}")
-
-                except Exception:
-
-                    pass
-        
         default_pcmn = {
             "600000": {"label": "Achats de marchandises et fournitures", "type": "Dépense", "classe": "60"},
             "610000": {"label": "Services et biens divers (Loyer, Énergie)", "type": "Dépense", "classe": "61"},

@@ -18,13 +18,22 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
 from core.sepa.qr_generator import generer_sepa_qr
-from core.utils.helpers import get_asbl_metadata
+from core.storage.session import SessionManager
+from core.utils.helpers import generer_prochaine_vcs_asbel, get_asbl_metadata
 
 try:
     from pypdf import PdfReader, PdfWriter
     PYPDF_AVAILABLE = True
 except ImportError:
     PYPDF_AVAILABLE = False
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans bon_commande.py: {err}")
+    except Exception:
+        pass
 
 
 def me_supprimer_accents(text: str) -> str:
@@ -68,7 +77,7 @@ def draw_wrapped_centred_text(c, text: str, cx: float, y_top: float, max_w_mm: f
             cur_line = w
     if cur_line:
         lines.append(cur_line)
-    
+
     y = y_top
     for line in lines:
         c.drawCentredString(cx, y, line)
@@ -154,7 +163,7 @@ class BonCommandePdfExporter:
         nom_asbl: str = "",
         iban_asbl: str = "",
         mode_layout: int = 1,
-        progress_callback = None,
+        progress_callback=None,
         **kwargs
     ) -> tuple[bool, str]:
         """
@@ -168,12 +177,6 @@ class BonCommandePdfExporter:
             nom_asbl = meta_info["nom"] or "Votre ASBL"
         if not iban_asbl or iban_asbl in ["BE68 0000 0000 0000", "BE00 0000 0000 0000"]:
             iban_asbl = meta_info["iban"] or "BE00 0000 0000 0000"
-
-        meta_info = get_asbl_metadata()
-        if not nom_asbl or nom_asbl in ["ASBL", "ASBL Belge"]:
-            nom_asbl = meta_info["nom"]
-        if not iban_asbl or iban_asbl == "BE68 0000 0000 0000":
-            iban_asbl = meta_info["iban"]
 
         if not os.path.exists(csv_path):
             return False, f"Le fichier CSV est introuvable : {csv_path}"
@@ -191,15 +194,7 @@ class BonCommandePdfExporter:
                         best_cols = len(tmp_df.columns)
                         best_df = tmp_df
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans bon_commande.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
 
         if best_df is None or len(best_df) == 0:
             return False, "Le fichier CSV est vide ou son format n'est pas reconnu."
@@ -214,23 +209,19 @@ class BonCommandePdfExporter:
         temp_dir = tempfile.mkdtemp(prefix=".temp_order_forms_")
 
         try:
-            w, h = landscape(A4)
             out_dir = os.path.dirname(output_pdf_path)
             if out_dir:
                 os.makedirs(out_dir, exist_ok=True)
 
-            op_clean = me_nettoyer_valeur(nom_operation) or "Operation"
             participants = []
 
             for idx, row in best_df.iterrows():
                 vals = [str(v).strip() for v in row.values if str(v).strip()]
-                col_str = me_preparer_col_str(vals) if vals else f"Participant {idx+1}"
-                
-                # Import VCS generator
-                from core.utils.helpers import generer_prochaine_vcs_asbel
+                col_str = me_preparer_col_str(vals) if vals else f"Participant {idx + 1}"
+
                 comm_raw = generer_prochaine_vcs_asbel()
                 qr_path = os.path.join(temp_dir, f"qr_{idx}.png")
-                
+
                 try:
                     from PIL import Image
                     qr_res = generer_sepa_qr(iban_asbl, nom_asbl, 0.0, comm_raw)
@@ -252,7 +243,7 @@ class BonCommandePdfExporter:
                                             pixels[x, y] = (0, 0, 0)
                         img.save(qr_path)
                 except Exception as e_qr:
-                    print(f"Note QR gen: {e_qr}")
+                    _log_ignored(f"Génération du QR code échouée : {e_qr}")
 
                 participants.append({
                     'idx': idx,
@@ -276,6 +267,7 @@ class BonCommandePdfExporter:
                             p1 = participants[p_idx]
                             p2 = participants[p_idx + 1] if (p_idx + 1) < nb_participants else None
 
+                            # Recto : page d'incrustation vide (le modèle de fond suffit)
                             c.showPage()
 
                             BonCommandePdfExporter._draw_sepa_block(c, p1, 74.25, 1, nom_asbl, iban_asbl)
@@ -321,7 +313,7 @@ class BonCommandePdfExporter:
                     return True, f"Bons de commande générés avec succès ({nb_participants} participant(s), {total_pages} page(s) au total)."
 
                 except Exception as e_pypdf:
-                    print(f"Note pypdf vector merge : {e_pypdf}")
+                    _log_ignored(f"Fusion vectorielle pypdf échouée : {e_pypdf}")
 
             return False, "Impossible de traiter le modèle PDF."
 

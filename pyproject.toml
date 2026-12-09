@@ -47,6 +47,36 @@ asbel = "main:main"
 [tool.setuptools]
 packages = ["core", "ui", "assets"]
 
+[tool.ruff]
+target-version = "py310"
+line-length = 160
+
+[tool.ruff.lint]
+select = ["F", "I", "UP", "C4", "SIM", "RUF", "PERF", "PLW", "EXE"]
+ignore = [
+    # Le code applique volontairement un filet de sécurité "journaliser puis continuer" (Qt, E/S).
+    # Ces règles produisaient des centaines d'alertes sans bug réel.
+    "BLE001",
+    "S110",
+    "S112",
+    # Style : conditions imbriquées parfois plus lisibles.
+    "SIM102",
+    # Accents et tirets typographiques français volontaires.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    # Shebang dans main.py (point d'entrée).
+    "EXE001",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Les __init__.py ré-exportent des symboles volontairement.
+"**/__init__.py" = ["F401"]
+# Fichier de traductions de plus de 1000 lignes : annotation `str = None` conservée.
+"core/managers/i18n.py" = ["RUF013"]
+# Idiomes de test (instance QApplication conservée, etc.).
+"tests/**" = ["F841", "SIM101", "SIM102"]
+
 [tool.pytest.ini_options]
 timeout = 10
 minversion = "7.0"
@@ -66,4 +96,3 @@ dev = [
     "pytest-qt>=4.5.0",
     "pytest-timeout>=2.4.0",
 ]
-

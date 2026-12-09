@@ -1,6 +1,3 @@
-from core.managers.i18n import I18nManager
-from ui.managers import DialogManager, create_button
-
 """
 Exercise Wizard — Assistant pas-à-pas de création/reprise d'exercice comptable .asbel
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
@@ -10,11 +7,15 @@ import json
 import os
 import shutil
 import tempfile
+import zipfile
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+from core.managers.i18n import I18nManager
 from core.storage.container import AsbelContainerManager
 from core.storage.session import SessionManager
 from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
+from ui.managers import DialogManager, create_button
 from ui.qt_compat import (
     QCheckBox,
     QDoubleSpinBox,
@@ -36,8 +37,40 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import get_hd_action_icon
 
+_AUCUN_EXERCICE = "Aucun exercice actuellement ouvert"
 
-def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_frozen: bool = False) ->bool:
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
+    except Exception:
+        pass
+
+
+def _copier_si_existe(src: Path, dst: Path) -> bool:
+    """Copie un fichier s'il existe. Retourne True si la copie a réussi."""
+    try:
+        if Path(src).exists():
+            shutil.copy(src, dst)
+            return True
+    except Exception as err:
+        _log_ignored(err)
+    return False
+
+
+def _lire_json(path: Path, defaut):
+    """Lit un fichier JSON ; retourne `defaut` si absent ou illisible."""
+    try:
+        if Path(path).exists():
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+    except Exception as err:
+        _log_ignored(err)
+    return defaut
+
+
+def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_frozen: bool = False) -> bool:
     """
     Vérifie si un exercice comptable est ouvert (.asbel) et s'il est dégelé pour les opérations de modification.
     """
@@ -50,24 +83,20 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
         lay.setContentsMargins(16, 16, 16, 16)
         lay.setSpacing(12)
 
-        hdr = QLabel("<b>️ Aucun exercice comptable ouvert</b>")
+        hdr = QLabel("<b>Aucun exercice comptable ouvert</b>")
         hdr.setObjectName("viewTitle")
         lay.addWidget(hdr)
 
         msg = QLabel(
-            f"L'action <b>'{action_title}'</b>nécessite un exercice comptable actif (.asbel).<br><br>"
+            f"L'action <b>'{action_title}'</b> nécessite un exercice comptable actif (.asbel).<br><br>"
             f"Voulez-vous ouvrir un exercice existant ou en créer un nouveau ?"
         )
         msg.setWordWrap(True)
         lay.addWidget(msg)
 
-        btn_lay = QHBoxLayout()
-        btn_open = create_button(f"{I18nManager.tr('open')} (.asbel)", role="primary", icon="open", on_click=on_open)
-        btn_new = create_button(f"{I18nManager.tr('new')} (.asbel)", role="primary", icon="new", on_click=on_new)
-        btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
-
         choice = [None]
 
+        # Les callbacks doivent exister AVANT la création des boutons qui les utilisent.
         def on_open():
             choice[0] = 'open'
             dlg.accept()
@@ -76,9 +105,10 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
             choice[0] = 'new'
             dlg.accept()
 
-        btn_open.clicked.connect(on_open)
-        btn_new.clicked.connect(on_new)
-        btn_cancel.clicked.connect(dlg.reject)
+        btn_lay = QHBoxLayout()
+        btn_open = create_button(f"{I18nManager.tr('open')} (.asbel)", role="primary", icon="open", on_click=on_open)
+        btn_new = create_button(f"{I18nManager.tr('new')} (.asbel)", role="primary", icon="new", on_click=on_new)
+        btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
         btn_lay.addWidget(btn_open)
         btn_lay.addWidget(btn_new)
@@ -100,9 +130,9 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
         afficher_message_asbel(
             widget,
             "Exercice Gelé",
-            f"️ <b>L'exercice comptable est actuellement GELÉ (lecture seule).</b><br><br>"
-            f"L'action <b>'{action_title}'</b>est bloquée pour préserver l'intégrité de cet exercice clôturé.<br><br>"
-            f"Pour effectuer cette modification, veuillez d'abord dégeler l'exercice via le bouton <b>'Gelé /  Dégelé'</b>dans la barre supérieure.",
+            f"<b>L'exercice comptable est actuellement GELÉ (lecture seule).</b><br><br>"
+            f"L'action <b>'{action_title}'</b> est bloquée pour préserver l'intégrité de cet exercice clôturé.<br><br>"
+            f"Pour effectuer cette modification, veuillez d'abord dégeler l'exercice via le bouton <b>'Gelé / Dégelé'</b> dans la barre supérieure.",
             "warning"
         )
         return False
@@ -128,7 +158,6 @@ def assistant_nouveau_conteneur_qt(parent_widget):
 
     scroll = QScrollArea(dlg)
     scroll.setWidgetResizable(True)
-    
 
     scroll_content = QWidget()
     s_lay = QVBoxLayout(scroll_content)
@@ -202,14 +231,15 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     chk_membres.setChecked(True)
 
     chk_gov = QCheckBox("Modèles et PV de Gouvernance")
+    chk_gov.setChecked(True)
+
     chk_motifs_cats = QCheckBox("Modèle de Motifs et Sous-catégories d'opérations")
     chk_motifs_cats.setChecked(True)
-    chk_gov.setChecked(True)
 
     chk_models = QCheckBox("Modèles d'importation bancaire personnalisés (CSV)")
     chk_models.setChecked(True)
 
-    for chk in [chk_meta, chk_solde, chk_membres, chk_gov, chk_models]:
+    for chk in [chk_meta, chk_solde, chk_membres, chk_gov, chk_motifs_cats, chk_models]:
         opts_lay.addWidget(chk)
 
     s_lay.addWidget(grp_opts)
@@ -230,7 +260,7 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     if active_asbel and os.path.exists(active_asbel):
         txt_src_file.setText(str(active_asbel))
     else:
-        txt_src_file.setText("Aucun exercice actuellement ouvert")
+        txt_src_file.setText(_AUCUN_EXERCICE)
 
     btn_browse_src = create_button("Parcourir...", role="primary", icon="open", tooltip="Sélectionner un autre conteneur .asbel comme source")
     btn_browse_src.setMinimumWidth(135)
@@ -251,11 +281,13 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     btn_sel_all = QPushButton("Tout sélectionner")
     btn_sel_all.setObjectName("secondaryBtn")
     ic_sa = get_hd_action_icon("check")
-    if ic_sa: btn_sel_all.setIcon(ic_sa)
+    if ic_sa:
+        btn_sel_all.setIcon(ic_sa)
     btn_desel_all = QPushButton("Tout désélectionner")
     btn_desel_all.setObjectName("secondaryBtn")
     ic_dsa = get_hd_action_icon("cancel")
-    if ic_dsa: btn_desel_all.setIcon(ic_dsa)
+    if ic_dsa:
+        btn_desel_all.setIcon(ic_dsa)
 
     btn_sel_lay.addWidget(btn_sel_all)
     btn_sel_lay.addWidget(btn_desel_all)
@@ -266,18 +298,20 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     list_annexes = QListWidget()
     list_annexes.setMaximumHeight(170)
 
+    def _ajouter_info_desactivee(texte: str):
+        item = QListWidgetItem(texte)
+        if hasattr(Qt, "ItemIsEnabled"):
+            item.setFlags(item.flags() & ~Qt.ItemIsEnabled)
+        list_annexes.addItem(item)
+
     def detecter_et_lister_fichiers_annexes(src_path_str):
         list_annexes.clear()
-        if not src_path_str or src_path_str == "Aucun exercice actuellement ouvert"or not os.path.exists(src_path_str):
-            item = QListWidgetItem("ℹ️ Aucun exercice source sélectionné")
-            if hasattr(Qt, "ItemIsEnabled"):
-                item.setFlags(item.flags() & ~Qt.ItemIsEnabled)
-            list_annexes.addItem(item)
+        if not src_path_str or src_path_str == _AUCUN_EXERCICE or not os.path.exists(src_path_str):
+            _ajouter_info_desactivee("Aucun exercice source sélectionné")
             return
 
+        tmp_src = tempfile.mkdtemp(prefix="asbel_detect_")
         try:
-            tmp_src = tempfile.mkdtemp(prefix="asbel_detect_")
-            import zipfile
             with zipfile.ZipFile(src_path_str, 'r') as zip_ref:
                 zip_ref.extractall(tmp_src)
 
@@ -294,17 +328,12 @@ def assistant_nouveau_conteneur_qt(parent_widget):
                         found_any = True
 
             if not found_any:
-                item = QListWidgetItem("ℹ️ Aucune pièce ou document annexe trouvé dans l'exercice source")
-                if hasattr(Qt, "ItemIsEnabled"):
-                    item.setFlags(item.flags() & ~Qt.ItemIsEnabled)
-                list_annexes.addItem(item)
-
+                _ajouter_info_desactivee("Aucune pièce ou document annexe trouvé dans l'exercice source")
+        except Exception as err:
+            _log_ignored(err)
+            _ajouter_info_desactivee("Impossible de lire les fichiers de cet exercice source")
+        finally:
             shutil.rmtree(tmp_src, ignore_errors=True)
-        except Exception:
-            item = QListWidgetItem("️ Impossible de lire les fichiers de cet exercice source")
-            if hasattr(Qt, "ItemIsEnabled"):
-                item.setFlags(item.flags() & ~Qt.ItemIsEnabled)
-            list_annexes.addItem(item)
 
     detecter_et_lister_fichiers_annexes(txt_src_file.text())
 
@@ -316,17 +345,19 @@ def assistant_nouveau_conteneur_qt(parent_widget):
 
     btn_browse_src.clicked.connect(parcourir_source)
 
-    def selectionner_tout_annexes():
+    def _items_cochables():
         for i in range(list_annexes.count()):
             it = list_annexes.item(i)
             if hasattr(Qt, "ItemIsUserCheckable") and (it.flags() & Qt.ItemIsUserCheckable):
-                it.setCheckState(Qt.Checked)
+                yield it
+
+    def selectionner_tout_annexes():
+        for it in _items_cochables():
+            it.setCheckState(Qt.Checked)
 
     def deselectionner_tout_annexes():
-        for i in range(list_annexes.count()):
-            it = list_annexes.item(i)
-            if hasattr(Qt, "ItemIsUserCheckable") and (it.flags() & Qt.ItemIsUserCheckable):
-                it.setCheckState(Qt.Unchecked)
+        for it in _items_cochables():
+            it.setCheckState(Qt.Unchecked)
 
     btn_sel_all.clicked.connect(selectionner_tout_annexes)
     btn_desel_all.clicked.connect(deselectionner_tout_annexes)
@@ -346,13 +377,56 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     scroll.setWidget(scroll_content)
     main_lay.addWidget(scroll, 1)
 
+    def _reporter_depuis_source(src_p: Path, tmp_p: Path, meta_data: dict, fichiers_annexes_coches: list):
+        """Reporte les données de l'exercice source (déjà extrait dans src_p) vers le nouvel exercice."""
+        if chk_meta.isChecked():
+            m_src = _lire_json(src_p / "meta.json", {})
+            for cle in ("asbl_name", "bce", "iban", "description"):
+                meta_data[cle] = m_src.get(cle, meta_data[cle])
+
+        if chk_membres.isChecked():
+            _copier_si_existe(src_p / "membres.json", tmp_p / "membres.json")
+
+        if chk_gov.isChecked():
+            _copier_si_existe(src_p / "governance.json", tmp_p / "governance.json")
+
+        # Modèles : priorité à la source, repli sur l'exercice actif
+        if chk_models.isChecked() and not _copier_si_existe(src_p / "import_models.json", tmp_p / "import_models.json"):
+            _copier_si_existe(SessionManager.get_path("import_models.json"), tmp_p / "import_models.json")
+
+        if chk_motifs_cats.isChecked() and not _copier_si_existe(src_p / "motifs_categories.json", tmp_p / "motifs_categories.json"):
+            _copier_si_existe(SessionManager.get_path("motifs_categories.json"), tmp_p / "motifs_categories.json")
+
+        _copier_si_existe(src_p / "satellites.json", tmp_p / "satellites.json")
+
+        if chk_solde.isChecked():
+            j_data = _lire_json(src_p / "journal.json", [])
+            try:
+                cent = Decimal("0.01")
+                tot_rec = sum((Decimal(str(x.get("recette", 0) or 0)) for x in j_data), Decimal(0))
+                tot_dep = sum((Decimal(str(x.get("depense", 0) or 0)) for x in j_data), Decimal(0))
+                solde_report = (tot_rec - tot_dep).quantize(cent, rounding=ROUND_HALF_UP)
+                old_init_b = Decimal(str(meta_data.get("solde_initial_banque", 0.0)))
+                meta_data["solde_initial_banque"] = float(old_init_b + solde_report)
+            except Exception as err:
+                _log_ignored(err)
+
+        # Copie sélective des documents annexes cochés
+        doc_src_dir = src_p / "documents"
+        doc_dst_dir = tmp_p / "documents"
+        doc_dst_dir.mkdir(parents=True, exist_ok=True)
+        if doc_src_dir.exists():
+            for doc_file in doc_src_dir.glob("*"):
+                if doc_file.is_file() and doc_file.name in fichiers_annexes_coches:
+                    _copier_si_existe(doc_file, doc_dst_dir / doc_file.name)
+
     def valider_et_creer():
         new_year = spin_year.value()
         is_import = rad_import.isChecked()
         src_file = txt_src_file.text().strip()
 
-        if is_import and (not src_file or src_file == "Aucun exercice actuellement ouvert"or not os.path.exists(src_file)):
-            afficher_message_asbel(dlg, "Fichier Source Requis", "️ Veuillez sélectionner un exercice source (.asbel) pour le report de données.", "warning")
+        if is_import and (not src_file or src_file == _AUCUN_EXERCICE or not os.path.exists(src_file)):
+            afficher_message_asbel(dlg, "Fichier Source Requis", "Veuillez sélectionner un exercice source (.asbel) pour le report de données.", "warning")
             return
 
         sel_dest = demander_fichier_asbel(
@@ -369,13 +443,9 @@ def assistant_nouveau_conteneur_qt(parent_widget):
             sel_dest += ".asbel"
 
         tmp_dir = tempfile.mkdtemp(prefix=f"asbel_new_{new_year}_")
+        tmp_p = Path(tmp_dir)
 
-        fichiers_annexes_coches = []
-        for i in range(list_annexes.count()):
-            it = list_annexes.item(i)
-            if hasattr(Qt, "ItemIsUserCheckable") and (it.flags() & Qt.ItemIsUserCheckable):
-                if it.checkState() == Qt.Checked:
-                    fichiers_annexes_coches.append(it.text())
+        fichiers_annexes_coches = [it.text() for it in _items_cochables() if it.checkState() == Qt.Checked]
 
         meta_data = {
             "annee": new_year,
@@ -390,218 +460,27 @@ def assistant_nouveau_conteneur_qt(parent_widget):
         if not is_import:
             meta_data["solde_initial_banque"] = spin_init_bank.value()
             meta_data["solde_initial_caisse"] = spin_init_cash.value()
-            if chk_models.isChecked() and SessionManager.get_path("import_models.json").exists():
-                try:
-                    shutil.copy(SessionManager.get_path("import_models.json"), Path(tmp_dir) / "import_models.json")
-                except Exception as err:
+            if chk_models.isChecked():
+                _copier_si_existe(SessionManager.get_path("import_models.json"), tmp_p / "import_models.json")
+            if chk_motifs_cats.isChecked():
+                _copier_si_existe(SessionManager.get_path("motifs_categories.json"), tmp_p / "motifs_categories.json")
+        elif src_file and os.path.exists(src_file):
+            src_tmp = tempfile.mkdtemp(prefix="asbel_src_import_")
+            try:
+                with zipfile.ZipFile(src_file, 'r') as z_src:
+                    z_src.extractall(src_tmp)
+                _reporter_depuis_source(Path(src_tmp), tmp_p, meta_data, fichiers_annexes_coches)
+            finally:
+                shutil.rmtree(src_tmp, ignore_errors=True)
 
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                    except Exception:
-
-                        pass
-
-            if chk_motifs_cats.isChecked() and SessionManager.get_path("motifs_categories.json").exists():
-                try:
-                    shutil.copy(SessionManager.get_path("motifs_categories.json"), Path(tmp_dir) / "motifs_categories.json")
-                except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                    except Exception:
-
-                        pass
-        else:
-            if src_file and os.path.exists(src_file):
-                src_tmp = tempfile.mkdtemp(prefix="asbel_src_import_")
-                try:
-                    import zipfile
-                    with zipfile.ZipFile(src_file, 'r') as z_src:
-                        z_src.extractall(src_tmp)
-
-                    src_p = Path(src_tmp)
-
-                    if chk_meta.isChecked() and (src_p / "meta.json").exists():
-                        try:
-                            with open(src_p / "meta.json", "r", encoding="utf-8") as f:
-                                m_src = json.load(f)
-                            meta_data["asbl_name"] = m_src.get("asbl_name", meta_data["asbl_name"])
-                            meta_data["bce"] = m_src.get("bce", meta_data["bce"])
-                            meta_data["iban"] = m_src.get("iban", meta_data["iban"])
-                            meta_data["description"] = m_src.get("description", meta_data["description"])
-                        except Exception as err:
-
-                            try:
-
-                                
-                                SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                            except Exception:
-
-                                pass
-
-                    if chk_membres.isChecked() and (src_p / "membres.json").exists():
-                        try:
-                            shutil.copy(src_p / "membres.json", Path(tmp_dir) / "membres.json")
-                        except Exception as err:
-
-                            try:
-
-                                
-                                SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                            except Exception:
-
-                                pass
-
-                    if chk_gov.isChecked() and (src_p / "governance.json").exists():
-                        try:
-                            shutil.copy(src_p / "governance.json", Path(tmp_dir) / "governance.json")
-                        except Exception as err:
-
-                            try:
-
-                                
-                                SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                            except Exception:
-
-                                pass
-
-                    if chk_models.isChecked():
-                        if (src_p / "import_models.json").exists():
-                            try:
-                                shutil.copy(src_p / "import_models.json", Path(tmp_dir) / "import_models.json")
-                            except Exception as err:
-
-                                try:
-
-                                    
-                                    SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                                except Exception:
-
-                                    pass
-                        elif SessionManager.get_path("import_models.json").exists():
-                            try:
-                                shutil.copy(SessionManager.get_path("import_models.json"), Path(tmp_dir) / "import_models.json")
-                            except Exception as err:
-
-                                try:
-
-                                    
-                                    SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                                except Exception:
-
-                                    pass
-
-                    if chk_motifs_cats.isChecked():
-                        if (src_p / "motifs_categories.json").exists():
-                            try:
-                                shutil.copy(src_p / "motifs_categories.json", Path(tmp_dir) / "motifs_categories.json")
-                            except Exception as err:
-
-                                try:
-
-                                    
-                                    SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                                except Exception:
-
-                                    pass
-                        elif SessionManager.get_path("motifs_categories.json").exists():
-                            try:
-                                shutil.copy(SessionManager.get_path("motifs_categories.json"), Path(tmp_dir) / "motifs_categories.json")
-                            except Exception as err:
-
-                                try:
-
-                                    
-                                    SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                                except Exception:
-
-                                    pass
-
-                    if (src_p / "satellites.json").exists():
-                        try:
-                            shutil.copy(src_p / "satellites.json", Path(tmp_dir) / "satellites.json")
-                        except Exception as err:
-
-                            try:
-
-                                
-                                SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                            except Exception:
-
-                                pass
-
-                    if chk_solde.isChecked() and (src_p / "journal.json").exists():
-                        try:
-                            with open(src_p / "journal.json", "r", encoding="utf-8") as f:
-                                j_data = json.load(f)
-                            tot_rec = sum(float(x.get("recette", 0)) for x in j_data)
-                            tot_dep = sum(float(x.get("depense", 0)) for x in j_data)
-                            solde_report = tot_rec - tot_dep
-
-                            old_init_b = float(meta_data.get("solde_initial_banque", 0.0))
-                            old_init_c = float(meta_data.get("solde_initial_caisse", 0.0))
-
-                            meta_data["solde_initial_banque"] = old_init_b + solde_report
-                            meta_data["solde_initial_caisse"] = old_init_c
-                        except Exception as err:
-
-                            try:
-
-                                
-                                SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                            except Exception:
-
-                                pass
-
-                    # Copie sélective des documents annexes cochés
-                    doc_src_dir = src_p / "documents"
-                    doc_dst_dir = Path(tmp_dir) / "documents"
-                    doc_dst_dir.mkdir(parents=True, exist_ok=True)
-
-                    if doc_src_dir.exists():
-                        for doc_file in doc_src_dir.glob("*"):
-                            if doc_file.is_file():
-                                if doc_file.name in fichiers_annexes_coches:
-                                    try:
-                                        shutil.copy(doc_file, doc_dst_dir / doc_file.name)
-                                    except Exception as err:
-
-                                        try:
-
-                                            
-                                            SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-
-                                        except Exception:
-
-                                            pass
-                finally:
-                    shutil.rmtree(src_tmp, ignore_errors=True)
-
-        with open(Path(tmp_dir) / "meta.json", "w", encoding="utf-8") as f:
+        with open(tmp_p / "meta.json", "w", encoding="utf-8") as f:
             json.dump(meta_data, f, indent=2, ensure_ascii=False)
 
-        from ui.dialogs.legal_dialogs import (
-            DEFAULT_ECHEANCES,
-        )
-        with open(Path(tmp_dir) / "echeances.json", "w", encoding="utf-8") as f:
+        from ui.dialogs.legal_dialogs import DEFAULT_ECHEANCES
+        with open(tmp_p / "echeances.json", "w", encoding="utf-8") as f:
             json.dump(DEFAULT_ECHEANCES, f, indent=2, ensure_ascii=False)
 
-        (Path(tmp_dir) / "documents").mkdir(parents=True, exist_ok=True)
+        (tmp_p / "documents").mkdir(parents=True, exist_ok=True)
 
         AsbelContainerManager.pack_asbel(sel_dest, tmp_dir, annee=new_year)
         SessionManager.set_session_dir(tmp_dir)
@@ -621,7 +500,7 @@ def assistant_nouveau_conteneur_qt(parent_widget):
             parent_widget,
             "Nouvel Exercice Créé",
             f"<b>Nouvel exercice {new_year} créé et chargé avec succès !</b><br><br>"
-            f"<b>Fichier conteneur :</b>{os.path.basename(sel_dest)}<br>"
+            f"<b>Fichier conteneur :</b> {os.path.basename(sel_dest)}<br>"
             f"{nb_docs_importes} fichier(s) annexe(s) et pièce(s) sélectionné(s) ont été importé(s).",
             "success"
         )
@@ -631,13 +510,15 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     btn_create = QPushButton("CRÉER L'EXERCICE (.asbel)")
     btn_create.setObjectName("primaryBtn")
     icon_btn_create = get_hd_action_icon("save")
-    if icon_btn_create: btn_create.setIcon(icon_btn_create)
+    if icon_btn_create:
+        btn_create.setIcon(icon_btn_create)
     btn_create.clicked.connect(valider_et_creer)
 
     btn_cancel = QPushButton(I18nManager.tr("cancel"))
     btn_cancel.setObjectName("cancelBtn")
     icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel: btn_cancel.setIcon(icon_btn_cancel)
+    if icon_btn_cancel:
+        btn_cancel.setIcon(icon_btn_cancel)
     btn_cancel.clicked.connect(dlg.reject)
 
     btn_lay.addWidget(btn_create, 2)

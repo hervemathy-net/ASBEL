@@ -7,7 +7,16 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import inspect
 
+from core.storage.session import SessionManager
 from ui.qt_compat import QHeaderView, Qt, QTableWidget, QTableWidgetItem
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans material_table.py: {err}")
+    except Exception:
+        pass
 
 
 class MaterialTable(QTableWidget):
@@ -16,7 +25,7 @@ class MaterialTable(QTableWidget):
         if headers:
             self.setColumnCount(len(headers))
             self.setHorizontalHeaderLabels(headers)
-        
+
         # Activer le glisser-déposer de fichiers
         self.setAcceptDrops(True)
         self._file_drop_callback = None
@@ -28,7 +37,7 @@ class MaterialTable(QTableWidget):
         # Désactiver le bouton d'angle (carré noir)
         if hasattr(self, 'setCornerButtonEnabled'):
             self.setCornerButtonEnabled(False)
-        
+
         header = self.horizontalHeader()
         # Interactive : Permet le glisser-déplacer manuel à la souris sur TOUTES les bordures
         header.setSectionResizeMode(QHeaderView.Interactive)
@@ -78,15 +87,7 @@ class MaterialTable(QTableWidget):
                     try:
                         self._file_drop_callback(file_paths)
                     except Exception as err:
-
-                        try:
-
-                            
-                            SessionManager.get_logger().debug(f"Incident ignoré dans material_table.py: {err}")
-
-                        except Exception:
-
-                            pass
+                        _log_ignored(err)
         else:
             super().dropEvent(event)
 
@@ -133,11 +134,11 @@ class MaterialTable(QTableWidget):
 
         # Ajustement précis au pixel près pour que la somme soit EXACTEMENT égale à vw
         diff = vw - sum(new_widths)
-        if diff >0:
+        if diff > 0:
             remainders = [(raw[i] - new_widths[i], i) for i in range(cols)]
             remainders.sort(key=lambda x: x[0], reverse=True)
             idx = 0
-            while diff >0:
+            while diff > 0:
                 c = remainders[idx % cols][1]
                 new_widths[c] += 1
                 diff -= 1
@@ -147,7 +148,7 @@ class MaterialTable(QTableWidget):
             attempts = 0
             while diff < 0 and attempts < cols * 10:
                 c = idx % cols
-                if new_widths[c] >min_w:
+                if new_widths[c] > min_w:
                     new_widths[c] -= 1
                     diff += 1
                 idx += 1

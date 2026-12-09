@@ -6,11 +6,26 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import math
 import re
 
+from core.storage.session import SessionManager
 from ui.qt_compat import QGridLayout, QSize, QSizePolicy, QWidget
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
+    except Exception:
+        pass
 
 
 class ResponsiveGrid(QWidget):
     def __init__(self, items=None, min_item_width=None, parent=None):
+        # Compatibilité : les vues appellent ResponsiveGrid(items, conteneur).
+        # Un QWidget passé en 2e position est donc le parent, pas une largeur minimale.
+        if isinstance(min_item_width, QWidget):
+            if parent is None:
+                parent = min_item_width
+            min_item_width = None
         super().__init__(parent)
         self.grid_layout = QGridLayout(self)
         self.grid_layout.setContentsMargins(0, 0, 0, 0)
@@ -43,54 +58,30 @@ class ResponsiveGrid(QWidget):
         if self.window() and hasattr(self.window(), 'width'):
             try:
                 win_w = self.window().width()
-                if isinstance(win_w, (int, float)) and win_w >100:
+                if isinstance(win_w, (int, float)) and win_w > 100:
                     return max(100, win_w - 280)
             except Exception as err:
-
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
-
-                except Exception:
-
-                    pass
+                _log_ignored(err)
 
         curr = self.parentWidget()
         while curr:
             if hasattr(curr, 'viewport') and callable(curr.viewport):
                 try:
                     vw = curr.viewport().width()
-                    if isinstance(vw, (int, float)) and vw >100:
+                    if isinstance(vw, (int, float)) and vw > 100:
                         return vw
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
             elif hasattr(curr, 'width'):
                 try:
                     pw = curr.width()
-                    if isinstance(pw, (int, float)) and pw >100:
+                    if isinstance(pw, (int, float)) and pw > 100:
                         return max(100, pw - 20)
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
             curr = curr.parentWidget()
 
-        return self.width() if self.width() >100 else 600
+        return self.width() if self.width() > 100 else 600
 
     def _get_dynamic_min_col_w(self, valid_items):
         if self.custom_min_item_width and isinstance(self.custom_min_item_width, (int, float)):
@@ -103,15 +94,7 @@ class ResponsiveGrid(QWidget):
                 try:
                     txt = w.text()
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
             elif hasattr(w, 'title') and isinstance(w.title, str):
                 txt = w.title
 
@@ -151,15 +134,7 @@ class ResponsiveGrid(QWidget):
                     if widget.minimumHeight() < 38:
                         widget.setMinimumHeight(38)
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
             if hasattr(widget, 'setSizePolicy') and hasattr(QSizePolicy, 'Preferred'):
                 widget.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
 
@@ -176,32 +151,17 @@ class ResponsiveGrid(QWidget):
                 try:
                     h = w.minimumHeight()
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
             if not h and hasattr(w, 'sizeHint'):
                 try:
                     h = w.sizeHint().height()
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
             max_item_h = max(max_item_h, h)
 
-        top_m = self.grid_layout.contentsMargins().top() if hasattr(self.grid_layout.contentsMargins(), 'top') else 0
-        bot_m = self.grid_layout.contentsMargins().bottom() if hasattr(self.grid_layout.contentsMargins(), 'bottom') else 0
+        margins = self.grid_layout.contentsMargins()
+        top_m = margins.top() if hasattr(margins, 'top') else 0
+        bot_m = margins.bottom() if hasattr(margins, 'bottom') else 0
 
         total_h = rows * max_item_h + max(0, rows - 1) * spacing + top_m + bot_m
         self.setMinimumWidth(0)

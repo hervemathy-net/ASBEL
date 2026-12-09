@@ -1,5 +1,3 @@
-from core.managers.i18n import I18nManager
-
 """
 Member Dialogs — Dialogues pour le Registre des Membres et Cotisations
 ASB€L v0.7.64
@@ -10,6 +8,7 @@ import datetime
 import json
 from decimal import Decimal
 
+from core.managers.i18n import I18nManager
 from core.models.membre import MembreASBL
 from core.storage.session import SessionManager
 from core.utils.helpers import check_exercise_or_prompt
@@ -28,14 +27,24 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
 
+QUALITES_MEMBRE = ["Membre Effectif", "Administrateur", "Président", "Trésorier", "Secrétaire", "Membre Adhérent", "Membre d'Honneur"]
 
-def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, on_updated_cb=None):
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans member_dialogs.py: {err}")
+    except Exception:
+        pass
+
+
+def editer_membre_dialog(parent_widget, members_data: list, item: dict | None = None, on_updated_cb=None):
     is_edit = item is not None
     if not check_exercise_or_prompt(parent_widget, "Édition du registre des membres"):
         return
 
     dlg = DialogManager.create_dialog(parent_widget, "Fiche Membre")
-    dlg.setWindowTitle("ASB€L — ️ Modifier une Fiche Membre"if is_edit else "ASB€L —  Ajouter un Membre au Registre")
+    dlg.setWindowTitle("ASB€L — Modifier une Fiche Membre" if is_edit else "ASB€L — Ajouter un Membre au Registre")
     dlg.resize(520, 480)
     appliquer_icone(dlg)
 
@@ -43,7 +52,7 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>️ Modification de la Fiche Membre</b>"if is_edit else "<b>Saisie d'un Nouveau Membre au Registre Officiel</b>")
+    hdr = QLabel("<b>Modification de la Fiche Membre</b>" if is_edit else "<b>Saisie d'un Nouveau Membre au Registre Officiel</b>")
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -54,8 +63,8 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
     txt_nom.setPlaceholderText("ex. Dupont Marc")
 
     combo_qualite = QComboBox()
-    combo_qualite.addItems(["Membre Effectif", "Administrateur", "Président", "Trésorier", "Secrétaire", "Membre Adhérent", "Membre d'Honneur"])
-    if is_edit and item.get("qualite") in ["Membre Effectif", "Administrateur", "Président", "Trésorier", "Secrétaire", "Membre Adhérent", "Membre d'Honneur"]:
+    combo_qualite.addItems(QUALITES_MEMBRE)
+    if is_edit and item.get("qualite") in QUALITES_MEMBRE:
         combo_qualite.setCurrentText(str(item.get("qualite")))
 
     txt_email = QLineEdit(str(item.get("email", "")) if is_edit else "")
@@ -67,7 +76,8 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
     txt_adresse = QLineEdit(str(item.get("adresse", "")) if is_edit else "")
     txt_adresse.setPlaceholderText("ex. Rue de la Station 15, 1000 Bruxelles")
 
-    txt_date = QLineEdit(str(item.get("date_admission", datetime.date.today().strftime("%Y-%m-%d"))) if is_edit else datetime.date.today().strftime("%Y-%m-%d"))
+    today_str = datetime.date.today().strftime("%Y-%m-%d")
+    txt_date = QLineEdit(str(item.get("date_admission", today_str)) if is_edit else today_str)
 
     spn_cotis = QDoubleSpinBox()
     spn_cotis.setRange(0.0, 5000.0)
@@ -75,7 +85,7 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
     spn_cotis.setSuffix("€")
 
     combo_statut = QComboBox()
-    combo_statut.addItems(["Payé", "En attente", "⏳ À payer", "Sans objet"])
+    combo_statut.addItems(["Payé", "En attente", "À payer", "Sans objet"])
     if is_edit and item.get("statut_cotisation"):
         combo_statut.setCurrentText(str(item.get("statut_cotisation")))
 
@@ -103,9 +113,8 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
     def enregistrer():
         nom = txt_nom.text().strip()
         if not nom:
-            afficher_message_asbel(dlg, "Champ Requis", "️ Le nom du membre est obligatoire.", "error")
+            afficher_message_asbel(dlg, "Champ Requis", "Le nom du membre est obligatoire.", "error")
             return
-
 
         m_obj = MembreASBL(
             nom=nom,
@@ -125,20 +134,23 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
         else:
             members_data.append(data_entry)
 
-        if on_updated_cb: on_updated_cb()
-        afficher_message_asbel(dlg, "Membre Enregistré", f"Fiche membre de <b>{nom}</b>enregistrée avec succès !", "success")
+        if on_updated_cb:
+            on_updated_cb()
+        afficher_message_asbel(dlg, "Membre Enregistré", f"Fiche membre de <b>{nom}</b> enregistrée avec succès !", "success")
         dlg.accept()
 
     btn_save = QPushButton("Enregistrer la Fiche Membre")
     btn_save.setObjectName("primaryBtn")
     icon_btn_save = get_hd_action_icon("save")
-    if icon_btn_save: btn_save.setIcon(icon_btn_save)
+    if icon_btn_save:
+        btn_save.setIcon(icon_btn_save)
     btn_save.clicked.connect(enregistrer)
 
     btn_cancel = QPushButton(I18nManager.tr("cancel"))
     btn_cancel.setObjectName("cancelBtn")
     icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel: btn_cancel.setIcon(icon_btn_cancel)
+    if icon_btn_cancel:
+        btn_cancel.setIcon(icon_btn_cancel)
     btn_cancel.clicked.connect(dlg.reject)
 
     b_lay = QHBoxLayout()
@@ -148,24 +160,31 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict = None, o
 
     dlg.exec()
 
-def _supprimer_membre_item(self, item):
-    if item in members_data:
-        nom_m = item.get("nom", "le membre")
-        qual_m = item.get("qualite", "Membre")
-        members_data.remove(item)
-        if on_updated_cb: on_updated_cb()
-        afficher_message_asbel(parent_widget, "Suppression", f"Le membre <b>{nom_m}</b>a été supprimé du registre.", "success")
-        proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m)
+def supprimer_membre_item(parent_widget, members_data: list, item: dict, on_updated_cb=None):
+    """
+    Supprime un membre du registre, puis propose d'ajouter les démarches légales
+    (Moniteur Belge et Registre UBO) à l'échéancier.
+    """
+    if item not in members_data:
+        return
+
+    nom_m = item.get("nom", "le membre")
+    qual_m = item.get("qualite", "Membre")
+    members_data.remove(item)
+    if on_updated_cb:
+        on_updated_cb()
+    afficher_message_asbel(parent_widget, "Suppression", f"Le membre <b>{nom_m}</b> a été supprimé du registre.", "success")
+    proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m)
 
 def proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m):
     rep = QMessageBox.question(
         parent_widget,
         "ASB€L — Démarches Réglementaires (Moniteur et UBO)",
-        f"️ <b>Démarches légales requises ?</b><br><br>"
-        f"Vous venez de supprimer le membre <b>{nom_m}</b>({qual_m}).<br>"
+        f"<b>Démarches légales requises ?</b><br><br>"
+        f"Vous venez de supprimer le membre <b>{nom_m}</b> ({qual_m}).<br>"
         f"S'il s'agissait d'un administrateur ou d'un membre effectif, ce départ exige généralement :<br>"
-        f"• La publication des modifications aux annexes du <b>Moniteur Belge</b>(Greffe du Tribunal).<br>"
-        f"• La mise à jour du <b>Registre UBO</b>(SPF Finances).<br><br>"
+        f"• La publication des modifications aux annexes du <b>Moniteur Belge</b> (Greffe du Tribunal).<br>"
+        f"• La mise à jour du <b>Registre UBO</b> (SPF Finances).<br><br>"
         f"<b>Voulez-vous ajouter automatiquement un rappel dans votre Échéancier légal ?</b>",
         QMessageBox.Yes | QMessageBox.No,
         QMessageBox.Yes
@@ -178,15 +197,7 @@ def proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m):
                 with open(ech_path, "r", encoding="utf-8") as f:
                     ech_list = json.load(f)
             except Exception as err:
-
-                try:
-
-                    
-                    SessionManager.get_logger().debug(f"Incident ignoré dans members_dues_view.py: {err}")
-
-                except Exception:
-
-                    pass
+                _log_ignored(err)
         if not ech_list:
             from ui.dialogs.legal_dialogs import DEFAULT_ECHEANCES
             ech_list = list(DEFAULT_ECHEANCES)
@@ -194,7 +205,7 @@ def proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m):
         now_date = datetime.date.today()
         in_30_days = now_date + datetime.timedelta(days=30)
         mois_names = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
-        date_limite_str = f"{in_30_days.day} {mois_names[in_30_days.month-1]}"
+        date_limite_str = f"{in_30_days.day} {mois_names[in_30_days.month - 1]}"
 
         ech_list.append({
             "ech": date_limite_str,
@@ -208,4 +219,4 @@ def proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m):
                 json.dump(ech_list, f, indent=2, ensure_ascii=False)
             afficher_message_asbel(parent_widget, "Échéance Légale Ajoutée", f"<b>Rappel d'échéance légale ajouté à votre Échéancier !</b><br><br>• Formalité : Publication Moniteur et Registre UBO (Départ de {nom_m})", "success")
         except Exception as e:
-            afficher_message_asbel(parent_widget, "Erreur", f"️ Impossible d'enregistrer l'échéance : {e}", "error")
+            afficher_message_asbel(parent_widget, "Erreur", f"Impossible d'enregistrer l'échéance : {e}", "error")

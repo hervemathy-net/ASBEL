@@ -5,6 +5,17 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from pathlib import Path
+from typing import ClassVar
+
+from core.storage.session import SessionManager
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans icons.py: {err}")
+    except Exception:
+        pass
 
 
 class IconKey:
@@ -127,34 +138,26 @@ class IconManager:
     Gestionnaire singleton avec cache mémoire et adaptation automatique de contraste
     au thème actif (Clair / Sombre / Haute Lisibilité).
     """
-    _cache = {}
+    _cache: ClassVar[dict] = {}
 
     @classmethod
     def clear_cache(cls):
         cls._cache.clear()
 
     @classmethod
-    def get_icon(cls, name_or_key: str, color_hex: str = None, size: int = 24):
+    def get_icon(cls, name_or_key: str, color_hex: str | None = None, size: int = 24):
         cur_theme = "light"
         try:
             from ui.managers.theme import ThemeManager
             cur_theme = getattr(ThemeManager, "current_theme", "light")
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans icons.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
         is_dark = cur_theme in ["dark", "contrast"]
 
         target_name = ALT_MAP.get(name_or_key, name_or_key)
         default_color = '#f8fafc' if is_dark else '#0f172a'
-        
+
         if name_or_key in LUCIDE_ACTION_MAP:
             target_name, action_color = LUCIDE_ACTION_MAP[name_or_key]
             if is_dark:
@@ -204,15 +207,7 @@ class IconManager:
                     if not pixmap.isNull():
                         icon_obj = QIcon(pixmap)
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans icons.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
 
             if not icon_obj:
                 icon_obj = QIcon(str(svg_file))
@@ -221,22 +216,14 @@ class IconManager:
             return icon_obj
 
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans icons.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
         return None
 
-def get_icon(name_or_key: str, color_hex: str = None, size: int = 24):
+def get_icon(name_or_key: str, color_hex: str | None = None, size: int = 24):
     return IconManager.get_icon(name_or_key, color_hex=color_hex, size=size)
 
 def get_hd_action_icon(action_name: str):
     return IconManager.get_icon(action_name)
 
-def get_lucide_icon(name: str, color_hex: str = None, size: int = 24):
+def get_lucide_icon(name: str, color_hex: str | None = None, size: int = 24):
     return IconManager.get_icon(name, color_hex=color_hex, size=size)
