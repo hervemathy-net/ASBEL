@@ -4,9 +4,9 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, sys
+import os
+import sys
 from pathlib import Path
-from ui.utils.icons import IconKey, IconManager, get_icon, get_lucide_icon, get_hd_action_icon
 
 FONTS_CONFIG = {
     'main': 'Andika',
@@ -51,7 +51,7 @@ def get_qicon():
     icon_file = ico_p if (sys.platform == "win32" and ico_p) else (png_p or ico_p)
     if icon_file and os.path.exists(icon_file):
         try:
-            from ui.qt_compat import QPixmap, QIcon
+            from ui.qt_compat import QIcon, QPixmap
             pix = QPixmap(icon_file)
             if not pix.isNull():
                 return QIcon(pix)
@@ -100,7 +100,6 @@ def appliquer_echelle_police(app, font_scale: str = "normal"):
     if not app:
         return
     try:
-        from ui.qt_compat import QFont
         scale_map = {
             "normal": 10.0,
             "large": 11.5,
@@ -133,7 +132,7 @@ def charger_polices_custom(app, font_scale: str = "normal"):
     dossier_fonts = base_dir / "assets" / "fonts"
 
     try:
-        from ui.qt_compat import QFontDatabase, QFont
+        from ui.qt_compat import QFontDatabase
         if dossier_fonts.exists() and dossier_fonts.is_dir():
             for font_file in dossier_fonts.glob("*.[tT][tT][fF]"):
                 QFontDatabase.addApplicationFont(str(font_file.resolve()))
@@ -161,9 +160,8 @@ _asbel_icon_provider_instance = None
 def get_asbel_file_icon_provider():
     global _asbel_icon_provider_instance
     try:
+        from ui.managers import IconKey, ThemeManager, get_icon
         from ui.qt_compat import QFileIconProvider
-        from ui.managers import get_icon, IconKey
-        from ui.managers import ThemeManager
 
         cur_theme = getattr(ThemeManager, "current_theme", "light")
         is_dark = cur_theme in ["dark", "contrast"]
