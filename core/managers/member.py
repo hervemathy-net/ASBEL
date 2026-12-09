@@ -46,8 +46,7 @@ class MemberManager:
                 with open(p, encoding="utf-8") as f:
                     raw_data = json.load(f)
                     if isinstance(raw_data, list):
-                        for item in raw_data:
-                            members.append(MembreASBL.from_dict(item))
+                        members.extend(MembreASBL.from_dict(item) for item in raw_data)
             except Exception as err:
                 logger.warning(f"Impossible de lire membres.json : {err}")
         return members

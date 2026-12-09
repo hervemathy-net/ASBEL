@@ -65,8 +65,7 @@ class CounterManager:
                 with open(p, encoding="utf-8") as f:
                     raw_data = json.load(f)
                     if isinstance(raw_data, list):
-                        for item in raw_data:
-                            tickets.append(TicketVente.from_dict(item))
+                        tickets.extend(TicketVente.from_dict(item) for item in raw_data)
             except Exception as err:
                 logger.warning(f"Impossible de lire caisse.json : {err}")
         return tickets

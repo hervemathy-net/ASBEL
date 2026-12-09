@@ -173,7 +173,6 @@ class GovernanceView(BaseResponsiveView):
         def enregistrer_pv():
             nature = combo_nature.currentText()
             dt_str = txt_date.text().strip()
-            nature.replace(" ", "_").replace("'", "_")
 
             try:
                 n_presents = int(txt_presents.text().strip() or "1")
@@ -191,10 +190,7 @@ class GovernanceView(BaseResponsiveView):
             )
 
             res_lines = txt_resolutions.toPlainText().strip().split("\n")
-            res_objs = []
-            for line in res_lines:
-                if line.strip():
-                    res_objs.append(ResolutionAG(titre="Décision AG", description=line.strip(), statut="Approuvée"))
+            res_objs = [ResolutionAG(titre="Décision AG", description=line.strip(), statut="Approuvée") for line in res_lines if line.strip()]
 
             if not res_objs:
                 res_objs.append(
