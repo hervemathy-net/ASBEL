@@ -6,24 +6,33 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import os, json, zipfile, hashlib, logging
 from pathlib import Path
-from typing import Union, Dict, Any
+from typing import Union, Dict, Any, Optional
 
 logger = logging.getLogger("ASBEL.ContainerManager")
+
+_HASH_CHUNK_SIZE = 1024 * 1024  # 1 Mo
+
 
 class ArchiveManager:
     """Gestionnaire de création et contrôle de somme de contrôle d'archives ZIP."""
     @classmethod
     def create_asbel_archive(cls, source_dir: str, output_asbel_path: str) -> str:
         os.makedirs(os.path.dirname(os.path.abspath(output_asbel_path)), exist_ok=True)
+        output_abs = os.path.abspath(output_asbel_path)
         sha = hashlib.sha256()
         with zipfile.ZipFile(output_asbel_path, 'w', zipfile.ZIP_DEFLATED) as zf:
             for root, dirs, files in os.walk(source_dir):
-                for file in files:
+                dirs.sort()
+                for file in sorted(files):
                     full_p = os.path.join(root, file)
+                    # Ne jamais inclure l'archive dans elle-même
+                    if os.path.abspath(full_p) == output_abs:
+                        continue
                     rel_p = os.path.relpath(full_p, source_dir)
                     zf.write(full_p, rel_p)
                     with open(full_p, 'rb') as fp:
-                        sha.update(fp.read())
+                        for chunk in iter(lambda: fp.read(_HASH_CHUNK_SIZE), b""):
+                            sha.update(chunk)
         return sha.hexdigest()
 
 
@@ -80,7 +89,7 @@ class AsbelContainerManager:
         }
 
     @staticmethod
-    def pack_asbel(chemin_asbel: Union[str, Path], dossier_source: Union[str, Path], annee: int = 2026) -> Path:
+    def pack_asbel(chemin_asbel: Union[str, Path], dossier_source: Union[str, Path], annee: Optional[int] = None) -> Path:
         p_asbel = Path(chemin_asbel).resolve()
         p_src = Path(dossier_source).resolve()
 
@@ -96,9 +105,10 @@ class AsbelContainerManager:
 
         meta_data["application"] = "ASB€L"
         meta_data["format_version"] = "1.0"
+        # L'année explicite prime ; sinon on conserve celle du meta.json (2026 en dernier recours)
         if annee:
             meta_data["annee"] = int(annee)
-        elif "annee" not in meta_data:
+        elif not meta_data.get("annee"):
             meta_data["annee"] = 2026
 
         try:
@@ -108,16 +118,24 @@ class AsbelContainerManager:
             logger.error(f"Erreur d'écriture meta.json lors du pack : {err}")
 
         tmp_asbel = p_asbel.with_suffix(p_asbel.suffix + ".tmp")
-        with zipfile.ZipFile(tmp_asbel, 'w', zipfile.ZIP_DEFLATED) as zf:
-            for item in p_src.rglob('*'):
-                if item.is_file() and not item.name.endswith('.tmp'):
-                    rel_p = item.relative_to(p_src)
-                    zf.write(item, str(rel_p))
+        try:
+            with zipfile.ZipFile(tmp_asbel, 'w', zipfile.ZIP_DEFLATED) as zf:
+                for item in p_src.rglob('*'):
+                    if item.is_file() and not item.name.endswith('.tmp') and item.resolve() != p_asbel:
+                        rel_p = item.relative_to(p_src)
+                        zf.write(item, str(rel_p))
+        except Exception:
+            # Ne laisse pas de fichier temporaire partiel derrière nous
+            try:
+                if tmp_asbel.exists():
+                    tmp_asbel.unlink()
+            except Exception:
+                pass
+            raise
 
         if tmp_asbel.exists():
-            if p_asbel.exists():
-                os.remove(p_asbel)
-            os.rename(tmp_asbel, p_asbel)
+            # Remplacement atomique : l'ancien conteneur n'est jamais perdu en cas d'échec
+            os.replace(tmp_asbel, p_asbel)
         return p_asbel
 
     @staticmethod
