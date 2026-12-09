@@ -10,11 +10,17 @@ class TestStaticStructure(unittest.TestCase):
     def _get_project_root(self):
         return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+    def _walk_visible(self, top):
+        """Équivalent de os.walk() qui ignore les répertoires cachés (.venv, .cache, .local, .git...)."""
+        for root, dirs, files in os.walk(top):
+            dirs[:] = [d for d in dirs if not d.startswith(".")]
+            yield root, dirs, files
+
     def test_static_ast_and_module_imports(self):
         base_dir = self._get_project_root()
         ast_errors = []
 
-        for root, dirs, files in os.walk(base_dir):
+        for root, dirs, files in self._walk_visible(base_dir):
             for file in files:
                 if file.endswith('.py'):
                     fpath = os.path.join(root, file)
@@ -52,7 +58,7 @@ class TestStaticStructure(unittest.TestCase):
         project_root = self._get_project_root()
         import_errors = []
 
-        for root, dirs, files in os.walk(project_root):
+        for root, dirs, files in self._walk_visible(project_root):
             for file in files:
                 if file.endswith(".py"):
                     file_path = os.path.join(root, file)
@@ -82,7 +88,7 @@ class TestStaticStructure(unittest.TestCase):
 
         dialogs_dir = os.path.join(project_root, "ui", "dialogs")
         if os.path.exists(dialogs_dir):
-            for root, dirs, files in os.walk(dialogs_dir):
+            for root, dirs, files in self._walk_visible(dialogs_dir):
                 for file in files:
                     if file.endswith(".py"):
                         fp = os.path.join(root, file)
@@ -101,7 +107,7 @@ class TestStaticStructure(unittest.TestCase):
 
         ui_dir = os.path.join(project_root, "ui")
         if os.path.exists(ui_dir):
-            for root, dirs, files in os.walk(ui_dir):
+            for root, dirs, files in self._walk_visible(ui_dir):
                 if "styles" in root:
                     continue
                 for file in files:
@@ -143,7 +149,7 @@ class TestStaticStructure(unittest.TestCase):
 
         ui_dir = os.path.join(project_root, "ui")
         if os.path.exists(ui_dir):
-            for root, dirs, files in os.walk(ui_dir):
+            for root, dirs, files in self._walk_visible(ui_dir):
                 for file in files:
                     if file.endswith(".py"):
                         fp = os.path.join(root, file)
@@ -165,7 +171,7 @@ class TestStaticStructure(unittest.TestCase):
         ampersand_violations = []
 
         if os.path.exists(ui_dir):
-            for root, dirs, files in os.walk(ui_dir):
+            for root, dirs, files in self._walk_visible(ui_dir):
                 for file in files:
                     if file.endswith(".py"):
                         fp = os.path.join(root, file)
@@ -227,7 +233,7 @@ class TestStaticStructure(unittest.TestCase):
         project_root = self._get_project_root()
         missing_qt_classes = []
 
-        for root, dirs, files in os.walk(project_root):
+        for root, dirs, files in self._walk_visible(project_root):
             for file in files:
                 if file.endswith('.py'):
                     file_path = os.path.join(root, file)
@@ -271,7 +277,7 @@ class TestStaticStructure(unittest.TestCase):
 
         for root_dir in [os.path.join(project_root, "ui"), os.path.join(project_root, "core")]:
             if os.path.exists(root_dir):
-                for root, dirs, files in os.walk(root_dir):
+                for root, dirs, files in self._walk_visible(root_dir):
                     if "__pycache__" in root:
                         continue
                     for file in files:
@@ -306,7 +312,7 @@ class TestStaticStructure(unittest.TestCase):
 
         for root_dir in [os.path.join(project_root, "ui"), os.path.join(project_root, "core")]:
             if os.path.exists(root_dir):
-                for root, dirs, files in os.walk(root_dir):
+                for root, dirs, files in self._walk_visible(root_dir):
                     if "__pycache__" in root:
                         continue
                     for file in files:
