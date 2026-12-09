@@ -33,10 +33,10 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
     Supporte les fichiers texte (.txt, .json, .csv, .md), images (.png, .jpg), et documents PDF.
     """
     if not pj_filename_or_path or str(pj_filename_or_path).strip() in ["—", "-", "None", "null"]:
-        afficher_message_asbel(parent_widget, "Pièce Justificative", "️ Aucune pièce justificative physique n'est rattachée à cette écriture.", "info")
+        afficher_message_asbel(parent_widget, "Pièce Justificative", "Aucune pièce justificative physique n'est rattachée à cette écriture.", "info")
         return
 
-    clean_name = str(pj_filename_or_path).replace("", "").strip()
+    clean_name = str(pj_filename_or_path).strip()
     s_dir = SessionManager.get_session_dir()
 
     candidates = [
@@ -56,19 +56,19 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
             found_path = c.resolve()
             break
 
-    dlg = DialogManager.create_dialog(parent_widget, "Document : {clean_name}")
+    dlg = DialogManager.create_dialog(parent_widget, f"Document : {clean_name}")
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(14, 14, 14, 14)
     lay.setSpacing(10)
 
-    hdr_lbl = QLabel(f"<b>Document archivé :</b>{clean_name}")
+    hdr_lbl = QLabel(f"<b>Document archivé :</b> {clean_name}")
     hdr_lbl.setObjectName("viewTitle")
     lay.addWidget(hdr_lbl)
 
     if found_path:
         size_kb = found_path.stat().st_size / 1024.0
-        meta_lbl = QLabel(f"<b>Taille :</b>{size_kb:.1f} Ko &nbsp;|&nbsp; <b>Fichier :</b>{found_path.name}")
+        meta_lbl = QLabel(f"<b>Taille :</b> {size_kb:.1f} Ko &nbsp;|&nbsp; <b>Fichier :</b> {found_path.name}")
         meta_lbl.setObjectName("subText")
         lay.addWidget(meta_lbl)
 
@@ -85,8 +85,9 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
                 with open(found_path, encoding="utf-8", errors="replace") as fp:
                     content = fp.read()
                 txt_edit = QTextEdit()
+                txt_edit.setObjectName("monoText")  # police à chasse fixe embarquée (Hack)
                 txt_edit.setReadOnly(True)
-                txt_edit.setText(content)
+                txt_edit.setPlainText(content)
 
                 lay.addWidget(txt_edit)
             except Exception as e:
@@ -95,7 +96,7 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
         else:
             info_txt = QLabel(
                 f"<br><div style='padding:20px; '>"
-                f"<b>Document PDF / Archive Binaire :</b>{clean_name}<br><br>"
+                f"<b>Document PDF / Archive Binaire :</b> {clean_name}<br><br>"
                 f"Ce document est archivé en toute sécurité dans l'exercice comptable .asbel.<br>"
                 f"Format : {ext.upper()} ({size_kb:.1f} Ko)</div>"
             )
@@ -114,7 +115,7 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
     else:
         warn_lbl = QLabel(
             f"<br><div style='padding:20px;  color:var(--danger, #dc2626);'>"
-            f"️ <b>Pièce justificative non trouvée :</b>'{clean_name}'<br><br>"
+            f"<b>Pièce justificative non trouvée :</b> '{clean_name}'<br><br>"
             f"L'écriture est bien enregistrée en comptabilité, mais le fichier joint "
             f"n'a pas pu être localisé dans le conteneur d'exercice .asbel.</div>"
         )
@@ -170,7 +171,7 @@ def afficher_fiche_detaillee_operation(parent_widget, item_data: dict, type_fich
     f_lay.setHorizontalSpacing(14)
 
     for k, v in item_data.items():
-        label_key = str(k).replace("_", "").title()
+        label_key = str(k).replace("_", " ").title()
         val_str = str(v)
         lbl_v = QLabel(f"<b>{val_str}</b>" if "statut" in k or "recette" in k or "depense" in k or "montant" in k else val_str)
         lbl_v.setWordWrap(True)
@@ -202,7 +203,7 @@ def afficher_fiche_detaillee_operation(parent_widget, item_data: dict, type_fich
             rep = QMessageBox.question(
                 dlg,
                 "ASB€L — Confirmation de Suppression",
-                "️ <b>Êtes-vous sûr de vouloir supprimer définitivement cet élément ?</b><br><br>Cette action ne peut pas être annulée.",
+                "<b>Êtes-vous sûr de vouloir supprimer définitivement cet élément ?</b><br><br>Cette action ne peut pas être annulée.",
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )

@@ -121,6 +121,17 @@ class ThemeManager:
         return "Andika"
 
     @classmethod
+    def get_mono_font_family(cls) -> str:
+        """Nom de famille réel de la police à chasse fixe (Hack) : empreintes, code, texte brut."""
+        try:
+            from ui.utils.assets import get_qss_font_family
+
+            return get_qss_font_family("monospace")
+        except Exception as err:
+            _log_ignored(err)
+        return "Hack"
+
+    @classmethod
     def ensure_icon_assets(cls) -> Path:
         base_dir = Path(__file__).resolve().parent.parent.parent
         icons_dir = base_dir / "assets" / "icons"
@@ -218,12 +229,22 @@ class ThemeManager:
         except Exception as err:
             _log_ignored(err)
 
+        # Réaffirme la police embarquée sur QApplication : protège contre un setFont() ultérieur
+        # qui l'aurait remplacée (appel sans effet si aucune QApplication n'existe, ex. tests).
+        try:
+            from ui.utils.assets import reappliquer_police_application
+
+            reappliquer_police_application()
+        except Exception as err:
+            _log_ignored(err)
+
         icons_dir = cls.ensure_icon_assets()
         palette = cls.get_theme_colors(theme_name)
 
-        # Nom de famille réel de la police embarquée (un seul nom, sans liste de repli :
+        # Noms de familles réels des polices embarquées (un seul nom, sans liste de repli :
         # une liste « 'Andika', sans-serif » est lue par Qt comme un nom de famille unique inexistant).
         font_family = cls.get_font_family()
+        mono_font_family = cls.get_mono_font_family()
 
         if density == "compact":
             btn_padding = "4px 10px"
@@ -255,6 +276,17 @@ class ThemeManager:
             font-family: "{font_family}";
             font-size: {font_size}px;
             color: {palette["text"]};
+        }}
+
+        /* Widgets à popup ou sous-contrôles : famille réaffirmée explicitement */
+        QToolTip, QMenu, QHeaderView, QTableWidget, QListWidget,
+        QComboBox QAbstractItemView, QMessageBox, QInputDialog, QFileDialog {{
+            font-family: "{font_family}";
+        }}
+
+        /* Police à chasse fixe (Hack) : empreintes SHA-256, code, texte brut */
+        QLabel#monoLabel, QLineEdit#monoField, QTextEdit#monoText, QPlainTextEdit#monoText {{
+            font-family: "{mono_font_family}";
         }}
 
         QMainWindow, QWidget#mainContainer {{

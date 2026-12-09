@@ -28,7 +28,7 @@ from ui.dialogs.messages import (
     afficher_message_asbel,
     demander_fichier_asbel,
 )
-from ui.managers import TableManager
+from ui.managers import TableManager, ThemeManager
 from ui.qt_compat import (
     QComboBox,
     QDialog,
@@ -243,12 +243,15 @@ class DocumentsArchiveView(BaseResponsiveView):
             afficher_message_asbel(self, "Empreinte SHA-256", "Aucun document archivé pour calculer l'empreinte.", "info")
             return
 
+        # Les empreintes s'affichent dans la police à chasse fixe embarquée (Hack).
+        mono_style = f"font-family:'{ThemeManager.get_mono_font_family()}'; font-size:11px;"
+
         hashes_txt = "<b>Empreintes Cryptographiques SHA-256 des Documents :</b><br><br>"
         for fpath in self.files[:8]:
             try:
                 with open(fpath, "rb") as f:
                     h = hashlib.sha256(f.read()).hexdigest()
-                hashes_txt += f"• <b>{fpath.name} :</b><br><font face='monospace' size='2'>{h}</font><br><br>"
+                hashes_txt += f'• <b>{fpath.name} :</b><br><span style="{mono_style}">{h}</span><br><br>'
             except Exception as err:
                 _log_ignored(err)
 

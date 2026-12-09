@@ -12,6 +12,7 @@ from pathlib import Path
 
 from core.storage.session import SessionManager
 
+# Polices embarquées : Andika (interface) et Hack (texte à chasse fixe : empreintes, code).
 FONTS_CONFIG = {"main": "Andika", "monospace": "Hack"}
 
 # Familles réellement enregistrées auprès de Qt lors du dernier chargement.
@@ -36,9 +37,15 @@ def _log_ignored(err):
 def _log_font_problem(message: str):
     """Signale un problème de chargement de police (stderr + journal), de façon visible."""
     with contextlib.suppress(Exception):
-        print(f"[ASBEL polices] {message}", file=sys.stderr)
+        print(f"[ASBEL polices] {message}", file=sys.stderr, flush=True)
     with contextlib.suppress(Exception):
         SessionManager.get_logger().warning(message)
+
+
+def _log_font_info(message: str):
+    """Affiche une information de diagnostic sur les polices (sortie standard)."""
+    with contextlib.suppress(Exception):
+        print(f"[ASBEL polices] {message}", flush=True)
 
 
 def get_qss_font_px(font_scale: str = "normal") -> int:
@@ -154,6 +161,7 @@ def appliquer_icone(dialog):
 
 
 def appliquer_echelle_police(app, font_scale: str = "normal"):
+    """Applique la famille principale (Andika) et la taille choisie à la police par défaut de l'application."""
     if not app:
         return
     try:
@@ -163,14 +171,6 @@ def appliquer_echelle_police(app, font_scale: str = "normal"):
         font = app.font()
         font.setFamily(main_family)
 
-        # Police de repli (emoji) si elle a été chargée : évite les carrés vides pour les symboles.
-        if hasattr(font, "setFamilies"):
-            families = [main_family]
-            emoji_family = FONTS_RESOLVED.get("emoji")
-            if emoji_family and emoji_family != main_family:
-                families.append(emoji_family)
-            font.setFamilies(families)
-
         if hasattr(font, "setPointSizeF"):
             font.setPointSizeF(float(pt_size))
         else:
@@ -178,6 +178,29 @@ def appliquer_echelle_police(app, font_scale: str = "normal"):
         app.setFont(font)
     except Exception as err:
         _log_font_problem(f"Impossible d'appliquer l'échelle de police '{font_scale}' : {err}")
+
+
+def reappliquer_police_application():
+    """
+    Réaffirme la famille principale sur la police par défaut de QApplication (taille inchangée).
+    Appelée à chaque génération de thème : protège contre tout setFont() ultérieur qui aurait
+    remplacé la police embarquée par celle du système.
+    """
+    if not FONTS_RESOLVED.get("main"):
+        return
+    try:
+        from ui.qt_compat import QApplication
+
+        app = QApplication.instance()
+        if not app or not hasattr(app, "font"):
+            return
+        family = FONTS_RESOLVED["main"]
+        font = app.font()
+        if font.family() != family:
+            font.setFamily(family)
+            app.setFont(font)
+    except Exception as err:
+        _log_ignored(err)
 
 
 def _get_font_database():
@@ -197,13 +220,38 @@ def _get_font_database():
     return None
 
 
+def _verifier_polices(db, app=None):
+    """Diagnostic : indique, pour chaque rôle, la famille retenue et sa présence dans QFontDatabase."""
+    try:
+        installees = set(db.families())
+    except Exception as err:
+        _log_ignored(err)
+        return
+
+    for role in ("main", "monospace"):
+        famille = FONTS_RESOLVED.get(role)
+        if not famille:
+            _log_font_problem(f"{role} : aucune famille résolue (attendue : {FONTS_CONFIG[role]}).")
+            continue
+        if famille in installees:
+            _log_font_info(f"{role} : {famille} (OK, présente dans QFontDatabase)")
+        else:
+            _log_font_problem(f"{role} : {famille} est ABSENTE de QFontDatabase après chargement.")
+
+    if app is not None:
+        with contextlib.suppress(Exception):
+            _log_font_info(f"police active de l'application : {app.font().family()}")
+
+
 def charger_polices_custom(app, font_scale: str = "normal"):
     """
     Enregistre les polices embarquées (assets/fonts : .ttf et .otf, sous-dossiers inclus)
     auprès de Qt, résout les noms de familles réellement disponibles, puis applique l'échelle
-    de police. Tout problème est signalé explicitement.
+    de police. Tout problème est signalé explicitement. Les polices emoji sont ignorées.
     """
+    _log_font_info("chargement des polices embarquées...")
     if not app:
+        _log_font_problem("aucune QApplication fournie : polices non chargées.")
         return FONTS_CONFIG
 
     FONTS_LOADED.clear()
@@ -219,7 +267,9 @@ def charger_polices_custom(app, font_scale: str = "normal"):
         _log_font_problem(f"Dossier de polices introuvable : {dossier_fonts}")
         return FONTS_CONFIG
 
-    font_files = sorted(p for p in dossier_fonts.rglob("*") if p.is_file() and p.suffix.lower() in _FONT_EXTENSIONS)
+    font_files = sorted(
+        p for p in dossier_fonts.rglob("*") if p.is_file() and p.suffix.lower() in _FONT_EXTENSIONS and "emoji" not in p.name.lower()
+    )
     if not font_files:
         _log_font_problem(f"Aucun fichier .ttf / .otf trouvé dans {dossier_fonts}")
 
@@ -248,11 +298,8 @@ def charger_polices_custom(app, font_scale: str = "normal"):
         elif font_files:
             _log_font_problem(f"La famille '{wanted}' n'a pas été trouvée. Familles chargées : {sorted(set(FONTS_LOADED)) or 'aucune'}")
 
-    emoji_family = next((f for f in sorted(set(FONTS_LOADED)) if "emoji" in f.lower()), None)
-    if emoji_family:
-        FONTS_RESOLVED["emoji"] = emoji_family
-
     appliquer_echelle_police(app, font_scale)
+    _verifier_polices(db, app)
     return FONTS_CONFIG
 
 
