@@ -1,56 +1,56 @@
 """
-UI Dialogs Package — Dialogues, fenêtres de message et assistants réactifs
+UI dialogs package — Dialogs, message windows and wizards
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from ui.dialogs.detail_dialogs import (
-    afficher_fiche_detaillee_operation,
-    afficher_piece_justificative,
+    show_entry_details,
+    show_supporting_document,
 )
-from ui.dialogs.exercise_wizard import (
-    assistant_nouveau_conteneur_qt,
-    check_exercise_or_prompt,
+from ui.dialogs.fiscal_year_wizard import (
+    new_fiscal_year_wizard,
+    require_fiscal_year,
 )
 from ui.dialogs.legal_dialogs import (
-    afficher_calendrier_echeances_qt,
-    editer_coordonnees_asbel_qt,
-    verifier_et_afficher_rappel_echeances_qt,
+    edit_organization_details,
+    show_deadlines_calendar,
+    show_overdue_deadlines_reminder,
 )
 from ui.dialogs.messages import (
-    afficher_message_asbel,
-    afficher_visuel_modele_dialog,
-    choisir_doublons_a_conserver_dialog,
-    demander_confirmation_asbel,
-    demander_fichier_asbel,
-    saisir_entier_asbel,
-    saisir_texte_asbel,
+    ask_confirmation,
+    ask_file_path,
+    ask_number,
+    ask_text,
+    choose_duplicates_to_keep_dialog,
+    show_layout_preview_dialog,
+    show_message,
 )
-from ui.dialogs.motifs_dialog import (
-    ajouter_ou_mettre_a_jour_motif_categorie,
-    charger_motifs_categories,
-    editer_motifs_categories_dialog,
-    sauvegarder_motifs_categories,
+from ui.dialogs.reasons_dialog import (
+    add_or_update_reason_category,
+    edit_reasons_categories_dialog,
+    load_reasons_categories,
+    save_reasons_categories,
 )
-from ui.dialogs.search_dialog import recherche_filtres_journal_dialog
+from ui.dialogs.search_dialog import journal_search_dialog
 
 __all__ = [
-    "afficher_calendrier_echeances_qt",
-    "afficher_fiche_detaillee_operation",
-    "afficher_message_asbel",
-    "afficher_piece_justificative",
-    "afficher_visuel_modele_dialog",
-    "ajouter_ou_mettre_a_jour_motif_categorie",
-    "assistant_nouveau_conteneur_qt",
-    "charger_motifs_categories",
-    "check_exercise_or_prompt",
-    "choisir_doublons_a_conserver_dialog",
-    "demander_confirmation_asbel",
-    "demander_fichier_asbel",
-    "editer_coordonnees_asbel_qt",
-    "editer_motifs_categories_dialog",
-    "recherche_filtres_journal_dialog",
-    "saisir_entier_asbel",
-    "saisir_texte_asbel",
-    "sauvegarder_motifs_categories",
-    "verifier_et_afficher_rappel_echeances_qt",
+    "add_or_update_reason_category",
+    "ask_confirmation",
+    "ask_file_path",
+    "ask_number",
+    "ask_text",
+    "choose_duplicates_to_keep_dialog",
+    "edit_organization_details",
+    "edit_reasons_categories_dialog",
+    "journal_search_dialog",
+    "load_reasons_categories",
+    "new_fiscal_year_wizard",
+    "require_fiscal_year",
+    "save_reasons_categories",
+    "show_deadlines_calendar",
+    "show_entry_details",
+    "show_layout_preview_dialog",
+    "show_message",
+    "show_overdue_deadlines_reminder",
+    "show_supporting_document",
 ]

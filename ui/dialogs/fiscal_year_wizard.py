@@ -1,5 +1,5 @@
 """
-Exercise Wizard — Assistant pas-à-pas de création/reprise d'exercice comptable .asbel
+Fiscal year wizard — Step-by-step creation / resumption of a fiscal year (.asbel container)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -12,10 +12,22 @@ import zipfile
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+from core.managers.fiscal_year import FiscalYearManager
 from core.managers.i18n import I18nManager
+from core.managers.legal_calendar import LegalCalendarManager
 from core.storage.container import AsbelContainerManager
 from core.storage.session import SessionManager
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel
+from core.utils.filenames import (
+    DEADLINES_FILE,
+    DOCUMENTS_DIR,
+    GOVERNANCE_FILE,
+    IMPORT_MODELS_FILE,
+    MEMBERS_FILE,
+    META_FILE,
+    REASONS_CATEGORIES_FILE,
+    SATELLITES_FILE,
+)
+from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers import DialogManager, create_button
 from ui.qt_compat import (
     QCheckBox,
@@ -38,17 +50,17 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import get_hd_action_icon
 
-_AUCUN_EXERCICE = "Aucun exercice actuellement ouvert"
+_NO_FISCAL_YEAR = "Aucun exercice actuellement ouvert"
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in fiscal_year_wizard.py: {err}")
 
 
-def _copier_si_existe(src: Path, dst: Path) -> bool:
-    """Copie un fichier s'il existe. Retourne True si la copie a réussi."""
+def _copy_if_exists(src: Path, dst: Path) -> bool:
+    """Copy a file when it exists. Return True when the copy succeeded."""
     try:
         if Path(src).exists():
             shutil.copy(src, dst)
@@ -58,24 +70,40 @@ def _copier_si_existe(src: Path, dst: Path) -> bool:
     return False
 
 
-def _lire_json(path: Path, defaut):
-    """Lit un fichier JSON ; retourne `defaut` si absent ou illisible."""
+def _read_json(path: Path, default):
+    """Read a JSON file; return ``default`` when it is missing or unreadable."""
     try:
         if Path(path).exists():
             with open(path, encoding="utf-8") as f:
                 return json.load(f)
     except Exception as err:
         _log_ignored(err)
-    return defaut
+    return default
 
 
-def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_frozen: bool = False) -> bool:
+def _to_money(value) -> Decimal:
+    """Convert a value to ``Decimal`` quantized to 2 decimals (0.00 when empty)."""
+    return Decimal(str(value or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def require_fiscal_year(widget, action_title: str = "cette action", allow_frozen: bool = False) -> bool:
     """
-    Vérifie si un exercice comptable est ouvert (.asbel) et s'il est dégelé pour les opérations de modification.
+    Check that a fiscal year (.asbel) is open and, unless allowed, that it is not frozen.
+
+    When no fiscal year is open, a dialog offers to open an existing one or to create a new one.
+    When the fiscal year is frozen, an explanatory message is shown.
+
+    Args:
+        widget: Any widget; its window must expose ``active_asbel_file`` and ``fiscal_year_frozen``.
+        action_title: Name of the blocked action, used in the messages.
+        allow_frozen: True for the read-only actions that remain possible on a frozen fiscal year.
+
+    Returns:
+        True when the action can go on, False when it is blocked.
     """
     main_win = widget.window()
-    has_ex = getattr(main_win, "active_asbel_file", None) is not None
-    if not has_ex:
+    has_fiscal_year = getattr(main_win, "active_asbel_file", None) is not None
+    if not has_fiscal_year:
         dlg = DialogManager.create_dialog(widget, "Exercice Comptable Requis")
 
         lay = QVBoxLayout(dlg)
@@ -95,7 +123,7 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
 
         choice = [None]
 
-        # Les callbacks doivent exister AVANT la création des boutons qui les utilisent.
+        # The callbacks must exist BEFORE the buttons using them are created.
         def on_open():
             choice[0] = "open"
             dlg.accept()
@@ -117,16 +145,16 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
         dlg.exec()
 
         if choice[0] == "open":
-            if hasattr(main_win, "ouvrir_exercice"):
-                main_win.ouvrir_exercice()
+            if hasattr(main_win, "open_fiscal_year"):
+                main_win.open_fiscal_year()
         elif choice[0] == "new":
-            assistant_nouveau_conteneur_qt(widget)
+            new_fiscal_year_wizard(widget)
         return False
 
-    # Vérification de l'état gelé
-    is_frozen = getattr(main_win, "exercice_gele", False)
+    # Frozen state check
+    is_frozen = getattr(main_win, "fiscal_year_frozen", False)
     if is_frozen and not allow_frozen:
-        afficher_message_asbel(
+        show_message(
             widget,
             "Exercice Gelé",
             f"<b>L'exercice comptable est actuellement GELÉ (lecture seule).</b><br><br>"
@@ -139,16 +167,22 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
     return True
 
 
-def assistant_nouveau_conteneur_qt(parent_widget):
+def new_fiscal_year_wizard(parent_widget):
     """
-    Assistant pas-à-pas (Wizard) pour la création d'un nouvel exercice comptable (.asbel).
-    Permet de choisir l'année, offre l'option de reporter automatiquement les données
-    de l'exercice précédent et permet la sélection individuelle des fichiers annexes à importer.
+    Step-by-step wizard creating a new fiscal year container (.asbel).
+
+    The user picks the year, then either starts from scratch (with the opening balances at 1 January)
+    or resumes a previous fiscal year: identity, treasury carry-over, members, governance, import
+    models, reasons and the annex documents ticked one by one.
+
+    Args:
+        parent_widget: Parent widget; its window receives the new fiscal year (``active_asbel_file``,
+            ``active_year``) and is refreshed.
     """
     main_win = parent_widget.window()
     active_asbel = getattr(main_win, "active_asbel_file", None)
-    annee_actuelle = getattr(main_win, "annee_active", 2026)
-    nouvelle_annee_default = int(annee_actuelle or 2026) + 1
+    current_year = getattr(main_win, "active_year", 2026)
+    default_new_year = int(current_year or 2026) + 1
 
     dlg = DialogManager.create_dialog(parent_widget, "Assistant de Création d'un Nouvel Exercice")
 
@@ -175,17 +209,17 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     sub.setWordWrap(True)
     s_lay.addWidget(sub)
 
-    # 1. Année de l'exercice
+    # 1. Year of the fiscal year
     grp_year = QGroupBox("1. Année du nouvel exercice")
     y_lay = QFormLayout(grp_year)
     spin_year = QSpinBox()
     spin_year.setRange(2000, 2099)
-    spin_year.setValue(nouvelle_annee_default)
+    spin_year.setValue(default_new_year)
     spin_year.setMinimumHeight(34)
     y_lay.addRow("Année de l'exercice comptable :", spin_year)
     s_lay.addWidget(grp_year)
 
-    # 2. Option de démarrage
+    # 2. Starting mode
     grp_mode = QGroupBox("2. Mode de démarrage de l'exercice")
     m_lay = QVBoxLayout(grp_mode)
     m_lay.setSpacing(8)
@@ -198,27 +232,27 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     m_lay.addWidget(rad_blank)
     s_lay.addWidget(grp_mode)
 
-    # Groupe pour exercice vierge : Déclaration du solde initial au 01/01
+    # Blank fiscal year: opening balances at 1 January
     grp_blank_balances = QGroupBox("Déclaration des soldes initiaux au 01/01")
     f_blank = QFormLayout(grp_blank_balances)
-    spin_init_bank = QDoubleSpinBox()
-    spin_init_bank.setRange(0.0, 9999999.0)
-    spin_init_bank.setDecimals(2)
-    spin_init_bank.setSuffix("€")
-    spin_init_bank.setMinimumHeight(34)
+    spin_initial_bank = QDoubleSpinBox()
+    spin_initial_bank.setRange(0.0, 9999999.0)
+    spin_initial_bank.setDecimals(2)
+    spin_initial_bank.setSuffix("€")
+    spin_initial_bank.setMinimumHeight(34)
 
-    spin_init_cash = QDoubleSpinBox()
-    spin_init_cash.setRange(0.0, 9999999.0)
-    spin_init_cash.setDecimals(2)
-    spin_init_cash.setSuffix("€")
-    spin_init_cash.setMinimumHeight(34)
+    spin_initial_cash = QDoubleSpinBox()
+    spin_initial_cash.setRange(0.0, 9999999.0)
+    spin_initial_cash.setDecimals(2)
+    spin_initial_cash.setSuffix("€")
+    spin_initial_cash.setMinimumHeight(34)
 
-    f_blank.addRow("Solde initial Banque au 01/01 (€) :", spin_init_bank)
-    f_blank.addRow("Solde initial Caisse espèces au 01/01 (€) :", spin_init_cash)
+    f_blank.addRow("Solde initial Banque au 01/01 (€) :", spin_initial_bank)
+    f_blank.addRow("Solde initial Caisse espèces au 01/01 (€) :", spin_initial_cash)
     grp_blank_balances.setVisible(False)
     s_lay.addWidget(grp_blank_balances)
 
-    # 3. Source et Données de reprise
+    # 3. Items and metadata to carry over
     grp_opts = QGroupBox("3. Éléments et métadonnées à reporter")
     opts_lay = QVBoxLayout(grp_opts)
     opts_lay.setSpacing(10)
@@ -226,103 +260,103 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     chk_meta = QCheckBox("Coordonnées de l'ASBL et Métadonnées (Nom, BCE, IBAN)")
     chk_meta.setChecked(True)
 
-    chk_solde = QCheckBox("Report à Nouveau du solde de trésorerie (Banque et Caisse) au 01/01")
-    chk_solde.setChecked(True)
+    chk_balance = QCheckBox("Report à Nouveau du solde de trésorerie (Banque et Caisse) au 01/01")
+    chk_balance.setChecked(True)
 
-    chk_membres = QCheckBox("Registre des Membres et Cotisations")
-    chk_membres.setChecked(True)
+    chk_members = QCheckBox("Registre des Membres et Cotisations")
+    chk_members.setChecked(True)
 
-    chk_gov = QCheckBox("Modèles et PV de Gouvernance")
-    chk_gov.setChecked(True)
+    chk_governance = QCheckBox("Modèles et PV de Gouvernance")
+    chk_governance.setChecked(True)
 
-    chk_motifs_cats = QCheckBox("Modèle de Motifs et Sous-catégories d'opérations")
-    chk_motifs_cats.setChecked(True)
+    chk_reasons = QCheckBox("Modèle de Motifs et Sous-catégories d'opérations")
+    chk_reasons.setChecked(True)
 
     chk_models = QCheckBox("Modèles d'importation bancaire personnalisés (CSV)")
     chk_models.setChecked(True)
 
-    for chk in [chk_meta, chk_solde, chk_membres, chk_gov, chk_motifs_cats, chk_models]:
+    for chk in [chk_meta, chk_balance, chk_members, chk_governance, chk_reasons, chk_models]:
         opts_lay.addWidget(chk)
 
     s_lay.addWidget(grp_opts)
 
-    # 4. Fichiers annexes et Pièces justificatives à importer
+    # 4. Annex files and documents to import
     grp_annexes = QGroupBox("4. Sélection des fichiers annexes et pièces à importer")
     annexes_lay = QVBoxLayout(grp_annexes)
     annexes_lay.setSpacing(10)
 
-    # Ligne de désignation du fichier source
+    # Source container row
     src_lay = QHBoxLayout()
     src_lay.setSpacing(8)
-    lbl_src_title = QLabel("Exercice source :")
+    lbl_source = QLabel("Exercice source :")
 
-    txt_src_file = QLineEdit()
-    txt_src_file.setReadOnly(True)
-    txt_src_file.setMinimumHeight(36)
+    txt_source_file = QLineEdit()
+    txt_source_file.setReadOnly(True)
+    txt_source_file.setMinimumHeight(36)
     if active_asbel and os.path.exists(active_asbel):
-        txt_src_file.setText(str(active_asbel))
+        txt_source_file.setText(str(active_asbel))
     else:
-        txt_src_file.setText(_AUCUN_EXERCICE)
+        txt_source_file.setText(_NO_FISCAL_YEAR)
 
-    btn_browse_src = create_button("Parcourir...", role="primary", icon="open", tooltip="Sélectionner un autre conteneur .asbel comme source")
-    btn_browse_src.setMinimumWidth(135)
-    btn_browse_src.setMinimumHeight(36)
+    btn_browse_source = create_button("Parcourir...", role="primary", icon="open", tooltip="Sélectionner un autre conteneur .asbel comme source")
+    btn_browse_source.setMinimumWidth(135)
+    btn_browse_source.setMinimumHeight(36)
     if hasattr(QSizePolicy, "Fixed"):
-        btn_browse_src.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        btn_browse_source.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
-    src_lay.addWidget(lbl_src_title)
-    src_lay.addWidget(txt_src_file, 1)
-    src_lay.addWidget(btn_browse_src)
+    src_lay.addWidget(lbl_source)
+    src_lay.addWidget(txt_source_file, 1)
+    src_lay.addWidget(btn_browse_source)
     annexes_lay.addLayout(src_lay)
 
     lbl_annexes_info = QLabel("<b>Fichiers annexes et documents joints détectés (hors pièces justificatives) :</b>")
     annexes_lay.addWidget(lbl_annexes_info)
 
-    # Boutons Tout Sélectionner / Tout Désélectionner
-    btn_sel_lay = QHBoxLayout()
-    btn_sel_all = QPushButton("Tout sélectionner")
-    btn_sel_all.setObjectName("secondaryBtn")
-    ic_sa = get_hd_action_icon("check")
-    if ic_sa:
-        btn_sel_all.setIcon(ic_sa)
-    btn_desel_all = QPushButton("Tout désélectionner")
-    btn_desel_all.setObjectName("secondaryBtn")
-    ic_dsa = get_hd_action_icon("cancel")
-    if ic_dsa:
-        btn_desel_all.setIcon(ic_dsa)
+    # Select all / none buttons
+    btn_select_lay = QHBoxLayout()
+    btn_select_all = QPushButton("Tout sélectionner")
+    btn_select_all.setObjectName("secondaryBtn")
+    icon_select_all = get_hd_action_icon("check")
+    if icon_select_all:
+        btn_select_all.setIcon(icon_select_all)
+    btn_select_none = QPushButton("Tout désélectionner")
+    btn_select_none.setObjectName("secondaryBtn")
+    icon_select_none = get_hd_action_icon("cancel")
+    if icon_select_none:
+        btn_select_none.setIcon(icon_select_none)
 
-    btn_sel_lay.addWidget(btn_sel_all)
-    btn_sel_lay.addWidget(btn_desel_all)
-    btn_sel_lay.addStretch()
-    annexes_lay.addLayout(btn_sel_lay)
+    btn_select_lay.addWidget(btn_select_all)
+    btn_select_lay.addWidget(btn_select_none)
+    btn_select_lay.addStretch()
+    annexes_lay.addLayout(btn_select_lay)
 
-    # Liste des fichiers annexes réactive
+    # List of the annex files
     list_annexes = QListWidget()
     list_annexes.setMaximumHeight(170)
 
-    def _ajouter_info_desactivee(texte: str):
-        item = QListWidgetItem(texte)
+    def add_disabled_info(text: str):
+        item = QListWidgetItem(text)
         if hasattr(Qt, "ItemIsEnabled"):
             item.setFlags(item.flags() & ~Qt.ItemIsEnabled)
         list_annexes.addItem(item)
 
-    def detecter_et_lister_fichiers_annexes(src_path_str):
+    def detect_and_list_annexes(source_path: str):
         list_annexes.clear()
-        if not src_path_str or src_path_str == _AUCUN_EXERCICE or not os.path.exists(src_path_str):
-            _ajouter_info_desactivee("Aucun exercice source sélectionné")
+        if not source_path or source_path == _NO_FISCAL_YEAR or not os.path.exists(source_path):
+            add_disabled_info("Aucun exercice source sélectionné")
             return
 
-        tmp_src = tempfile.mkdtemp(prefix="asbel_detect_")
+        tmp_source = tempfile.mkdtemp(prefix="asbel_detect_")
         try:
-            with zipfile.ZipFile(src_path_str, "r") as zip_ref:
-                zip_ref.extractall(tmp_src)
+            with zipfile.ZipFile(source_path, "r") as zip_file:
+                zip_file.extractall(tmp_source)
 
-            doc_dir = Path(tmp_src) / "documents"
+            doc_dir = Path(tmp_source) / DOCUMENTS_DIR
             found_any = False
             if doc_dir.exists():
-                for f in doc_dir.glob("*"):
-                    if f.is_file() and not f.name.startswith("pj_"):
-                        item = QListWidgetItem(f.name)
+                for doc_file in doc_dir.glob("*"):
+                    if doc_file.is_file() and not doc_file.name.startswith("pj_"):
+                        item = QListWidgetItem(doc_file.name)
                         if hasattr(Qt, "ItemIsUserCheckable"):
                             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
                             item.setCheckState(Qt.Checked)
@@ -330,48 +364,48 @@ def assistant_nouveau_conteneur_qt(parent_widget):
                         found_any = True
 
             if not found_any:
-                _ajouter_info_desactivee("Aucune pièce ou document annexe trouvé dans l'exercice source")
+                add_disabled_info("Aucune pièce ou document annexe trouvé dans l'exercice source")
         except Exception as err:
             _log_ignored(err)
-            _ajouter_info_desactivee("Impossible de lire les fichiers de cet exercice source")
+            add_disabled_info("Impossible de lire les fichiers de cet exercice source")
         finally:
-            shutil.rmtree(tmp_src, ignore_errors=True)
+            shutil.rmtree(tmp_source, ignore_errors=True)
 
-    detecter_et_lister_fichiers_annexes(txt_src_file.text())
+    detect_and_list_annexes(txt_source_file.text())
 
-    def parcourir_source():
-        sel = demander_fichier_asbel(dlg, "Sélectionner un exercice source (.asbel)", "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode="open")
-        if sel and os.path.exists(sel):
-            txt_src_file.setText(sel)
-            detecter_et_lister_fichiers_annexes(sel)
+    def browse_source():
+        selected = ask_file_path(dlg, "Sélectionner un exercice source (.asbel)", "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode="open")
+        if selected and os.path.exists(selected):
+            txt_source_file.setText(selected)
+            detect_and_list_annexes(selected)
 
-    btn_browse_src.clicked.connect(parcourir_source)
+    btn_browse_source.clicked.connect(browse_source)
 
-    def _items_cochables():
+    def checkable_items():
         for i in range(list_annexes.count()):
-            it = list_annexes.item(i)
-            if hasattr(Qt, "ItemIsUserCheckable") and (it.flags() & Qt.ItemIsUserCheckable):
-                yield it
+            item = list_annexes.item(i)
+            if hasattr(Qt, "ItemIsUserCheckable") and (item.flags() & Qt.ItemIsUserCheckable):
+                yield item
 
-    def selectionner_tout_annexes():
-        for it in _items_cochables():
-            it.setCheckState(Qt.Checked)
+    def select_all_annexes():
+        for item in checkable_items():
+            item.setCheckState(Qt.Checked)
 
-    def deselectionner_tout_annexes():
-        for it in _items_cochables():
-            it.setCheckState(Qt.Unchecked)
+    def deselect_all_annexes():
+        for item in checkable_items():
+            item.setCheckState(Qt.Unchecked)
 
-    btn_sel_all.clicked.connect(selectionner_tout_annexes)
-    btn_desel_all.clicked.connect(deselectionner_tout_annexes)
+    btn_select_all.clicked.connect(select_all_annexes)
+    btn_select_none.clicked.connect(deselect_all_annexes)
 
     annexes_lay.addWidget(list_annexes)
     s_lay.addWidget(grp_annexes)
 
     def toggle_mode():
-        is_imp = rad_import.isChecked()
-        grp_opts.setVisible(is_imp)
-        grp_annexes.setVisible(is_imp)
-        grp_blank_balances.setVisible(not is_imp)
+        is_import = rad_import.isChecked()
+        grp_opts.setVisible(is_import)
+        grp_annexes.setVisible(is_import)
+        grp_blank_balances.setVisible(not is_import)
 
     rad_import.toggled.connect(toggle_mode)
     rad_blank.toggled.connect(toggle_mode)
@@ -379,128 +413,126 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     scroll.setWidget(scroll_content)
     main_lay.addWidget(scroll, 1)
 
-    def _reporter_depuis_source(src_p: Path, tmp_p: Path, meta_data: dict, fichiers_annexes_coches: list):
-        """Reporte les données de l'exercice source (déjà extrait dans src_p) vers le nouvel exercice."""
+    def carry_over_from_source(source_dir: Path, target_dir: Path, meta_data: dict, checked_annexes: list):
+        """Carry the data of the source fiscal year (already extracted in ``source_dir``) over to the new one."""
+        source_meta = _read_json(source_dir / META_FILE, {})
+
         if chk_meta.isChecked():
-            m_src = _lire_json(src_p / "meta.json", {})
-            for cle in ("asbl_name", "bce", "iban", "description"):
-                meta_data[cle] = m_src.get(cle, meta_data[cle])
+            for key in ("org_name", "cbe_number", "iban", "description"):
+                meta_data[key] = source_meta.get(key, meta_data[key])
 
-        if chk_membres.isChecked():
-            _copier_si_existe(src_p / "membres.json", tmp_p / "membres.json")
+        if chk_members.isChecked():
+            _copy_if_exists(source_dir / MEMBERS_FILE, target_dir / MEMBERS_FILE)
 
-        if chk_gov.isChecked():
-            _copier_si_existe(src_p / "governance.json", tmp_p / "governance.json")
+        if chk_governance.isChecked():
+            _copy_if_exists(source_dir / GOVERNANCE_FILE, target_dir / GOVERNANCE_FILE)
 
-        # Modèles : priorité à la source, repli sur l'exercice actif
-        if chk_models.isChecked() and not _copier_si_existe(src_p / "import_models.json", tmp_p / "import_models.json"):
-            _copier_si_existe(SessionManager.get_path("import_models.json"), tmp_p / "import_models.json")
+        # Models: the source has priority, the active fiscal year is the fallback
+        if chk_models.isChecked() and not _copy_if_exists(source_dir / IMPORT_MODELS_FILE, target_dir / IMPORT_MODELS_FILE):
+            _copy_if_exists(SessionManager.get_path(IMPORT_MODELS_FILE), target_dir / IMPORT_MODELS_FILE)
 
-        if chk_motifs_cats.isChecked() and not _copier_si_existe(src_p / "motifs_categories.json", tmp_p / "motifs_categories.json"):
-            _copier_si_existe(SessionManager.get_path("motifs_categories.json"), tmp_p / "motifs_categories.json")
+        if chk_reasons.isChecked() and not _copy_if_exists(source_dir / REASONS_CATEGORIES_FILE, target_dir / REASONS_CATEGORIES_FILE):
+            _copy_if_exists(SessionManager.get_path(REASONS_CATEGORIES_FILE), target_dir / REASONS_CATEGORIES_FILE)
 
-        _copier_si_existe(src_p / "satellites.json", tmp_p / "satellites.json")
+        _copy_if_exists(source_dir / SATELLITES_FILE, target_dir / SATELLITES_FILE)
 
-        if chk_solde.isChecked():
-            j_data = _lire_json(src_p / "journal.json", [])
+        if chk_balance.isChecked():
+            journal = _read_json(source_dir / "journal.json", [])
             try:
-                cent = Decimal("0.01")
-                tot_rec = sum((Decimal(str(x.get("recette", 0) or 0)) for x in j_data), Decimal(0))
-                tot_dep = sum((Decimal(str(x.get("depense", 0) or 0)) for x in j_data), Decimal(0))
-                solde_report = (tot_rec - tot_dep).quantize(cent, rounding=ROUND_HALF_UP)
-                old_init_b = Decimal(str(meta_data.get("solde_initial_banque", 0.0)))
-                meta_data["solde_initial_banque"] = float(old_init_b + solde_report)
+                totals = FiscalYearManager.calculate_totals_and_carryover(
+                    journal, _to_money(source_meta.get("initial_bank_balance")), _to_money(source_meta.get("initial_cash_balance"))
+                )
+                meta_data["initial_bank_balance"] = float(totals["final_bank"])
+                meta_data["initial_cash_balance"] = float(totals["final_cash"])
             except Exception as err:
                 _log_ignored(err)
 
-        # Copie sélective des documents annexes cochés
-        doc_src_dir = src_p / "documents"
-        doc_dst_dir = tmp_p / "documents"
-        doc_dst_dir.mkdir(parents=True, exist_ok=True)
-        if doc_src_dir.exists():
-            for doc_file in doc_src_dir.glob("*"):
-                if doc_file.is_file() and doc_file.name in fichiers_annexes_coches:
-                    _copier_si_existe(doc_file, doc_dst_dir / doc_file.name)
+        # Selective copy of the ticked annex documents
+        doc_source_dir = source_dir / DOCUMENTS_DIR
+        doc_target_dir = target_dir / DOCUMENTS_DIR
+        doc_target_dir.mkdir(parents=True, exist_ok=True)
+        if doc_source_dir.exists():
+            for doc_file in doc_source_dir.glob("*"):
+                if doc_file.is_file() and doc_file.name in checked_annexes:
+                    _copy_if_exists(doc_file, doc_target_dir / doc_file.name)
 
-    def valider_et_creer():
+    def validate_and_create():
         new_year = spin_year.value()
         is_import = rad_import.isChecked()
-        src_file = txt_src_file.text().strip()
+        source_file = txt_source_file.text().strip()
 
-        if is_import and (not src_file or src_file == _AUCUN_EXERCICE or not os.path.exists(src_file)):
-            afficher_message_asbel(dlg, "Fichier Source Requis", "Veuillez sélectionner un exercice source (.asbel) pour le report de données.", "warning")
+        if is_import and (not source_file or source_file == _NO_FISCAL_YEAR or not os.path.exists(source_file)):
+            show_message(dlg, "Fichier Source Requis", "Veuillez sélectionner un exercice source (.asbel) pour le report de données.", "warning")
             return
 
-        sel_dest = demander_fichier_asbel(
+        destination = ask_file_path(
             dlg, f"Enregistrer le nouvel exercice {new_year}", "Conteneurs d'exercice ASB€L (*.asbel)", mode="save", default_name=f"exercice_{new_year}.asbel"
         )
-        if not sel_dest:
+        if not destination:
             return
 
-        if not sel_dest.lower().endswith(".asbel") and not sel_dest.lower().endswith(".zip"):
-            sel_dest += ".asbel"
+        if not destination.lower().endswith((".asbel", ".zip")):
+            destination += ".asbel"
 
         tmp_dir = tempfile.mkdtemp(prefix=f"asbel_new_{new_year}_")
-        tmp_p = Path(tmp_dir)
+        tmp_path = Path(tmp_dir)
 
-        fichiers_annexes_coches = [it.text() for it in _items_cochables() if it.checkState() == Qt.Checked]
+        checked_annexes = [item.text() for item in checkable_items() if item.checkState() == Qt.Checked]
 
         meta_data = {
-            "annee": new_year,
-            "asbl_name": "Votre Nano-ASBL",
-            "bce": "0000.000.000",
+            "year": new_year,
+            "org_name": "Votre Nano-ASBL",
+            "cbe_number": "0000.000.000",
             "iban": "BE00 0000 0000 0000",
             "description": f"Exercice comptable {new_year}",
-            "solde_initial_banque": 0.0,
-            "solde_initial_caisse": 0.0,
+            "initial_bank_balance": 0.0,
+            "initial_cash_balance": 0.0,
         }
 
         if not is_import:
-            meta_data["solde_initial_banque"] = spin_init_bank.value()
-            meta_data["solde_initial_caisse"] = spin_init_cash.value()
+            meta_data["initial_bank_balance"] = spin_initial_bank.value()
+            meta_data["initial_cash_balance"] = spin_initial_cash.value()
             if chk_models.isChecked():
-                _copier_si_existe(SessionManager.get_path("import_models.json"), tmp_p / "import_models.json")
-            if chk_motifs_cats.isChecked():
-                _copier_si_existe(SessionManager.get_path("motifs_categories.json"), tmp_p / "motifs_categories.json")
-        elif src_file and os.path.exists(src_file):
-            src_tmp = tempfile.mkdtemp(prefix="asbel_src_import_")
+                _copy_if_exists(SessionManager.get_path(IMPORT_MODELS_FILE), tmp_path / IMPORT_MODELS_FILE)
+            if chk_reasons.isChecked():
+                _copy_if_exists(SessionManager.get_path(REASONS_CATEGORIES_FILE), tmp_path / REASONS_CATEGORIES_FILE)
+        elif source_file and os.path.exists(source_file):
+            source_tmp = tempfile.mkdtemp(prefix="asbel_src_import_")
             try:
-                with zipfile.ZipFile(src_file, "r") as z_src:
-                    z_src.extractall(src_tmp)
-                _reporter_depuis_source(Path(src_tmp), tmp_p, meta_data, fichiers_annexes_coches)
+                with zipfile.ZipFile(source_file, "r") as zip_source:
+                    zip_source.extractall(source_tmp)
+                carry_over_from_source(Path(source_tmp), tmp_path, meta_data, checked_annexes)
             finally:
-                shutil.rmtree(src_tmp, ignore_errors=True)
+                shutil.rmtree(source_tmp, ignore_errors=True)
 
-        with open(tmp_p / "meta.json", "w", encoding="utf-8") as f:
+        with open(tmp_path / META_FILE, "w", encoding="utf-8") as f:
             json.dump(meta_data, f, indent=2, ensure_ascii=False)
 
-        from ui.dialogs.legal_dialogs import DEFAULT_ECHEANCES
+        default_deadlines = [deadline.to_dict() for deadline in LegalCalendarManager.get_default_deadlines(new_year)]
+        with open(tmp_path / DEADLINES_FILE, "w", encoding="utf-8") as f:
+            json.dump(default_deadlines, f, indent=2, ensure_ascii=False)
 
-        with open(tmp_p / "echeances.json", "w", encoding="utf-8") as f:
-            json.dump(DEFAULT_ECHEANCES, f, indent=2, ensure_ascii=False)
+        (tmp_path / DOCUMENTS_DIR).mkdir(parents=True, exist_ok=True)
 
-        (tmp_p / "documents").mkdir(parents=True, exist_ok=True)
-
-        AsbelContainerManager.pack_asbel(sel_dest, tmp_dir, annee=new_year)
+        AsbelContainerManager.pack_asbel(destination, tmp_dir, year=new_year)
         SessionManager.set_session_dir(tmp_dir)
 
         if hasattr(main_win, "active_asbel_file"):
-            main_win.active_asbel_file = sel_dest
-        if hasattr(main_win, "annee_active"):
-            main_win.annee_active = new_year
+            main_win.active_asbel_file = destination
+        if hasattr(main_win, "active_year"):
+            main_win.active_year = new_year
 
-        if hasattr(main_win, "update_exercise_display"):
-            main_win.update_exercise_display()
+        if hasattr(main_win, "update_fiscal_year_display"):
+            main_win.update_fiscal_year_display()
         if hasattr(main_win, "refresh_all_views"):
             main_win.refresh_all_views()
 
-        nb_docs_importes = len(fichiers_annexes_coches)
-        afficher_message_asbel(
+        show_message(
             parent_widget,
             "Nouvel Exercice Créé",
             f"<b>Nouvel exercice {new_year} créé et chargé avec succès !</b><br><br>"
-            f"<b>Fichier conteneur :</b> {os.path.basename(sel_dest)}<br>"
-            f"{nb_docs_importes} fichier(s) annexe(s) et pièce(s) sélectionné(s) ont été importé(s).",
+            f"<b>Fichier conteneur :</b> {os.path.basename(destination)}<br>"
+            f"{len(checked_annexes)} fichier(s) annexe(s) et pièce(s) sélectionné(s) ont été importé(s).",
             "success",
         )
         dlg.accept()
@@ -508,16 +540,16 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     btn_lay = QHBoxLayout()
     btn_create = QPushButton("CRÉER L'EXERCICE (.asbel)")
     btn_create.setObjectName("primaryBtn")
-    icon_btn_create = get_hd_action_icon("save")
-    if icon_btn_create:
-        btn_create.setIcon(icon_btn_create)
-    btn_create.clicked.connect(valider_et_creer)
+    icon_create = get_hd_action_icon("save")
+    if icon_create:
+        btn_create.setIcon(icon_create)
+    btn_create.clicked.connect(validate_and_create)
 
     btn_cancel = QPushButton(I18nManager.tr("cancel"))
     btn_cancel.setObjectName("cancelBtn")
-    icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel:
-        btn_cancel.setIcon(icon_btn_cancel)
+    icon_cancel = get_hd_action_icon("close")
+    if icon_cancel:
+        btn_cancel.setIcon(icon_cancel)
     btn_cancel.clicked.connect(dlg.reject)
 
     btn_lay.addWidget(btn_create, 2)
