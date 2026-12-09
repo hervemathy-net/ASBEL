@@ -6,6 +6,7 @@ Legal Dialogs — Dialogues pour l'Échéancier réglementaire et l'Édition des
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import json
 
 from core.managers.legal_calendar import LegalCalendarManager
@@ -34,7 +35,7 @@ DEFAULT_ECHEANCES = [
     {"ech": "31 Mars", "titre": "Listing Clients TVA (Franchise Art. 56bis)", "dest": "SPF Finances (TVA)", "statut": "À réaliser"},
     {"ech": "30 Juin", "titre": "AG Ordinaire d'Approbation des Comptes", "dest": "Membres / AG", "statut": "À réaliser (Prioritaire)"},
     {"ech": "31 Juillet", "titre": "Dépôt Comptes Annuels (Annexe 8 PDF)", "dest": "Greffe Tribunal Entreprise", "statut": "À réaliser"},
-    {"ech": "31 Décembre", "titre": "Confirmation Annuelle Registre UBO", "dest": "Registre UBO / Myminfin", "statut": "À réaliser"}
+    {"ech": "31 Décembre", "titre": "Confirmation Annuelle Registre UBO", "dest": "Registre UBO / Myminfin", "statut": "À réaliser"},
 ]
 
 
@@ -57,13 +58,11 @@ def editer_coordonnees_asbel_qt(parent_widget):
     meta_data = {}
     if meta_path.exists():
         try:
-            with open(meta_path, "r", encoding="utf-8") as f:
+            with open(meta_path, encoding="utf-8") as f:
                 meta_data = json.load(f)
         except Exception as err:
-            try:
+            with contextlib.suppress(Exception):
                 SessionManager.get_logger().debug(f"Incident ignoré dans legal_dialogs.py: {err}")
-            except Exception:
-                pass
 
     dlg = DialogManager.create_dialog(parent_widget, "️ Coordonnées Officielles de l'ASBL")
 
@@ -147,35 +146,29 @@ def editer_coordonnees_asbel_qt(parent_widget):
             if hasattr(main_win, "refresh_all_views"):
                 main_win.refresh_all_views()
 
-            afficher_message_asbel(
-                dlg,
-                "Enregistrement",
-                "Coordonnées de l'ASBL enregistrées avec succès dans le conteneur d'exercice !",
-                "success"
-            )
+            afficher_message_asbel(dlg, "Enregistrement", "Coordonnées de l'ASBL enregistrées avec succès dans le conteneur d'exercice !", "success")
             dlg.accept()
         except Exception as err:
-            afficher_message_asbel(
-                dlg,
-                "Erreur",
-                f"️ Erreur lors de la sauvegarde : {err}",
-                "error"
-            )
+            afficher_message_asbel(dlg, "Erreur", f"️ Erreur lors de la sauvegarde : {err}", "error")
 
     btn_lay = QHBoxLayout()
-    btn_help_ubo = HelpManager.create_help_button(dlg, "ubo", text="Guide UBO / Moniteur", tooltip="Consulter les règles relatives au Registre UBO et Moniteur Belge")
+    btn_help_ubo = HelpManager.create_help_button(
+        dlg, "ubo", text="Guide UBO / Moniteur", tooltip="Consulter les règles relatives au Registre UBO et Moniteur Belge"
+    )
     btn_lay.addWidget(btn_help_ubo)
     btn_lay.addStretch()
     btn_save = QPushButton("Enregistrer dans le conteneur (.asbel)")
     btn_save.setObjectName("primaryBtn")
     icon_btn_save = get_hd_action_icon("save")
-    if icon_btn_save: btn_save.setIcon(icon_btn_save)
+    if icon_btn_save:
+        btn_save.setIcon(icon_btn_save)
     btn_save.clicked.connect(enregistrer_coordonnees)
 
     btn_cancel = QPushButton(I18nManager.tr("cancel"))
     btn_cancel.setObjectName("cancelBtn")
     icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel: btn_cancel.setIcon(icon_btn_cancel)
+    if icon_btn_cancel:
+        btn_cancel.setIcon(icon_btn_cancel)
     btn_cancel.clicked.connect(dlg.reject)
 
     btn_lay.addWidget(btn_save, 2)
@@ -197,7 +190,7 @@ def afficher_calendrier_echeances_qt(parent_widget):
     annee_active = 2026
     if meta_path.exists():
         try:
-            with open(meta_path, "r", encoding="utf-8") as f:
+            with open(meta_path, encoding="utf-8") as f:
                 meta_data = json.load(f)
                 annee_active = int(meta_data.get("annee", 2026))
         except Exception:
@@ -215,7 +208,9 @@ def afficher_calendrier_echeances_qt(parent_widget):
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    sub = QLabel("<i>Suivi des obligations réglementaires belges pour Nano-ASBL (Assemblées, Greffe, TVA, IPM, UBO). Double-cliquez sur une ligne pour basculer son statut.</i>")
+    sub = QLabel(
+        "<i>Suivi des obligations réglementaires belges pour Nano-ASBL (Assemblées, Greffe, TVA, IPM, UBO). Double-cliquez sur une ligne pour basculer son statut.</i>"
+    )
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     lay.addWidget(sub)
@@ -289,14 +284,12 @@ def verifier_et_afficher_rappel_echeances_qt(parent_widget):
     annee_active = 2026
     if meta_path.exists():
         try:
-            with open(meta_path, "r", encoding="utf-8") as f:
+            with open(meta_path, encoding="utf-8") as f:
                 meta_data = json.load(f)
                 annee_active = int(meta_data.get("annee", 2026))
         except Exception as err:
-            try:
+            with contextlib.suppress(Exception):
                 SessionManager.get_logger().debug(f"Incident ignoré dans legal_dialogs.py: {err}")
-            except Exception:
-                pass
 
     en_retard = LegalCalendarManager.get_overdue_echeances(annee_active)
 
@@ -313,7 +306,9 @@ def verifier_et_afficher_rappel_echeances_qt(parent_widget):
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    sub = QLabel(f"<i>Attention : <b>{len(en_retard)} formalité(s) réglementaire(s)</b>présente(nt) une date dépassée et n'a/ont pas été marquée(s) comme effectuée(s).</i>")
+    sub = QLabel(
+        f"<i>Attention : <b>{len(en_retard)} formalité(s) réglementaire(s)</b>présente(nt) une date dépassée et n'a/ont pas été marquée(s) comme effectuée(s).</i>"
+    )
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     lay.addWidget(sub)

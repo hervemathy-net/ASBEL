@@ -5,6 +5,7 @@ Dashboard View — ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import json
 import os
 
@@ -55,26 +56,30 @@ class DashboardView(BaseResponsiveView):
         act_frame = QFrame()
         act_frame.setProperty("class", "card-frame")
         act_lay = QVBoxLayout(act_frame)
-        
+
         lbl_act = QLabel("<b>Actions Rapides :</b>")
         act_lay.addWidget(lbl_act)
 
         btn_enc = QPushButton(I18nManager.tr("import_statement"))
         btn_enc.setObjectName("secondaryBtn")
         icon_btn_enc = get_hd_action_icon("import")
-        if icon_btn_enc: btn_enc.setIcon(icon_btn_enc)
+        if icon_btn_enc:
+            btn_enc.setIcon(icon_btn_enc)
         btn_caisse = QPushButton(I18nManager.tr("counter"))
         btn_caisse.setObjectName("secondaryBtn")
         icon_btn_caisse = get_hd_action_icon("counter")
-        if icon_btn_caisse: btn_caisse.setIcon(icon_btn_caisse)
+        if icon_btn_caisse:
+            btn_caisse.setIcon(icon_btn_caisse)
         btn_campagne = QPushButton(I18nManager.tr("campaigns"))
         btn_campagne.setObjectName("secondaryBtn")
         icon_btn_campagne = get_hd_action_icon("campaign")
-        if icon_btn_campagne: btn_campagne.setIcon(icon_btn_campagne)
+        if icon_btn_campagne:
+            btn_campagne.setIcon(icon_btn_campagne)
         btn_ech = QPushButton(I18nManager.tr("calendar"))
         btn_ech.setObjectName("secondaryBtn")
         icon_btn_ech = get_hd_action_icon("calendar")
-        if icon_btn_ech: btn_ech.setIcon(icon_btn_ech)
+        if icon_btn_ech:
+            btn_ech.setIcon(icon_btn_ech)
 
         btn_enc.clicked.connect(self._on_import)
         btn_caisse.clicked.connect(self._on_caisse)
@@ -114,24 +119,20 @@ class DashboardView(BaseResponsiveView):
         journal_data = []
         if SessionManager.get_path("journal.json").exists():
             try:
-                with open(SessionManager.get_path("journal.json"), "r", encoding="utf-8") as f:
+                with open(SessionManager.get_path("journal.json"), encoding="utf-8") as f:
                     journal_data = json.load(f)
             except Exception as err:
-                try:
+                with contextlib.suppress(Exception):
                     SessionManager.get_logger().debug(f"Incident ignoré dans dashboard_view.py: {err}")
-                except Exception:
-                    pass
 
         meta_data = {}
         if SessionManager.get_path("meta.json").exists():
             try:
-                with open(SessionManager.get_path("meta.json"), "r", encoding="utf-8") as f:
+                with open(SessionManager.get_path("meta.json"), encoding="utf-8") as f:
                     meta_data = json.load(f)
             except Exception as err:
-                try:
+                with contextlib.suppress(Exception):
                     SessionManager.get_logger().debug(f"Incident ignoré dans dashboard_view.py: {err}")
-                except Exception:
-                    pass
 
         has_ex = SessionManager.get_path("meta.json").exists() or SessionManager.get_path("journal.json").exists()
         self.journal_data = journal_data
@@ -144,8 +145,16 @@ class DashboardView(BaseResponsiveView):
             tot_dep = sum(float(x.get("depense", 0)) for x in journal_data)
             res_net = tot_rec - tot_dep
 
-            bank_ops = sum(float(x.get("recette", 0)) - float(x.get("depense", 0)) for x in journal_data if "Espèces" not in str(x.get("mode", "")) and "Cash" not in str(x.get("mode", "")))
-            cash_ops = sum(float(x.get("recette", 0)) - float(x.get("depense", 0)) for x in journal_data if "Espèces" in str(x.get("mode", "")) or "Cash" in str(x.get("mode", "")))
+            bank_ops = sum(
+                float(x.get("recette", 0)) - float(x.get("depense", 0))
+                for x in journal_data
+                if "Espèces" not in str(x.get("mode", "")) and "Cash" not in str(x.get("mode", ""))
+            )
+            cash_ops = sum(
+                float(x.get("recette", 0)) - float(x.get("depense", 0))
+                for x in journal_data
+                if "Espèces" in str(x.get("mode", "")) or "Cash" in str(x.get("mode", ""))
+            )
 
             bank_tot = init_bq + bank_ops
             cash_tot = init_cs + cash_ops
@@ -166,15 +175,9 @@ class DashboardView(BaseResponsiveView):
             annee_active = int(meta_data.get("annee", 2026))
             summary_ech = LegalCalendarManager.get_summary(annee_active)
             if summary_ech["has_overdue"]:
-                self.card_ech.update_card(
-                    summary_ech["next_date"],
-                    f"⚠️ RETARD ({summary_ech['overdue_count']}): {summary_ech['next_title']}"
-                )
+                self.card_ech.update_card(summary_ech["next_date"], f"⚠️ RETARD ({summary_ech['overdue_count']}): {summary_ech['next_title']}")
             else:
-                self.card_ech.update_card(
-                    summary_ech["next_date"],
-                    summary_ech["next_title"]
-                )
+                self.card_ech.update_card(summary_ech["next_date"], summary_ech["next_title"])
 
             if journal_data:
                 rows = []
@@ -188,7 +191,7 @@ class DashboardView(BaseResponsiveView):
                     amt_val = rec if rec > 0 else -dep
                     amt_item = TableManager.format_amount_item(amt_val, show_sign=True)
                     n_item = TableManager.format_cell_item(item.get("note", "—") if item.get("note") else "—")
-                    pj_str = f"{item.get('pj')}" if item.get('pj') and str(item.get('pj')) not in ["—", "-", "None", "null"] else "—"
+                    pj_str = f"{item.get('pj')}" if item.get("pj") and str(item.get("pj")) not in ["—", "-", "None", "null"] else "—"
                     pj_item = TableManager.format_cell_item(pj_str, align="center")
                     rows.append([d_item, t_item, m_item, c_item, amt_item, n_item, pj_item])
                 TableManager.populate_table(self.mat_tbl, rows)
@@ -199,7 +202,9 @@ class DashboardView(BaseResponsiveView):
             self.card_cs.update_card("0,00 €", "Comptage initial")
             self.card_tot.update_card("0,00 €", "Solde d'exercice")
             self.card_ech.update_card("—", "Aucun exercice ouvert")
-            TableManager.populate_table(self.mat_tbl, [], empty_message="Aucune écriture enregistrée dans cet exercice. Ouvrez un exercice .asbel ou créez-en un nouveau.")
+            TableManager.populate_table(
+                self.mat_tbl, [], empty_message="Aucune écriture enregistrée dans cet exercice. Ouvrez un exercice .asbel ou créez-en un nouveau."
+            )
 
     def _on_import(self):
         if not check_exercise_or_prompt(self, "Import d'extrait bancaire"):
@@ -214,19 +219,19 @@ class DashboardView(BaseResponsiveView):
                     j_data = []
                     if j_path.exists():
                         try:
-                            with open(j_path, "r", encoding="utf-8") as f:
+                            with open(j_path, encoding="utf-8") as f:
                                 j_data = json.load(f)
                         except Exception as err:
-                            try:
+                            with contextlib.suppress(Exception):
                                 SessionManager.get_logger().debug(f"Incident ignoré dans dashboard_view.py: {err}")
-                            except Exception:
-                                pass
 
                     valid_ops = traiter_importation_avec_doublons(self, j_data, ops)
                     if valid_ops:
                         j_data.extend(valid_ops)
                         self.refresh_data()
-                        afficher_message_asbel(self, "Import Extrait CSV", f"<b>{len(valid_ops)} opération(s) importée(s)</b>dans le Livre-Journal !", "success")
+                        afficher_message_asbel(
+                            self, "Import Extrait CSV", f"<b>{len(valid_ops)} opération(s) importée(s)</b>dans le Livre-Journal !", "success"
+                        )
 
     def _on_caisse(self):
         if hasattr(self.window(), "display_module"):

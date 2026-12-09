@@ -34,13 +34,13 @@ from ui.qt_compat import (
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
 
 
-def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict = None, on_updated_cb=None):
+def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict | None = None, on_updated_cb=None):
     is_edit = item_to_edit is not None
     if not check_exercise_or_prompt(parent_widget, "Encodage du Livre-Journal"):
         return
 
     dlg = DialogManager.create_dialog(parent_widget, "Saisie d'Écriture Comptable")
-    dlg.setWindowTitle("ASB€L — ️ Modifier une Écriture"if is_edit else "ASB€L —  Encodage d'une Nouvelle Écriture")
+    dlg.setWindowTitle("ASB€L — ️ Modifier une Écriture" if is_edit else "ASB€L —  Encodage d'une Nouvelle Écriture")
     dlg.resize(540, 500)
     appliquer_icone(dlg)
 
@@ -48,7 +48,7 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>️ Modification d'une Écriture Comptable</b>"if is_edit else "<b>Saisie d'une Nouvelle Écriture au Livre-Journal</b>")
+    hdr = QLabel("<b>️ Modification d'une Écriture Comptable</b>" if is_edit else "<b>Saisie d'une Nouvelle Écriture au Livre-Journal</b>")
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -62,7 +62,7 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
     txt_tiers.setPlaceholderText("ex. Proximus / SPF Finances / Famille Martin")
 
     motifs_dict = charger_motifs_categories()
-    all_motifs = sorted(list(motifs_dict.keys()))
+    all_motifs = sorted(motifs_dict.keys())
 
     combo_motif = QComboBox()
     combo_motif.setEditable(True)
@@ -79,7 +79,7 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
         combo_cat.blockSignals(True)
         combo_cat.clear()
         if known_cats:
-            combo_cat.addItems(sorted(list(known_cats)))
+            combo_cat.addItems(sorted(known_cats))
         if cur_cat_txt:
             combo_cat.setEditText(cur_cat_txt)
         combo_cat.blockSignals(False)
@@ -100,9 +100,8 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
 
     combo_type = QComboBox()
     combo_type.addItems(["Recette", "Dépense"])
-    if is_edit and float(item_to_edit.get("depense", 0)) >0:
+    if is_edit and float(item_to_edit.get("depense", 0)) > 0:
         combo_type.setCurrentIndex(1)
-
 
     combo_pcmn = QComboBox()
     pcmn_accs = PCMNManager.load_accounts()
@@ -142,7 +141,7 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
 
     combo_compte = QComboBox()
     combo_compte.addItems(["Banque", "Caisse"])
-    if is_edit and "Caisse"in str(item_to_edit.get("compte", item_to_edit.get("mode", ""))):
+    if is_edit and "Caisse" in str(item_to_edit.get("compte", item_to_edit.get("mode", ""))):
         combo_compte.setCurrentIndex(1)
 
     txt_note = QLineEdit(str(item_to_edit.get("note", "")) if is_edit else "")
@@ -152,7 +151,8 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
     btn_browse_pj = QPushButton("Joindre une Pièce...")
     btn_browse_pj.setObjectName("secondaryBtn")
     icon_btn_browse_pj = get_hd_action_icon("open")
-    if icon_btn_browse_pj: btn_browse_pj.setIcon(icon_btn_browse_pj)
+    if icon_btn_browse_pj:
+        btn_browse_pj.setIcon(icon_btn_browse_pj)
 
     def browse_pj():
         sel = demander_fichier_asbel(dlg, "Sélectionner la pièce justificative", "Documents (*.pdf *.png *.jpg *.jpeg *.csv *.txt)", mode="open")
@@ -215,7 +215,7 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
             depense=Decimal("0.00") if is_rec else m_dec,
             compte=combo_compte.currentText(),
             note=txt_note.text().strip(),
-            pj=txt_pj.text().strip() or "—"
+            pj=txt_pj.text().strip() or "—",
         )
         entry = ecr_obj.to_dict()
 
@@ -226,20 +226,25 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
         else:
             journal_data.append(entry)
 
-        if on_updated_cb: on_updated_cb()
-        afficher_message_asbel(dlg, "Écriture Enregistrée", f"<b>Écriture de {m_val:,.2f} € enregistrée avec succès !</b>".replace(",", "").replace(".", ","), "success")
+        if on_updated_cb:
+            on_updated_cb()
+        afficher_message_asbel(
+            dlg, "Écriture Enregistrée", f"<b>Écriture de {m_val:,.2f} € enregistrée avec succès !</b>".replace(",", "").replace(".", ","), "success"
+        )
         dlg.accept()
 
     btn_save = QPushButton(I18nManager.tr("save"))
     btn_save.setObjectName("primaryBtn")
     icon_btn_save = get_hd_action_icon("save")
-    if icon_btn_save: btn_save.setIcon(icon_btn_save)
+    if icon_btn_save:
+        btn_save.setIcon(icon_btn_save)
     btn_save.clicked.connect(valider_saisie)
 
     btn_cancel = QPushButton(I18nManager.tr("cancel"))
     btn_cancel.setObjectName("cancelBtn")
     icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel: btn_cancel.setIcon(icon_btn_cancel)
+    if icon_btn_cancel:
+        btn_cancel.setIcon(icon_btn_cancel)
     btn_cancel.clicked.connect(dlg.reject)
 
     b_lay = QHBoxLayout()
