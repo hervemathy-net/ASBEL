@@ -1,5 +1,5 @@
 """
-ExerciseManager — Gestionnaire du Cycle de Vie des Exercices Comptables
+FiscalYearManager — Life cycle of a fiscal year: totals, carry-over, freezing and summary
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -10,13 +10,22 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
-logger = logging.getLogger("ASBEL.ExerciseManager")
+from core.utils.filenames import JOURNAL_FILE, META_FILE
+
+logger = logging.getLogger("ASBEL.FiscalYearManager")
+
+_CASH_ACCOUNT_MARKERS = ("Espèces", "Caisse", "Cash")
 
 
-class ExerciseManager:
+def _to_money(value: Any) -> Decimal:
+    """Convert a value to ``Decimal`` quantized to 2 decimals (0.00 when empty)."""
+    return Decimal(str(value or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+class FiscalYearManager:
     """
-    Gestionnaire centralisé pour la création, le calcul du report à nouveau,
-    le gel/clôture et l'évaluation du statut d'exercice.
+    Computes the figures of a fiscal year (income, expenses, treasury carried over to the next
+    year) and freezes or unfreezes it. A frozen year is read-only.
     """
 
     @classmethod
@@ -24,47 +33,63 @@ class ExerciseManager:
         cls, journal_data: list[dict[str, Any]], initial_bank: Decimal = Decimal("0.00"), initial_cash: Decimal = Decimal("0.00")
     ) -> dict[str, Decimal]:
         """
-        Calcule les recettes, dépenses, résultat net et la trésorerie finale pour le report à nouveau N+1.
+        Compute the totals of a journal and the closing balances to carry over to year N+1.
+
+        An entry belongs to the cash account when its ``account`` contains "Espèces", "Caisse"
+        or "Cash"; every other entry is counted on the bank account.
+
+        Args:
+            journal_data: Journal entries (dictionaries with ``income``, ``expense`` and ``account``).
+            initial_bank: Bank balance on 1 January.
+            initial_cash: Cash balance on 1 January.
+
+        Returns:
+            A dictionary of ``Decimal`` values: ``total_income``, ``total_expense``, ``net_result``,
+            ``initial_bank``, ``initial_cash``, ``final_bank``, ``final_cash`` and ``total_treasury``.
         """
-        tot_rec = Decimal("0.00")
-        tot_dep = Decimal("0.00")
+        total_income = Decimal("0.00")
+        total_expense = Decimal("0.00")
         bank_ops = Decimal("0.00")
         cash_ops = Decimal("0.00")
 
         for item in journal_data:
-            rec = Decimal(str(item.get("recette", 0) or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            dep = Decimal(str(item.get("depense", 0) or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            tot_rec += rec
-            tot_dep += dep
+            income = _to_money(item.get("income"))
+            expense = _to_money(item.get("expense"))
+            total_income += income
+            total_expense += expense
 
-            mode_str = str(item.get("compte", item.get("mode", "")))
-            if "Espèces" in mode_str or "Caisse" in mode_str or "Cash" in mode_str:
-                cash_ops += rec - dep
+            account = str(item.get("account", ""))
+            if any(marker in account for marker in _CASH_ACCOUNT_MARKERS):
+                cash_ops += income - expense
             else:
-                bank_ops += rec - dep
+                bank_ops += income - expense
 
-        net_result = tot_rec - tot_dep
         final_bank = initial_bank + bank_ops
         final_cash = initial_cash + cash_ops
-        final_treasury = final_bank + final_cash
 
         return {
-            "total_recettes": tot_rec,
-            "total_depenses": tot_dep,
-            "resultat_net": net_result,
-            "initial_banque": initial_bank,
-            "initial_caisse": initial_cash,
-            "final_banque": final_bank,
-            "final_caisse": final_cash,
-            "trésorerie_totale": final_treasury,
+            "total_income": total_income,
+            "total_expense": total_expense,
+            "net_result": total_income - total_expense,
+            "initial_bank": initial_bank,
+            "initial_cash": initial_cash,
+            "final_bank": final_bank,
+            "final_cash": final_cash,
+            "total_treasury": final_bank + final_cash,
         }
 
     @classmethod
-    def get_exercise_info(cls, session_dir: str | Path) -> dict[str, Any]:
-        """Retourne un dictionnaire récapitulatif complet de l'exercice actif."""
-        p_dir = Path(session_dir).resolve()
-        meta_path = p_dir / "meta.json"
-        journal_path = p_dir / "journal.json"
+    def get_fiscal_year_info(cls, session_dir: str | Path) -> dict[str, Any]:
+        """
+        Return a summary of the fiscal year stored in a session directory.
+
+        Returns:
+            A dictionary with ``year``, ``org_name``, ``cbe_number``, ``iban``, ``frozen``,
+            ``entry_count`` and ``totals`` (the values of ``calculate_totals_and_carryover`` as floats).
+        """
+        root = Path(session_dir).resolve()
+        meta_path = root / META_FILE
+        journal_path = root / JOURNAL_FILE
 
         meta_data = {}
         journal_data = []
@@ -74,68 +99,54 @@ class ExerciseManager:
                 with open(meta_path, encoding="utf-8") as f:
                     meta_data = json.load(f)
             except Exception as err:
-                logger.warning(f"Erreur de lecture meta.json : {err}")
+                logger.warning(f"Cannot read {META_FILE}: {err}")
 
         if journal_path.exists():
             try:
                 with open(journal_path, encoding="utf-8") as f:
                     journal_data = json.load(f)
             except Exception as err:
-                logger.warning(f"Erreur de lecture journal.json : {err}")
+                logger.warning(f"Cannot read {JOURNAL_FILE}: {err}")
 
-        init_bq = Decimal(str(meta_data.get("solde_initial_banque", 0.0) or 0.0)).quantize(Decimal("0.01"))
-        init_cs = Decimal(str(meta_data.get("solde_initial_caisse", 0.0) or 0.0)).quantize(Decimal("0.01"))
-
-        calc = cls.calculate_totals_and_carryover(journal_data, init_bq, init_cs)
+        initial_bank = _to_money(meta_data.get("initial_bank_balance"))
+        initial_cash = _to_money(meta_data.get("initial_cash_balance"))
+        totals = cls.calculate_totals_and_carryover(journal_data, initial_bank, initial_cash)
 
         return {
-            "annee": int(meta_data.get("annee", 2026)),
-            "nom_asbl": str(meta_data.get("nom_asbl", meta_data.get("asbl_name", "Votre ASBL"))),
-            "bce": str(meta_data.get("bce", "")),
+            "year": int(meta_data.get("year", 2026)),
+            "org_name": str(meta_data.get("org_name", "Votre ASBL")),
+            "cbe_number": str(meta_data.get("cbe_number", "")),
             "iban": str(meta_data.get("iban", "")),
-            "exercice_gele": bool(meta_data.get("exercice_gele", False) or meta_data.get("cloture", False)),
-            "nombre_ecritures": len(journal_data),
-            "totaux": {k: float(v) for k, v in calc.items()},
+            "frozen": bool(meta_data.get("frozen", False)),
+            "entry_count": len(journal_data),
+            "totals": {key: float(value) for key, value in totals.items()},
         }
 
     @classmethod
-    def freeze_exercise(cls, session_dir: str | Path) -> bool:
-        """Gèle/clôture l'exercice en positionnant 'exercice_gele': True dans meta.json."""
-        p_dir = Path(session_dir).resolve()
-        meta_path = p_dir / "meta.json"
+    def _set_frozen(cls, session_dir: str | Path, frozen: bool) -> bool:
+        """Write the ``frozen`` flag into ``meta.json``; return False when the file is missing or unwritable."""
+        meta_path = Path(session_dir).resolve() / META_FILE
         if not meta_path.exists():
             return False
 
         try:
             with open(meta_path, encoding="utf-8") as f:
                 meta = json.load(f)
-            meta["exercice_gele"] = True
-            meta["cloture"] = True
+            meta["frozen"] = frozen
             with open(meta_path, "w", encoding="utf-8") as f:
                 json.dump(meta, f, indent=2, ensure_ascii=False)
-            logger.info(f"Exercice {meta.get('annee', '')} clôturé et gelé avec succès.")
+            logger.info(f"Fiscal year {meta.get('year', '')} {'frozen' if frozen else 'unfrozen'}.")
             return True
         except Exception as err:
-            logger.error(f"Erreur lors du gel de l'exercice : {err}")
+            logger.error(f"Cannot {'freeze' if frozen else 'unfreeze'} the fiscal year: {err}")
             return False
 
     @classmethod
-    def unfreeze_exercise(cls, session_dir: str | Path) -> bool:
-        """Dégèle/réouvre un exercice pour corrections exceptionnelles."""
-        p_dir = Path(session_dir).resolve()
-        meta_path = p_dir / "meta.json"
-        if not meta_path.exists():
-            return False
+    def freeze_fiscal_year(cls, session_dir: str | Path) -> bool:
+        """Freeze (close) the fiscal year by setting ``frozen`` in ``meta.json``. Return True on success."""
+        return cls._set_frozen(session_dir, True)
 
-        try:
-            with open(meta_path, encoding="utf-8") as f:
-                meta = json.load(f)
-            meta["exercice_gele"] = False
-            meta["cloture"] = False
-            with open(meta_path, "w", encoding="utf-8") as f:
-                json.dump(meta, f, indent=2, ensure_ascii=False)
-            logger.info(f"Exercice {meta.get('annee', '')} dégelé avec succès.")
-            return True
-        except Exception as err:
-            logger.error(f"Erreur lors du dégel de l'exercice : {err}")
-            return False
+    @classmethod
+    def unfreeze_fiscal_year(cls, session_dir: str | Path) -> bool:
+        """Reopen a frozen fiscal year for exceptional corrections. Return True on success."""
+        return cls._set_frozen(session_dir, False)

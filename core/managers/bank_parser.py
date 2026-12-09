@@ -1,29 +1,40 @@
 """
-BankParserManager — Gestionnaire Centralisé d'Importation d'Extraits Bancaires (CSV et CODA)
+BankParserManager — Import of bank statements (Belgian CSV exports): detection, parsing and PCMN classification
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
 import csv
 import json
 import logging
 import os
 import re
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any, ClassVar
 
 from core.managers.pcmn import PCMNManager
-from core.models.ecriture import EcritureComptable
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
+from core.models.journal_entry import JournalEntry
+from core.utils.filenames import IMPORT_MODELS_FILE
 
 logger = logging.getLogger("ASBEL.BankParserManager")
+
+_CENT = Decimal("0.01")
+
+# Date format labels (stored in the presets and shown in the UI) that write the day first.
+_DAY_FIRST_DATE_FORMATS = ("JJ/MM/AAAA", "JJ-MM-AAAA")
 
 
 class BankParserManager:
     """
-    Gestionnaire centralisé pour la détection, le parsing, la normalisation
-    et la classification PCMN des fichiers d'extraits bancaires (CSV Belges et CODA).
+    Detects the layout of a bank statement CSV, parses it and turns each line into a ``JournalEntry``
+    classified with a PCMN account.
+
+    A column mapping (preset) is a dictionary with the keys ``delimiter``, ``start_line`` (1-based line
+    of the first data row), ``date_format``, ``encoding``, ``amount_mode`` ("single" = one signed amount
+    column, "double" = separate debit and credit columns) and the 1-based column numbers ``col_date``,
+    ``col_counterparty``, ``col_reason``, ``col_amount``, ``col_debit``, ``col_credit`` and ``col_balance``
+    (0 = column not used).
     """
 
     DEFAULT_IMPORT_MODELS: ClassVar[dict[str, dict[str, Any]]] = {
@@ -36,9 +47,9 @@ class BankParserManager:
             "col_date": 1,
             "col_debit": 3,
             "col_credit": 4,
-            "col_tiers": 5,
-            "col_solde": 6,
-            "col_motif": 7,
+            "col_counterparty": 5,
+            "col_balance": 6,
+            "col_reason": 7,
             "col_amount": 0,
         },
         "Belfius CSV": {
@@ -48,12 +59,12 @@ class BankParserManager:
             "encoding": "ISO-8859-1",
             "amount_mode": "single",
             "col_date": 2,
-            "col_tiers": 5,
+            "col_counterparty": 5,
             "col_amount": 11,
-            "col_motif": 15,
+            "col_reason": 15,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0,
+            "col_balance": 0,
         },
         "BNP Paribas Fortis CSV": {
             "delimiter": ";",
@@ -63,11 +74,11 @@ class BankParserManager:
             "amount_mode": "single",
             "col_date": 2,
             "col_amount": 4,
-            "col_tiers": 9,
-            "col_motif": 10,
+            "col_counterparty": 9,
+            "col_reason": 10,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0,
+            "col_balance": 0,
         },
         "KBC / CBC CSV": {
             "delimiter": ";",
@@ -76,11 +87,11 @@ class BankParserManager:
             "encoding": "ISO-8859-1",
             "amount_mode": "double",
             "col_date": 6,
-            "col_solde": 10,
+            "col_balance": 10,
             "col_credit": 11,
             "col_debit": 12,
-            "col_tiers": 15,
-            "col_motif": 18,
+            "col_counterparty": 15,
+            "col_reason": 18,
             "col_amount": 0,
         },
         "ING Belgique CSV": {
@@ -91,11 +102,11 @@ class BankParserManager:
             "amount_mode": "single",
             "col_date": 5,
             "col_amount": 7,
-            "col_tiers": 9,
-            "col_motif": 11,
+            "col_counterparty": 9,
+            "col_reason": 11,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0,
+            "col_balance": 0,
         },
         "Argenta CSV": {
             "delimiter": ";",
@@ -105,11 +116,11 @@ class BankParserManager:
             "amount_mode": "single",
             "col_date": 2,
             "col_amount": 6,
-            "col_tiers": 10,
-            "col_motif": 11,
+            "col_counterparty": 10,
+            "col_reason": 11,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0,
+            "col_balance": 0,
         },
         "Modèle Personnalisé": {
             "delimiter": ";",
@@ -118,347 +129,325 @@ class BankParserManager:
             "encoding": "UTF-8",
             "amount_mode": "single",
             "col_date": 1,
-            "col_tiers": 2,
-            "col_motif": 3,
+            "col_counterparty": 2,
+            "col_reason": 3,
             "col_amount": 4,
             "col_debit": 0,
             "col_credit": 0,
-            "col_solde": 0,
+            "col_balance": 0,
         },
     }
 
     @classmethod
     def load_import_presets(cls) -> dict[str, dict[str, Any]]:
-        p = SessionManager.get_path("import_models.json")
-        if p.exists():
+        """Return the presets saved in the active container, completed with the built-in ones."""
+        path = SessionManager.get_path(IMPORT_MODELS_FILE)
+        if path.exists():
             try:
-                with open(p, encoding="utf-8") as f:
+                with open(path, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
                         merged = dict(data)
-                        for k, v in cls.DEFAULT_IMPORT_MODELS.items():
-                            if k not in merged:
-                                merged[k] = v
+                        for name, preset in cls.DEFAULT_IMPORT_MODELS.items():
+                            if name not in merged:
+                                merged[name] = preset
                         return merged
             except Exception as err:
-                logger.warning(f"Impossible de lire import_models.json : {err}")
+                logger.warning(f"Cannot read {IMPORT_MODELS_FILE}: {err}")
         return dict(cls.DEFAULT_IMPORT_MODELS)
 
     @classmethod
-    def save_import_presets(cls, presets_dict: dict[str, dict[str, Any]]):
-        p = SessionManager.get_path("import_models.json")
+    def save_import_presets(cls, presets: dict[str, dict[str, Any]]):
+        """Write the presets to the active container."""
+        path = SessionManager.get_path(IMPORT_MODELS_FILE)
         try:
-            with open(p, "w", encoding="utf-8") as f:
-                json.dump(presets_dict, f, indent=2, ensure_ascii=False)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(presets, f, indent=2, ensure_ascii=False)
         except Exception as err:
-            logger.error(f"Erreur lors de la sauvegarde d'import_models.json : {err}")
+            logger.error(f"Cannot save {IMPORT_MODELS_FILE}: {err}")
 
     @classmethod
-    def normaliser_date(cls, d_str: str, fmt: str = "JJ/MM/AAAA") -> str:
-        d = str(d_str or "").strip()
-        if not d:
+    def normalize_date(cls, date_str: str, date_format: str = "JJ/MM/AAAA") -> str:
+        """
+        Convert a date written in a bank export to ISO format (YYYY-MM-DD).
+
+        Args:
+            date_str: Raw date (``31/12/2026``, ``31-12-2026``, ``2026-12-31``...).
+            date_format: Format label of the preset; day-first formats are read as DD/MM/YYYY.
+
+        Returns:
+            The ISO date, or the input unchanged when it cannot be interpreted.
+        """
+        raw = str(date_str or "").strip()
+        if not raw:
             return ""
-        if re.match(r"^\d{4}-\d{2}-\d{2}$", d):
-            return d
-        parts = re.split(r"[/.\\-]", d)
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", raw):
+            return raw
+        parts = re.split(r"[/.\\-]", raw)
         if len(parts) == 3:
-            p0, p1, p2 = parts[0].zfill(2), parts[1].zfill(2), parts[2]
-            if len(p2) == 4 and fmt in ["JJ/MM/AAAA", "JJ-MM-AAAA"]:
-                return f"{p2}-{p1}-{p0}"
-            elif len(p0) == 4:
-                return f"{p0}-{p1}-{p2.zfill(2)}"
-        return d
+            first, second, third = parts[0].zfill(2), parts[1].zfill(2), parts[2]
+            if len(third) == 4 and date_format in _DAY_FIRST_DATE_FORMATS:
+                return f"{third}-{second}-{first}"
+            elif len(first) == 4:
+                return f"{first}-{second}-{third.zfill(2)}"
+        return raw
+
+    @staticmethod
+    def _parse_decimal(raw: Any) -> Decimal | None:
+        """
+        Parse an amount written in a bank export.
+
+        Spaces (including non-breaking ones) and the euro sign are ignored. The last separator
+        found is taken as the decimal one, so ``1.234,56`` and ``1,234.56`` both give 1234.56.
+
+        Returns:
+            The amount quantized to 2 decimals, or None when it is empty or invalid.
+        """
+        text = str(raw or "").replace("€", "")
+        text = re.sub(r"[\s\u00a0\u202f]", "", text)
+        if not text:
+            return None
+        if text.rfind(",") > text.rfind("."):
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            text = text.replace(",", "")
+        try:
+            return Decimal(text).quantize(_CENT, rounding=ROUND_HALF_UP)
+        except InvalidOperation:
+            return None
+
+    @classmethod
+    def _preset_config(cls, name: str, encoding: str, **overrides: Any) -> dict[str, Any]:
+        """Build a detected configuration from a built-in preset, with the detected encoding."""
+        config = {"preset": name, **cls.DEFAULT_IMPORT_MODELS[name]}
+        config["encoding"] = encoding
+        config.update(overrides)
+        return config
 
     @classmethod
     def auto_detect_config(cls, filepath: str) -> dict[str, Any] | None:
+        """
+        Guess the column mapping of a bank statement CSV from its file name and header line.
+
+        The encoding and the delimiter are detected on the first lines. A known bank layout
+        (Beobank, BNP Paribas Fortis, Belfius, KBC/CBC, ING, Argenta) is recognised from the file name
+        or the header; otherwise the columns are guessed from the header labels.
+
+        Returns:
+            A column mapping with an extra ``preset`` key (name of the matching preset),
+            or None when the file does not exist or cannot be read.
+        """
         if not filepath or not os.path.exists(filepath):
             return None
 
         encodings = ["ISO-8859-1", "UTF-8", "CP1252"]
-        best_enc = "ISO-8859-1"
+        best_encoding = "ISO-8859-1"
         lines = []
 
-        for enc in encodings:
+        for encoding in encodings:
             try:
-                with open(filepath, encoding=enc) as f:
+                with open(filepath, encoding=encoding) as f:
                     lines = [f.readline() for _ in range(25)]
-                lines = [l for l in lines if l.strip()]
+                lines = [line for line in lines if line.strip()]
                 if lines:
-                    best_enc = enc
+                    best_encoding = encoding
                     break
             except Exception as err:
-                logger.debug(f"Test encodage {enc} échoué pour {filepath}: {err}")
+                logger.debug(f"Encoding {encoding} failed for {filepath}: {err}")
 
         if not lines:
             return None
 
-        delims = [";", ",", "\t"]
-        best_delim = ";"
-        max_cols = 0
-        for d in delims:
-            counts = [len(l.split(d)) for l in lines[:5]]
-            if counts and min(counts) > 1 and min(counts) > max_cols:
-                max_cols = min(counts)
-                best_delim = d
+        best_delimiter = ";"
+        max_columns = 0
+        for delimiter in [";", ",", "\t"]:
+            counts = [len(line.split(delimiter)) for line in lines[:5]]
+            if counts and min(counts) > 1 and min(counts) > max_columns:
+                max_columns = min(counts)
+                best_delimiter = delimiter
 
+        header_keywords = ["date", "datum", "tiers", "libellé", "libelle", "nom", "montant", "débit", "debit", "crédit", "credit", "solde", "compte"]
         start_line = 2
         header_row = []
-        for idx, line in enumerate(lines, 1):
-            parts = [p.strip().lower() for p in line.split(best_delim)]
-            line_txt = "".join(parts)
-            if any(
-                k in line_txt
-                for k in ["date", "datum", "tiers", "libellé", "libelle", "nom", "montant", "débit", "debit", "crédit", "credit", "solde", "compte"]
-            ):
-                start_line = idx + 1
-                header_row = [p.strip().lower() for p in line.split(best_delim)]
+        for index, line in enumerate(lines, 1):
+            cells = [cell.strip().lower() for cell in line.split(best_delimiter)]
+            if any(keyword in "".join(cells) for keyword in header_keywords):
+                start_line = index + 1
+                header_row = cells
                 break
 
-        fn_lower = os.path.basename(filepath).lower()
-        header_str = "".join(header_row)
+        file_name = os.path.basename(filepath).lower()
+        header_text = "".join(header_row)
 
-        if "beobank" in fn_lower or ("débit" in header_row and "crédit" in header_row and "libellé" in header_row):
-            return {
-                "preset": "Beobank CSV",
-                "delimiter": ";",
-                "start_line": 2,
-                "encoding": best_enc,
-                "amount_mode": "double",
-                "col_date": 1,
-                "col_debit": 3,
-                "col_credit": 4,
-                "col_tiers": 5,
-                "col_solde": 6,
-                "col_motif": 7,
-                "col_amount": 0,
-            }
-        elif "fortis" in fn_lower or "bnp" in fn_lower or "numéro de séquence" in header_str or "date d'exécution" in header_str:
-            return {
-                "preset": "BNP Paribas Fortis CSV",
-                "delimiter": ";",
-                "start_line": 2,
-                "encoding": best_enc,
-                "amount_mode": "single",
-                "col_date": 2,
-                "col_amount": 4,
-                "col_tiers": 9,
-                "col_motif": 10,
-                "col_debit": 0,
-                "col_credit": 0,
-                "col_solde": 0,
-            }
-        elif "belfius" in fn_lower or "date de comptabilisation" in header_str or "nom contrepartie" in header_str:
-            return {
-                "preset": "Belfius CSV",
-                "delimiter": ";",
-                "start_line": start_line,
-                "encoding": best_enc,
-                "amount_mode": "single",
-                "col_date": 2,
-                "col_tiers": 5,
-                "col_amount": 11,
-                "col_motif": 15,
-                "col_debit": 0,
-                "col_credit": 0,
-                "col_solde": 0,
-            }
+        if "beobank" in file_name or ("débit" in header_row and "crédit" in header_row and "libellé" in header_row):
+            return cls._preset_config("Beobank CSV", best_encoding)
+        elif "fortis" in file_name or "bnp" in file_name or "numéro de séquence" in header_text or "date d'exécution" in header_text:
+            return cls._preset_config("BNP Paribas Fortis CSV", best_encoding)
+        elif "belfius" in file_name or "date de comptabilisation" in header_text or "nom contrepartie" in header_text:
+            return cls._preset_config("Belfius CSV", best_encoding, start_line=start_line)
         elif (
-            "kbc" in fn_lower
-            or "cbc" in fn_lower
-            or "nom de la rubrique" in header_str
-            or ("crédit" in header_str and "débit" in header_str and "contrepartie" in header_str)
+            "kbc" in file_name
+            or "cbc" in file_name
+            or "nom de la rubrique" in header_text
+            or ("crédit" in header_text and "débit" in header_text and "contrepartie" in header_text)
         ):
-            return {
-                "preset": "KBC / CBC CSV",
-                "delimiter": ";",
-                "start_line": 2,
-                "encoding": best_enc,
-                "amount_mode": "double",
-                "col_date": 6,
-                "col_solde": 10,
-                "col_credit": 11,
-                "col_debit": 12,
-                "col_tiers": 15,
-                "col_motif": 18,
-                "col_amount": 0,
-            }
-        elif "ing" in fn_lower or ("date comptable" in header_str and "détails du mouvement" in header_str):
-            return {
-                "preset": "ING Belgique CSV",
-                "delimiter": ";",
-                "start_line": 2,
-                "encoding": best_enc,
-                "amount_mode": "single",
-                "col_date": 5,
-                "col_amount": 7,
-                "col_tiers": 9,
-                "col_motif": 11,
-                "col_debit": 0,
-                "col_credit": 0,
-                "col_solde": 0,
-            }
-        elif "argenta" in fn_lower or "date de l'opération" in header_str or "communication 1" in header_str:
-            return {
-                "preset": "Argenta CSV",
-                "delimiter": ";",
-                "start_line": 2,
-                "encoding": best_enc,
-                "amount_mode": "single",
-                "col_date": 2,
-                "col_amount": 6,
-                "col_tiers": 10,
-                "col_motif": 11,
-                "col_debit": 0,
-                "col_credit": 0,
-                "col_solde": 0,
-            }
+            return cls._preset_config("KBC / CBC CSV", best_encoding)
+        elif "ing" in file_name or ("date comptable" in header_text and "détails du mouvement" in header_text):
+            return cls._preset_config("ING Belgique CSV", best_encoding)
+        elif "argenta" in file_name or "date de l'opération" in header_text or "communication 1" in header_text:
+            return cls._preset_config("Argenta CSV", best_encoding)
 
         col_date = 1
-        col_tiers = 2
-        col_motif = 3
+        col_counterparty = 2
+        col_reason = 3
         col_amount = 4
         col_debit = 0
         col_credit = 0
-        col_solde = 0
+        col_balance = 0
         amount_mode = "single"
 
         if header_row:
-            for idx, col_name in enumerate(header_row, 1):
-                if any(k in col_name for k in ["date", "datum", "execution", "comptabilisation"]):
-                    col_date = idx
-                elif any(k in col_name for k in ["libelle", "libellé", "contrepartie", "tiers", "nom"]):
-                    col_tiers = idx
-                elif any(k in col_name for k in ["motif", "communication", "remarque", "detail", "message"]):
-                    col_motif = idx
-                elif "debit" in col_name or "débit" in col_name:
-                    col_debit = idx
+            for index, label in enumerate(header_row, 1):
+                if any(keyword in label for keyword in ["date", "datum", "execution", "comptabilisation"]):
+                    col_date = index
+                elif any(keyword in label for keyword in ["libelle", "libellé", "contrepartie", "tiers", "nom"]):
+                    col_counterparty = index
+                elif any(keyword in label for keyword in ["motif", "communication", "remarque", "detail", "message"]):
+                    col_reason = index
+                elif "debit" in label or "débit" in label:
+                    col_debit = index
                     amount_mode = "double"
-                elif "credit" in col_name or "crédit" in col_name:
-                    col_credit = idx
+                elif "credit" in label or "crédit" in label:
+                    col_credit = index
                     amount_mode = "double"
-                elif any(k in col_name for k in ["montant", "bedrag", "amount"]):
-                    col_amount = idx
-                elif "solde" in col_name or "saldo" in col_name:
-                    col_solde = idx
+                elif any(keyword in label for keyword in ["montant", "bedrag", "amount"]):
+                    col_amount = index
+                elif "solde" in label or "saldo" in label:
+                    col_balance = index
 
         return {
             "preset": "Modèle Personnalisé",
-            "delimiter": best_delim,
+            "delimiter": best_delimiter,
             "start_line": start_line,
-            "encoding": best_enc,
+            "encoding": best_encoding,
             "amount_mode": amount_mode,
             "col_date": col_date,
-            "col_tiers": col_tiers,
-            "col_motif": col_motif,
+            "col_counterparty": col_counterparty,
+            "col_reason": col_reason,
             "col_amount": col_amount,
             "col_debit": col_debit,
             "col_credit": col_credit,
-            "col_solde": col_solde,
+            "col_balance": col_balance,
         }
 
     @classmethod
-    def parse_file(cls, filepath: str, model_config: dict[str, Any] | None = None) -> list[EcritureComptable]:
+    def parse_file(cls, filepath: str, model_config: dict[str, Any] | None = None) -> list[JournalEntry]:
         """
-        Parse un fichier d'extrait bancaire CSV ou CODA et retourne la liste des écritures typées EcritureComptable.
+        Parse a bank statement CSV into journal entries.
+
+        Rows without a date or without a non-zero amount are skipped. Each entry is posted on the
+        bank account, with the category "Banque" and a PCMN code guessed from its reason.
+
+        Args:
+            filepath: Path of the CSV file.
+            model_config: Column mapping to use. When omitted, it is detected with ``auto_detect_config``.
+
+        Returns:
+            The entries found (empty when the file is missing, unreadable or its layout is unknown).
         """
         if not filepath or not os.path.exists(filepath):
-            logger.error(f"Fichier bancaire introuvable : {filepath}")
+            logger.error(f"Bank statement not found: {filepath}")
             return []
 
-        cfg = model_config or cls.auto_detect_config(filepath)
-        if not cfg:
-            logger.warning(f"Impossible de déterminer la configuration pour {filepath}")
+        config = model_config or cls.auto_detect_config(filepath)
+        if not config:
+            logger.warning(f"Cannot determine the layout of {filepath}")
             return []
 
-        d_str = cfg.get("delimiter", ";")
-        start_line = int(cfg.get("start_line", 2))
-        fmt_date = cfg.get("date_format", "JJ/MM/AAAA")
-        enc_code = cfg.get("encoding", "ISO-8859-1")
-        is_double = cfg.get("amount_mode", "single") == "double"
+        delimiter = config.get("delimiter", ";")
+        start_line = int(config.get("start_line", 2))
+        date_format = config.get("date_format", "JJ/MM/AAAA")
+        encoding = config.get("encoding", "ISO-8859-1")
+        is_double = config.get("amount_mode", "single") == "double"
 
-        idx_date = int(cfg.get("col_date", 1)) - 1
-        idx_tiers = int(cfg.get("col_tiers", 2)) - 1
-        idx_motif = int(cfg.get("col_motif", 3)) - 1
-        idx_amt = int(cfg.get("col_amount", 4)) - 1
-        idx_debit = int(cfg.get("col_debit", 0)) - 1
-        idx_credit = int(cfg.get("col_credit", 0)) - 1
-        idx_solde = int(cfg.get("col_solde", 0)) - 1
+        idx_date = int(config.get("col_date", 1)) - 1
+        idx_counterparty = int(config.get("col_counterparty", 2)) - 1
+        idx_reason = int(config.get("col_reason", 3)) - 1
+        idx_amount = int(config.get("col_amount", 4)) - 1
+        idx_debit = int(config.get("col_debit", 0)) - 1
+        idx_credit = int(config.get("col_credit", 0)) - 1
+        idx_balance = int(config.get("col_balance", 0)) - 1
 
-        extracted_ops = []
+        entries = []
         lines = []
         try:
-            with open(filepath, encoding=enc_code, errors="replace") as f:
+            with open(filepath, encoding=encoding, errors="replace") as f:
                 lines = f.readlines()
         except Exception as err:
-            logger.warning(f"Échec de lecture avec encodage {enc_code}, bascule latin1 : {err}")
+            logger.warning(f"Reading with encoding {encoding} failed, falling back to latin1: {err}")
             try:
                 with open(filepath, encoding="latin1", errors="replace") as f:
                     lines = f.readlines()
-            except Exception as e2:
-                logger.error(f"Erreur critique de lecture du fichier : {e2}")
+            except Exception as err2:
+                logger.error(f"Cannot read the file: {err2}")
                 return []
 
-        if start_line - 1 < len(lines):
-            reader = csv.reader(lines[start_line - 1 :], delimiter=d_str)
-            for row in reader:
-                if not row:
-                    continue
+        if start_line - 1 >= len(lines):
+            return entries
 
-                max_req = max(idx_date, idx_tiers, idx_motif)
-                max_req = max(max_req, idx_debit, idx_credit) if is_double else max(max_req, idx_amt)
+        def cell(row: list[str], index: int) -> Decimal | None:
+            """Amount of a column, or None when the column is unused, missing or invalid."""
+            if 0 <= index < len(row):
+                return cls._parse_decimal(row[index])
+            return None
 
-                if len(row) > max_req:
-                    dt_raw = row[idx_date].strip() if idx_date < len(row) else ""
-                    dt_val = cls.normaliser_date(dt_raw, fmt_date)
-                    t_val = row[idx_tiers].strip() if idx_tiers < len(row) else "Divers"
-                    m_val = row[idx_motif].strip() if idx_motif < len(row) else "Import CSV"
+        for row in csv.reader(lines[start_line - 1 :], delimiter=delimiter):
+            if not row:
+                continue
 
-                    solde_val = Decimal("0.00")
-                    if idx_solde >= 0 and idx_solde < len(row):
-                        s_raw = row[idx_solde].replace("", "").replace(",", ".").strip()
-                        try:
-                            solde_val = Decimal(s_raw).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                        except Exception:
-                            solde_val = Decimal("0.00")
+            max_required = max(idx_date, idx_counterparty, idx_reason)
+            max_required = max(max_required, idx_debit, idx_credit) if is_double else max(max_required, idx_amount)
+            if len(row) <= max_required:
+                continue
 
-                    recette = Decimal("0.00")
-                    depense = Decimal("0.00")
+            date_value = cls.normalize_date(row[idx_date].strip() if idx_date < len(row) else "", date_format)
+            counterparty = row[idx_counterparty].strip() if idx_counterparty < len(row) else "Divers"
+            reason = row[idx_reason].strip() if idx_reason < len(row) else "Import CSV"
+            balance = cell(row, idx_balance) or Decimal("0.00")
 
-                    if is_double:
-                        cred_raw = row[idx_credit].replace("", "").replace(",", ".").strip() if idx_credit >= 0 and idx_credit < len(row) else ""
-                        deb_raw = row[idx_debit].replace("", "").replace(",", ".").strip() if idx_debit >= 0 and idx_debit < len(row) else ""
-                        if cred_raw:
-                            with contextlib.suppress(Exception):
-                                recette = abs(Decimal(cred_raw)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                        if deb_raw:
-                            with contextlib.suppress(Exception):
-                                depense = abs(Decimal(deb_raw)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                    else:
-                        amt_raw = row[idx_amt].replace("", "").replace(",", ".").strip() if idx_amt >= 0 and idx_amt < len(row) else ""
-                        try:
-                            val_num = Decimal(amt_raw).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                            if val_num < Decimal("0.00"):
-                                depense = abs(val_num)
-                            else:
-                                recette = val_num
-                        except Exception as err:
-                            logger.debug(f"Montant invalide ligne CSV : {err}")
+            income = Decimal("0.00")
+            expense = Decimal("0.00")
+            if is_double:
+                credit = cell(row, idx_credit)
+                debit = cell(row, idx_debit)
+                if credit is not None:
+                    income = abs(credit)
+                if debit is not None:
+                    expense = abs(debit)
+            else:
+                amount = cell(row, idx_amount)
+                if amount is None:
+                    logger.debug(f"Invalid amount in CSV row: {row}")
+                elif amount < Decimal("0.00"):
+                    expense = abs(amount)
+                else:
+                    income = amount
 
-                    if (recette > Decimal("0.00") or depense > Decimal("0.00")) and dt_val:
-                        code_pcmn = PCMNManager.detect_pcmn_code(m_val, t_val, is_recipe=(recette > Decimal("0.00")))
-                        ecr = EcritureComptable(
-                            date=dt_val,
-                            tiers=t_val,
-                            motif=m_val,
-                            categorie="Banque",
-                            pcmn_code=code_pcmn,
-                            recette=recette,
-                            depense=depense,
-                            solde=solde_val,
-                            compte="Banque",
-                            note=f"Import {cfg.get('preset', 'CSV')}",
-                            pj="—",
-                        )
-                        extracted_ops.append(ecr)
+            if (income > Decimal("0.00") or expense > Decimal("0.00")) and date_value:
+                entries.append(
+                    JournalEntry(
+                        date=date_value,
+                        counterparty=counterparty,
+                        reason=reason,
+                        category="Banque",
+                        pcmn_code=PCMNManager.detect_pcmn_code(reason, counterparty, is_income=income > Decimal("0.00")),
+                        income=income,
+                        expense=expense,
+                        balance=balance,
+                        account="Banque",
+                        note=f"Import {config.get('preset', 'CSV')}",
+                        supporting_doc="—",
+                    )
+                )
 
-        return extracted_ops
+        return entries

@@ -1,5 +1,5 @@
 """
-MemberManager — Gestionnaire Métier du Registre des Membres et Cotisations
+MemberManager — Member register, dues follow-up and the related legal documents
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -11,8 +11,9 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from core.models.membre import MembreASBL
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
+from core.models.member import Member
+from core.utils.filenames import MEMBERS_FILE
 
 try:
     from reportlab.lib.colors import HexColor
@@ -29,227 +30,260 @@ logger = logging.getLogger("ASBEL.MemberManager")
 
 class MemberManager:
     """
-    Gestionnaire centralisé du Registre Officiel des Membres, du suivi des cotisations,
-    de l'exportation des contacts et de la génération des documents légaux (Registre PDF et Appel de cotisations).
+    Business logic of the member register: persistence, statistics on members and dues, and
+    generation of the official register (PDF) and of the individual dues call (PDF).
     """
 
     @classmethod
     def get_members_file_path(cls) -> Path:
-        return SessionManager.get_path("membres.json")
+        """Return the path of the member register of the active container."""
+        return SessionManager.get_path(MEMBERS_FILE)
 
     @classmethod
-    def load_members(cls) -> list[MembreASBL]:
-        p = cls.get_members_file_path()
+    def load_members(cls) -> list[Member]:
+        """Load the member register (an empty list when the file is missing or unreadable)."""
+        path = cls.get_members_file_path()
         members = []
-        if p.exists():
+        if path.exists():
             try:
-                with open(p, encoding="utf-8") as f:
+                with open(path, encoding="utf-8") as f:
                     raw_data = json.load(f)
                     if isinstance(raw_data, list):
-                        members.extend(MembreASBL.from_dict(item) for item in raw_data)
+                        members.extend(Member.from_dict(item) for item in raw_data)
             except Exception as err:
-                logger.warning(f"Impossible de lire membres.json : {err}")
+                logger.warning(f"Cannot read {MEMBERS_FILE}: {err}")
         return members
 
     @classmethod
-    def save_members(cls, members: list[MembreASBL]):
-        p = cls.get_members_file_path()
+    def save_members(cls, members: list[Member]):
+        """Write the member register (``Member`` objects or plain dictionaries)."""
+        path = cls.get_members_file_path()
         try:
-            data = [m.to_dict() if isinstance(m, MembreASBL) else m for m in members]
-            with open(p, "w", encoding="utf-8") as f:
+            data = [m.to_dict() if isinstance(m, Member) else m for m in members]
+            with open(path, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2, ensure_ascii=False)
         except Exception as err:
-            logger.error(f"Erreur d'écriture membres.json : {err}")
+            logger.error(f"Cannot write {MEMBERS_FILE}: {err}")
 
     @classmethod
-    def add_member(cls, member: MembreASBL) -> MembreASBL:
+    def add_member(cls, member: Member) -> Member:
+        """Append a member to the register and return it."""
         members = cls.load_members()
         members.append(member)
         cls.save_members(members)
-        logger.info(f"Nouveau membre ajouté : {member.nom} ({member.qualite})")
+        logger.info(f"Member added: {member.name} ({member.member_type})")
         return member
 
     @classmethod
-    def update_member(cls, index: int, member: MembreASBL) -> bool:
+    def update_member(cls, index: int, member: Member) -> bool:
+        """Replace the member at ``index``. Return False when the index is out of range."""
         members = cls.load_members()
         if 0 <= index < len(members):
             members[index] = member
             cls.save_members(members)
-            logger.info(f"Membre mis à jour (index {index}) : {member.nom}")
+            logger.info(f"Member updated (index {index}): {member.name}")
             return True
         return False
 
     @classmethod
-    def delete_member(cls, index: int) -> MembreASBL | None:
+    def delete_member(cls, index: int) -> Member | None:
+        """Remove and return the member at ``index``, or None when the index is out of range."""
         members = cls.load_members()
         if 0 <= index < len(members):
             removed = members.pop(index)
             cls.save_members(members)
-            logger.info(f"Membre supprimé : {removed.nom}")
+            logger.info(f"Member deleted: {removed.name}")
             return removed
         return None
 
     @classmethod
     def calculate_stats(cls) -> dict[str, Any]:
+        """
+        Count the members by status and total the dues.
+
+        A member is a director when its type contains "admin" or "bureau", an effective member
+        when it contains "effectif", and an associate member otherwise. Dues are collected when the
+        status contains "payé" or "conforme", and pending when it contains "attente" or "payer".
+
+        Returns:
+            A dictionary with ``total_members``, ``effective_count``, ``associate_count``,
+            ``director_count``, ``dues_collected`` and ``dues_pending`` (``Decimal``).
+        """
         members = cls.load_members()
-        tot_members = len(members)
-        nb_effectifs = 0
-        nb_adherents = 0
-        nb_admins = 0
+        effective_count = 0
+        associate_count = 0
+        director_count = 0
 
-        tot_paye = Decimal("0.00")
-        tot_a_payer = Decimal("0.00")
+        dues_collected = Decimal("0.00")
+        dues_pending = Decimal("0.00")
 
-        for m in members:
-            q_str = str(m.qualite).lower()
-            if "effectif" in q_str:
-                nb_effectifs += 1
-            elif "admin" in q_str or "bureau" in q_str:
-                nb_admins += 1
+        for member in members:
+            member_type = str(member.member_type).lower()
+            if "effectif" in member_type:
+                effective_count += 1
+            elif "admin" in member_type or "bureau" in member_type:
+                director_count += 1
             else:
-                nb_adherents += 1
+                associate_count += 1
 
-            amt = m.cotisation_montant if isinstance(m.cotisation_montant, Decimal) else Decimal(str(m.cotisation_montant or 0))
-            st_str = str(m.statut_cotisation).lower()
-            if "payé" in st_str or "conforme" in st_str:
-                tot_paye += amt
-            elif "attente" in st_str or "payer" in st_str:
-                tot_a_payer += amt
+            amount = member.dues_amount if isinstance(member.dues_amount, Decimal) else Decimal(str(member.dues_amount or 0))
+            status = str(member.dues_status).lower()
+            if "payé" in status or "conforme" in status:
+                dues_collected += amount
+            elif "attente" in status or "payer" in status:
+                dues_pending += amount
 
         return {
-            "total_membres": tot_members,
-            "nb_effectifs": nb_effectifs,
-            "nb_adherents": nb_adherents,
-            "nb_administrateurs": nb_admins,
-            "total_cotisations_encaissees": tot_paye,
-            "total_cotisations_en_attente": tot_a_payer,
+            "total_members": len(members),
+            "effective_count": effective_count,
+            "associate_count": associate_count,
+            "director_count": director_count,
+            "dues_collected": dues_collected,
+            "dues_pending": dues_pending,
         }
 
     @classmethod
     def generate_official_register_pdf(cls, output_path: str) -> str:
         """
-        Génère le Registre Officiel des Membres (PDF A4 Portrait) conforme aux obligations légales belges.
+        Generate the official member register (A4 portrait PDF) required by Belgian law.
+
+        A plain text file is written instead when ReportLab is not installed.
+
+        Args:
+            output_path: Path of the file to create.
+
+        Returns:
+            The path of the created file.
         """
-        from core.utils.helpers import get_asbl_metadata
+        from core.utils.helpers import get_organization_metadata
 
         members = cls.load_members()
-        asbl_info = get_asbl_metadata()
-        out_p = Path(output_path).resolve()
-        out_p.parent.mkdir(parents=True, exist_ok=True)
+        org = get_organization_metadata()
+        out_path = Path(output_path).resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
 
         if not REPORTLAB_AVAILABLE:
-            content = f"Registre Officiel des Membres — ASBL {asbl_info['nom']}\nTotal membres: {len(members)}\n"
-            with open(out_p, "w", encoding="utf-8") as f:
+            content = f"Registre Officiel des Membres — ASBL {org['name']}\nTotal membres: {len(members)}\n"
+            with open(out_path, "w", encoding="utf-8") as f:
                 f.write(content)
-            return str(out_p)
+            return str(out_path)
 
-        c = canvas.Canvas(str(out_p), pagesize=A4)
-        W, H = A4
+        pdf = canvas.Canvas(str(out_path), pagesize=A4)
+        page_width, page_height = A4
 
         # Header
-        c.setFillColor(HexColor("#047857"))
-        c.rect(0, H - 35 * mm, W, 35 * mm, fill=1, stroke=0)
-        c.setFillColor(HexColor("#ffffff"))
-        c.setFont("Helvetica-Bold", 16)
-        c.drawString(15 * mm, H - 16 * mm, f"REGISTRE OFFICIEL DES MEMBRES — {asbl_info['nom'].upper()}")
-        c.setFont("Helvetica", 9)
-        c.drawString(15 * mm, H - 24 * mm, f"N° BCE: {asbl_info['bce']} | Conforme à la Loi sur les ASBL (AR/CSA)")
+        pdf.setFillColor(HexColor("#047857"))
+        pdf.rect(0, page_height - 35 * mm, page_width, 35 * mm, fill=1, stroke=0)
+        pdf.setFillColor(HexColor("#ffffff"))
+        pdf.setFont("Helvetica-Bold", 16)
+        pdf.drawString(15 * mm, page_height - 16 * mm, f"REGISTRE OFFICIEL DES MEMBRES — {org['name'].upper()}")
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(15 * mm, page_height - 24 * mm, f"N° BCE: {org['cbe_number']} | Conforme à la Loi sur les ASBL (AR/CSA)")
 
-        # Meta info
-        y = H - 45 * mm
-        c.setFillColor(HexColor("#0f172a"))
-        c.setFont("Helvetica-Bold", 11)
-        c.drawString(15 * mm, y, f"Registre mis à jour le : {datetime.date.today().strftime('%d/%m/%Y')} | Total : {len(members)} membre(s)")
+        # Meta information
+        y = page_height - 45 * mm
+        pdf.setFillColor(HexColor("#0f172a"))
+        pdf.setFont("Helvetica-Bold", 11)
+        pdf.drawString(15 * mm, y, f"Registre mis à jour le : {datetime.date.today().strftime('%d/%m/%Y')} | Total : {len(members)} membre(s)")
 
-        # Table Header
+        # Table header
         y -= 10 * mm
-        c.setFillColor(HexColor("#f1f5f9"))
-        c.rect(15 * mm, y - 2 * mm, W - 30 * mm, 7 * mm, fill=1, stroke=0)
-        c.setFillColor(HexColor("#334155"))
-        c.setFont("Helvetica-Bold", 9)
-        c.drawString(18 * mm, y, "Nom et Prénom")
-        c.drawString(70 * mm, y, "Qualité")
-        c.drawString(110 * mm, y, "E-mail / Contact")
-        c.drawString(160 * mm, y, "Admission")
+        pdf.setFillColor(HexColor("#f1f5f9"))
+        pdf.rect(15 * mm, y - 2 * mm, page_width - 30 * mm, 7 * mm, fill=1, stroke=0)
+        pdf.setFillColor(HexColor("#334155"))
+        pdf.setFont("Helvetica-Bold", 9)
+        pdf.drawString(18 * mm, y, "Nom et Prénom")
+        pdf.drawString(70 * mm, y, "Qualité")
+        pdf.drawString(110 * mm, y, "E-mail / Contact")
+        pdf.drawString(160 * mm, y, "Admission")
 
         y -= 8 * mm
-        c.setFont("Helvetica", 8.5)
-        for m in members:
+        pdf.setFont("Helvetica", 8.5)
+        for member in members:
             if y < 20 * mm:
-                c.showPage()
-                y = H - 20 * mm
+                pdf.showPage()
+                y = page_height - 20 * mm
 
-            c.setFillColor(HexColor("#0f172a"))
-            c.drawString(18 * mm, y, str(m.nom)[:25])
-            c.drawString(70 * mm, y, str(m.qualite)[:20])
-            c.drawString(110 * mm, y, str(m.email or m.telephone or "—")[:25])
-            c.drawString(160 * mm, y, str(m.date_admission))
+            pdf.setFillColor(HexColor("#0f172a"))
+            pdf.drawString(18 * mm, y, str(member.name)[:25])
+            pdf.drawString(70 * mm, y, str(member.member_type)[:20])
+            pdf.drawString(110 * mm, y, str(member.email or member.phone or "—")[:25])
+            pdf.drawString(160 * mm, y, str(member.admission_date))
 
-            c.setStrokeColor(HexColor("#e2e8f0"))
-            c.setLineWidth(0.5)
-            c.line(15 * mm, y - 2 * mm, W - 15 * mm, y - 2 * mm)
+            pdf.setStrokeColor(HexColor("#e2e8f0"))
+            pdf.setLineWidth(0.5)
+            pdf.line(15 * mm, y - 2 * mm, page_width - 15 * mm, y - 2 * mm)
             y -= 7 * mm
 
-        c.save()
-        logger.info(f"Registre officiel des membres PDF généré : {out_p.name}")
-        return str(out_p)
+        pdf.save()
+        logger.info(f"Official member register PDF generated: {out_path.name}")
+        return str(out_path)
 
     @classmethod
-    def generate_dues_call_pdf(cls, member: MembreASBL, output_path: str) -> str:
+    def generate_dues_call_pdf(cls, member: Member, output_path: str) -> str:
         """
-        Génère une lettre d'appel de cotisation individuelle avec bulletin SEPA.
-        """
-        from core.utils.helpers import get_asbl_metadata
+        Generate the individual dues call letter of a member (A4 portrait PDF) with the bank details.
 
-        asbl_info = get_asbl_metadata()
-        out_p = Path(output_path).resolve()
-        out_p.parent.mkdir(parents=True, exist_ok=True)
+        A plain text file is written instead when ReportLab is not installed.
+
+        Args:
+            member: Member the letter is addressed to.
+            output_path: Path of the file to create.
+
+        Returns:
+            The path of the created file.
+        """
+        from core.utils.helpers import get_organization_metadata
+
+        org = get_organization_metadata()
+        out_path = Path(output_path).resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
 
         if not REPORTLAB_AVAILABLE:
-            content = f"Appel de Cotisation — {member.nom}\nMontant: {member.cotisation_montant} €\nIBAN: {asbl_info['iban']}\n"
-            with open(out_p, "w", encoding="utf-8") as f:
+            content = f"Appel de Cotisation — {member.name}\nMontant: {member.dues_amount} €\nIBAN: {org['iban']}\n"
+            with open(out_path, "w", encoding="utf-8") as f:
                 f.write(content)
-            return str(out_p)
+            return str(out_path)
 
-        c = canvas.Canvas(str(out_p), pagesize=A4)
-        W, H = A4
+        pdf = canvas.Canvas(str(out_path), pagesize=A4)
+        page_width, page_height = A4
 
         # Header
-        c.setFillColor(HexColor("#047857"))
-        c.rect(0, H - 30 * mm, W, 30 * mm, fill=1, stroke=0)
-        c.setFillColor(HexColor("#ffffff"))
-        c.setFont("Helvetica-Bold", 16)
-        c.drawString(15 * mm, H - 15 * mm, "APPEL DE COTISATION ANNUELLE 2026")
-        c.setFont("Helvetica", 9)
-        c.drawString(15 * mm, H - 22 * mm, f"{asbl_info['nom']} — N° BCE : {asbl_info['bce']}")
+        pdf.setFillColor(HexColor("#047857"))
+        pdf.rect(0, page_height - 30 * mm, page_width, 30 * mm, fill=1, stroke=0)
+        pdf.setFillColor(HexColor("#ffffff"))
+        pdf.setFont("Helvetica-Bold", 16)
+        pdf.drawString(15 * mm, page_height - 15 * mm, f"APPEL DE COTISATION ANNUELLE {org['year']}")
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(15 * mm, page_height - 22 * mm, f"{org['name']} — N° BCE : {org['cbe_number']}")
 
-        # Destinataire
-        y = H - 50 * mm
-        c.setFillColor(HexColor("#0f172a"))
-        c.setFont("Helvetica-Bold", 12)
-        c.drawString(15 * mm, y, f"À l'attention de : {member.nom}")
-        c.setFont("Helvetica", 10)
-        if member.adresse:
+        # Addressee
+        y = page_height - 50 * mm
+        pdf.setFillColor(HexColor("#0f172a"))
+        pdf.setFont("Helvetica-Bold", 12)
+        pdf.drawString(15 * mm, y, f"À l'attention de : {member.name}")
+        pdf.setFont("Helvetica", 10)
+        if member.address:
             y -= 5 * mm
-            c.drawString(15 * mm, y, member.adresse)
+            pdf.drawString(15 * mm, y, member.address)
 
-        # Corps de la lettre
+        # Body of the letter
         y -= 15 * mm
-        c.setFont("Helvetica", 10)
-        c.drawString(15 * mm, y, f"Madame, Monsieur, Cher Membre ({member.qualite}),")
+        pdf.setFont("Helvetica", 10)
+        pdf.drawString(15 * mm, y, f"Madame, Monsieur, Cher Membre ({member.member_type}),")
         y -= 8 * mm
-        c.drawString(15 * mm, y, "Nous vous prions de bien vouloir trouver ci-dessous le détail de votre cotisation annuelle pour l'exercice 2026.")
+        pdf.drawString(15 * mm, y, f"Nous vous prions de bien vouloir trouver ci-dessous le détail de votre cotisation annuelle pour l'exercice {org['year']}.")
 
         y -= 12 * mm
-        c.setFillColor(HexColor("#f8fafc"))
-        c.rect(15 * mm, y - 10 * mm, W - 30 * mm, 15 * mm, fill=1, stroke=1)
-        c.setFillColor(HexColor("#047857"))
-        c.setFont("Helvetica-Bold", 11)
-        c.drawString(20 * mm, y, f"Montant de la Cotisation : {member.cotisation_montant:.2f} €")
-        c.setFont("Helvetica", 9)
-        c.setFillColor(HexColor("#334155"))
-        c.drawString(20 * mm, y - 6 * mm, f"Compte Bancaire (IBAN) : {asbl_info['iban']}")
+        pdf.setFillColor(HexColor("#f8fafc"))
+        pdf.rect(15 * mm, y - 10 * mm, page_width - 30 * mm, 15 * mm, fill=1, stroke=1)
+        pdf.setFillColor(HexColor("#047857"))
+        pdf.setFont("Helvetica-Bold", 11)
+        pdf.drawString(20 * mm, y, f"Montant de la Cotisation : {member.dues_amount:.2f} €")
+        pdf.setFont("Helvetica", 9)
+        pdf.setFillColor(HexColor("#334155"))
+        pdf.drawString(20 * mm, y - 6 * mm, f"Compte Bancaire (IBAN) : {org['iban']}")
 
-        c.save()
-        logger.info(f"Appel de cotisation PDF généré pour {member.nom} : {out_p.name}")
-        return str(out_p)
+        pdf.save()
+        logger.info(f"Dues call PDF generated for {member.name}: {out_path.name}")
+        return str(out_path)

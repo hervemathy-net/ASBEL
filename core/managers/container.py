@@ -1,5 +1,5 @@
 """
-ContainerManager — Gestionnaire des Archives et Conteneurs d'Exercice .asbel
+ContainerManager — ``.asbel`` fiscal year containers (ZIP archives): packing, unpacking and integrity checks
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -12,161 +12,211 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from core.utils.filenames import DEADLINES_FILE, JOURNAL_FILE, MEMBERS_FILE, META_FILE
+
 logger = logging.getLogger("ASBEL.ContainerManager")
 
-_HASH_CHUNK_SIZE = 1024 * 1024  # 1 Mo
+_HASH_CHUNK_SIZE = 1024 * 1024  # 1 MiB
 
 
 class ArchiveManager:
-    """Gestionnaire de création et contrôle de somme de contrôle d'archives ZIP."""
+    """Creation of ZIP archives together with the SHA-256 checksum of their content."""
 
     @classmethod
     def create_asbel_archive(cls, source_dir: str, output_asbel_path: str) -> str:
+        """
+        Zip a directory and compute the SHA-256 of the archived files.
+
+        The archive is never added to itself when it is created inside ``source_dir``.
+
+        Args:
+            source_dir: Directory to archive.
+            output_asbel_path: Path of the archive to create.
+
+        Returns:
+            The hexadecimal SHA-256 digest of the content of the archived files.
+        """
         os.makedirs(os.path.dirname(os.path.abspath(output_asbel_path)), exist_ok=True)
         output_abs = os.path.abspath(output_asbel_path)
-        sha = hashlib.sha256()
-        with zipfile.ZipFile(output_asbel_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        digest = hashlib.sha256()
+        with zipfile.ZipFile(output_asbel_path, "w", zipfile.ZIP_DEFLATED) as archive:
             for root, dirs, files in os.walk(source_dir):
                 dirs.sort()
-                for file in sorted(files):
-                    full_p = os.path.join(root, file)
-                    # Ne jamais inclure l'archive dans elle-même
-                    if os.path.abspath(full_p) == output_abs:
+                for file_name in sorted(files):
+                    full_path = os.path.join(root, file_name)
+                    if os.path.abspath(full_path) == output_abs:
                         continue
-                    rel_p = os.path.relpath(full_p, source_dir)
-                    zf.write(full_p, rel_p)
-                    with open(full_p, "rb") as fp:
-                        for chunk in iter(lambda: fp.read(_HASH_CHUNK_SIZE), b""):
-                            sha.update(chunk)
-        return sha.hexdigest()
+                    rel_path = os.path.relpath(full_path, source_dir)
+                    archive.write(full_path, rel_path)
+                    with open(full_path, "rb") as fp:
+                        for chunk in iter(lambda fp=fp: fp.read(_HASH_CHUNK_SIZE), b""):
+                            digest.update(chunk)
+        return digest.hexdigest()
 
 
 class AsbelContainerManager:
     """
-    Gestionnaire centralisé pour la création, la fermeture, le contrôle d'intégrité
-    et le désarchivage des conteneurs d'exercice comptable ASB€L (.asbel / .zip).
+    Creates, unpacks and checks the ``.asbel`` containers holding one fiscal year.
+
+    A container is a ZIP archive of the session directory (journal, members, deadlines,
+    metadata, supporting documents...).
     """
 
     @staticmethod
-    def is_exercise_frozen(dossier_session: str | Path) -> bool:
-        """Vérifie au niveau Core si l'exercice comptable est gelé/clôturé."""
-        p_src = Path(dossier_session).resolve()
-        meta_path = p_src / "meta.json"
+    def is_fiscal_year_frozen(session_dir: str | Path) -> bool:
+        """Return True when ``meta.json`` of the session directory flags the fiscal year as frozen (closed)."""
+        root = Path(session_dir).resolve()
+        meta_path = root / META_FILE
         if meta_path.exists():
             try:
                 with open(meta_path, encoding="utf-8") as f:
                     meta = json.load(f)
-                    return bool(meta.get("exercice_gele", False) or meta.get("cloture", False))
+                    return bool(meta.get("frozen", False))
             except Exception as err:
-                logger.warning(f"Impossible d'évaluer le statut de gel de l'exercice : {err}")
+                logger.warning(f"Cannot determine whether the fiscal year is frozen: {err}")
         return False
 
     @staticmethod
-    def validate_container_integrity(dossier_session: str | Path) -> dict[str, Any]:
-        """Vérifie la présence et la validité syntaxique des fichiers JSON clés du conteneur."""
-        p_src = Path(dossier_session).resolve()
+    def validate_container_integrity(session_dir: str | Path) -> dict[str, Any]:
+        """
+        Check that the key JSON files of a session directory exist and are syntactically valid.
+
+        Returns:
+            A dictionary with ``valid`` (no error), ``errors`` and ``warnings`` (lists of messages).
+        """
+        root = Path(session_dir).resolve()
         errors = []
         warnings = []
 
-        meta_file = p_src / "meta.json"
+        meta_file = root / META_FILE
         if not meta_file.exists():
-            warnings.append("Fichier 'meta.json' manquant dans le conteneur.")
+            warnings.append(f"File '{META_FILE}' is missing from the container.")
         else:
             try:
                 with open(meta_file, encoding="utf-8") as f:
                     json.load(f)
             except Exception as err:
-                errors.append(f"Structure JSON invalide dans 'meta.json': {err}")
+                errors.append(f"Invalid JSON structure in '{META_FILE}': {err}")
 
-        for json_name in ["journal.json", "membres.json", "echeances.json"]:
-            jf = p_src / json_name
-            if jf.exists():
+        for json_name in [JOURNAL_FILE, MEMBERS_FILE, DEADLINES_FILE]:
+            json_file = root / json_name
+            if json_file.exists():
                 try:
-                    with open(jf, encoding="utf-8") as f:
+                    with open(json_file, encoding="utf-8") as f:
                         json.load(f)
                 except Exception as err:
-                    errors.append(f"Fichier JSON corrompu '{json_name}': {err}")
+                    errors.append(f"Corrupted JSON file '{json_name}': {err}")
 
         return {"valid": len(errors) == 0, "errors": errors, "warnings": warnings}
 
     @staticmethod
-    def pack_asbel(chemin_asbel: str | Path, dossier_source: str | Path, annee: int | None = None) -> Path:
-        p_asbel = Path(chemin_asbel).resolve()
-        p_src = Path(dossier_source).resolve()
+    def pack_asbel(asbel_path: str | Path, source_dir: str | Path, year: int | None = None) -> Path:
+        """
+        Zip a session directory into a ``.asbel`` container.
 
-        p_asbel.parent.mkdir(parents=True, exist_ok=True)
-        meta_path = p_src / "meta.json"
+        ``meta.json`` is updated first (application name, format version, year).
+        The archive is written to a temporary file and moved into place atomically, so an
+        existing container is never lost when the operation fails.
+
+        Args:
+            asbel_path: Path of the container to write.
+            source_dir: Session directory to archive.
+            year: Fiscal year to record. When omitted, the year already stored is kept (2026 as a last resort).
+
+        Returns:
+            The resolved path of the container.
+        """
+        target = Path(asbel_path).resolve()
+        source = Path(source_dir).resolve()
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        meta_path = source / META_FILE
         meta_data = {}
         if meta_path.exists():
             try:
                 with open(meta_path, encoding="utf-8") as f:
                     meta_data = json.load(f)
             except Exception as err:
-                logger.warning(f"Erreur de lecture meta.json lors du pack : {err}")
+                logger.warning(f"Cannot read {META_FILE} while packing: {err}")
 
         meta_data["application"] = "ASB€L"
         meta_data["format_version"] = "1.0"
-        # L'année explicite prime ; sinon on conserve celle du meta.json (2026 en dernier recours)
-        if annee:
-            meta_data["annee"] = int(annee)
-        elif not meta_data.get("annee"):
-            meta_data["annee"] = 2026
+        if year:
+            meta_data["year"] = int(year)
+        elif not meta_data.get("year"):
+            meta_data["year"] = 2026
 
         try:
             with open(meta_path, "w", encoding="utf-8") as f:
                 json.dump(meta_data, f, indent=2, ensure_ascii=False)
         except Exception as err:
-            logger.error(f"Erreur d'écriture meta.json lors du pack : {err}")
+            logger.error(f"Cannot write {META_FILE} while packing: {err}")
 
-        tmp_asbel = p_asbel.with_suffix(p_asbel.suffix + ".tmp")
+        tmp_file = target.with_suffix(target.suffix + ".tmp")
         try:
-            with zipfile.ZipFile(tmp_asbel, "w", zipfile.ZIP_DEFLATED) as zf:
-                for item in p_src.rglob("*"):
-                    if item.is_file() and not item.name.endswith(".tmp") and item.resolve() != p_asbel:
-                        rel_p = item.relative_to(p_src)
-                        zf.write(item, str(rel_p))
+            with zipfile.ZipFile(tmp_file, "w", zipfile.ZIP_DEFLATED) as archive:
+                for item in source.rglob("*"):
+                    if item.is_file() and not item.name.endswith(".tmp") and item.resolve() != target:
+                        archive.write(item, str(item.relative_to(source)))
         except Exception:
-            # Ne laisse pas de fichier temporaire partiel derrière nous
+            # Never leave a partial temporary file behind.
             try:
-                if tmp_asbel.exists():
-                    tmp_asbel.unlink()
+                if tmp_file.exists():
+                    tmp_file.unlink()
             except Exception:
                 pass
             raise
 
-        if tmp_asbel.exists():
-            # Remplacement atomique : l'ancien conteneur n'est jamais perdu en cas d'échec
-            os.replace(tmp_asbel, p_asbel)
-        return p_asbel
+        if tmp_file.exists():
+            os.replace(tmp_file, target)
+        return target
 
     @staticmethod
-    def unpack_asbel(chemin_asbel: str | Path, dossier_destination: str | Path) -> dict[str, Any]:
-        p_asbel = Path(chemin_asbel).resolve()
-        p_dest = Path(dossier_destination).resolve()
-        p_dest.mkdir(parents=True, exist_ok=True)
+    def unpack_asbel(asbel_path: str | Path, destination_dir: str | Path) -> dict[str, Any]:
+        """
+        Extract a ``.asbel`` container into a directory.
 
-        if not p_asbel.exists():
-            logger.error(f"Désarchivage impossible : conteneur '{p_asbel}' introuvable.")
+        Args:
+            asbel_path: Container to open.
+            destination_dir: Directory to extract into (created if needed).
+
+        Returns:
+            On failure, ``{"success": False, "error": <message>}``. On success, a dictionary with
+            ``success``, ``year``, ``meta`` (content of ``meta.json``), ``path`` (the container) and
+            ``integrity`` (see ``validate_container_integrity``).
+        """
+        source = Path(asbel_path).resolve()
+        destination = Path(destination_dir).resolve()
+        destination.mkdir(parents=True, exist_ok=True)
+
+        if not source.exists():
+            logger.error(f"Cannot unpack: container '{source}' not found.")
             return {"success": False, "error": "Fichier conteneur introuvable."}
 
         try:
-            with zipfile.ZipFile(p_asbel, "r") as zf:
-                zf.extractall(p_dest)
+            with zipfile.ZipFile(source, "r") as archive:
+                archive.extractall(destination)
         except Exception as err:
-            logger.error(f"Fichier conteneur '.asbel' corrompu ou illisible : {err}")
+            logger.error(f"Corrupted or unreadable '.asbel' container: {err}")
             return {"success": False, "error": f"Conteneur ZIP invalide : {err}"}
 
-        integrity = AsbelContainerManager.validate_container_integrity(p_dest)
+        integrity = AsbelContainerManager.validate_container_integrity(destination)
         if not integrity["valid"]:
-            logger.warning(f"Intégrité du conteneur partielle : {integrity['errors']}")
+            logger.warning(f"Container integrity is partial: {integrity['errors']}")
 
-        meta_file = p_dest / "meta.json"
-        meta = {"annee": 2026}
+        meta_file = destination / META_FILE
+        meta = {"year": 2026}
         if meta_file.exists():
             try:
                 with open(meta_file, encoding="utf-8") as f:
                     meta = json.load(f)
             except Exception as err:
-                logger.warning(f"Lecture meta.json incomplète lors de unpack : {err}")
+                logger.warning(f"{META_FILE} could not be fully read while unpacking: {err}")
 
-        return {"success": True, "annee": meta.get("annee", 2026), "meta": meta, "path": str(p_asbel), "integrity": integrity}
+        return {
+            "success": True,
+            "year": meta.get("year", 2026),
+            "meta": meta,
+            "path": str(source),
+            "integrity": integrity,
+        }

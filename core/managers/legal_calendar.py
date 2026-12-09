@@ -1,5 +1,5 @@
 """
-LegalCalendarManager — Gestionnaire Centralisé des Échéances Légales, Fiscales et Formalités Belges
+LegalCalendarManager — Legal, fiscal and administrative deadlines of Belgian non-profit associations
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -8,12 +8,14 @@ import json
 import logging
 from typing import Any
 
-from core.models.echeance import EcheanceLegale
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
+from core.models.deadline import LegalDeadline
+from core.utils.filenames import DEADLINES_FILE
 
 logger = logging.getLogger("ASBEL.LegalCalendarManager")
 
-MOIS_FR = {
+# Deadlines are stored as French free text ("31 Mars"); this maps the month names to month numbers.
+FRENCH_MONTHS = {
     "janvier": 1,
     "fevrier": 2,
     "février": 2,
@@ -31,141 +33,160 @@ MOIS_FR = {
     "décembre": 12,
 }
 
+# Statuses meaning that the obligation has been fulfilled (substring match).
+_DONE_KEYWORDS = ["Effectuée", "Conforme", "Exonéré", "fait"]
+
 DEFAULT_LEGAL_DEADLINES = [
-    {"ech": "31 Mars", "titre": "Déclaration Taxe sur le Patrimoine (IPM)", "dest": "SPF Finances", "statut": "À réaliser"},
-    {"ech": "31 Mars", "titre": "Listing Clients TVA (Franchise Art. 56bis)", "dest": "SPF Finances (TVA)", "statut": "À réaliser"},
-    {"ech": "30 Juin", "titre": "AG Ordinaire d'Approbation des Comptes", "dest": "Membres / AG", "statut": "À réaliser (Prioritaire)"},
-    {"ech": "31 Juillet", "titre": "Dépôt Comptes Annuels (Annexe 8 PDF)", "dest": "Greffe Tribunal Entreprise", "statut": "À réaliser"},
-    {"ech": "31 Décembre", "titre": "Confirmation Annuelle Registre UBO", "dest": "Registre UBO / Myminfin", "statut": "À réaliser"},
+    {"due_date": "31 Mars", "title": "Déclaration Taxe sur le Patrimoine (IPM)", "recipient": "SPF Finances", "status": "À réaliser"},
+    {"due_date": "31 Mars", "title": "Listing Clients TVA (Franchise Art. 56bis)", "recipient": "SPF Finances (TVA)", "status": "À réaliser"},
+    {"due_date": "30 Juin", "title": "AG Ordinaire d'Approbation des Comptes", "recipient": "Membres / AG", "status": "À réaliser (Prioritaire)"},
+    {"due_date": "31 Juillet", "title": "Dépôt Comptes Annuels (Annexe 8 PDF)", "recipient": "Greffe Tribunal Entreprise", "status": "À réaliser"},
+    {"due_date": "31 Décembre", "title": "Confirmation Annuelle Registre UBO", "recipient": "Registre UBO / Myminfin", "status": "À réaliser"},
 ]
 
 
 class LegalCalendarManager:
     """
-    Gestionnaire centralisé pour le calcul dynamiques des dates limites légales,
-    le suivi des obligations belges pour Nano-ASBL (AG, Greffe, IPM, UBO, TVA)
-    et l'alignement réactif du tableau de bord.
+    Tracks the legal obligations of a Belgian nano non-profit association (general assembly,
+    registry filing, heritage tax, UBO register, VAT) and feeds the dashboard.
+
+    Deadlines are persisted in ``deadlines.json`` of the active container.
     """
 
     @classmethod
-    def get_default_deadlines(cls, annee: int = 2026) -> list[EcheanceLegale]:
-        """Retourne la liste par défaut des échéances légales typées pour l'exercice."""
-        return [EcheanceLegale.from_dict(d) for d in DEFAULT_LEGAL_DEADLINES]
+    def get_default_deadlines(cls, year: int = 2026) -> list[LegalDeadline]:
+        """Return the standard deadlines of a fiscal year, as typed objects."""
+        return [LegalDeadline.from_dict(d) for d in DEFAULT_LEGAL_DEADLINES]
 
     @classmethod
-    def load_echeances(cls, annee: int = 2026) -> list[EcheanceLegale]:
-        """Charge la liste des échéances depuis le fichier echeances.json du conteneur actif."""
-        ech_path = SessionManager.get_path("echeances.json")
-        if ech_path.exists():
+    def load_deadlines(cls, year: int = 2026) -> list[LegalDeadline]:
+        """
+        Load the deadlines of the active container.
+
+        When the file does not exist or is empty, the default deadlines are written and returned.
+        """
+        path = SessionManager.get_path(DEADLINES_FILE)
+        if path.exists():
             try:
-                with open(ech_path, encoding="utf-8") as f:
+                with open(path, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, list) and data:
-                        return [EcheanceLegale.from_dict(x) if isinstance(x, dict) else x for x in data]
+                        return [LegalDeadline.from_dict(x) if isinstance(x, dict) else x for x in data]
             except Exception as err:
-                logger.warning(f"Impossible de lire echeances.json: {err}")
+                logger.warning(f"Cannot read {DEADLINES_FILE}: {err}")
 
-        # Si inexistant, initialiser avec les échéances par défaut
-        defaults = cls.get_default_deadlines(annee)
-        cls.save_echeances(defaults)
+        defaults = cls.get_default_deadlines(year)
+        cls.save_deadlines(defaults)
         return defaults
 
     @classmethod
-    def save_echeances(cls, echeances: list[EcheanceLegale]) -> bool:
-        """Enregistre les échéances légales dans le fichier echeances.json du conteneur actif."""
-        ech_path = SessionManager.get_path("echeances.json")
+    def save_deadlines(cls, deadlines: list[LegalDeadline]) -> bool:
+        """Write the deadlines to the active container. Return False on failure."""
+        path = SessionManager.get_path(DEADLINES_FILE)
         try:
-            raw_list = [e.to_dict() if hasattr(e, "to_dict") else e for e in echeances]
-            with open(ech_path, "w", encoding="utf-8") as f:
+            raw_list = [d.to_dict() if hasattr(d, "to_dict") else d for d in deadlines]
+            with open(path, "w", encoding="utf-8") as f:
                 json.dump(raw_list, f, indent=2, ensure_ascii=False)
             return True
         except Exception as err:
-            logger.error(f"Erreur d'écriture dans echeances.json: {err}")
+            logger.error(f"Cannot write {DEADLINES_FILE}: {err}")
             return False
 
     @classmethod
-    def add_echeance(cls, titre: str, date_limite: str, dest: str = "Administration", annee: int = 2026) -> list[EcheanceLegale]:
-        """Ajoute une nouvelle échéance personnalisée."""
-        echeances = cls.load_echeances(annee)
-        nouvelle = EcheanceLegale(ech=date_limite.strip(), titre=titre.strip(), dest=dest.strip() or "Interne", statut="À réaliser")
-        echeances.append(nouvelle)
-        cls.save_echeances(echeances)
-        return echeances
+    def add_deadline(cls, title: str, due_date: str, recipient: str = "Administration", year: int = 2026) -> list[LegalDeadline]:
+        """
+        Add a custom deadline (status "À réaliser") and return the updated list.
+
+        Args:
+            title: Obligation to fulfil.
+            due_date: Day and month as free French text (e.g. "15 Octobre").
+            recipient: Organization the obligation is addressed to ("Interne" when blank).
+            year: Fiscal year.
+        """
+        deadlines = cls.load_deadlines(year)
+        deadlines.append(LegalDeadline(due_date=due_date.strip(), title=title.strip(), recipient=recipient.strip() or "Interne", status="À réaliser"))
+        cls.save_deadlines(deadlines)
+        return deadlines
 
     @classmethod
-    def toggle_echeance_status(cls, index: int, annee: int = 2026) -> list[EcheanceLegale]:
-        """Bascule le statut d'une échéance (À réaliser <-> Effectuée)."""
-        echeances = cls.load_echeances(annee)
-        if 0 <= index < len(echeances):
-            item = echeances[index]
-            cur_st = str(item.statut or "")
-            if "Effectuée" in cur_st or "Conforme" in cur_st:
-                item.statut = "À réaliser"
+    def toggle_deadline_status(cls, index: int, year: int = 2026) -> list[LegalDeadline]:
+        """Switch a deadline between "À réaliser" and "Effectuée / Conforme" and return the updated list."""
+        deadlines = cls.load_deadlines(year)
+        if 0 <= index < len(deadlines):
+            item = deadlines[index]
+            current = str(item.status or "")
+            if "Effectuée" in current or "Conforme" in current:
+                item.status = "À réaliser"
             else:
-                item.statut = "Effectuée / Conforme"
-            cls.save_echeances(echeances)
-        return echeances
+                item.status = "Effectuée / Conforme"
+            cls.save_deadlines(deadlines)
+        return deadlines
 
     @classmethod
-    def is_overdue(cls, echeance: EcheanceLegale, annee_active: int = 2026) -> bool:
-        """Détermine si une échéance est en retard au regard de la date du jour."""
-        statut = str(echeance.statut or "")
-        if any(kw in statut for kw in ["Effectuée", "Conforme", "Exonéré", "fait"]):
+    def is_overdue(cls, deadline: LegalDeadline, active_year: int = 2026) -> bool:
+        """
+        Tell whether a deadline is past and not yet fulfilled.
+
+        A past fiscal year is entirely overdue, a future one never is. For the current year,
+        the day and month of the deadline are compared with today's date.
+        """
+        status = str(deadline.status or "")
+        if any(keyword in status for keyword in _DONE_KEYWORDS):
             return False
 
         today = datetime.date.today()
-        if annee_active < today.year:
+        if active_year < today.year:
             return True
-        if annee_active > today.year:
+        if active_year > today.year:
             return False
 
-        ech_str = str(echeance.ech or "").lower().strip()
-        parts = ech_str.split()
+        parts = str(deadline.due_date or "").lower().strip().split()
         if len(parts) >= 2 and parts[0].isdigit():
             try:
-                jour = int(parts[0])
-                mois_name = parts[1]
-                mois = MOIS_FR.get(mois_name, 0)
-                if mois > 0:
-                    echeance_date = datetime.date(annee_active, mois, jour)
-                    return today > echeance_date
+                month = FRENCH_MONTHS.get(parts[1], 0)
+                if month > 0:
+                    return today > datetime.date(active_year, month, int(parts[0]))
             except Exception as err:
-                logger.debug(f"Erreur d'analyse de date d'échéance '{ech_str}': {err}")
+                logger.debug(f"Cannot parse deadline date '{deadline.due_date}': {err}")
 
         return False
 
     @classmethod
-    def get_overdue_echeances(cls, annee_active: int = 2026) -> list[EcheanceLegale]:
-        """Retourne la liste des échéances en retard non effectuées."""
-        echeances = cls.load_echeances(annee_active)
-        return [e for e in echeances if cls.is_overdue(e, annee_active)]
+    def get_overdue_deadlines(cls, active_year: int = 2026) -> list[LegalDeadline]:
+        """Return the deadlines that are past and not fulfilled."""
+        return [d for d in cls.load_deadlines(active_year) if cls.is_overdue(d, active_year)]
 
     @classmethod
-    def get_next_upcoming_echeance(cls, annee_active: int = 2026) -> EcheanceLegale | None:
-        """Retourne la prochaine échéance prioritaire à réaliser."""
-        echeances = cls.load_echeances(annee_active)
-        overdues = cls.get_overdue_echeances(annee_active)
-        if overdues:
-            return overdues[0]
+    def get_next_upcoming_deadline(cls, active_year: int = 2026) -> LegalDeadline | None:
+        """Return the most urgent deadline: the first overdue one, else the first pending one, else None."""
+        overdue = cls.get_overdue_deadlines(active_year)
+        if overdue:
+            return overdue[0]
 
-        pending = [e for e in echeances if not any(kw in str(e.statut) for kw in ["Effectuée", "Conforme"])]
+        pending = [d for d in cls.load_deadlines(active_year) if not any(keyword in str(d.status) for keyword in ["Effectuée", "Conforme"])]
         if pending:
             return pending[0]
         return None
 
     @classmethod
-    def get_summary(cls, annee_active: int = 2026) -> dict[str, Any]:
-        """Retourne un résumé synthétique réactif pour le tableau de bord."""
-        echeances = cls.load_echeances(annee_active)
-        overdues = cls.get_overdue_echeances(annee_active)
-        completed = [e for e in echeances if any(kw in str(e.statut) for kw in ["Effectuée", "Conforme"])]
-        next_ech = cls.get_next_upcoming_echeance(annee_active)
+    def get_summary(cls, active_year: int = 2026) -> dict[str, Any]:
+        """
+        Return a summary for the dashboard.
+
+        Returns:
+            A dictionary with ``total_count``, ``completed_count``, ``overdue_count``, ``next_title``,
+            ``next_date`` and ``has_overdue``.
+        """
+        deadlines = cls.load_deadlines(active_year)
+        overdue = cls.get_overdue_deadlines(active_year)
+        completed = [d for d in deadlines if any(keyword in str(d.status) for keyword in ["Effectuée", "Conforme"])]
+        next_deadline = cls.get_next_upcoming_deadline(active_year)
 
         return {
-            "total_count": len(echeances),
+            "total_count": len(deadlines),
             "completed_count": len(completed),
-            "overdue_count": len(overdues),
-            "next_title": next_ech.titre if next_ech else "Toutes formalités à jour",
-            "next_date": next_ech.ech if next_ech else "—",
-            "has_overdue": len(overdues) > 0,
+            "overdue_count": len(overdue),
+            "next_title": next_deadline.title if next_deadline else "Toutes formalités à jour",
+            "next_date": next_deadline.due_date if next_deadline else "—",
+            "has_overdue": len(overdue) > 0,
         }

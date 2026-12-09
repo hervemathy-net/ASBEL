@@ -1,5 +1,5 @@
 """
-Package core.managers — Gestionnaires Métier ASB€L
+Package core.managers — Business managers of ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -8,7 +8,7 @@ from core.managers.campaign import CampaignManager
 from core.managers.config import ConfigManager
 from core.managers.container import ArchiveManager, AsbelContainerManager
 from core.managers.counter import CounterManager
-from core.managers.exercise import ExerciseManager
+from core.managers.fiscal_year import FiscalYearManager
 from core.managers.governance import GovernanceManager
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
@@ -25,7 +25,7 @@ __all__ = [
     "CampaignManager",
     "ConfigManager",
     "CounterManager",
-    "ExerciseManager",
+    "FiscalYearManager",
     "GovernanceManager",
     "I18nManager",
     "LegalCalendarManager",

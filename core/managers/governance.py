@@ -1,5 +1,5 @@
 """
-GovernanceManager — Gestionnaire de Gouvernance, AG, Quorum et PV Officiels (Loi CSA Belge)
+GovernanceManager — General assemblies, quorum and official minutes (Belgian Code of Companies and Associations)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -8,111 +8,153 @@ from pathlib import Path
 from typing import Any
 
 from core.managers.session import SessionManager
-from core.models.gouvernance import AssembleeGenerale, ResolutionAG
+from core.models.governance import AssemblyResolution, GeneralAssembly
+from core.utils.filenames import DOCUMENTS_DIR, GOVERNANCE_FILE
 
 
 class GovernanceManager:
     """
-    Gestionnaire centralisé de la gouvernance pour Nano-ASBL belges :
-    - Calcul du quorum d'AG (Membres effectifs vs adhérents)
-    - Rédaction et génération PDF des Procès-Verbaux (PV d'AGO / AGE / CA)
-    - Détection des obligations de publication (Moniteur Belge et Registre UBO)
+    Governance tools of a Belgian nano non-profit association:
+    - quorum of the general assembly (effective members versus associate members);
+    - drafting and PDF generation of the minutes (ordinary or extraordinary general assembly, board);
+    - detection of the publication duties (Belgian Official Gazette and UBO register).
     """
 
     @classmethod
     def calculate_member_stats(cls, members: list[dict[str, Any]]) -> dict[str, int]:
         """
-        Analyse le registre des membres et retourne le décompte par qualité.
+        Count the members of the register by status.
+
+        When no member is flagged "effectif" the whole register is considered effective, so
+        that the quorum can still be computed.
+
+        Args:
+            members: Members as dictionaries (the ``member_type`` key is used).
+
+        Returns:
+            A dictionary with ``total``, ``effective``, ``associates`` and ``directors``.
         """
         total = len(members)
-        effectifs = sum(1 for m in members if "effectif" in str(m.get("qualite", "")).lower() or "administrateur" in str(m.get("qualite", "")).lower())
-        adherents = sum(1 for m in members if "adhérent" in str(m.get("qualite", "")).lower() or "adherent" in str(m.get("qualite", "")).lower())
-        administrateurs = sum(1 for m in members if "administrateur" in str(m.get("qualite", "")).lower())
+        types = [str(m.get("member_type", "")).lower() for m in members]
+        effective = sum(1 for t in types if "effectif" in t or "administrateur" in t)
+        associates = sum(1 for t in types if "adhérent" in t or "adherent" in t)
+        directors = sum(1 for t in types if "administrateur" in t)
 
-        if effectifs == 0 and total > 0:
-            effectifs = total
+        if effective == 0 and total > 0:
+            effective = total
 
-        return {"total": total, "effectifs": effectifs, "adherents": adherents, "administrateurs": administrateurs}
+        return {"total": total, "effective": effective, "associates": associates, "directors": directors}
 
     @classmethod
-    def verify_quorum(cls, type_ag: str, total_effectifs: int, presents: int, representes: int) -> dict[str, Any]:
+    def verify_quorum(cls, assembly_type: str, total_effective: int, present: int, represented: int) -> dict[str, Any]:
         """
-        Vérifie la validité du quorum pour une AGO ou une AGE selon le droit belge des ASBL (CSA).
-        - AGO : Majorité simple des membres effectifs présent/représentés (>= 50%).
-        - AGE : Minimum 2/3 des membres effectifs présents ou représentés (>= 66.67%).
+        Check the quorum of an ordinary (AGO) or extraordinary (AGE) general assembly.
+
+        An AGO requires at least 50 % of the effective members present or represented, an AGE at
+        least 2/3 (66.67 %). The quorum is deemed reached when there is no effective member.
+
+        Args:
+            assembly_type: "AGO" or "AGE" (case-insensitive).
+            total_effective: Number of effective members.
+            present: Members present.
+            represented: Members represented by proxy.
+
+        Returns:
+            A dictionary with ``valid``, ``percentage``, ``required_percentage``, ``total_votes``,
+            ``total_effective`` and a display ``message``.
         """
-        total_votes = presents + representes
-        if total_effectifs <= 0:
+        total_votes = present + represented
+        required = 50.0 if assembly_type.upper() == "AGO" else 66.67
+        if total_effective <= 0:
             return {
                 "valid": True,
                 "percentage": 100.0,
-                "required_percentage": 50.0 if type_ag.upper() == "AGO" else 66.67,
+                "required_percentage": required,
                 "total_votes": total_votes,
-                "total_effectifs": 0,
+                "total_effective": 0,
                 "message": "Aucun membre effectif enregistré (Quorum réputé atteint).",
             }
 
-        pct = (total_votes / total_effectifs) * 100.0
-        req_pct = 50.0 if type_ag.upper() == "AGO" else 66.67
-        valid = pct >= req_pct
+        percentage = (total_votes / total_effective) * 100.0
+        valid = percentage >= required
 
-        msg = (
-            f"Quorum atteint ({pct:.1f}% des membres effectifs présents ou représentés)."
+        message = (
+            f"Quorum atteint ({percentage:.1f}% des membres effectifs présents ou représentés)."
             if valid
-            else f"Quorum insuffisant ({pct:.1f}% présents/représentés sur {req_pct:.1f}% requis)."
+            else f"Quorum insuffisant ({percentage:.1f}% présents/représentés sur {required:.1f}% requis)."
         )
 
         return {
             "valid": valid,
-            "percentage": round(pct, 2),
-            "required_percentage": req_pct,
+            "percentage": round(percentage, 2),
+            "required_percentage": required,
             "total_votes": total_votes,
-            "total_effectifs": total_effectifs,
-            "message": msg,
+            "total_effective": total_effective,
+            "message": message,
         }
 
     @classmethod
-    def check_publication_requirements(cls, type_ag: str, resolutions: list[ResolutionAG]) -> dict[str, Any]:
+    def check_publication_requirements(cls, assembly_type: str, resolutions: list[AssemblyResolution]) -> dict[str, Any]:
         """
-        Détermine si les résolutions adoptées nécessitent un dépôt au Greffe / Moniteur Belge
-        ou une mise à jour du Registre UBO.
+        Tell whether the adopted resolutions require a filing at the registry (Belgian Official Gazette)
+        or an update of the UBO register.
+
+        Args:
+            assembly_type: "AGO" or "AGE"; an AGE always requires a publication.
+            resolutions: Resolutions adopted; their text is searched for keywords (director, appointment,
+                resignation, registered office...).
+
+        Returns:
+            A dictionary with ``gazette_required``, ``form`` (name of the form to file, "Aucun" if none),
+            ``ubo_required`` and ``reasons`` (list of messages).
         """
-        moniteur_required = False
-        formulaire = "Aucun"
+        gazette_required = False
+        form = "Aucun"
         ubo_required = False
         reasons = []
 
-        if type_ag.upper() == "AGE":
-            moniteur_required = True
-            formulaire = "Formulaire I (Statuts / Siège / Dissolution)"
+        if assembly_type.upper() == "AGE":
+            gazette_required = True
+            form = "Formulaire I (Statuts / Siège / Dissolution)"
             reasons.append("Modification des statuts ou objet de l'ASBL")
 
-        for res in resolutions:
-            txt = (res.titre + " " + res.description).lower()
-            if any(k in txt for k in ["administrateur", "nomination", "démission", "demission", "conseil"]):
-                moniteur_required = True
-                if formulaire == "Aucun":
-                    formulaire = "Formulaire II (Administrateurs / Représentation)"
+        for resolution in resolutions:
+            text = (resolution.title + " " + resolution.description).lower()
+            if any(keyword in text for keyword in ["administrateur", "nomination", "démission", "demission", "conseil"]):
+                gazette_required = True
+                if form == "Aucun":
+                    form = "Formulaire II (Administrateurs / Représentation)"
                 ubo_required = True
                 reasons.append("Changement dans la composition du Conseil d'Administration")
-            if any(k in txt for k in ["siège", "siege", "adresse"]):
-                moniteur_required = True
-                if formulaire == "Aucun":
-                    formulaire = "Formulaire I (Modification de siège)"
+            if any(keyword in text for keyword in ["siège", "siege", "adresse"]):
+                gazette_required = True
+                if form == "Aucun":
+                    form = "Formulaire I (Modification de siège)"
                 reasons.append("Modification de l'adresse du siège social")
 
-        return {"moniteur_required": moniteur_required, "formulaire": formulaire, "ubo_required": ubo_required, "reasons": reasons}
+        return {"gazette_required": gazette_required, "form": form, "ubo_required": ubo_required, "reasons": reasons}
 
     @classmethod
-    def generate_pv_pdf(cls, ag: AssembleeGenerale, resolutions: list[ResolutionAG], asbl_info: dict[str, Any], output_path: str | None = None) -> str:
+    def generate_pv_pdf(cls, assembly: GeneralAssembly, resolutions: list[AssemblyResolution], org_info: dict[str, Any], output_path: str | None = None) -> str:
         """
-        Génère un Procès-Verbal officiel d'Assemblée Générale ou de CA en PDF (ReportLab).
+        Generate the official minutes (PV) of an assembly or board meeting as an A4 PDF.
+
+        Args:
+            assembly: The meeting.
+            resolutions: Resolutions adopted during the meeting.
+            org_info: Identity of the organization (``name`` and ``cbe_number`` keys, see
+                ``core.utils.helpers.get_organization_metadata``).
+            output_path: Target file. By default the PDF is written to the ``documents`` folder of the
+                active container, named ``<year>-PV_<type>_<date>.pdf``.
+
+        Returns:
+            The path of the created PDF.
         """
-        doc_dir = SessionManager.get_path("documents")
+        doc_dir = SessionManager.get_path(DOCUMENTS_DIR)
         doc_dir.mkdir(parents=True, exist_ok=True)
 
-        clean_type = ag.type_ag.upper().replace(" ", "_")
-        filename = f"{ag.date_reunion[:4]}-PV_{clean_type}_{ag.date_reunion}.pdf"
+        clean_type = assembly.assembly_type.upper().replace(" ", "_")
+        filename = f"{assembly.meeting_date[:4]}-PV_{clean_type}_{assembly.meeting_date}.pdf"
         target_path = Path(output_path) if output_path else doc_dir / filename
 
         from reportlab.lib.colors import HexColor
@@ -120,111 +162,111 @@ class GovernanceManager:
         from reportlab.lib.units import mm
         from reportlab.pdfgen import canvas
 
-        c = canvas.Canvas(str(target_path), pagesize=A4)
-        c.setTitle(f"PV {ag.type_ag} - {asbl_info.get('nom', 'ASBL')}")
+        pdf = canvas.Canvas(str(target_path), pagesize=A4)
+        pdf.setTitle(f"PV {assembly.assembly_type} - {org_info.get('name', 'ASBL')}")
 
-        # En-tête officiel
-        c.setFont("Helvetica-Bold", 16)
-        c.setFillColor(HexColor("#047857"))
-        c.drawString(20 * mm, 275 * mm, f"PROCÈS-VERBAL — {ag.type_ag.upper()}")
+        # Official header
+        pdf.setFont("Helvetica-Bold", 16)
+        pdf.setFillColor(HexColor("#047857"))
+        pdf.drawString(20 * mm, 275 * mm, f"PROCÈS-VERBAL — {assembly.assembly_type.upper()}")
 
-        c.setFont("Helvetica-Bold", 11)
-        c.setFillColor(HexColor("#0f172a"))
-        c.drawString(20 * mm, 265 * mm, str(asbl_info.get("nom", "Votre ASBL")))
+        pdf.setFont("Helvetica-Bold", 11)
+        pdf.setFillColor(HexColor("#0f172a"))
+        pdf.drawString(20 * mm, 265 * mm, str(org_info.get("name", "Votre ASBL")))
 
-        c.setFont("Helvetica", 9)
-        c.setFillColor(HexColor("#64748b"))
-        c.drawString(20 * mm, 259 * mm, f"BCE : {asbl_info.get('bce', '—')} | Date séance : {ag.date_reunion} | Lieu : {ag.lieu}")
+        pdf.setFont("Helvetica", 9)
+        pdf.setFillColor(HexColor("#64748b"))
+        pdf.drawString(20 * mm, 259 * mm, f"BCE : {org_info.get('cbe_number', '—')} | Date séance : {assembly.meeting_date} | Lieu : {assembly.location}")
 
-        c.setStrokeColor(HexColor("#e2e8f0"))
-        c.setLineWidth(1)
-        c.line(20 * mm, 254 * mm, 190 * mm, 254 * mm)
+        pdf.setStrokeColor(HexColor("#e2e8f0"))
+        pdf.setLineWidth(1)
+        pdf.line(20 * mm, 254 * mm, 190 * mm, 254 * mm)
 
-        # 1. Constatation
+        # 1. Attendance and quorum
         y = 244 * mm
-        c.setFont("Helvetica-Bold", 11)
-        c.setFillColor(HexColor("#0f172a"))
-        c.drawString(20 * mm, y, "1. Présences et Constatation du Quorum")
+        pdf.setFont("Helvetica-Bold", 11)
+        pdf.setFillColor(HexColor("#0f172a"))
+        pdf.drawString(20 * mm, y, "1. Présences et Constatation du Quorum")
         y -= 6 * mm
 
-        c.setFont("Helvetica", 10)
-        c.drawString(20 * mm, y, f"Membres présents : {ag.membres_presents}  |  Membres représentés : {ag.membres_representes}")
+        pdf.setFont("Helvetica", 10)
+        pdf.drawString(20 * mm, y, f"Membres présents : {assembly.members_present}  |  Membres représentés : {assembly.members_represented}")
         y -= 6 * mm
-        c.drawString(20 * mm, y, f"Statut publication Greffe / Moniteur : {ag.statut_greffe}")
+        pdf.drawString(20 * mm, y, f"Statut publication Greffe / Moniteur : {assembly.registry_status}")
         y -= 12 * mm
 
-        # 2. Résolutions
-        c.setFont("Helvetica-Bold", 11)
-        c.drawString(20 * mm, y, "2. Résolutions Adoptées")
+        # 2. Resolutions
+        pdf.setFont("Helvetica-Bold", 11)
+        pdf.drawString(20 * mm, y, "2. Résolutions Adoptées")
         y -= 8 * mm
 
-        for i, res in enumerate(resolutions, 1):
+        for number, resolution in enumerate(resolutions, 1):
             if y < 40 * mm:
-                c.showPage()
+                pdf.showPage()
                 y = 270 * mm
 
-            c.setFont("Helvetica-Bold", 10)
-            c.setFillColor(HexColor("#047857"))
-            c.drawString(20 * mm, y, f"Résolution N°{i} : {res.titre} ({res.statut})")
+            pdf.setFont("Helvetica-Bold", 10)
+            pdf.setFillColor(HexColor("#047857"))
+            pdf.drawString(20 * mm, y, f"Résolution N°{number} : {resolution.title} ({resolution.status})")
             y -= 5 * mm
 
-            c.setFont("Helvetica", 9)
-            c.setFillColor(HexColor("#0f172a"))
-            lines = res.description.split("\n")
-            for line in lines:
+            pdf.setFont("Helvetica", 9)
+            pdf.setFillColor(HexColor("#0f172a"))
+            for line in resolution.description.split("\n"):
                 if line.strip():
-                    c.drawString(24 * mm, y, f"• {line.strip()}")
+                    pdf.drawString(24 * mm, y, f"• {line.strip()}")
                     y -= 4.5 * mm
 
-            c.setFont("Helvetica-Oblique", 9)
-            c.setFillColor(HexColor("#64748b"))
-            c.drawString(24 * mm, y, f"Majorité : {res.majorite}")
+            pdf.setFont("Helvetica-Oblique", 9)
+            pdf.setFillColor(HexColor("#64748b"))
+            pdf.drawString(24 * mm, y, f"Majorité : {resolution.majority}")
             y -= 7 * mm
 
         # Signatures
         if y < 50 * mm:
-            c.showPage()
+            pdf.showPage()
             y = 270 * mm
 
         y -= 10 * mm
-        c.setFont("Helvetica-Bold", 10)
-        c.setFillColor(HexColor("#0f172a"))
-        c.drawString(20 * mm, y, "Signatures des Administrateurs / Scrutateurs :")
+        pdf.setFont("Helvetica-Bold", 10)
+        pdf.setFillColor(HexColor("#0f172a"))
+        pdf.drawString(20 * mm, y, "Signatures des Administrateurs / Scrutateurs :")
         y -= 20 * mm
 
-        c.setFont("Helvetica", 9)
-        c.drawString(25 * mm, y, "Pour le Bureau :")
-        c.drawString(120 * mm, y, "Pour l'Assemblée :")
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(25 * mm, y, "Pour le Bureau :")
+        pdf.drawString(120 * mm, y, "Pour l'Assemblée :")
 
-        c.save()
+        pdf.save()
         return str(target_path)
 
     @classmethod
     def load_governance_acts(cls) -> list[dict[str, Any]]:
         """
-        Charge la liste des actes enregistrés dans gouvernance.json.
+        Load the register of governance acts of the active container.
+
+        An act is a dictionary with the keys ``kind``, ``date``, ``body``, ``file_name``, ``status``
+        and ``resolutions``.
         """
-        p = SessionManager.get_path("gouvernance.json")
-        if p.exists():
+        path = SessionManager.get_path(GOVERNANCE_FILE)
+        if path.exists():
             try:
-                with open(p, encoding="utf-8") as f:
+                with open(path, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, list):
                         return data
             except Exception as err:
-                SessionManager.get_logger().warning(f"Erreur de lecture gouvernance.json : {err}")
+                SessionManager.get_logger().warning(f"Cannot read {GOVERNANCE_FILE}: {err}")
         return []
 
     @classmethod
     def save_governance_acts(cls, acts: list[dict[str, Any]]) -> bool:
-        """
-        Enregistre les actes de gouvernance dans gouvernance.json.
-        """
-        p = SessionManager.get_path("gouvernance.json")
+        """Write the register of governance acts. Return False on failure."""
+        path = SessionManager.get_path(GOVERNANCE_FILE)
         try:
-            with open(p, "w", encoding="utf-8") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 json.dump(acts, f, indent=2, ensure_ascii=False)
             return True
         except Exception as err:
-            SessionManager.get_logger().error(f"Erreur d'écriture gouvernance.json : {err}")
+            SessionManager.get_logger().error(f"Cannot write {GOVERNANCE_FILE}: {err}")
             return False

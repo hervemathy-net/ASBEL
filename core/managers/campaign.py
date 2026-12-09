@@ -1,96 +1,119 @@
 """
-CampaignManager — Gestionnaire des Campagnes de Ventes et Commandes
+CampaignManager — Sales campaigns and pre-orders: statistics and payment reconciliation
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import logging
+import re
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 logger = logging.getLogger("ASBEL.CampaignManager")
 
+# Structured communication (VCS): +++123/4567/89012+++
+_VCS_PATTERN = re.compile(r"\+{3}\s*\d{3}/\d{4}/\d{5}\s*\+{3}")
+
+
+def _to_money(value: Any) -> Decimal:
+    """Convert a value to ``Decimal`` quantized to 2 decimals (0.00 when empty)."""
+    return Decimal(str(value or 0.0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
 
 class CampaignManager:
     """
-    Gestionnaire métier pour le traitement des campagnes, des statistiques de commandes
-    et du rapprochement automatique par communication structurée (VCS).
+    Business logic of the sales campaigns: financial summary of the orders and automatic
+    reconciliation with the bank payments through the structured communication (VCS).
+
+    An order is a dictionary with the keys ``amount`` (or ``total``), ``status``, ``product``,
+    ``vcs`` (or ``ref``).
     """
 
     @classmethod
     def calculate_campaign_stats(cls, orders_list: list[dict[str, Any]]) -> dict[str, Any]:
         """
-        Calcule la synthèse financière et le suivi des règlements d'une campagne.
+        Summarize the orders of a campaign and the progress of their payment.
+
+        An order counts as paid when its status contains "payé" or "paye" (any case).
+
+        Returns:
+            A dictionary with ``order_count``, ``total_amount``, ``paid_amount``, ``pending_amount``,
+            ``paid_count``, ``pending_count`` and ``sales_by_product`` (product -> amount). Amounts are ``Decimal``.
         """
-        tot_orders = len(orders_list)
-        tot_amount = Decimal("0.00")
+        total_amount = Decimal("0.00")
         paid_amount = Decimal("0.00")
         pending_amount = Decimal("0.00")
         paid_count = 0
         pending_count = 0
+        sales_by_product: dict[str, Decimal] = {}
 
-        product_breakdown: dict[str, Decimal] = {}
+        for order in orders_list:
+            amount = _to_money(order.get("amount", order.get("total", 0.0)))
+            total_amount += amount
 
-        for item in orders_list:
-            amt = Decimal(str(item.get("montant", item.get("total", 0.0)) or 0.0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            tot_amount += amt
-
-            st = str(item.get("statut", item.get("status", ""))).lower()
-            if "payé" in st or "paye" in st or "livré et payé" in st or "livre et paye" in st:
-                paid_amount += amt
+            status = str(order.get("status", "")).lower()
+            if "payé" in status or "paye" in status:
+                paid_amount += amount
                 paid_count += 1
             else:
-                pending_amount += amt
+                pending_amount += amount
                 pending_count += 1
 
-            prod = str(item.get("produit", item.get("article", "Produits divers")))
-            product_breakdown[prod] = product_breakdown.get(prod, Decimal("0.00")) + amt
+            product = str(order.get("product", "Produits divers"))
+            sales_by_product[product] = sales_by_product.get(product, Decimal("0.00")) + amount
 
         return {
-            "nombre_commandes": tot_orders,
-            "montant_total": tot_amount,
-            "montant_paye": paid_amount,
-            "montant_en_attente": pending_amount,
-            "commandes_payees": paid_count,
-            "commandes_en_attente": pending_count,
-            "ventes_par_produit": product_breakdown,
+            "order_count": len(orders_list),
+            "total_amount": total_amount,
+            "paid_amount": paid_amount,
+            "pending_amount": pending_amount,
+            "paid_count": paid_count,
+            "pending_count": pending_count,
+            "sales_by_product": sales_by_product,
         }
 
     @classmethod
     def reconcile_vcs_payments(cls, orders_list: list[dict[str, Any]], journal_data: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
         """
-        Compare les écritures bancaires au Livre-Journal avec les communications VCS des commandes.
-        Marque automatiquement les commandes comme 'Payé' en cas de correspondance.
+        Mark the orders as paid when a matching income exists in the journal.
+
+        An income matches an order when its reason, note or counterparty contains the structured
+        communication of the order and its amount covers the order amount.
+
+        Args:
+            orders_list: Orders of the campaign (not modified).
+            journal_data: Journal entries (dictionaries with ``income``, ``reason``, ``note``, ``counterparty``).
+
+        Returns:
+            A tuple ``(updated_orders, matched_count)`` where the orders are copies and ``matched_count``
+            is the number of orders newly marked "Payé".
         """
         matched_count = 0
-        journal_vcs_map: dict[str, Decimal] = {}
+        paid_by_vcs: dict[str, Decimal] = {}
 
-        for op in journal_data:
-            rec = Decimal(str(op.get("recette", 0) or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            if rec <= Decimal("0.00"):
+        for entry in journal_data:
+            income = _to_money(entry.get("income"))
+            if income <= Decimal("0.00"):
                 continue
 
-            txt = f"{op.get('motif', '')} {op.get('note', '')} {op.get('tiers', '')}"
-            import re
-
-            m = re.search(r"\+{3}\s*\d{3}/\d{4}/\d{5}\s*\+{3}", txt)
-            if m:
-                vcs_clean = m.group(0).replace(" ", "")
-                journal_vcs_map[vcs_clean] = rec
+            text = f"{entry.get('reason', '')} {entry.get('note', '')} {entry.get('counterparty', '')}"
+            match = _VCS_PATTERN.search(text)
+            if match:
+                paid_by_vcs[match.group(0).replace(" ", "")] = income
 
         updated_orders = []
         for order in orders_list:
             order_copy = dict(order)
             vcs_ref = str(order_copy.get("vcs", order_copy.get("ref", ""))).replace(" ", "")
 
-            if vcs_ref in journal_vcs_map:
-                paid_amt = journal_vcs_map[vcs_ref]
-                ord_amt = Decimal(str(order_copy.get("montant", 0.0) or 0.0)).quantize(Decimal("0.01"))
+            if vcs_ref in paid_by_vcs:
+                paid_amount = paid_by_vcs[vcs_ref]
+                order_amount = _to_money(order_copy.get("amount"))
 
-                if paid_amt >= ord_amt and "payé" not in str(order_copy.get("statut", "")).lower():
-                    order_copy["statut"] = "Payé"
+                if paid_amount >= order_amount and "payé" not in str(order_copy.get("status", "")).lower():
+                    order_copy["status"] = "Payé"
                     matched_count += 1
-                    logger.info(f"Commande {vcs_ref} réconciliée avec succès ({paid_amt} €).")
+                    logger.info(f"Order {vcs_ref} reconciled ({paid_amount} €).")
 
             updated_orders.append(order_copy)
 

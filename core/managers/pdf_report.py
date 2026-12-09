@@ -1,5 +1,5 @@
 """
-PdfReportManager — Gestionnaire Centralisé de Génération des Rapports PDF Officiels
+PdfReportManager — Official PDF reports (journal, annexes 7 and 8, budget)
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -15,54 +15,74 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from core.managers.pcmn import PCMNManager
-from core.models.ecriture import EcritureComptable
+from core.models.journal_entry import JournalEntry
+
+
+def _format_euro(value: Decimal, sign: str = "") -> str:
+    """Format an amount as ``1 234,56 €`` (space as thousands separator, comma as decimal separator)."""
+    return f"{sign}{value:,.2f} €".replace(",", " ").replace(".", ",")
+
+
+def _org_fields(org_meta: dict[str, Any]) -> tuple[str, str, str, int]:
+    """
+    Extract ``(name, cbe_number, iban, year)`` from the identity of the organization.
+
+    Accepts either the dictionary returned by ``get_organization_metadata()`` (``name`` key) or the raw
+    content of ``meta.json`` (``org_name`` key).
+    """
+    name = org_meta.get("name") or org_meta.get("org_name") or "Votre ASBL"
+    return name, org_meta.get("cbe_number", "—"), org_meta.get("iban", "—"), org_meta.get("year", 2026)
 
 
 class NumberedCanvas(canvas.Canvas):
-    """Canvas personnalisé ReportLab pour numérotation dynamique 'Page X sur Y' et pied de page."""
+    """ReportLab canvas adding the footer and the "Page X sur Y" numbering to every page."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
 
     def showPage(self):
+        """Keep the state of the finished page; it is drawn once the total page count is known."""
         self._saved_page_states.append(dict(self.__dict__))
         self._startPage()
 
     def save(self):
-        num_pages = len(self._saved_page_states)
+        """Replay every page with its decorations, then write the document."""
+        page_count = len(self._saved_page_states)
         for state in self._saved_page_states:
             self.__dict__.update(state)
-            self.draw_page_decorations(num_pages)
+            self.draw_page_decorations(page_count)
             super().showPage()
         super().save()
 
     def draw_page_decorations(self, page_count: int):
+        """Draw the separator line, the footer text and the page number."""
         self.saveState()
         self.setFont("Helvetica", 8)
         self.setFillColor(colors.HexColor("#64748b"))
-        w, _h = self._pagesize
+        width, _height = self._pagesize
 
-        # Trait séparateur de pied de page
         self.setStrokeColor(colors.HexColor("#cbd5e1"))
         self.setLineWidth(0.5)
-        self.line(30, 30, w - 30, 30)
+        self.line(30, 30, width - 30, 30)
 
-        # Pied de page
         self.drawString(30, 18, "ASB€L — Logiciel Libre de Gestion Comptable pour Nano-ASBL Belges")
-        page_text = f"Page {self._pageNumber} sur {page_count}"
-        self.drawRightString(w - 30, 18, page_text)
+        self.drawRightString(width - 30, 18, f"Page {self._pageNumber} sur {page_count}")
         self.restoreState()
 
 
 class PdfReportManager:
     """
-    Gestionnaire centralisé pour la production de rapports PDF réglementaires
-    (Livre-Journal, Annexe 8 Compte de Résultats, Annexe 7 Patrimoine, Budget).
+    Produces the regulatory PDF reports: journal, annex 8 (income statement), annex 7 (statement
+    of assets) and budget.
+
+    Journal entries are accepted as dictionaries or ``JournalEntry`` objects. The identity of the
+    organization is given as described in ``_org_fields``.
     """
 
     @classmethod
-    def _create_styles(cls):
+    def _create_styles(cls) -> dict[str, ParagraphStyle]:
+        """Build the paragraph styles shared by all the reports."""
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle(
             "DocTitle", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=16, leading=20, textColor=colors.HexColor("#047857"), spaceAfter=6
@@ -80,80 +100,81 @@ class PdfReportManager:
         return {"title": title_style, "subtitle": subtitle_style, "meta": header_meta_style, "cell": table_cell_style, "table_header": table_header_style}
 
     @classmethod
-    def generate_journal_pdf(cls, journal_items: list[dict[str, Any]], asbl_meta: dict[str, Any], output_path: str | Path) -> str:
-        """Génère le document PDF officiel du Livre-Journal en A4 Paysage."""
-        output_p = Path(output_path).resolve()
-        output_p.parent.mkdir(parents=True, exist_ok=True)
+    def generate_journal_pdf(cls, journal_items: list[Any], org_meta: dict[str, Any], output_path: str | Path) -> str:
+        """
+        Generate the official journal in A4 landscape.
 
-        doc = SimpleDocTemplate(str(output_p), pagesize=landscape(A4), leftMargin=30, rightMargin=30, topMargin=30, bottomMargin=40)
+        Args:
+            journal_items: Journal entries (dictionaries or ``JournalEntry``).
+            org_meta: Identity of the organization.
+            output_path: File to create.
+
+        Returns:
+            The path of the created PDF.
+        """
+        output_file = Path(output_path).resolve()
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+
+        doc = SimpleDocTemplate(str(output_file), pagesize=landscape(A4), leftMargin=30, rightMargin=30, topMargin=30, bottomMargin=40)
 
         styles = cls._create_styles()
         elements = []
 
-        # En-tête ASBL
-        nom_asbl = asbl_meta.get("asbl_name", asbl_meta.get("nom_asbl", "Votre ASBL"))
-        bce = asbl_meta.get("bce", "—")
-        iban = asbl_meta.get("iban", "—")
-        annee = asbl_meta.get("annee", 2026)
+        name, cbe_number, iban, year = _org_fields(org_meta)
 
-        header_text = f"<b>{nom_asbl}</b> &nbsp;|&nbsp; N° BCE : {bce} &nbsp;|&nbsp; Compte IBAN : {iban}"
-        elements.append(Paragraph(header_text, styles["meta"]))
+        elements.append(Paragraph(f"<b>{name}</b> &nbsp;|&nbsp; N° BCE : {cbe_number} &nbsp;|&nbsp; Compte IBAN : {iban}", styles["meta"]))
         elements.append(Spacer(1, 8))
 
-        elements.append(Paragraph(f"Livre-Journal des Recettes et Dépenses (Exercice {annee})", styles["title"]))
+        elements.append(Paragraph(f"Livre-Journal des Recettes et Dépenses (Exercice {year})", styles["title"]))
         elements.append(Paragraph("Conforme à l'Arrêté Royal d'exécution du Code des Sociétés et des Associations (AR CSA) pour Nano-ASBL", styles["subtitle"]))
 
-        # Construction du tableau
         headers = ["N°", "Date", "Tiers / Contact", "Motif et Sous-catégorie", "PCMN", "Recette (€)", "Dépense (€)", "Compte", "PJ"]
         table_data = [[Paragraph(f"<b>{h}</b>", styles["table_header"]) for h in headers]]
 
-        tot_rec = Decimal("0.00")
-        tot_dep = Decimal("0.00")
+        total_income = Decimal("0.00")
+        total_expense = Decimal("0.00")
 
-        for idx, item in enumerate(journal_items, 1):
-            ecr = item if isinstance(item, EcritureComptable) else EcritureComptable.from_dict(item)
-            tot_rec += ecr.recette
-            tot_dep += ecr.depense
+        for position, item in enumerate(journal_items, 1):
+            entry = item if isinstance(item, JournalEntry) else JournalEntry.from_dict(item)
+            number = item.get("number") if isinstance(item, dict) else None
+            total_income += entry.income
+            total_expense += entry.expense
 
-            rec_str = f"+{ecr.recette:,.2f} €".replace(",", " ").replace(".", ",") if ecr.recette > Decimal(0) else "—"
-            dep_str = f"-{ecr.depense:,.2f} €".replace(",", " ").replace(".", ",") if ecr.depense > Decimal(0) else "—"
+            income_text = _format_euro(entry.income, "+") if entry.income > Decimal(0) else "—"
+            expense_text = _format_euro(entry.expense, "-") if entry.expense > Decimal(0) else "—"
 
-            row = [
-                Paragraph(str(ecr.id_op or idx), styles["cell"]),
-                Paragraph(str(ecr.date), styles["cell"]),
-                Paragraph(str(ecr.tiers[:25]), styles["cell"]),
-                Paragraph(f"{ecr.motif} / {ecr.categorie}"[:35], styles["cell"]),
-                Paragraph(str(ecr.pcmn_code), styles["cell"]),
-                Paragraph(rec_str, styles["cell"]),
-                Paragraph(dep_str, styles["cell"]),
-                Paragraph(str(ecr.compte), styles["cell"]),
-                Paragraph(str(ecr.pj), styles["cell"]),
-            ]
-            table_data.append(row)
+            table_data.append(
+                [
+                    Paragraph(str(number or entry.entry_id or position), styles["cell"]),
+                    Paragraph(str(entry.date), styles["cell"]),
+                    Paragraph(str(entry.counterparty[:25]), styles["cell"]),
+                    Paragraph(f"{entry.reason} / {entry.category}"[:35], styles["cell"]),
+                    Paragraph(str(entry.pcmn_code), styles["cell"]),
+                    Paragraph(income_text, styles["cell"]),
+                    Paragraph(expense_text, styles["cell"]),
+                    Paragraph(str(entry.account), styles["cell"]),
+                    Paragraph(str(entry.supporting_doc), styles["cell"]),
+                ]
+            )
 
-        # Ligne de solde / total
-        solde_net = tot_rec - tot_dep
-        tot_rec_str = f"+{tot_rec:,.2f} €".replace(",", " ").replace(".", ",")
-        tot_dep_str = f"-{tot_dep:,.2f} €".replace(",", " ").replace(".", ",")
-        solde_str = f"{solde_net:,.2f} €".replace(",", " ").replace(".", ",")
-
+        net_result = total_income - total_expense
         table_data.append(
             [
                 Paragraph("<b>TOTAUX</b>", styles["cell"]),
                 Paragraph("", styles["cell"]),
                 Paragraph("", styles["cell"]),
-                Paragraph(f"<b>Résultat Net = {solde_str}</b>", styles["cell"]),
+                Paragraph(f"<b>Résultat Net = {_format_euro(net_result)}</b>", styles["cell"]),
                 Paragraph("", styles["cell"]),
-                Paragraph(f"<b>{tot_rec_str}</b>", styles["cell"]),
-                Paragraph(f"<b>{tot_dep_str}</b>", styles["cell"]),
+                Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["cell"]),
+                Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["cell"]),
                 Paragraph("", styles["cell"]),
                 Paragraph("", styles["cell"]),
             ]
         )
 
         col_widths = [30, 60, 130, 210, 50, 80, 80, 60, 80]
-        t = Table(table_data, colWidths=col_widths, repeatRows=1)
-        t.setStyle(
+        table = Table(table_data, colWidths=col_widths, repeatRows=1)
+        table.setStyle(
             TableStyle(
                 [
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#047857")),
@@ -169,67 +190,71 @@ class PdfReportManager:
             )
         )
 
-        elements.append(t)
+        elements.append(table)
         doc.build(elements, canvasmaker=NumberedCanvas)
-        return str(output_p)
+        return str(output_file)
 
     @classmethod
-    def generate_annexe_8_pdf(cls, journal_items: list[dict[str, Any]], asbl_meta: dict[str, Any], output_path: str | Path) -> str:
-        """Génère l'Annexe 8 PDF (Compte de résultats Recettes / Dépenses) en A4 Portrait."""
-        output_p = Path(output_path).resolve()
-        output_p.parent.mkdir(parents=True, exist_ok=True)
+    def generate_annex_8_pdf(cls, journal_items: list[Any], org_meta: dict[str, Any], output_path: str | Path) -> str:
+        """
+        Generate annex 8 (income statement: income and expenses by PCMN account) in A4 portrait.
 
-        doc = SimpleDocTemplate(str(output_p), pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=40)
+        Args:
+            journal_items: Journal entries (dictionaries or ``JournalEntry``).
+            org_meta: Identity of the organization.
+            output_path: File to create.
+
+        Returns:
+            The path of the created PDF.
+        """
+        output_file = Path(output_path).resolve()
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+
+        doc = SimpleDocTemplate(str(output_file), pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=40)
 
         styles = cls._create_styles()
         elements = []
 
-        nom_asbl = asbl_meta.get("asbl_name", asbl_meta.get("nom_asbl", "Votre ASBL"))
-        bce = asbl_meta.get("bce", "—")
-        annee = asbl_meta.get("annee", 2026)
+        name, cbe_number, _iban, year = _org_fields(org_meta)
 
-        elements.append(Paragraph(f"<b>{nom_asbl}</b> (N° BCE : {bce})", styles["meta"]))
+        elements.append(Paragraph(f"<b>{name}</b> (N° BCE : {cbe_number})", styles["meta"]))
         elements.append(Spacer(1, 6))
 
         elements.append(Paragraph("Compte de Résultats — Recettes et Dépenses (Annexe 8 AR CSA)", styles["title"]))
-        elements.append(Paragraph(f"Modèle légal abrégé d'état des recettes et dépenses pour l'Exercice {annee}", styles["subtitle"]))
+        elements.append(Paragraph(f"Modèle légal abrégé d'état des recettes et dépenses pour l'Exercice {year}", styles["subtitle"]))
 
-        # Ventiler par compte PCMN
-        pcmn_totals: dict[str, Decimal] = {}
-        tot_recettes = Decimal("0.00")
-        tot_depenses = Decimal("0.00")
+        # Breakdown by PCMN account
+        totals_by_account: dict[str, Decimal] = {}
+        total_income = Decimal("0.00")
+        total_expense = Decimal("0.00")
 
         for item in journal_items:
-            ecr = item if isinstance(item, EcritureComptable) else EcritureComptable.from_dict(item)
-            code = ecr.pcmn_code or PCMNManager.detect_pcmn_code(ecr.motif, ecr.categorie, ecr.est_recette)
-            if code not in pcmn_totals:
-                pcmn_totals[code] = Decimal("0.00")
+            entry = item if isinstance(item, JournalEntry) else JournalEntry.from_dict(item)
+            code = entry.pcmn_code or PCMNManager.detect_pcmn_code(entry.reason, entry.category, entry.is_income)
+            totals_by_account.setdefault(code, Decimal("0.00"))
 
-            if ecr.est_recette:
-                pcmn_totals[code] += ecr.recette
-                tot_recettes += ecr.recette
+            if entry.is_income:
+                totals_by_account[code] += entry.income
+                total_income += entry.income
             else:
-                pcmn_totals[code] += ecr.depense
-                tot_depenses += ecr.depense
+                totals_by_account[code] += entry.expense
+                total_expense += entry.expense
 
-        pcmn_accounts = PCMNManager.load_accounts()
+        accounts = PCMNManager.load_accounts()
 
-        # Tableau des Recettes (Classe 7)
-        table_rec = [
+        # Income table (class 7)
+        income_rows = [
             [Paragraph("<b>I. RECETTES (PRODUITS) — CLASSE 7 PCMN</b>", styles["table_header"]), Paragraph("<b>Montant (€)</b>", styles["table_header"])]
         ]
-        for code in sorted(pcmn_accounts.keys()):
+        for code in sorted(accounts.keys()):
             if code.startswith("7"):
-                lbl = pcmn_accounts[code]["label"]
-                val = pcmn_totals.get(code, Decimal("0.00"))
-                val_str = f"{val:,.2f} €".replace(",", " ").replace(".", ",")
-                table_rec.append([Paragraph(f"<b>{code}</b> — {lbl}", styles["cell"]), Paragraph(val_str, styles["cell"])])
+                value = totals_by_account.get(code, Decimal("0.00"))
+                income_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["cell"])])
 
-        rec_str = f"+{tot_recettes:,.2f} €".replace(",", " ").replace(".", ",")
-        table_rec.append([Paragraph("<b>TOTAL DES RECETTES (I)</b>", styles["cell"]), Paragraph(f"<b>{rec_str}</b>", styles["cell"])])
+        income_rows.append([Paragraph("<b>TOTAL DES RECETTES (I)</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["cell"])])
 
-        t_rec = Table(table_rec, colWidths=[380, 140])
-        t_rec.setStyle(
+        income_table = Table(income_rows, colWidths=[380, 140])
+        income_table.setStyle(
             TableStyle(
                 [
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#047857")),
@@ -240,25 +265,22 @@ class PdfReportManager:
             )
         )
 
-        elements.append(t_rec)
+        elements.append(income_table)
         elements.append(Spacer(1, 14))
 
-        # Tableau des Dépenses (Classe 6)
-        table_dep = [
+        # Expense table (class 6)
+        expense_rows = [
             [Paragraph("<b>II. DÉPENSES (CHARGES) — CLASSE 6 PCMN</b>", styles["table_header"]), Paragraph("<b>Montant (€)</b>", styles["table_header"])]
         ]
-        for code in sorted(pcmn_accounts.keys()):
+        for code in sorted(accounts.keys()):
             if code.startswith("6"):
-                lbl = pcmn_accounts[code]["label"]
-                val = pcmn_totals.get(code, Decimal("0.00"))
-                val_str = f"{val:,.2f} €".replace(",", " ").replace(".", ",")
-                table_dep.append([Paragraph(f"<b>{code}</b> — {lbl}", styles["cell"]), Paragraph(val_str, styles["cell"])])
+                value = totals_by_account.get(code, Decimal("0.00"))
+                expense_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["cell"])])
 
-        dep_str = f"-{tot_depenses:,.2f} €".replace(",", " ").replace(".", ",")
-        table_dep.append([Paragraph("<b>TOTAL DES DÉPENSES (II)</b>", styles["cell"]), Paragraph(f"<b>{dep_str}</b>", styles["cell"])])
+        expense_rows.append([Paragraph("<b>TOTAL DES DÉPENSES (II)</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["cell"])])
 
-        t_dep = Table(table_dep, colWidths=[380, 140])
-        t_dep.setStyle(
+        expense_table = Table(expense_rows, colWidths=[380, 140])
+        expense_table.setStyle(
             TableStyle(
                 [
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#b91c1c")),
@@ -269,58 +291,68 @@ class PdfReportManager:
             )
         )
 
-        elements.append(t_dep)
+        elements.append(expense_table)
         elements.append(Spacer(1, 14))
 
-        # Bilan Net / Excédent ou Déficit
-        solde = tot_recettes - tot_depenses
-        solde_label = "EXCÉDENT DE L'EXERCICE (Bénéfice)" if solde >= Decimal(0) else "DÉFICIT DE L'EXERCICE (Perte)"
-        solde_color = "#059669" if solde >= Decimal(0) else "#dc2626"
-        solde_str = f"{solde:,.2f} €".replace(",", " ").replace(".", ",")
+        # Net result: surplus or deficit
+        net_result = total_income - total_expense
+        result_label = "EXCÉDENT DE L'EXERCICE (Bénéfice)" if net_result >= Decimal(0) else "DÉFICIT DE L'EXERCICE (Perte)"
+        result_color = "#059669" if net_result >= Decimal(0) else "#dc2626"
 
-        table_res = [
+        result_table = Table(
             [
-                Paragraph(f"<b>RÉSULTAT NET COMPTABLE (I - II) : {solde_label}</b>", styles["table_header"]),
-                Paragraph(f"<b>{solde_str}</b>", styles["table_header"]),
-            ]
-        ]
-        t_res = Table(table_res, colWidths=[380, 140])
-        t_res.setStyle(
+                [
+                    Paragraph(f"<b>RÉSULTAT NET COMPTABLE (I - II) : {result_label}</b>", styles["table_header"]),
+                    Paragraph(f"<b>{_format_euro(net_result)}</b>", styles["table_header"]),
+                ]
+            ],
+            colWidths=[380, 140],
+        )
+        result_table.setStyle(
             TableStyle(
                 [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(solde_color)),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(result_color)),
                     ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                     ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                 ]
             )
         )
 
-        elements.append(t_res)
+        elements.append(result_table)
         doc.build(elements, canvasmaker=NumberedCanvas)
-        return str(output_p)
+        return str(output_file)
 
     @classmethod
-    def generate_annexe_7_pdf(cls, asbl_meta: dict[str, Any], output_path: str | Path) -> str:
-        """Génère l'Annexe 7 PDF (État du Patrimoine et Bilan simplifie) en A4 Portrait."""
-        output_p = Path(output_path).resolve()
-        output_p.parent.mkdir(parents=True, exist_ok=True)
+    def generate_annex_7_pdf(cls, org_meta: dict[str, Any], output_path: str | Path) -> str:
+        """
+        Generate annex 7 (statement of assets, simplified balance sheet) in A4 portrait.
 
-        doc = SimpleDocTemplate(str(output_p), pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=40)
+        The amounts of this report are currently static sample values, not computed from the journal.
+
+        Args:
+            org_meta: Identity of the organization.
+            output_path: File to create.
+
+        Returns:
+            The path of the created PDF.
+        """
+        output_file = Path(output_path).resolve()
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+
+        doc = SimpleDocTemplate(str(output_file), pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=40)
 
         styles = cls._create_styles()
         elements = []
 
-        nom_asbl = asbl_meta.get("asbl_name", asbl_meta.get("nom_asbl", "Votre ASBL"))
-        bce = asbl_meta.get("bce", "—")
-        annee = asbl_meta.get("annee", 2026)
+        name, cbe_number, _iban, year = _org_fields(org_meta)
 
-        elements.append(Paragraph(f"<b>{nom_asbl}</b> (N° BCE : {bce})", styles["meta"]))
+        elements.append(Paragraph(f"<b>{name}</b> (N° BCE : {cbe_number})", styles["meta"]))
         elements.append(Spacer(1, 6))
 
         elements.append(Paragraph("État du Patrimoine — Bilan Simplifié (Annexe 7 AR CSA)", styles["title"]))
-        elements.append(Paragraph(f"Synthèse des avoirs, créances, dettes et engagements au 31/12/{annee}", styles["subtitle"]))
+        elements.append(Paragraph(f"Synthèse des avoirs, créances, dettes et engagements au 31/12/{year}", styles["subtitle"]))
 
-        patrimoine_rows = [
+        assets_rows = [
             [Paragraph("<b>POSTES COMPTABLES DU PATRIMOINE</b>", styles["table_header"]), Paragraph("<b>Montant au 31/12 (€)</b>", styles["table_header"])],
             [Paragraph("<b>1. ACTIF (Avoirs et Créances)</b>", styles["cell"]), Paragraph("", styles["cell"])],
             [Paragraph("&nbsp;&nbsp;• Terrains, constructions & équipements", styles["cell"]), Paragraph("0,00 €", styles["cell"])],
@@ -335,8 +367,8 @@ class PdfReportManager:
             [Paragraph("<b>TOTAL DU PASSIF</b>", styles["cell"]), Paragraph("<b>3 264,50 €</b>", styles["cell"])],
         ]
 
-        t_pat = Table(patrimoine_rows, colWidths=[380, 140])
-        t_pat.setStyle(
+        assets_table = Table(assets_rows, colWidths=[380, 140])
+        assets_table.setStyle(
             TableStyle(
                 [
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#047857")),
@@ -348,29 +380,38 @@ class PdfReportManager:
             )
         )
 
-        elements.append(t_pat)
+        elements.append(assets_table)
         doc.build(elements, canvasmaker=NumberedCanvas)
-        return str(output_p)
+        return str(output_file)
 
     @classmethod
-    def generate_budget_pdf(cls, asbl_meta: dict[str, Any], output_path: str | Path) -> str:
-        """Génère le Budget Prévisionnel PDF en A4 Portrait."""
-        output_p = Path(output_path).resolve()
-        output_p.parent.mkdir(parents=True, exist_ok=True)
+    def generate_budget_pdf(cls, org_meta: dict[str, Any], output_path: str | Path) -> str:
+        """
+        Generate the forecast budget of the fiscal year in A4 portrait.
 
-        doc = SimpleDocTemplate(str(output_p), pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=40)
+        The amounts of this report are currently static sample values.
+
+        Args:
+            org_meta: Identity of the organization.
+            output_path: File to create.
+
+        Returns:
+            The path of the created PDF.
+        """
+        output_file = Path(output_path).resolve()
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+
+        doc = SimpleDocTemplate(str(output_file), pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=40)
 
         styles = cls._create_styles()
         elements = []
 
-        nom_asbl = asbl_meta.get("asbl_name", asbl_meta.get("nom_asbl", "Votre ASBL"))
-        bce = asbl_meta.get("bce", "—")
-        annee = asbl_meta.get("annee", 2026)
+        name, cbe_number, _iban, year = _org_fields(org_meta)
 
-        elements.append(Paragraph(f"<b>{nom_asbl}</b> (N° BCE : {bce})", styles["meta"]))
+        elements.append(Paragraph(f"<b>{name}</b> (N° BCE : {cbe_number})", styles["meta"]))
         elements.append(Spacer(1, 6))
 
-        elements.append(Paragraph(f"Budget Prévisionnel de l'Exercice {annee}", styles["title"]))
+        elements.append(Paragraph(f"Budget Prévisionnel de l'Exercice {year}", styles["title"]))
         elements.append(Paragraph("Estimations budgétaires des recettes et dépenses soumises à l'Assemblée Générale", styles["subtitle"]))
 
         budget_rows = [
@@ -394,8 +435,8 @@ class PdfReportManager:
             [Paragraph("<b>SOLDE PRÉVISIONNEL</b>", styles["cell"]), Paragraph("<b>+3 000,00 €</b>", styles["cell"]), Paragraph("", styles["cell"])],
         ]
 
-        t_bud = Table(budget_rows, colWidths=[280, 120, 120])
-        t_bud.setStyle(
+        budget_table = Table(budget_rows, colWidths=[280, 120, 120])
+        budget_table.setStyle(
             TableStyle(
                 [
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#047857")),
@@ -407,6 +448,6 @@ class PdfReportManager:
             )
         )
 
-        elements.append(t_bud)
+        elements.append(budget_table)
         doc.build(elements, canvasmaker=NumberedCanvas)
-        return str(output_p)
+        return str(output_file)

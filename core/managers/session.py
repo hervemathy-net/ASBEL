@@ -1,5 +1,5 @@
 """
-SessionManager — Gestionnaire du Répertoire Temporaire de Session et Backups Automatiques
+SessionManager — Temporary session directory, automatic backups and session log
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -11,11 +11,15 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from core.utils.filenames import SESSION_LOG_FILE
+
 
 class SessionManager:
     """
-    Gestionnaire centralisé pour l'isolation, l'accès au répertoire
-    temporaire de travail de l'exercice actif, les sauvegardes de sécurité (.bak) et les logs.
+    Central access point to the temporary working directory of the active fiscal year.
+
+    The directory holds the unpacked content of the ``.asbel`` container being edited.
+    The manager also creates safety backups (``.bak``) and owns the session logger.
     """
 
     _session_dir = None
@@ -23,46 +27,68 @@ class SessionManager:
 
     @classmethod
     def get_session_dir(cls) -> Path:
+        """Return the session directory, creating a temporary one if none exists yet."""
         if cls._session_dir is None or not os.path.exists(cls._session_dir):
             cls._session_dir = tempfile.mkdtemp(prefix="asbel_session_")
         return Path(cls._session_dir)
 
     @classmethod
     def set_session_dir(cls, path_dir: str):
+        """
+        Use an existing directory as the session directory.
+
+        The previous session directory is deleted.
+
+        Args:
+            path_dir: Directory to use from now on.
+        """
         cls.cleanup()
         cls._session_dir = str(Path(path_dir).resolve())
 
     @classmethod
     def get_path(cls, rel_path: str = "") -> Path:
-        s_dir = cls.get_session_dir()
+        """
+        Return a path inside the session directory.
+
+        Args:
+            rel_path: Path relative to the session directory (empty for the directory itself).
+        """
+        session_dir = cls.get_session_dir()
         if not rel_path:
-            return s_dir
-        return s_dir / rel_path
+            return session_dir
+        return session_dir / rel_path
 
     @classmethod
     def create_automatic_backup(cls, active_asbel_file: str) -> Path | None:
         """
-        Crée une sauvegarde automatique de sécurité (.asbel.bak) avant toute opération critique.
+        Copy the active container next to itself as ``<name>.asbel.bak`` before a critical operation.
+
+        Args:
+            active_asbel_file: Path of the container to back up.
+
+        Returns:
+            The backup path, or None when there is nothing to back up or the copy failed.
         """
         if not active_asbel_file or not os.path.exists(active_asbel_file):
             return None
 
         try:
-            src_p = Path(active_asbel_file).resolve()
-            bak_p = src_p.with_suffix(src_p.suffix + ".bak")
-            shutil.copy2(src_p, bak_p)
-            cls.get_logger().info(f"Sauvegarde automatique de sécurité créée : {bak_p.name}")
-            return bak_p
+            source = Path(active_asbel_file).resolve()
+            backup = source.with_suffix(source.suffix + ".bak")
+            shutil.copy2(source, backup)
+            cls.get_logger().info(f"Safety backup created: {backup.name}")
+            return backup
         except Exception as err:
-            cls.get_logger().error(f"Échec de la sauvegarde de sécurité : {err}")
+            cls.get_logger().error(f"Safety backup failed: {err}")
             return None
 
     @classmethod
     def get_logger(cls) -> logging.Logger:
+        """Return the application logger, writing to the log file of the session directory."""
         if cls._logger is None:
             logger = logging.getLogger("ASBEL")
             logger.setLevel(logging.INFO)
-            log_file = cls.get_path("asbel_session.log")
+            log_file = cls.get_path(SESSION_LOG_FILE)
             file_handler = logging.FileHandler(log_file, encoding="utf-8")
             formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
             file_handler.setFormatter(formatter)
@@ -73,12 +99,13 @@ class SessionManager:
 
     @classmethod
     def cleanup(cls):
+        """Delete the session directory and forget the logger."""
         if cls._session_dir and os.path.exists(cls._session_dir):
             try:
                 shutil.rmtree(cls._session_dir, ignore_errors=True)
             except Exception as err:
                 with contextlib.suppress(Exception):
-                    SessionManager.get_logger().debug(f"Incident ignoré dans session.py: {err}")
+                    cls.get_logger().debug(f"Ignored incident in session.py: {err}")
 
         cls._session_dir = None
         cls._logger = None

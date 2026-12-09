@@ -1,5 +1,5 @@
 """
-ConfigManager — Gestionnaire Centralisé de Configuration Globale (.json)
+ConfigManager — Global application preferences stored in a JSON file
 ASB€L v0.7.73
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -18,10 +18,22 @@ DEFAULT_CONFIG = {
 }
 
 
+def _log_ignored(err: Exception) -> None:
+    """Log an ignored incident at debug level, without ever raising."""
+    try:
+        from core.managers.session import SessionManager
+
+        SessionManager.get_logger().debug(f"Ignored incident in config.py: {err}")
+    except Exception:
+        pass
+
+
 class ConfigManager:
     """
-    Gestionnaire centralisé pour la persistance et l'accès aux préférences
-    utilisateur globales de l'application.
+    Central access point to the persistent, user-wide preferences of the application.
+
+    Values are cached in memory so that frequent reads (such as ``I18nManager.tr``)
+    do not hit the disk.
     """
 
     _config_path = None
@@ -29,7 +41,7 @@ class ConfigManager:
 
     @classmethod
     def get_config_dir(cls) -> Path:
-        """Retourne le dossier de configuration utilisateur selon la plateforme OS."""
+        """Return the user configuration directory for the current operating system."""
         if sys.platform == "win32":
             appdata = os.getenv("APPDATA")
             base = Path(appdata) / "ASBEL" if appdata else Path.home() / "AppData" / "Roaming" / "ASBEL"
@@ -45,80 +57,89 @@ class ConfigManager:
 
     @classmethod
     def get_config_path(cls) -> Path:
-        """Retourne le chemin du fichier config.json."""
+        """Return the path of the ``config.json`` file."""
         if cls._config_path is None:
             cls._config_path = cls.get_config_dir() / "config.json"
         return cls._config_path
 
     @classmethod
     def set_config_path(cls, path_str: str):
-        """Permet de surcharger le chemin du fichier config.json (utile pour les tests)."""
+        """Override the path of ``config.json`` (used by the tests) and clear the cache."""
         cls._config_path = Path(path_str).resolve()
         cls._cached_config = None
 
     @classmethod
     def load(cls) -> dict:
-        """Charge la configuration globale depuis le fichier JSON sur le disque."""
+        """
+        Read the configuration from disk.
+
+        Unknown keys are ignored and missing keys take their default value.
+
+        Returns:
+            A copy of the configuration dictionary.
+        """
         config_file = cls.get_config_path()
-        cfg = dict(DEFAULT_CONFIG)
+        config = dict(DEFAULT_CONFIG)
         if config_file.exists() and config_file.is_file():
             try:
                 with open(config_file, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
-                        cfg.update({k: v for k, v in data.items() if k in DEFAULT_CONFIG})
+                        config.update({k: v for k, v in data.items() if k in DEFAULT_CONFIG})
             except Exception as err:
-                try:
-                    from core.storage.session import SessionManager
-
-                    SessionManager.get_logger().debug(f"Incident ignoré dans config.py: {err}")
-                except Exception:
-                    pass
-        cls._cached_config = cfg
-        return dict(cfg)
+                _log_ignored(err)
+        cls._cached_config = config
+        return dict(config)
 
     @classmethod
     def save(cls, data: dict) -> dict:
-        """Enregistre la configuration globale dans le fichier JSON."""
+        """
+        Merge ``data`` into the configuration and write it to disk.
+
+        Args:
+            data: Values to update (unknown keys are ignored).
+
+        Returns:
+            A copy of the saved configuration.
+        """
         config_file = cls.get_config_path()
-        cfg = cls.load()
+        config = cls.load()
         if isinstance(data, dict):
-            for k, v in data.items():
-                if k in DEFAULT_CONFIG:
-                    cfg[k] = v
+            for key, value in data.items():
+                if key in DEFAULT_CONFIG:
+                    config[key] = value
         try:
             with open(config_file, "w", encoding="utf-8") as f:
-                json.dump(cfg, f, ensure_ascii=False, indent=2)
+                json.dump(config, f, ensure_ascii=False, indent=2)
         except Exception as err:
-            try:
-                from core.storage.session import SessionManager
-
-                SessionManager.get_logger().debug(f"Incident ignoré dans config.py: {err}")
-            except Exception:
-                pass
-        cls._cached_config = cfg
-        return dict(cfg)
+            _log_ignored(err)
+        cls._cached_config = config
+        return dict(config)
 
     @classmethod
     def get(cls, key: str, default=None):
         """
-        Récupère une valeur spécifique de configuration.
-        Utilise le cache mémoire pour éviter une lecture disque à chaque appel
-        (I18nManager.tr() passe par cette méthode pour chaque libellé traduit).
+        Return one configuration value.
+
+        The in-memory cache is used to avoid a disk read on every call.
+
+        Args:
+            key: Configuration key.
+            default: Value returned when the key is unknown (the built-in default is used when None).
         """
-        cfg = cls._cached_config if cls._cached_config is not None else cls.load()
-        if key in cfg:
-            return cfg[key]
+        config = cls._cached_config if cls._cached_config is not None else cls.load()
+        if key in config:
+            return config[key]
         return default if default is not None else DEFAULT_CONFIG.get(key)
 
     @classmethod
     def set(cls, key: str, value) -> dict:
-        """Modifie et enregistre une clé spécifique de configuration."""
-        cfg = cls.load()
-        cfg[key] = value
-        return cls.save(cfg)
+        """Update one configuration value, save it and return the new configuration."""
+        config = cls.load()
+        config[key] = value
+        return cls.save(config)
 
     @classmethod
     def reset(cls) -> dict:
-        """Réinitialise la configuration aux valeurs par défaut."""
+        """Restore the default configuration and return it."""
         return cls.save(DEFAULT_CONFIG)
