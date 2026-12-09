@@ -27,7 +27,12 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
 
-QUALITES_MEMBRE = ["Membre Effectif", "Administrateur", "Président", "Trésorier", "Secrétaire", "Membre Adhérent", "Membre d'Honneur"]
+# Nom volontairement sans préfixe « Q » + majuscule : le test statique des classes Qt
+# prendrait sinon cette constante pour une classe Qt non importée.
+LISTE_QUALITES_MEMBRE = ["Membre Effectif", "Administrateur", "Président", "Trésorier", "Secrétaire", "Membre Adhérent", "Membre d'Honneur"]
+
+# Alias de rétrocompatibilité (ancien nom).
+QUALITES_MEMBRE = LISTE_QUALITES_MEMBRE
 
 
 def _log_ignored(err):
@@ -63,8 +68,8 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict | None = 
     txt_nom.setPlaceholderText("ex. Dupont Marc")
 
     combo_qualite = QComboBox()
-    combo_qualite.addItems(QUALITES_MEMBRE)
-    if is_edit and item.get("qualite") in QUALITES_MEMBRE:
+    combo_qualite.addItems(LISTE_QUALITES_MEMBRE)
+    if is_edit and item.get("qualite") in LISTE_QUALITES_MEMBRE:
         combo_qualite.setCurrentText(str(item.get("qualite")))
 
     txt_email = QLineEdit(str(item.get("email", "")) if is_edit else "")

@@ -201,7 +201,7 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
         return
 
     # Les deux noms de paramètre de rappel sont acceptés (compatibilité avec la vue).
-    refresh_cb = on_updated_cb or on_success_cb
+    on_updated_cb = on_updated_cb or on_success_cb
 
     dlg = DialogManager.create_dialog(parent_widget, "Assistant de Création de Bons de Commande")
     dlg.setWindowTitle("ASB€L — Assistant de Création de Bons de Commande")
@@ -632,8 +632,8 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
             except Exception as err:
                 _log_ignored(err)
 
-            if refresh_cb:
-                refresh_cb()
+            if on_updated_cb:
+                on_updated_cb()
             afficher_message_asbel(
                 dlg,
                 "Bons de Commande PDF Générés",
