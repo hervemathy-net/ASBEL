@@ -1,5 +1,5 @@
 """
-Modèle typé d'Échéance Légale et Réglementaire Belge
+LegalDeadline — Typed model of a Belgian legal or fiscal deadline
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -8,15 +8,32 @@ from typing import Any
 
 
 @dataclass
-class EcheanceLegale:
-    ech: str
-    titre: str
-    dest: str
-    statut: str = "À réaliser"
+class LegalDeadline:
+    """
+    One deadline of the legal calendar (general assembly, registry filing, tax return, UBO...).
+
+    Attributes:
+        due_date: Day and month as free text, in French (e.g. "31 Mars"). The year comes from the fiscal year.
+        title: Obligation to fulfil.
+        recipient: Organization the obligation is addressed to.
+        status: Progress status (e.g. "À réaliser", "Effectuée / Conforme").
+    """
+
+    due_date: str
+    title: str
+    recipient: str
+    status: str = "À réaliser"
 
     def to_dict(self) -> dict[str, Any]:
-        return {"ech": self.ech, "titre": self.titre, "dest": self.dest, "statut": self.statut}
+        """Serialize the deadline to a JSON-compatible dictionary."""
+        return {"due_date": self.due_date, "title": self.title, "recipient": self.recipient, "status": self.status}
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "EcheanceLegale":
-        return cls(ech=str(data.get("ech", "")), titre=str(data.get("titre", "")), dest=str(data.get("dest", "")), statut=str(data.get("statut", "À réaliser")))
+    def from_dict(cls, data: dict[str, Any]) -> "LegalDeadline":
+        """Build a deadline from a dictionary produced by ``to_dict``; missing keys use the defaults."""
+        return cls(
+            due_date=str(data.get("due_date", "")),
+            title=str(data.get("title", "")),
+            recipient=str(data.get("recipient", "")),
+            status=str(data.get("status", "À réaliser")),
+        )

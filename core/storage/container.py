@@ -1,5 +1,5 @@
 """
-Storage Container Facade — Référence vers core.managers.container
+Storage container facade — Re-exports core.managers.container
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

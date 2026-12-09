@@ -1,27 +1,27 @@
 """
-Package core.models — Modèles typés et structures métier d'ASB€L
+Package core.models — Typed business models of ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from core.models.campagne import CommandeCampagne
-from core.models.comptoir import ProduitCatalogue, SessionComptoir, TicketVente
-from core.models.echeance import EcheanceLegale
-from core.models.ecriture import EcritureComptable
-from core.models.gouvernance import AssembleeGenerale, ResolutionAG
-from core.models.immobilisation import BienImmobilise
-from core.models.import_preset import ModeleImportationCSV
-from core.models.membre import MembreASBL
+from core.models.campaign import CampaignOrder
+from core.models.counter import CatalogProduct, CounterSession, SaleTicket
+from core.models.deadline import LegalDeadline
+from core.models.fixed_asset import FixedAsset
+from core.models.governance import AssemblyResolution, GeneralAssembly
+from core.models.import_preset import CsvImportModel
+from core.models.journal_entry import JournalEntry
+from core.models.member import Member
 
 __all__ = [
-    "AssembleeGenerale",
-    "BienImmobilise",
-    "CommandeCampagne",
-    "EcheanceLegale",
-    "EcritureComptable",
-    "MembreASBL",
-    "ModeleImportationCSV",
-    "ProduitCatalogue",
-    "ResolutionAG",
-    "SessionComptoir",
-    "TicketVente",
+    "AssemblyResolution",
+    "CampaignOrder",
+    "CatalogProduct",
+    "CounterSession",
+    "CsvImportModel",
+    "FixedAsset",
+    "GeneralAssembly",
+    "JournalEntry",
+    "LegalDeadline",
+    "Member",
+    "SaleTicket",
 ]

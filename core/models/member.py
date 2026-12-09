@@ -1,5 +1,5 @@
 """
-Modèle typé de Membre ASBL (Cotisation et Identité)
+Member — Typed model of an association member (identity and dues)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -10,41 +10,58 @@ from typing import Any
 
 
 @dataclass
-class MembreASBL:
-    nom: str
-    qualite: str = "Membre Effectif"
+class Member:
+    """
+    One entry of the member register.
+
+    Attributes:
+        name: Full name of the member.
+        member_type: Membership status (e.g. "Membre Effectif", "Membre Adhérent", "Administrateur").
+        email: E-mail address.
+        phone: Phone number.
+        address: Postal address.
+        admission_date: Admission date, ISO format (YYYY-MM-DD).
+        dues_amount: Yearly membership dues (``Decimal``, 2 decimals).
+        dues_status: Payment status of the dues (e.g. "Payé", "En attente").
+    """
+
+    name: str
+    member_type: str = "Membre Effectif"
     email: str = ""
-    telephone: str = ""
-    adresse: str = ""
-    date_admission: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
-    cotisation_montant: Decimal = Decimal("25.00")
-    statut_cotisation: str = "Payé"
+    phone: str = ""
+    address: str = ""
+    admission_date: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
+    dues_amount: Decimal = Decimal("25.00")
+    dues_status: str = "Payé"
 
     def __post_init__(self):
-        if not isinstance(self.cotisation_montant, Decimal):
-            self.cotisation_montant = Decimal(str(self.cotisation_montant or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        """Coerce the dues amount to ``Decimal`` quantized to 2 decimals."""
+        if not isinstance(self.dues_amount, Decimal):
+            self.dues_amount = Decimal(str(self.dues_amount or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialize the member to a JSON-compatible dictionary (amount as float)."""
         return {
-            "nom": self.nom,
-            "qualite": self.qualite,
+            "name": self.name,
+            "member_type": self.member_type,
             "email": self.email,
-            "telephone": self.telephone,
-            "adresse": self.adresse,
-            "date_admission": self.date_admission,
-            "cotisation_montant": float(self.cotisation_montant),
-            "statut_cotisation": self.statut_cotisation,
+            "phone": self.phone,
+            "address": self.address,
+            "admission_date": self.admission_date,
+            "dues_amount": float(self.dues_amount),
+            "dues_status": self.dues_status,
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "MembreASBL":
+    def from_dict(cls, data: dict[str, Any]) -> "Member":
+        """Build a member from a dictionary produced by ``to_dict``; missing keys use the defaults."""
         return cls(
-            nom=str(data.get("nom", "Membre")),
-            qualite=str(data.get("qualite", "Membre Effectif")),
+            name=str(data.get("name", "Membre")),
+            member_type=str(data.get("member_type", "Membre Effectif")),
             email=str(data.get("email", "")),
-            telephone=str(data.get("telephone", "")),
-            adresse=str(data.get("adresse", "")),
-            date_admission=str(data.get("date_admission", datetime.date.today().strftime("%Y-%m-%d"))),
-            cotisation_montant=Decimal(str(data.get("cotisation_montant", 25.0) or 25.0)).quantize(Decimal("0.01")),
-            statut_cotisation=str(data.get("statut_cotisation", "Payé")),
+            phone=str(data.get("phone", "")),
+            address=str(data.get("address", "")),
+            admission_date=str(data.get("admission_date", datetime.date.today().strftime("%Y-%m-%d"))),
+            dues_amount=Decimal(str(data.get("dues_amount", 25.0) or 25.0)).quantize(Decimal("0.01")),
+            dues_status=str(data.get("dues_status", "Payé")),
         )

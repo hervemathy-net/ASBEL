@@ -1,5 +1,5 @@
 """
-Core Storage Package — Gestionnaires de conteneurs, sessions temporaires et préférences globales
+Core Storage Package — Container, temporary session and global preferences managers
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

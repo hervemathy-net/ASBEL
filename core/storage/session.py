@@ -1,5 +1,5 @@
 """
-Storage Session Facade — Référence vers core.managers.session
+Storage session facade — Re-exports core.managers.session
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

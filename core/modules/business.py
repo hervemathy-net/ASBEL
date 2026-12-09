@@ -1,5 +1,5 @@
 """
-ASB€L v0.7.64 — Business facade pour la rétrocompatibilité d'import
+ASB€L v0.7.64 — Business facade grouping the container and regulatory classes
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

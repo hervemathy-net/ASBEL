@@ -1,70 +1,99 @@
 """
-Formatters — Utilitaires de conversion et de formatage de données
+Formatters — Data conversion and import helpers
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 
-def clean_float(val) -> float:
-    if val is None:
+def clean_float(value) -> float:
+    """
+    Convert a user-typed or file-extracted amount to a positive float.
+
+    The euro sign, "EUR" and spaces are removed, and the decimal comma is accepted.
+
+    Args:
+        value: Raw value (string, number or None).
+
+    Returns:
+        The absolute value of the amount, or 0.0 when the value is empty, "nan", "none",
+        "null" or cannot be parsed.
+    """
+    if value is None:
         return 0.0
-    v_str = str(val).strip().replace("€", "").replace("EUR", "").replace(" ", "")
-    if not v_str or v_str.lower() in ["nan", "none", "null"]:
+    text = str(value).strip().replace("€", "").replace("EUR", "").replace(" ", "")
+    if not text or text.lower() in ["nan", "none", "null"]:
         return 0.0
-    v_str = v_str.replace(",", ".")
+    text = text.replace(",", ".")
     try:
-        return abs(float(v_str))
+        return abs(float(text))
     except Exception:
         return 0.0
 
 
-def filtrer_doublons_importation(anciennes_ecritures: list[dict], nouvelles_ecritures: list[dict]) -> tuple[list[dict], list[dict]]:
+def filter_import_duplicates(existing_entries: list[dict], new_entries: list[dict]) -> tuple[list[dict], list[dict]]:
     """
-    Compare 'nouvelles_ecritures' à 'anciennes_ecritures' de manière 1-à-1.
-    Retourne (non_doublons, doublons).
+    Split imported journal entries into genuinely new entries and duplicates.
+
+    Each new entry is compared one-to-one with the existing entries: an existing entry can
+    match at most one new entry, so two identical operations of the same day are both kept
+    when only one of them already exists. Two entries match when they have the same date,
+    the same income and expense (within half a cent) and either a similar counterparty or
+    a similar reason (one contains the other, or either one mentions "import").
+
+    Args:
+        existing_entries: Entries already present in the journal (dictionaries).
+        new_entries: Freshly imported entries (dictionaries).
+
+    Returns:
+        A tuple ``(non_duplicates, duplicates)`` made of entries of ``new_entries``.
     """
-    if not nouvelles_ecritures:
+    if not new_entries:
         return [], []
 
-    if not anciennes_ecritures:
-        return list(nouvelles_ecritures), []
+    if not existing_entries:
+        return list(new_entries), []
 
-    pool = list(anciennes_ecritures)
-    non_doublons = []
-    doublons = []
+    pool = list(existing_entries)
+    non_duplicates = []
+    duplicates = []
 
-    for new_op in nouvelles_ecritures:
-        n_dt = str(new_op.get("date", "")).strip()
-        n_t = str(new_op.get("tiers", "")).strip().lower()
-        n_m = str(new_op.get("motif", "")).strip().lower()
-        n_rec = float(new_op.get("recette", 0.0) or 0.0)
-        n_dep = float(new_op.get("depense", 0.0) or 0.0)
+    for new_entry in new_entries:
+        new_date = str(new_entry.get("date", "")).strip()
+        new_party = str(new_entry.get("counterparty", "")).strip().lower()
+        new_reason = str(new_entry.get("reason", "")).strip().lower()
+        new_income = float(new_entry.get("income", 0.0) or 0.0)
+        new_expense = float(new_entry.get("expense", 0.0) or 0.0)
 
         match_idx = -1
-        for idx, ex in enumerate(pool):
-            e_dt = str(ex.get("date", "")).strip()
-            if e_dt != n_dt:
+        for idx, existing in enumerate(pool):
+            if str(existing.get("date", "")).strip() != new_date:
                 continue
 
-            e_rec = float(ex.get("recette", 0.0) or 0.0)
-            e_dep = float(ex.get("depense", 0.0) or 0.0)
+            existing_income = float(existing.get("income", 0.0) or 0.0)
+            existing_expense = float(existing.get("expense", 0.0) or 0.0)
 
-            if abs(e_rec - n_rec) > 0.005 or abs(e_dep - n_dep) > 0.005:
+            if abs(existing_income - new_income) > 0.005 or abs(existing_expense - new_expense) > 0.005:
                 continue
 
-            e_t = str(ex.get("tiers", "")).strip().lower()
-            e_m = str(ex.get("motif", "")).strip().lower()
+            existing_party = str(existing.get("counterparty", "")).strip().lower()
+            existing_reason = str(existing.get("reason", "")).strip().lower()
 
-            tiers_match = (e_t == n_t) or (n_t in e_t) or (e_t in n_t)
-            motif_match = (e_m == n_m) or (n_m in e_m) or (e_m in n_m) or ("import" in e_m) or ("import" in n_m)
+            party_match = (existing_party == new_party) or (new_party in existing_party) or (existing_party in new_party)
+            reason_match = (
+                (existing_reason == new_reason)
+                or (new_reason in existing_reason)
+                or (existing_reason in new_reason)
+                or ("import" in existing_reason)
+                or ("import" in new_reason)
+            )
 
-            if tiers_match or motif_match:
+            if party_match or reason_match:
                 match_idx = idx
                 break
 
         if match_idx >= 0:
             pool.pop(match_idx)
-            doublons.append(new_op)
+            duplicates.append(new_entry)
         else:
-            non_doublons.append(new_op)
+            non_duplicates.append(new_entry)
 
-    return non_doublons, doublons
+    return non_duplicates, duplicates

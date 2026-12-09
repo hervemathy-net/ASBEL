@@ -1,5 +1,5 @@
 """
-Calculators Regulatory Facade — Référence vers core.managers.regulatory
+Calculators regulatory facade — Re-exports core.managers.regulatory
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

@@ -1,5 +1,5 @@
 """
-ASB€L v0.7.64 — Validateurs Métier Belges (Modulo 97, NRN, Email, Code postal)
+ASB€L v0.7.64 — Belgian business validators (modulo 97, CBE, IBAN, NRN, e-mail, postal code)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -7,6 +7,18 @@ import re
 
 
 def validate_modulo97(number_str: str) -> bool:
+    """
+    Check a Belgian modulo-97 control number.
+
+    The last two digits must equal the remainder of the division of the preceding digits by 97
+    (97 when the remainder is 0). Any non-digit character is ignored.
+
+    Args:
+        number_str: Number to check, with or without separators.
+
+    Returns:
+        True if the control digits are correct (and at least 3 digits are given).
+    """
     digits = re.sub(r"\D", "", str(number_str or ""))
     if len(digits) < 3:
         return False
@@ -17,8 +29,14 @@ def validate_modulo97(number_str: str) -> bool:
     return check == expected
 
 
-def validate_bce_number(bce_str: str) -> bool:
-    digits = re.sub(r"\D", "", str(bce_str or ""))
+def validate_cbe_number(cbe_str: str) -> bool:
+    """
+    Check an enterprise number of the Crossroads Bank for Enterprises (CBE / BCE).
+
+    A 9-digit number is completed with a leading zero. The number must have 10 digits,
+    start with 0 or 1 and pass the modulo-97 check.
+    """
+    digits = re.sub(r"\D", "", str(cbe_str or ""))
     if len(digits) == 9:
         digits = "0" + digits
     if len(digits) != 10:
@@ -29,6 +47,11 @@ def validate_bce_number(bce_str: str) -> bool:
 
 
 def validate_belgian_iban(iban_str: str) -> bool:
+    """
+    Check a Belgian IBAN: "BE" prefix, 16 characters, and a valid modulo-97 on the 12-digit BBAN.
+
+    Spaces and letter case are ignored.
+    """
     clean = re.sub(r"\s+", "", str(iban_str or "")).upper()
     if not clean.startswith("BE") or len(clean) != 16:
         return False
@@ -39,6 +62,7 @@ def validate_belgian_iban(iban_str: str) -> bool:
 
 
 def validate_structured_communication(comm_str: str) -> bool:
+    """Check a Belgian structured communication (VCS): 12 digits with a valid modulo-97."""
     clean = re.sub(r"\D", "", str(comm_str or ""))
     if len(clean) != 12:
         return False
@@ -46,38 +70,36 @@ def validate_structured_communication(comm_str: str) -> bool:
 
 
 def validate_nrn(nrn_str: str) -> bool:
+    """
+    Check a Belgian National Register Number (NRN): 11 digits with a valid modulo-97.
+
+    Persons born in or after 2000 are supported (the base is then prefixed with "2").
+    """
     digits = re.sub(r"\D", "", str(nrn_str or ""))
     if len(digits) != 11:
         return False
     base_9 = int(digits[:9])
     check_2 = int(digits[9:])
-    rem1 = base_9 % 97
-    chk1 = 97 if rem1 == 0 else rem1
-    if check_2 == chk1:
+    remainder_1900 = base_9 % 97
+    expected_1900 = 97 if remainder_1900 == 0 else remainder_1900
+    if check_2 == expected_1900:
         return True
     base_9_2000 = int("2" + digits[:9])
-    rem2 = base_9_2000 % 97
-    chk2 = 97 if rem2 == 0 else rem2
-    return check_2 == chk2
+    remainder_2000 = base_9_2000 % 97
+    expected_2000 = 97 if remainder_2000 == 0 else remainder_2000
+    return check_2 == expected_2000
 
 
 def validate_email(email_str: str) -> bool:
+    """Check the basic syntax of an e-mail address (``local@domain.tld``)."""
     pattern = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
     return bool(re.match(pattern, str(email_str or "").strip()))
 
 
 def validate_postal_code(pc_str: str) -> bool:
+    """Check a Belgian postal code: 4 digits between 1000 and 9999."""
     digits = re.sub(r"\D", "", str(pc_str or ""))
     if len(digits) != 4:
         return False
     code = int(digits)
     return 1000 <= code <= 9999
-
-
-# Aliases en français pour la cohérence des modules UI et tests
-valider_bce = validate_bce_number
-valider_iban_belge = validate_belgian_iban
-valider_communication_structuree = validate_structured_communication
-valider_nrn = validate_nrn
-valider_email = validate_email
-valider_code_postal = validate_postal_code

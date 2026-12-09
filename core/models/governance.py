@@ -1,5 +1,5 @@
 """
-Modèles typés de Gouvernance et Procès-Verbaux d'AG
+Governance models — Typed models of general assemblies and their resolutions
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -9,51 +9,77 @@ from typing import Any
 
 
 @dataclass
-class ResolutionAG:
-    titre: str
+class AssemblyResolution:
+    """
+    One resolution voted during an assembly.
+
+    Attributes:
+        title: Short title of the resolution.
+        description: Full text of the resolution.
+        status: Outcome ("Approuvée", "Rejetée" or "Reportée").
+        majority: Majority obtained (e.g. "Unanimité").
+    """
+
+    title: str
     description: str = ""
-    statut: str = "Approuvée"  # Approuvée / Rejetée / Reportée
-    majorite: str = "Unanimité"
+    status: str = "Approuvée"
+    majority: str = "Unanimité"
 
     def to_dict(self) -> dict[str, Any]:
-        return {"titre": self.titre, "description": self.description, "statut": self.statut, "majorite": self.majorite}
+        """Serialize the resolution to a JSON-compatible dictionary."""
+        return {"title": self.title, "description": self.description, "status": self.status, "majority": self.majority}
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ResolutionAG":
+    def from_dict(cls, data: dict[str, Any]) -> "AssemblyResolution":
+        """Build a resolution from a dictionary produced by ``to_dict``; missing keys use the defaults."""
         return cls(
-            titre=str(data.get("titre", "Résolution")),
+            title=str(data.get("title", "Résolution")),
             description=str(data.get("description", "")),
-            statut=str(data.get("statut", "Approuvée")),
-            majorite=str(data.get("majorite", "Unanimité")),
+            status=str(data.get("status", "Approuvée")),
+            majority=str(data.get("majority", "Unanimité")),
         )
 
 
 @dataclass
-class AssembleeGenerale:
-    type_ag: str = "AGO"  # AGO (Ordinaire) / AGE (Extraordinaire)
-    date_reunion: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
-    lieu: str = "Siège Social"
-    membres_presents: int = 0
-    membres_representes: int = 0
-    statut_greffe: str = "À déposer"  # À déposer / Déposé / Non requis
+class GeneralAssembly:
+    """
+    One general assembly (or board meeting).
+
+    Attributes:
+        assembly_type: "AGO" (ordinary general assembly) or "AGE" (extraordinary general assembly).
+        meeting_date: Meeting date, ISO format (YYYY-MM-DD).
+        location: Place of the meeting.
+        members_present: Number of members attending.
+        members_represented: Number of members represented by proxy.
+        registry_status: Filing status at the registry ("À déposer", "Déposé" or "Non requis").
+    """
+
+    assembly_type: str = "AGO"
+    meeting_date: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
+    location: str = "Siège Social"
+    members_present: int = 0
+    members_represented: int = 0
+    registry_status: str = "À déposer"
 
     def to_dict(self) -> dict[str, Any]:
+        """Serialize the assembly to a JSON-compatible dictionary."""
         return {
-            "type_ag": self.type_ag,
-            "date_reunion": self.date_reunion,
-            "lieu": self.lieu,
-            "membres_presents": self.membres_presents,
-            "membres_representes": self.membres_representes,
-            "statut_greffe": self.statut_greffe,
+            "assembly_type": self.assembly_type,
+            "meeting_date": self.meeting_date,
+            "location": self.location,
+            "members_present": self.members_present,
+            "members_represented": self.members_represented,
+            "registry_status": self.registry_status,
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "AssembleeGenerale":
+    def from_dict(cls, data: dict[str, Any]) -> "GeneralAssembly":
+        """Build an assembly from a dictionary produced by ``to_dict``; missing keys use the defaults."""
         return cls(
-            type_ag=str(data.get("type_ag", "AGO")),
-            date_reunion=str(data.get("date_reunion", datetime.date.today().strftime("%Y-%m-%d"))),
-            lieu=str(data.get("lieu", "Siège Social")),
-            membres_presents=int(data.get("membres_presents", 0)),
-            membres_representes=int(data.get("membres_representes", 0)),
-            statut_greffe=str(data.get("statut_greffe", "À déposer")),
+            assembly_type=str(data.get("assembly_type", "AGO")),
+            meeting_date=str(data.get("meeting_date", datetime.date.today().strftime("%Y-%m-%d"))),
+            location=str(data.get("location", "Siège Social")),
+            members_present=int(data.get("members_present", 0)),
+            members_represented=int(data.get("members_represented", 0)),
+            registry_status=str(data.get("registry_status", "À déposer")),
         )
