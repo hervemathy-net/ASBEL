@@ -36,7 +36,7 @@ HELP_TOPICS = {
   </li>
 </ul>
 <p><i>💡 Toutes vos données sont stockées localement dans des conteneurs sécurisés <b>.asbel</b>. Aucune donnée ne quitte votre ordinateur.</i></p>
-"""
+""",
     },
     "raccourcis": {
         "title": "⌨️ Raccourcis Clavier et Navigation Rapide",
@@ -54,7 +54,7 @@ HELP_TOPICS = {
   <li><b>Ctrl + 1 à Ctrl + 0 :</b> Basculer directement vers les 10 modules d'ASB€L.</li>
 </ul>
 <p><i>💡 Cliquez sur le bouton 'Raccourcis' ci-dessous pour ouvrir la grille complète des raccourcis enregistrés.</i></p>
-"""
+""",
     },
     "tva": {
         "title": "💶 Régime de Franchise TVA (Art. 56bis)",
@@ -70,7 +70,7 @@ HELP_TOPICS = {
   <li><b>Listing Annuel des Clients :</b> Déclaration annuelle (avant le 31 mars) récapitulant les assujettis belges ayant acheté pour plus de 250 € sur l'année.</li>
 </ul>
 <p><i>⚠️ En cas de dépassement du seuil de 25 000 €, l'ASBL doit immédiatement contacter son bureau TVA pour basculer sous le régime normal.</i></p>
-"""
+""",
     },
     "ipm": {
         "title": "🏛️ Taxe sur le Patrimoine des ASBL (IPM)",
@@ -91,7 +91,7 @@ HELP_TOPICS = {
   </li>
   <li><b>Échéance Légale :</b> Déclaration à souscrire annuellement avant le 31 mars sur le portail Myminfin (SPF Finances).</li>
 </ul>
-"""
+""",
     },
     "ubo": {
         "title": "⚖️ Registre UBO et Publication au Moniteur Belge",
@@ -110,7 +110,7 @@ HELP_TOPICS = {
 <ul>
   <li>Toute modification de statuts, changement d'administrateur ou transfert de siège social doit faire l'objet du formulaire I (Volet B) déposé au Greffe.</li>
 </ul>
-"""
+""",
     },
     "volontaires": {
         "title": "🤝 Defraiements et Indemnités des Volontaires",
@@ -126,7 +126,7 @@ HELP_TOPICS = {
   <li><b>Registre Obligatoire :</b> L'ASBL doit tenir la liste nominative des volontaires défrayés avec les dates et montants versés.</li>
 </ul>
 <p><i>⚠️ Tout dépassement entraîne la soumission de la TOTALITÉ des défraiements aux cotisations sociales ONSS et à l'impôt !</i></p>
-"""
+""",
     },
     "exercices": {
         "title": "📦 Gestion des Exercices Comptables (.asbel)",
@@ -141,8 +141,8 @@ HELP_TOPICS = {
   <li><b>Gel d'Exercice (Lecture seule) :</b> Lorsque les comptes annuels sont approuvés en Assemblée Générale, geler l'exercice empêche toute modification accidentelle des écritures.</li>
   <li><b>Report à Nouveau Automatique :</b> Lors de la création de l'exercice N+1, l'assistant calcule automatiquement les soldes de clôture de banque et de caisse pour les reporter au 1er janvier.</li>
 </ul>
-"""
-    }
+""",
+    },
 }
 
 
@@ -219,8 +219,13 @@ class HelpManager:
         main_lay.addLayout(body_lay, 1)
 
         btn_bar = QHBoxLayout()
-        
-        btn_sc = create_button("⌨️ Voir tous les Raccourcis (F1)", role="secondary", icon="eye", on_click=lambda: (dlg.accept(), ShortcutManager.show_shortcuts_dialog(parent_widget)))
+
+        btn_sc = create_button(
+            "⌨️ Voir tous les Raccourcis (F1)",
+            role="secondary",
+            icon="eye",
+            on_click=lambda: (dlg.accept(), ShortcutManager.show_shortcuts_dialog(parent_widget)),
+        )
         btn_close = create_button("Fermer", role="cancel", icon="close", on_click=dlg.accept)
 
         btn_bar.addWidget(btn_sc)
@@ -231,11 +236,14 @@ class HelpManager:
         dlg.exec()
 
     @classmethod
-    def create_help_button(cls, parent_widget, topic_key: str = "guide_general", text: str = "Aide ?", tooltip: str = "Consulter l'aide contextuelle") -> QPushButton:
+    def create_help_button(
+        cls, parent_widget, topic_key: str = "guide_general", text: str = "Aide ?", tooltip: str = "Consulter l'aide contextuelle"
+    ) -> QPushButton:
         """
         Crée un bouton d'aide compact '?' connecté directement au sujet d'aide spécifié.
         """
         from ui.managers.factory import create_button
+
         btn = create_button(text, role="secondary", icon="eye", tooltip=tooltip, on_click=lambda: cls.show_help_dialog(parent_widget, topic_key))
         btn.setStyleSheet("min-height: 26px; max-height: 28px; padding: 2px 10px; font-size: 11.5px;")
         return btn

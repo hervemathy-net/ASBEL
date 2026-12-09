@@ -33,28 +33,23 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
     Supporte les fichiers texte (.txt, .json, .csv, .md), images (.png, .jpg), et documents PDF.
     """
     if not pj_filename_or_path or str(pj_filename_or_path).strip() in ["—", "-", "None", "null"]:
-        afficher_message_asbel(
-            parent_widget,
-            "Pièce Justificative",
-            "️ Aucune pièce justificative physique n'est rattachée à cette écriture.",
-            "info"
-        )
+        afficher_message_asbel(parent_widget, "Pièce Justificative", "️ Aucune pièce justificative physique n'est rattachée à cette écriture.", "info")
         return
 
     clean_name = str(pj_filename_or_path).replace("", "").strip()
     s_dir = SessionManager.get_session_dir()
-    
+
     candidates = [
         Path(clean_name),
         s_dir / clean_name,
-        s_dir / "documents"/ clean_name,
-        s_dir / "documents"/ Path(clean_name).name,
+        s_dir / "documents" / clean_name,
+        s_dir / "documents" / Path(clean_name).name,
         Path("documents") / clean_name,
         Path("documents") / Path(clean_name).name,
         Path.cwd() / clean_name,
-        Path.cwd() / "documents"/ clean_name,
+        Path.cwd() / "documents" / clean_name,
     ]
-    
+
     found_path = None
     for c in candidates:
         if c.exists() and c.is_file():
@@ -78,21 +73,21 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
         lay.addWidget(meta_lbl)
 
         ext = found_path.suffix.lower()
-        if ext in ['.png', '.jpg', '.jpeg', '.bmp']:
+        if ext in [".png", ".jpg", ".jpeg", ".bmp"]:
             pix = QPixmap(str(found_path))
             if not pix.isNull():
                 img_lbl = QLabel()
                 img_lbl.setAlignment(Qt.AlignCenter)
                 img_lbl.setPixmap(pix.scaled(600, 380, Qt.KeepAspectRatio, Qt.SmoothTransformation))
                 lay.addWidget(img_lbl)
-        elif ext in ['.txt', '.json', '.csv', '.md', '.log']:
+        elif ext in [".txt", ".json", ".csv", ".md", ".log"]:
             try:
-                with open(found_path, 'r', encoding='utf-8', errors='replace') as fp:
+                with open(found_path, encoding="utf-8", errors="replace") as fp:
                     content = fp.read()
                 txt_edit = QTextEdit()
                 txt_edit.setReadOnly(True)
                 txt_edit.setText(content)
-                
+
                 lay.addWidget(txt_edit)
             except Exception as e:
                 err_lbl = QLabel(f"Impossible de lire le contenu texte : {e}")
@@ -111,6 +106,7 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
 
         def do_open_sys():
             from core.utils.helpers import ouvrir_fichier_systeme
+
             ouvrir_fichier_systeme(found_path)
 
         btn_open_sys.clicked.connect(do_open_sys)
@@ -134,6 +130,7 @@ def afficher_piece_justificative(parent_widget, pj_filename_or_path: str):
     lay.addWidget(btn_close)
     dlg.exec()
 
+
 def afficher_fiche_detaillee_operation(parent_widget, item_data: dict, type_fiche: str = "operation", on_delete=None):
     """
     Affiche une pop-up synthétique et élégante contenant tous les détails d'une écriture ou d'un élément,
@@ -148,7 +145,7 @@ def afficher_fiche_detaillee_operation(parent_widget, item_data: dict, type_fich
         "membre": "Fiche Membre et Cotisation",
         "vente": "Fiche Bon de Commande / Vente",
         "gouvernance": "Fiche Procès-Verbal et Publication",
-        "satellites": "Fiche Simulation Réglementaire"
+        "satellites": "Fiche Simulation Réglementaire",
     }
     dlg.setWindowTitle(f"ASB€L — {titles.get(type_fiche, 'Fiche Détaillée')}")
     dlg.resize(550, 460)
@@ -175,7 +172,7 @@ def afficher_fiche_detaillee_operation(parent_widget, item_data: dict, type_fich
     for k, v in item_data.items():
         label_key = str(k).replace("_", "").title()
         val_str = str(v)
-        lbl_v = QLabel(f"<b>{val_str}</b>"if "statut"in k or "recette"in k or "depense"in k or "montant"in k else val_str)
+        lbl_v = QLabel(f"<b>{val_str}</b>" if "statut" in k or "recette" in k or "depense" in k or "montant" in k else val_str)
         lbl_v.setWordWrap(True)
         f_lay.addRow(f"{label_key} :", lbl_v)
 
@@ -193,25 +190,26 @@ def afficher_fiche_detaillee_operation(parent_widget, item_data: dict, type_fich
         lay.addWidget(btn_pj)
 
     btn_lay = QHBoxLayout()
-    
+
     if callable(on_delete):
         btn_del = QPushButton("Supprimer cet élément")
         btn_del.setObjectName("dangerBtn")
         icon_del = get_hd_action_icon("delete")
         if icon_del:
             btn_del.setIcon(icon_del)
+
         def do_delete():
             rep = QMessageBox.question(
                 dlg,
                 "ASB€L — Confirmation de Suppression",
-                "️ <b>Êtes-vous sûr de vouloir supprimer définitivement cet élément ?</b><br><br>"
-                "Cette action ne peut pas être annulée.",
+                "️ <b>Êtes-vous sûr de vouloir supprimer définitivement cet élément ?</b><br><br>Cette action ne peut pas être annulée.",
                 QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No
+                QMessageBox.No,
             )
             if rep == QMessageBox.Yes:
                 on_delete(item_data)
                 dlg.accept()
+
         btn_del.clicked.connect(do_delete)
         btn_lay.addWidget(btn_del)
 

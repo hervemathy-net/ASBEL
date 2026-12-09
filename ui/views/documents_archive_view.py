@@ -4,6 +4,7 @@ Gestion et Archivage des Documents avec Système de Catégories, Filtrage et Gli
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import datetime
 import hashlib
 import json
@@ -40,22 +41,13 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import appliquer_icone, get_hd_action_icon
 
-DEFAULT_CATEGORIES = [
-    "Pièces Justificatives",
-    "Statuts et Moniteur",
-    "Extraits Bancaires",
-    "Membres et Cotisations",
-    "Rapports et Annexes",
-    "Documents Divers"
-]
+DEFAULT_CATEGORIES = ["Pièces Justificatives", "Statuts et Moniteur", "Extraits Bancaires", "Membres et Cotisations", "Rapports et Annexes", "Documents Divers"]
 
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans documents_archive_view.py: {err}")
-    except Exception:
-        pass
 
 
 class DocumentsArchiveView(BaseResponsiveView):
@@ -145,7 +137,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         meta_p = SessionManager.get_path("documents_meta.json")
         if meta_p.exists():
             try:
-                with open(meta_p, "r", encoding="utf-8") as f:
+                with open(meta_p, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
                         cats = data.get("categories", [])
@@ -197,11 +189,7 @@ class DocumentsArchiveView(BaseResponsiveView):
                     fname = target.name
                     now_str = datetime.date.today().strftime("%Y-%m-%d")
                     files_dict = self.meta_data.get("files", {})
-                    files_dict[fname] = {
-                        "category": "Documents Divers",
-                        "date": now_str,
-                        "note": "Ajouté par glisser-déposer"
-                    }
+                    files_dict[fname] = {"category": "Documents Divers", "date": now_str, "note": "Ajouté par glisser-déposer"}
                     self.meta_data["files"] = files_dict
                     added_count += 1
                 except Exception as err:
@@ -297,7 +285,7 @@ class DocumentsArchiveView(BaseResponsiveView):
             "Sélectionner l'emplacement de la sauvegarde externe (.asbel)",
             "Conteneurs d'exercice ASB€L (*.asbel *.zip)",
             mode="save",
-            default_name="sauvegarde_exercice_2026.asbel"
+            default_name="sauvegarde_exercice_2026.asbel",
         )
         if not target_path:
             return
@@ -306,9 +294,15 @@ class DocumentsArchiveView(BaseResponsiveView):
             target_path += ".asbel"
 
         from core.storage.container import AsbelContainerManager
+
         s_dir = SessionManager.get_session_dir()
         AsbelContainerManager.pack_asbel(target_path, str(s_dir), annee=2026)
-        afficher_message_asbel(self, "Sauvegarde Externe", f"<b>Sauvegarde externe du conteneur d'exercice créée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}", "success")
+        afficher_message_asbel(
+            self,
+            "Sauvegarde Externe",
+            f"<b>Sauvegarde externe du conteneur d'exercice créée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}",
+            "success",
+        )
 
     def _supprimer_document_action(self):
         if not self.files:
@@ -325,10 +319,9 @@ class DocumentsArchiveView(BaseResponsiveView):
             rep = QMessageBox.question(
                 self,
                 "ASB€L — Confirmation de Suppression",
-                f"<b>Voulez-vous supprimer définitivement le document archivé :</b><br><br>"
-                f"• {fpath.name} ?",
+                f"<b>Voulez-vous supprimer définitivement le document archivé :</b><br><br>• {fpath.name} ?",
                 QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No
+                QMessageBox.No,
             )
             if rep == QMessageBox.Yes:
                 try:
@@ -344,7 +337,9 @@ class DocumentsArchiveView(BaseResponsiveView):
                 except Exception as e:
                     afficher_message_asbel(self, "Erreur", f"Impossible de supprimer le fichier : {e}", "error")
         else:
-            afficher_message_asbel(self, "Sélection Requise", "Veuillez cliquer sur un document dans le tableau pour le sélectionner avant de supprimer.", "info")
+            afficher_message_asbel(
+                self, "Sélection Requise", "Veuillez cliquer sur un document dans le tableau pour le sélectionner avant de supprimer.", "info"
+            )
 
     def _appliquer_filtre_categorie(self):
         sel_cat = self.combo_filter.currentText()
