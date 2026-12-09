@@ -54,33 +54,36 @@ def _normaliser_famille(nom: str) -> str:
     return re.sub(r"\s*\[[^\]]*\]\s*$", "", str(nom or "")).strip()
 
 
-def _qtgui_attr(name: str):
-    """Retourne une classe QtGui (via qt_compat, sinon directement PySide6 / PyQt6), ou None."""
+def _qtgui_module(name: str):
+    """
+    Retourne le module Qt (ui.qt_compat, sinon PySide6.QtGui / PyQt6.QtGui) qui expose
+    la classe `name`, ou None. Les appels se font ensuite par attribut : module.QFont(...).
+    """
     try:
         from ui import qt_compat
 
-        obj = getattr(qt_compat, name, None)
-        if obj is not None:
-            return obj
+        if getattr(qt_compat, name, None) is not None:
+            return qt_compat
     except Exception as err:
         _log_ignored(err)
 
     for module_name in ("PySide6.QtGui", "PyQt6.QtGui"):
         try:
-            return getattr(importlib.import_module(module_name), name)
-        except (ImportError, AttributeError):
+            module = importlib.import_module(module_name)
+        except ImportError:
             continue
+        if getattr(module, name, None) is not None:
+            return module
     return None
 
 
 def _famille_effective(famille: str) -> str | None:
     """Famille que Qt utilise réellement quand on demande `famille` (None si indéterminable)."""
-    qfont = _qtgui_attr("QFont")
-    qfontinfo = _qtgui_attr("QFontInfo")
-    if qfont is None or qfontinfo is None:
+    mod = _qtgui_module("QFontInfo")
+    if mod is None or getattr(mod, "QFont", None) is None:
         return None
     try:
-        return qfontinfo(qfont(famille)).family()
+        return mod.QFontInfo(mod.QFont(famille)).family()
     except Exception as err:
         _log_ignored(err)
         return None
@@ -302,10 +305,10 @@ def diagnostiquer_police_widget(widget, libelle: str = "widget"):
     if widget is None:
         return
     try:
-        qfontinfo = _qtgui_attr("QFontInfo")
+        mod = _qtgui_module("QFontInfo")
         police = widget.font()
         demandee = police.family()
-        effective = qfontinfo(police).family() if qfontinfo is not None else "indéterminable"
+        effective = mod.QFontInfo(police).family() if mod is not None else "indéterminable"
         _log_font_info(f"widget « {libelle} » : demandée = {demandee}, effective Qt = {effective}")
     except Exception as err:
         _log_ignored(err)
