@@ -4,6 +4,7 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 from pathlib import Path
 from typing import ClassVar
 
@@ -12,10 +13,8 @@ from core.storage.session import SessionManager
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans theme.py: {err}")
-    except Exception:
-        pass
 
 
 class ThemeManager:
@@ -46,7 +45,7 @@ class ThemeManager:
             "icon_active": "#ffffff",
             "success": "#059669",
             "warning": "#d97706",
-            "info": "#2563eb"
+            "info": "#2563eb",
         },
         "dark": {
             "bg": "#0f172a",
@@ -72,7 +71,7 @@ class ThemeManager:
             "icon_active": "#ffffff",
             "success": "#059669",
             "warning": "#d97706",
-            "info": "#2563eb"
+            "info": "#2563eb",
         },
         "contrast": {
             "bg": "#000000",
@@ -98,8 +97,8 @@ class ThemeManager:
             "icon_active": "#ffffff",
             "success": "#059669",
             "warning": "#d97706",
-            "info": "#2563eb"
-        }
+            "info": "#2563eb",
+        },
     }
 
     @classmethod
@@ -177,6 +176,7 @@ class ThemeManager:
             return
         try:
             from ui.qt_compat import QColor, QPalette
+
             colors = cls.get_theme_colors(theme_name)
             p = QPalette()
             p.setColor(QPalette.Window, QColor(colors["bg"]))
@@ -199,6 +199,7 @@ class ThemeManager:
         cls.current_theme = theme_name
         try:
             from ui.managers.icons import IconManager
+
             IconManager.clear_cache()
         except Exception as err:
             _log_ignored(err)
@@ -235,22 +236,22 @@ class ThemeManager:
         * {{
             font-family: 'Andika', sans-serif;
             font-size: {font_size}px;
-            color: {palette['text']};
+            color: {palette["text"]};
         }}
 
         QMainWindow, QWidget#mainContainer {{
-            background-color: {palette['bg']};
+            background-color: {palette["bg"]};
         }}
 
         QDialog {{
-            background-color: {palette['dialog_bg']} !important;
+            background-color: {palette["dialog_bg"]} !important;
         }}
 
         /* Sidebar Navigation container and buttons */
         QScrollArea#sidebarScroll {{
             background-color: transparent !important;
             border: none !important;
-            border-right: 1.5px solid {palette['border']} !important;
+            border-right: 1.5px solid {palette["border"]} !important;
         }}
 
         QScrollArea#sidebarScroll QWidget {{
@@ -259,7 +260,7 @@ class ThemeManager:
 
         QPushButton#sidebarNavBtn {{
             background-color: transparent;
-            color: {palette['text']};
+            color: {palette["text"]};
             font-weight: normal;
             border: none;
             border-radius: 6px;
@@ -269,21 +270,21 @@ class ThemeManager:
         }}
 
         QPushButton#sidebarNavBtn:hover {{
-            background-color: {palette['cancel_bg']};
-            color: {palette['accent']};
+            background-color: {palette["cancel_bg"]};
+            color: {palette["accent"]};
             border: none;
         }}
 
         /* En-tête de bannière supérieure vert émeraude */
         QFrame#headerFrame {{
-            background-color: {palette['header_bg']} !important;
+            background-color: {palette["header_bg"]} !important;
             border-radius: 8px;
             padding: 6px 12px;
         }}
 
         QFrame#headerFrame QLabel,
         QLabel#headerTitle {{
-            color: {palette['header_text']} !important;
+            color: {palette["header_text"]} !important;
             font-size: 20px;
             font-weight: bold;
             background-color: transparent !important;
@@ -298,8 +299,8 @@ class ThemeManager:
 
         /* Barre de gestion de l'exercice comptable */
         QFrame#exerciseBar {{
-            background-color: {palette['card_bg']};
-            border: 1.5px solid {palette['border']};
+            background-color: {palette["card_bg"]};
+            border: 1.5px solid {palette["border"]};
             border-radius: 8px;
             padding: 4px 8px;
         }}
@@ -308,28 +309,28 @@ class ThemeManager:
         QLabel#viewTitle {{
             font-size: 18px;
             font-weight: bold;
-            color: {palette['accent']};
+            color: {palette["accent"]};
             margin-bottom: 6px;
         }}
 
         /* Cadres génériques de cartes */
         QFrame[class~="card-frame"] {{
-            background-color: {palette['card_bg']};
-            border: 1.5px solid {palette['border']};
+            background-color: {palette["card_bg"]};
+            border: 1.5px solid {palette["border"]};
             border-radius: 8px;
             padding: 10px;
         }}
 
         QFrame#statCard {{
-            background-color: {palette['card_bg']};
-            border: 1.5px solid {palette['border']};
+            background-color: {palette["card_bg"]};
+            border: 1.5px solid {palette["border"]};
             border-radius: 8px;
             padding: 10px;
         }}
 
         QGroupBox {{
-            background-color: {palette['card_bg']};
-            border: 1.5px solid {palette['border']};
+            background-color: {palette["card_bg"]};
+            border: 1.5px solid {palette["border"]};
             border-radius: 8px;
             margin-top: {grp_margin_top};
             padding: {grp_padding};
@@ -342,8 +343,8 @@ class ThemeManager:
             subcontrol-position: top left;
             left: 12px;
             padding: 2px 8px;
-            background-color: {palette['card_bg']};
-            color: {palette['text']};
+            background-color: {palette["card_bg"]};
+            color: {palette["text"]};
             font-size: 13px;
             font-weight: bold;
             border-radius: 4px;
@@ -351,19 +352,19 @@ class ThemeManager:
 
         QLabel {{
             background-color: transparent;
-            color: {palette['text']};
+            color: {palette["text"]};
         }}
 
         QLabel#subText, QLabel#lblSub {{
-            color: {palette['subtext']};
+            color: {palette["subtext"]};
             font-size: 11.5px;
             background-color: transparent;
         }}
 
         QPushButton {{
-            background-color: {palette['secondary_bg']};
-            color: {palette['secondary_text']};
-            border: 1.5px solid {palette['secondary_border']};
+            background-color: {palette["secondary_bg"]};
+            color: {palette["secondary_text"]};
+            border: 1.5px solid {palette["secondary_border"]};
             border-radius: 6px;
             padding: {btn_padding};
             min-height: {btn_min_h};
@@ -373,16 +374,16 @@ class ThemeManager:
         }}
 
         QPushButton:focus {{
-            background-color: {palette['secondary_bg']};
-            color: {palette['secondary_text']};
-            border: 1.5px solid {palette['accent']};
+            background-color: {palette["secondary_bg"]};
+            color: {palette["secondary_text"]};
+            border: 1.5px solid {palette["accent"]};
             outline: none;
         }}
 
         QPushButton:hover, QPushButton:pressed {{
-            background-color: {palette['cancel_bg']};
-            border-color: {palette['accent']};
-            color: {palette['accent']};
+            background-color: {palette["cancel_bg"]};
+            border-color: {palette["accent"]};
+            color: {palette["accent"]};
             outline: none;
         }}
 
@@ -390,9 +391,9 @@ class ThemeManager:
         QGroupBox QPushButton#primaryBtn,
         QFrame QPushButton#primaryBtn,
         QDialog QPushButton#primaryBtn {{
-            background-color: {palette['primary']} !important;
+            background-color: {palette["primary"]} !important;
             color: #ffffff !important;
-            border: 1.5px solid {palette['primary']} !important;
+            border: 1.5px solid {palette["primary"]} !important;
             border-radius: 6px;
             padding: {btn_padding};
             min-height: {btn_min_h};
@@ -403,8 +404,8 @@ class ThemeManager:
 
         QPushButton#primaryBtn:hover,
         QPushButton#primaryBtn:pressed {{
-            background-color: {palette['primary_hover']} !important;
-            border-color: {palette['primary_hover']} !important;
+            background-color: {palette["primary_hover"]} !important;
+            border-color: {palette["primary_hover"]} !important;
             color: #ffffff !important;
             outline: none;
         }}
@@ -413,9 +414,9 @@ class ThemeManager:
         QGroupBox QPushButton#secondaryBtn,
         QFrame QPushButton#secondaryBtn,
         QDialog QPushButton#secondaryBtn {{
-            background-color: {palette['secondary_bg']} !important;
-            color: {palette['secondary_text']} !important;
-            border: 1.5px solid {palette['secondary_border']} !important;
+            background-color: {palette["secondary_bg"]} !important;
+            color: {palette["secondary_text"]} !important;
+            border: 1.5px solid {palette["secondary_border"]} !important;
             border-radius: 6px;
             padding: {btn_padding};
             min-height: {btn_min_h};
@@ -426,9 +427,9 @@ class ThemeManager:
 
         QPushButton#secondaryBtn:hover,
         QPushButton#secondaryBtn:pressed {{
-            background-color: {palette['cancel_bg']} !important;
-            border-color: {palette['accent']} !important;
-            color: {palette['accent']} !important;
+            background-color: {palette["cancel_bg"]} !important;
+            border-color: {palette["accent"]} !important;
+            color: {palette["accent"]} !important;
             outline: none;
         }}
 
@@ -436,8 +437,8 @@ class ThemeManager:
         QGroupBox QPushButton#dangerBtn,
         QFrame QPushButton#dangerBtn,
         QDialog QPushButton#dangerBtn {{
-            background-color: {palette['danger_bg']} !important;
-            color: {palette['danger_text']} !important;
+            background-color: {palette["danger_bg"]} !important;
+            color: {palette["danger_text"]} !important;
             border: 1.5px solid #b91c1c !important;
             border-radius: 6px;
             padding: {btn_padding};
@@ -451,9 +452,9 @@ class ThemeManager:
         QGroupBox QPushButton#cancelBtn,
         QFrame QPushButton#cancelBtn,
         QDialog QPushButton#cancelBtn {{
-            background-color: {palette['cancel_bg']} !important;
-            color: {palette['cancel_text']} !important;
-            border: 1.5px solid {palette['cancel_border']} !important;
+            background-color: {palette["cancel_bg"]} !important;
+            color: {palette["cancel_text"]} !important;
+            border: 1.5px solid {palette["cancel_border"]} !important;
             border-radius: 6px;
             padding: {btn_padding};
             min-height: {btn_min_h};
@@ -471,13 +472,13 @@ class ThemeManager:
 
         QPushButton#sidebarToggleBtn:hover,
         QPushButton#sidebarToggleBtn:focus {{
-            background-color: {palette['cancel_bg']};
-            border-color: {palette['accent']};
+            background-color: {palette["cancel_bg"]};
+            border-color: {palette["accent"]};
         }}
 
         QCheckBox {{
             spacing: 8px;
-            color: {palette['text']};
+            color: {palette["text"]};
         }}
 
         QCheckBox::indicator {{
@@ -499,7 +500,7 @@ class ThemeManager:
 
         QRadioButton {{
             spacing: 8px;
-            color: {palette['text']};
+            color: {palette["text"]};
         }}
 
         QRadioButton::indicator {{
@@ -520,48 +521,48 @@ class ThemeManager:
         }}
 
         QComboBox {{
-            background-color: {palette['card_bg']};
-            color: {palette['text']};
-            border: 1.5px solid {palette['border']};
+            background-color: {palette["card_bg"]};
+            color: {palette["text"]};
+            border: 1.5px solid {palette["border"]};
             border-radius: 6px;
             padding: {input_padding};
             min-height: {btn_min_h};
         }}
 
         QComboBox QAbstractItemView {{
-            background-color: {palette['card_bg']} !important;
-            color: {palette['text']} !important;
-            border: 1.5px solid {palette['border']};
-            selection-background-color: {palette['accent']} !important;
+            background-color: {palette["card_bg"]} !important;
+            color: {palette["text"]} !important;
+            border: 1.5px solid {palette["border"]};
+            selection-background-color: {palette["accent"]} !important;
             selection-color: #ffffff !important;
             outline: none;
         }}
 
         QComboBox QAbstractItemView::item {{
-            background-color: {palette['card_bg']} !important;
-            color: {palette['text']} !important;
+            background-color: {palette["card_bg"]} !important;
+            color: {palette["text"]} !important;
             min-height: 28px;
             padding: 4px 8px;
         }}
 
         QComboBox QAbstractItemView::item:selected {{
-            background-color: {palette['accent']} !important;
+            background-color: {palette["accent"]} !important;
             color: #ffffff !important;
         }}
 
         QSpinBox, QDoubleSpinBox {{
-            background-color: {palette['card_bg']};
-            color: {palette['text']};
-            border: 1.5px solid {palette['border']};
+            background-color: {palette["card_bg"]};
+            color: {palette["text"]};
+            border: 1.5px solid {palette["border"]};
             border-radius: 6px;
             padding: {input_padding};
             min-height: {btn_min_h};
         }}
 
         QLineEdit, QTextEdit {{
-            background-color: {palette['card_bg']};
-            color: {palette['text']};
-            border: 1.5px solid {palette['border']};
+            background-color: {palette["card_bg"]};
+            color: {palette["text"]};
+            border: 1.5px solid {palette["border"]};
             border-radius: 6px;
             padding: {input_padding};
             min-height: {btn_min_h};
@@ -571,8 +572,8 @@ class ThemeManager:
             subcontrol-origin: border;
             subcontrol-position: top right;
             width: 18px;
-            border-left: 1px solid {palette['border']};
-            border-bottom: 1px solid {palette['border']};
+            border-left: 1px solid {palette["border"]};
+            border-bottom: 1px solid {palette["border"]};
             border-top-right-radius: 5px;
         }}
 
@@ -586,7 +587,7 @@ class ThemeManager:
             subcontrol-origin: border;
             subcontrol-position: bottom right;
             width: 18px;
-            border-left: 1px solid {palette['border']};
+            border-left: 1px solid {palette["border"]};
             border-bottom-right-radius: 5px;
         }}
 
@@ -597,20 +598,20 @@ class ThemeManager:
         }}
 
         QHeaderView::section {{
-            background-color: {palette['card_bg']};
-            color: {palette['text']};
+            background-color: {palette["card_bg"]};
+            color: {palette["text"]};
             font-weight: bold;
             border-top: none;
             border-left: none;
-            border-right: 1px solid {palette['border']};
-            border-bottom: 2px solid {palette['border']};
+            border-right: 1px solid {palette["border"]};
+            border-bottom: 2px solid {palette["border"]};
             padding: 6px;
         }}
 
         QTableWidget {{
-            gridline-color: {palette['border']};
-            background-color: {palette['card_bg']};
-            color: {palette['text']};
+            gridline-color: {palette["border"]};
+            background-color: {palette["card_bg"]};
+            color: {palette["text"]};
         }}
 
         QScrollBar:vertical {{
@@ -620,12 +621,12 @@ class ThemeManager:
             border-radius: 4px;
         }}
         QScrollBar::handle:vertical {{
-            background: {palette['cancel_border']};
+            background: {palette["cancel_border"]};
             min-height: 24px;
             border-radius: 4px;
         }}
         QScrollBar::handle:vertical:hover {{
-            background: {palette['subtext']};
+            background: {palette["subtext"]};
         }}
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
             height: 0px;
