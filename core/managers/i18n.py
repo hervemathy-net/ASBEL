@@ -552,6 +552,620 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "nl": "Bevroren Boekjaar",
         "de": "Eingefrorenes Geschäftsjahr",
         "en": "Frozen Fiscal Year"
+    },
+
+    # Centre d'Aide (HelpManager) — libellés de l'interface
+    "help_dialog_title": {
+        "fr": "Guide Réglementaire et Aide Contextuelle ASB€L",
+        "nl": "Regelgevingsgids en Contextuele Hulp ASB€L",
+        "de": "Rechtsleitfaden und Kontexthilfe ASB€L",
+        "en": "ASB€L Regulatory Guide and Contextual Help"
+    },
+    "help_center_header": {
+        "fr": "Centre d'Aide et Guides Réglementaires des ASBL",
+        "nl": "Helpcentrum en Regelgevingsgidsen voor VZW's",
+        "de": "Hilfezentrum und Rechtsleitfäden für WBO",
+        "en": "Help Center and Regulatory Guides for NPOs"
+    },
+    "help_view_shortcuts": {
+        "fr": "Voir tous les Raccourcis",
+        "nl": "Alle Sneltoetsen Bekijken",
+        "de": "Alle Tastaturkürzel Anzeigen",
+        "en": "View All Shortcuts"
+    },
+    "help_button_default": {
+        "fr": "Aide ?",
+        "nl": "Hulp ?",
+        "de": "Hilfe ?",
+        "en": "Help ?"
+    },
+    "help_button_tooltip": {
+        "fr": "Consulter l'aide contextuelle",
+        "nl": "Contextuele hulp raadplegen",
+        "de": "Kontexthilfe aufrufen",
+        "en": "Open contextual help"
+    },
+
+    # Centre d'Aide — Guide Général
+    "help_title_guide_general": {
+        "fr": "Guide Général de Gestion des Nano-ASBL",
+        "nl": "Algemene Beheergids voor Nano-VZW's",
+        "de": "Allgemeiner Verwaltungsleitfaden für Nano-WBO",
+        "en": "General Management Guide for Nano-NPOs"
+    },
+    "help_content_guide_general": {
+        "fr": """
+<h3><b>Présentation Générale d'ASB€L</b></h3>
+<p><b>ASB€L</b> est une application complète et 100% hors-ligne conçue spécifiquement pour simplifier la comptabilité en partie simple et les obligations administratives des petites associations belges (Nano-ASBL / CSA).</p>
+<hr>
+<h4><b>Principes Clés de la Comptabilité Simplifiée Belge :</b></h4>
+<ul>
+  <li><b>Livre-Journal Chronologique :</b> Enregistre toutes les opérations financières (recettes et dépenses) par ordre de date.</li>
+  <li><b>Pièces Justificatives Obligatoires :</b> Chaque recette ou dépense doit correspondre à une facture, un reçu, une souche bancaire ou une fiche justificative.</li>
+  <li><b>Annexes Légales Annuelles (AR CSA) :</b>
+    <ul>
+      <li><b>Annexe 8 :</b> Compte de résultats (synthèse des recettes et dépenses de l'exercice).</li>
+      <li><b>Annexe 7 :</b> État du patrimoine (situation des avoirs banques, caisses, créances et dettes).</li>
+    </ul>
+  </li>
+</ul>
+<p><i><b>Astuce :</b> toutes vos données sont stockées localement dans des conteneurs sécurisés <b>.asbel</b>. Aucune donnée ne quitte votre ordinateur.</i></p>
+""",
+        "nl": """
+<h3><b>Algemene Voorstelling van ASB€L</b></h3>
+<p><b>ASB€L</b> is een volledige applicatie die 100% offline werkt en speciaal ontworpen is om de enkelvoudige boekhouding en de administratieve verplichtingen van kleine Belgische verenigingen (Nano-VZW / WVV) te vereenvoudigen.</p>
+<hr>
+<h4><b>Kernprincipes van de Vereenvoudigde Belgische Boekhouding:</b></h4>
+<ul>
+  <li><b>Chronologisch Dagboek:</b> Registreert alle financiële verrichtingen (ontvangsten en uitgaven) in volgorde van datum.</li>
+  <li><b>Verplichte Bewijsstukken:</b> Elke ontvangst of uitgave moet overeenstemmen met een factuur, een ontvangstbewijs, een bankstrook of een bewijsstuk.</li>
+  <li><b>Jaarlijkse Wettelijke Bijlagen (KB WVV):</b>
+    <ul>
+      <li><b>Bijlage 8:</b> Resultatenrekening (overzicht van de ontvangsten en uitgaven van het boekjaar).</li>
+      <li><b>Bijlage 7:</b> Staat van het vermogen (toestand van bank, kas, schuldvorderingen en schulden).</li>
+    </ul>
+  </li>
+</ul>
+<p><i><b>Tip:</b> al uw gegevens worden lokaal opgeslagen in beveiligde <b>.asbel</b>-containers. Geen enkel gegeven verlaat uw computer.</i></p>
+""",
+        "de": """
+<h3><b>Allgemeine Vorstellung von ASB€L</b></h3>
+<p><b>ASB€L</b> ist eine vollständige, zu 100% offline arbeitende Anwendung, die speziell entwickelt wurde, um die einfache Buchführung und die Verwaltungspflichten kleiner belgischer Vereinigungen (Nano-WBO / GVG) zu vereinfachen.</p>
+<hr>
+<h4><b>Grundprinzipien der Vereinfachten Belgischen Buchführung:</b></h4>
+<ul>
+  <li><b>Chronologisches Journal:</b> Erfasst alle finanziellen Vorgänge (Einnahmen und Ausgaben) in der Reihenfolge des Datums.</li>
+  <li><b>Pflichtbelege:</b> Jede Einnahme oder Ausgabe muss einer Rechnung, einer Quittung, einem Bankbeleg oder einem Begleitdokument entsprechen.</li>
+  <li><b>Jährliche Gesetzliche Anlagen (KE GVG):</b>
+    <ul>
+      <li><b>Anlage 8:</b> Erfolgsrechnung (Übersicht der Einnahmen und Ausgaben des Geschäftsjahres).</li>
+      <li><b>Anlage 7:</b> Vermögensaufstellung (Stand von Bank, Kasse, Forderungen und Verbindlichkeiten).</li>
+    </ul>
+  </li>
+</ul>
+<p><i><b>Tipp:</b> Alle Ihre Daten werden lokal in gesicherten <b>.asbel</b>-Containern gespeichert. Keine Daten verlassen Ihren Computer.</i></p>
+""",
+        "en": """
+<h3><b>General Overview of ASB€L</b></h3>
+<p><b>ASB€L</b> is a complete, 100% offline application designed specifically to simplify single-entry bookkeeping and the administrative duties of small Belgian associations (Nano-NPO / CSA).</p>
+<hr>
+<h4><b>Key Principles of Belgian Simplified Accounting:</b></h4>
+<ul>
+  <li><b>Chronological Journal:</b> Records all financial transactions (income and expenses) in date order.</li>
+  <li><b>Mandatory Supporting Documents:</b> Every income or expense must match an invoice, a receipt, a bank slip or a supporting voucher.</li>
+  <li><b>Annual Legal Annexes (Royal Decree CSA):</b>
+    <ul>
+      <li><b>Annex 8:</b> Income statement (summary of the income and expenses of the fiscal year).</li>
+      <li><b>Annex 7:</b> Statement of assets (situation of bank accounts, cash, receivables and debts).</li>
+    </ul>
+  </li>
+</ul>
+<p><i><b>Tip:</b> all your data is stored locally in secure <b>.asbel</b> containers. No data ever leaves your computer.</i></p>
+"""
+    },
+
+    # Centre d'Aide — Raccourcis
+    "help_title_raccourcis": {
+        "fr": "Raccourcis Clavier et Navigation Rapide",
+        "nl": "Sneltoetsen en Snelle Navigatie",
+        "de": "Tastaturkürzel und Schnellnavigation",
+        "en": "Keyboard Shortcuts and Quick Navigation"
+    },
+    "help_content_raccourcis": {
+        "fr": """
+<h3><b>Raccourcis Clavier Principaux d'ASB€L</b></h3>
+<p>Gagnez un temps précieux lors de vos encodages grâce aux combinaisons de touches ci-dessous :</p>
+<ul>
+  <li><b>Ctrl + N :</b> Créer / Encoder immédiatement une nouvelle écriture ou fiche dans le module actif.</li>
+  <li><b>Ctrl + F :</b> Ouvrir la recherche globale et les filtres avancés du Livre-Journal.</li>
+  <li><b>Ctrl + S :</b> Enregistrer l'exercice comptable actif sous forme de conteneur <b>.asbel</b>.</li>
+  <li><b>Ctrl + O :</b> Ouvrir et charger un conteneur d'exercice <b>.asbel</b>.</li>
+  <li><b>Ctrl + Shift + N :</b> Lancer l'assistant de création d'un nouvel exercice comptable.</li>
+  <li><b>F1 ou Ctrl + H :</b> Ouvrir ce guide d'aide et le récapitulatif interactif.</li>
+  <li><b>Ctrl + 1 à Ctrl + 0 :</b> Basculer directement vers les 10 modules d'ASB€L.</li>
+</ul>
+<p><i><b>Astuce :</b> cliquez sur le bouton « Voir tous les Raccourcis » ci-dessous pour ouvrir la grille complète des raccourcis enregistrés.</i></p>
+""",
+        "nl": """
+<h3><b>Belangrijkste Sneltoetsen van ASB€L</b></h3>
+<p>Win kostbare tijd bij het invoeren dankzij de onderstaande toetsencombinaties:</p>
+<ul>
+  <li><b>Ctrl + N:</b> Onmiddellijk een nieuwe inschrijving of fiche aanmaken in de actieve module.</li>
+  <li><b>Ctrl + F:</b> De algemene zoekfunctie en de geavanceerde filters van het Dagboek openen.</li>
+  <li><b>Ctrl + S:</b> Het actieve boekjaar opslaan als <b>.asbel</b>-container.</li>
+  <li><b>Ctrl + O:</b> Een <b>.asbel</b>-boekjaarcontainer openen en laden.</li>
+  <li><b>Ctrl + Shift + N:</b> De wizard voor het aanmaken van een nieuw boekjaar starten.</li>
+  <li><b>F1 of Ctrl + H:</b> Deze helpgids en het interactieve overzicht openen.</li>
+  <li><b>Ctrl + 1 tot Ctrl + 0:</b> Rechtstreeks overschakelen naar de 10 modules van ASB€L.</li>
+</ul>
+<p><i><b>Tip:</b> klik hieronder op de knop «Alle Sneltoetsen Bekijken» om het volledige raster van de geregistreerde sneltoetsen te openen.</i></p>
+""",
+        "de": """
+<h3><b>Wichtigste Tastaturkürzel von ASB€L</b></h3>
+<p>Sparen Sie bei der Erfassung wertvolle Zeit dank der folgenden Tastenkombinationen:</p>
+<ul>
+  <li><b>Strg + N:</b> Sofort einen neuen Eintrag oder eine neue Karte im aktiven Modul anlegen.</li>
+  <li><b>Strg + F:</b> Die globale Suche und die erweiterten Filter des Journals öffnen.</li>
+  <li><b>Strg + S:</b> Das aktive Geschäftsjahr als <b>.asbel</b>-Container speichern.</li>
+  <li><b>Strg + O:</b> Einen <b>.asbel</b>-Geschäftsjahrcontainer öffnen und laden.</li>
+  <li><b>Strg + Umschalt + N:</b> Den Assistenten zur Erstellung eines neuen Geschäftsjahres starten.</li>
+  <li><b>F1 oder Strg + H:</b> Diesen Hilfeleitfaden und die interaktive Übersicht öffnen.</li>
+  <li><b>Strg + 1 bis Strg + 0:</b> Direkt zu den 10 Modulen von ASB€L wechseln.</li>
+</ul>
+<p><i><b>Tipp:</b> Klicken Sie unten auf die Schaltfläche „Alle Tastaturkürzel Anzeigen“, um die vollständige Übersicht der registrierten Kürzel zu öffnen.</i></p>
+""",
+        "en": """
+<h3><b>Main Keyboard Shortcuts in ASB€L</b></h3>
+<p>Save valuable time when entering data with the key combinations below:</p>
+<ul>
+  <li><b>Ctrl + N:</b> Immediately create / enter a new entry or record in the active module.</li>
+  <li><b>Ctrl + F:</b> Open the global search and the advanced filters of the Journal.</li>
+  <li><b>Ctrl + S:</b> Save the active fiscal year as an <b>.asbel</b> container.</li>
+  <li><b>Ctrl + O:</b> Open and load an <b>.asbel</b> fiscal year container.</li>
+  <li><b>Ctrl + Shift + N:</b> Start the wizard for creating a new fiscal year.</li>
+  <li><b>F1 or Ctrl + H:</b> Open this help guide and the interactive summary.</li>
+  <li><b>Ctrl + 1 to Ctrl + 0:</b> Switch directly to the 10 modules of ASB€L.</li>
+</ul>
+<p><i><b>Tip:</b> click the "View All Shortcuts" button below to open the full grid of registered shortcuts.</i></p>
+"""
+    },
+
+    # Centre d'Aide — TVA
+    "help_title_tva": {
+        "fr": "Régime de Franchise TVA (Art. 56bis)",
+        "nl": "Btw-Vrijstellingsregeling (Art. 56bis)",
+        "de": "MwSt.-Befreiungsregelung (Art. 56bis)",
+        "en": "VAT Franchise Scheme (Art. 56bis)"
+    },
+    "help_content_tva": {
+        "fr": """
+<h3><b>Régime de Franchise pour Petites Entreprises et ASBL (Art. 56bis C.TVA)</b></h3>
+<p>Le régime de franchise TVA permet aux petites ASBL de ne pas facturer de TVA à leurs membres ou clients et de ne pas déposer de déclarations trimestrielles.</p>
+<hr>
+<h4><b>Règles Réglementaires Belges :</b></h4>
+<ul>
+  <li><b>Seuil Légal :</b> Chiffre d'affaires annuel inférieur à <b>25 000,00 € / an</b>.</li>
+  <li><b>Obligation d'Information :</b> Mention obligatoire sur les factures et reçus : <i>« Régime particulier de franchise des petites entreprises, TVA non applicable »</i>.</li>
+  <li><b>Listing Annuel des Clients :</b> Déclaration annuelle (avant le 31 mars) récapitulant les assujettis belges ayant acheté pour plus de 250 € sur l'année.</li>
+</ul>
+<p><i><b>Attention :</b> en cas de dépassement du seuil de 25 000 €, l'ASBL doit immédiatement contacter son bureau TVA pour basculer sous le régime normal.</i></p>
+""",
+        "nl": """
+<h3><b>Vrijstellingsregeling voor Kleine Ondernemingen en VZW's (Art. 56bis W.BTW)</b></h3>
+<p>Dankzij de btw-vrijstellingsregeling hoeven kleine VZW's geen btw aan te rekenen aan hun leden of klanten en geen driemaandelijkse aangiften in te dienen.</p>
+<hr>
+<h4><b>Belgische Wettelijke Regels:</b></h4>
+<ul>
+  <li><b>Wettelijke Drempel:</b> Jaaromzet lager dan <b>25 000,00 € / jaar</b>.</li>
+  <li><b>Informatieplicht:</b> Verplichte vermelding op facturen en ontvangstbewijzen: <i>«Bijzondere vrijstellingsregeling voor kleine ondernemingen, btw niet van toepassing»</i>.</li>
+  <li><b>Jaarlijkse Klantenlisting:</b> Jaarlijkse aangifte (vóór 31 maart) met een overzicht van de Belgische btw-plichtigen die voor meer dan 250 € per jaar hebben aangekocht.</li>
+</ul>
+<p><i><b>Opgelet:</b> bij overschrijding van de drempel van 25 000 € moet de VZW onmiddellijk contact opnemen met haar btw-kantoor om over te stappen op de normale regeling.</i></p>
+""",
+        "de": """
+<h3><b>Befreiungsregelung für Kleinunternehmen und WBO (Art. 56bis MwSt.-Gesetzbuch)</b></h3>
+<p>Die MwSt.-Befreiungsregelung erlaubt es kleinen WBO, ihren Mitgliedern oder Kunden keine MwSt. in Rechnung zu stellen und keine vierteljährlichen Erklärungen einzureichen.</p>
+<hr>
+<h4><b>Belgische Gesetzliche Regeln:</b></h4>
+<ul>
+  <li><b>Gesetzliche Schwelle:</b> Jahresumsatz unter <b>25 000,00 € / Jahr</b>.</li>
+  <li><b>Informationspflicht:</b> Pflichtangabe auf Rechnungen und Quittungen: <i>„Sonderregelung für Kleinunternehmen, MwSt. nicht anwendbar“</i>.</li>
+  <li><b>Jährliche Kundenliste:</b> Jährliche Erklärung (vor dem 31. März) mit einer Übersicht der belgischen Steuerpflichtigen, die im Jahr für mehr als 250 € eingekauft haben.</li>
+</ul>
+<p><i><b>Achtung:</b> Bei Überschreitung der Schwelle von 25 000 € muss die WBO unverzüglich ihr MwSt.-Amt kontaktieren, um zur Normalregelung zu wechseln.</i></p>
+""",
+        "en": """
+<h3><b>Franchise Scheme for Small Businesses and NPOs (Art. 56bis VAT Code)</b></h3>
+<p>The VAT franchise scheme allows small NPOs not to charge VAT to their members or customers and not to file quarterly returns.</p>
+<hr>
+<h4><b>Belgian Regulatory Rules:</b></h4>
+<ul>
+  <li><b>Legal Threshold:</b> Annual turnover below <b>25,000.00 € / year</b>.</li>
+  <li><b>Information Requirement:</b> Mandatory wording on invoices and receipts: <i>"Special franchise scheme for small businesses, VAT not applicable"</i>.</li>
+  <li><b>Annual Customer Listing:</b> Annual return (before 31 March) summarizing the Belgian VAT-liable customers who purchased more than 250 € during the year.</li>
+</ul>
+<p><i><b>Warning:</b> if the 25,000 € threshold is exceeded, the NPO must immediately contact its VAT office to switch to the normal scheme.</i></p>
+"""
+    },
+
+    # Centre d'Aide — IPM
+    "help_title_ipm": {
+        "fr": "Taxe sur le Patrimoine des ASBL (IPM)",
+        "nl": "Taks op het Vermogen van VZW's (RPB)",
+        "de": "Vermögenssteuer der WBO (IPM)",
+        "en": "Patrimony Tax for NPOs (IPM)"
+    },
+    "help_content_ipm": {
+        "fr": """
+<h3><b>Impôt des Personnes Morales (IPM) et Taxe sur le Patrimoine</b></h3>
+<p>Toute ASBL belge résidente est soumise à la déclaration annuelle à l'Impôt des Personnes Morales (IPM) et à la taxe annuelle sur les avoirs de l'association.</p>
+<hr>
+<h4><b>Seuils et Exonération Légale :</b></h4>
+<ul>
+  <li><b>Seuil d'Exonération Légal :</b> Patrimoine net global au 31/12 inférieur à <b>50 000,00 €</b>. Si votre patrimoine est sous ce seuil, aucune taxe n'est due.</li>
+  <li><b>Taux de Taxe (si patrimoine supérieur à 50 000 €) :</b>
+    <ul>
+      <li>Tranche de 50 000 € à 250 000 € : <b>0,15 %</b> par an.</li>
+      <li>Tranche de 250 000 € à 500 000 € : <b>0,25 %</b> par an.</li>
+      <li>Tranche supérieure à 500 000 € : <b>0,45 %</b> par an.</li>
+    </ul>
+  </li>
+  <li><b>Échéance Légale :</b> Déclaration à souscrire annuellement avant le 31 mars sur le portail Myminfin (SPF Finances).</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Rechtspersonenbelasting (RPB) en Taks op het Vermogen</b></h3>
+<p>Elke in België gevestigde VZW is onderworpen aan de jaarlijkse aangifte in de rechtspersonenbelasting (RPB) en aan de jaarlijkse taks op het vermogen van de vereniging.</p>
+<hr>
+<h4><b>Drempels en Wettelijke Vrijstelling:</b></h4>
+<ul>
+  <li><b>Wettelijke Vrijstellingsdrempel:</b> Totaal netto-vermogen op 31/12 lager dan <b>50 000,00 €</b>. Ligt uw vermogen onder deze drempel, dan is er geen taks verschuldigd.</li>
+  <li><b>Taksvoet (indien het vermogen hoger is dan 50 000 €):</b>
+    <ul>
+      <li>Schijf van 50 000 € tot 250 000 €: <b>0,15 %</b> per jaar.</li>
+      <li>Schijf van 250 000 € tot 500 000 €: <b>0,25 %</b> per jaar.</li>
+      <li>Schijf boven 500 000 €: <b>0,45 %</b> per jaar.</li>
+    </ul>
+  </li>
+  <li><b>Wettelijke Termijn:</b> Jaarlijks in te dienen aangifte vóór 31 maart via het portaal Myminfin (FOD Financiën).</li>
+</ul>
+""",
+        "de": """
+<h3><b>Steuer der Juristischen Personen (IPM) und Vermögenssteuer</b></h3>
+<p>Jede in Belgien ansässige WBO unterliegt der jährlichen Erklärung zur Steuer der juristischen Personen (IPM) und der jährlichen Steuer auf das Vermögen der Vereinigung.</p>
+<hr>
+<h4><b>Schwellen und Gesetzliche Befreiung:</b></h4>
+<ul>
+  <li><b>Gesetzliche Befreiungsschwelle:</b> Gesamtes Nettovermögen zum 31.12. unter <b>50 000,00 €</b>. Liegt Ihr Vermögen unter dieser Schwelle, ist keine Steuer geschuldet.</li>
+  <li><b>Steuersatz (bei Vermögen über 50 000 €):</b>
+    <ul>
+      <li>Stufe von 50 000 € bis 250 000 €: <b>0,15 %</b> pro Jahr.</li>
+      <li>Stufe von 250 000 € bis 500 000 €: <b>0,25 %</b> pro Jahr.</li>
+      <li>Stufe über 500 000 €: <b>0,45 %</b> pro Jahr.</li>
+    </ul>
+  </li>
+  <li><b>Gesetzliche Frist:</b> Jährlich abzugebende Erklärung vor dem 31. März über das Portal Myminfin (FÖD Finanzen).</li>
+</ul>
+""",
+        "en": """
+<h3><b>Legal Entities Income Tax (IPM) and Patrimony Tax</b></h3>
+<p>Every resident Belgian NPO must file the annual Legal Entities Income Tax (IPM) return and is subject to the annual tax on the association's assets.</p>
+<hr>
+<h4><b>Thresholds and Legal Exemption:</b></h4>
+<ul>
+  <li><b>Legal Exemption Threshold:</b> Total net patrimony on 31/12 below <b>50,000.00 €</b>. If your patrimony is under this threshold, no tax is due.</li>
+  <li><b>Tax Rate (if patrimony exceeds 50,000 €):</b>
+    <ul>
+      <li>Bracket from 50,000 € to 250,000 €: <b>0.15 %</b> per year.</li>
+      <li>Bracket from 250,000 € to 500,000 €: <b>0.25 %</b> per year.</li>
+      <li>Bracket above 500,000 €: <b>0.45 %</b> per year.</li>
+    </ul>
+  </li>
+  <li><b>Legal Deadline:</b> Return to be filed annually before 31 March on the Myminfin portal (FPS Finance).</li>
+</ul>
+"""
+    },
+
+    # Centre d'Aide — UBO / Moniteur Belge
+    "help_title_ubo": {
+        "fr": "Registre UBO et Publication au Moniteur Belge",
+        "nl": "UBO-register en Publicatie in het Belgisch Staatsblad",
+        "de": "UBO-Register und Veröffentlichung im Belgischen Staatsblatt",
+        "en": "UBO Register and Publication in the Belgian Official Gazette"
+    },
+    "help_content_ubo": {
+        "fr": """
+<h3><b>Formalités Légales : Registre UBO et Moniteur Belge</b></h3>
+<p>Chaque changement dans l'administration ou la gouvernance d'une ASBL impose des démarches obligatoires auprès des autorités belges.</p>
+<hr>
+<h4><b>1. Registre UBO (Bénéficiaires Effectifs) :</b></h4>
+<ul>
+  <li>Toute ASBL doit encoder ses administrateurs et membres effectifs clés sur le registre UBO (SPF Finances).</li>
+  <li><b>Confirmation Annuelle :</b> Confirmation obligatoire au moins une fois par an (avant le 31 décembre) sur Myminfin, même en l'absence de changement.</li>
+  <li><b>Modification sous 30 jours :</b> Tout remplacement d'administrateur doit être mis à jour dans les 30 jours.</li>
+</ul>
+<h4><b>2. Publications au Moniteur Belge (Greffe du Tribunal d'Entreprise) :</b></h4>
+<ul>
+  <li>Toute modification de statuts, changement d'administrateur ou transfert de siège social doit faire l'objet du formulaire I (Volet B) déposé au Greffe.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Wettelijke Formaliteiten: UBO-register en Belgisch Staatsblad</b></h3>
+<p>Elke wijziging in het bestuur of de governance van een VZW brengt verplichte stappen met zich mee bij de Belgische overheid.</p>
+<hr>
+<h4><b>1. UBO-register (Uiteindelijke Begunstigden):</b></h4>
+<ul>
+  <li>Elke VZW moet haar bestuurders en belangrijkste effectieve leden registreren in het UBO-register (FOD Financiën).</li>
+  <li><b>Jaarlijkse Bevestiging:</b> Verplichte bevestiging minstens één keer per jaar (vóór 31 december) via Myminfin, ook als er niets gewijzigd is.</li>
+  <li><b>Wijziging binnen 30 dagen:</b> Elke vervanging van een bestuurder moet binnen 30 dagen worden bijgewerkt.</li>
+</ul>
+<h4><b>2. Publicaties in het Belgisch Staatsblad (Griffie van de Ondernemingsrechtbank):</b></h4>
+<ul>
+  <li>Elke statutenwijziging, bestuurderswissel of verplaatsing van de maatschappelijke zetel moet gebeuren via formulier I (Deel B) dat bij de griffie wordt neergelegd.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Gesetzliche Formalitäten: UBO-Register und Belgisches Staatsblatt</b></h3>
+<p>Jede Änderung in der Verwaltung oder Governance einer WBO zieht verpflichtende Schritte bei den belgischen Behörden nach sich.</p>
+<hr>
+<h4><b>1. UBO-Register (Wirtschaftliche Eigentümer):</b></h4>
+<ul>
+  <li>Jede WBO muss ihre Verwalter und wichtigsten effektiven Mitglieder im UBO-Register (FÖD Finanzen) erfassen.</li>
+  <li><b>Jährliche Bestätigung:</b> Pflichtbestätigung mindestens einmal pro Jahr (vor dem 31. Dezember) über Myminfin, auch wenn sich nichts geändert hat.</li>
+  <li><b>Änderung innerhalb von 30 Tagen:</b> Jeder Wechsel eines Verwalters muss innerhalb von 30 Tagen aktualisiert werden.</li>
+</ul>
+<h4><b>2. Veröffentlichungen im Belgischen Staatsblatt (Kanzlei des Unternehmensgerichts):</b></h4>
+<ul>
+  <li>Jede Satzungsänderung, jeder Verwalterwechsel oder jede Verlegung des Gesellschaftssitzes muss mit dem Formular I (Teil B) bei der Kanzlei eingereicht werden.</li>
+</ul>
+""",
+        "en": """
+<h3><b>Legal Formalities: UBO Register and Belgian Official Gazette</b></h3>
+<p>Every change in the administration or governance of an NPO requires mandatory steps with the Belgian authorities.</p>
+<hr>
+<h4><b>1. UBO Register (Ultimate Beneficial Owners):</b></h4>
+<ul>
+  <li>Every NPO must record its directors and key effective members in the UBO register (FPS Finance).</li>
+  <li><b>Annual Confirmation:</b> Mandatory confirmation at least once a year (before 31 December) on Myminfin, even if nothing has changed.</li>
+  <li><b>Update within 30 days:</b> Any replacement of a director must be updated within 30 days.</li>
+</ul>
+<h4><b>2. Publications in the Belgian Official Gazette (Registry of the Enterprise Court):</b></h4>
+<ul>
+  <li>Any amendment of the articles of association, change of director or transfer of the registered office must be filed with the Registry using form I (Part B).</li>
+</ul>
+"""
+    },
+
+    # Centre d'Aide — Volontaires
+    "help_title_volontaires": {
+        "fr": "Défraiements et Indemnités des Volontaires",
+        "nl": "Onkostenvergoedingen van Vrijwilligers",
+        "de": "Aufwandsentschädigungen der Freiwilligen",
+        "en": "Volunteer Expense Allowances"
+    },
+    "help_content_volontaires": {
+        "fr": """
+<h3><b>Plafonds Légaux des Défraiements Forfaitaires de Volontaires</b></h3>
+<p>Les ASBL peuvent indemniser forfaitairement leurs volontaires bénévoles sans cotisations sociales ONSS ni précompte professionnel, à condition de respecter strictement les plafonds réglementaires.</p>
+<hr>
+<h4><b>Plafonds Applicables pour l'Exercice en Cours :</b></h4>
+<ul>
+  <li><b>Plafond Journalier :</b> Maximum <b>41,48 € / jour</b> par volontaire.</li>
+  <li><b>Plafond Annuel Global :</b> Maximum <b>1 659,29 € / an</b> par volontaire (toutes associations confondues).</li>
+  <li><b>Registre Obligatoire :</b> L'ASBL doit tenir la liste nominative des volontaires défrayés avec les dates et montants versés.</li>
+</ul>
+<p><i><b>Attention :</b> tout dépassement entraîne la soumission de la TOTALITÉ des défraiements aux cotisations sociales ONSS et à l'impôt !</i></p>
+""",
+        "nl": """
+<h3><b>Wettelijke Plafonds voor Forfaitaire Onkostenvergoedingen van Vrijwilligers</b></h3>
+<p>VZW's kunnen hun vrijwilligers forfaitair vergoeden zonder RSZ-bijdragen of bedrijfsvoorheffing, op voorwaarde dat de wettelijke plafonds strikt worden nageleefd.</p>
+<hr>
+<h4><b>Geldende Plafonds voor het Lopende Boekjaar:</b></h4>
+<ul>
+  <li><b>Dagplafond:</b> Maximum <b>41,48 € / dag</b> per vrijwilliger.</li>
+  <li><b>Globaal Jaarplafond:</b> Maximum <b>1 659,29 € / jaar</b> per vrijwilliger (alle verenigingen samen).</li>
+  <li><b>Verplicht Register:</b> De VZW moet de naamlijst bijhouden van de vergoede vrijwilligers met de data en de uitbetaalde bedragen.</li>
+</ul>
+<p><i><b>Opgelet:</b> bij elke overschrijding wordt het VOLLEDIGE bedrag van de vergoedingen onderworpen aan RSZ-bijdragen en belasting!</i></p>
+""",
+        "de": """
+<h3><b>Gesetzliche Obergrenzen für Pauschale Aufwandsentschädigungen von Freiwilligen</b></h3>
+<p>WBO können ihre ehrenamtlichen Freiwilligen pauschal entschädigen, ohne Sozialbeiträge (ONSS) und ohne Berufssteuervorabzug, sofern die gesetzlichen Obergrenzen strikt eingehalten werden.</p>
+<hr>
+<h4><b>Geltende Obergrenzen für das Laufende Geschäftsjahr:</b></h4>
+<ul>
+  <li><b>Tagesobergrenze:</b> Höchstens <b>41,48 € / Tag</b> pro Freiwilligem.</li>
+  <li><b>Gesamte Jahresobergrenze:</b> Höchstens <b>1 659,29 € / Jahr</b> pro Freiwilligem (alle Vereinigungen zusammen).</li>
+  <li><b>Pflichtregister:</b> Die WBO muss die namentliche Liste der entschädigten Freiwilligen mit den Daten und ausgezahlten Beträgen führen.</li>
+</ul>
+<p><i><b>Achtung:</b> Jede Überschreitung führt dazu, dass die GESAMTEN Entschädigungen den Sozialbeiträgen (ONSS) und der Steuer unterworfen werden!</i></p>
+""",
+        "en": """
+<h3><b>Legal Ceilings for Flat-Rate Volunteer Expense Allowances</b></h3>
+<p>NPOs may pay their volunteers a flat-rate allowance without ONSS social security contributions or withholding tax, provided the regulatory ceilings are strictly respected.</p>
+<hr>
+<h4><b>Ceilings Applicable to the Current Fiscal Year:</b></h4>
+<ul>
+  <li><b>Daily Ceiling:</b> Maximum <b>41.48 € / day</b> per volunteer.</li>
+  <li><b>Overall Annual Ceiling:</b> Maximum <b>1,659.29 € / year</b> per volunteer (all associations combined).</li>
+  <li><b>Mandatory Register:</b> The NPO must keep the named list of reimbursed volunteers with the dates and amounts paid.</li>
+</ul>
+<p><i><b>Warning:</b> any excess subjects the ENTIRE allowances to ONSS social security contributions and income tax!</i></p>
+"""
+    },
+
+    # Centre d'Aide — Exercices .asbel
+    "help_title_exercices": {
+        "fr": "Gestion des Exercices Comptables (.asbel)",
+        "nl": "Beheer van de Boekjaren (.asbel)",
+        "de": "Verwaltung der Geschäftsjahre (.asbel)",
+        "en": "Fiscal Year Management (.asbel)"
+    },
+    "help_content_exercices": {
+        "fr": """
+<h3><b>Fonctionnement des Conteneurs d'Exercice .asbel</b></h3>
+<p>Chaque année comptable d'une ASBL fait l'objet d'un fichier conteneur autonome d'extension <b>.asbel</b>.</p>
+<hr>
+<h4><b>Fonctionnalités Principales :</b></h4>
+<ul>
+  <li><b>Archivage Autonome :</b> Le conteneur regroupe les écritures du journal, les fiches membres, les modèles CSV, la configuration et les pièces justificatives numérisées.</li>
+  <li><b>Gel d'Exercice (Lecture seule) :</b> Lorsque les comptes annuels sont approuvés en Assemblée Générale, geler l'exercice empêche toute modification accidentelle des écritures.</li>
+  <li><b>Report à Nouveau Automatique :</b> Lors de la création de l'exercice N+1, l'assistant calcule automatiquement les soldes de clôture de banque et de caisse pour les reporter au 1er janvier.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Werking van de .asbel-Boekjaarcontainers</b></h3>
+<p>Elk boekjaar van een VZW wordt opgeslagen in een zelfstandig containerbestand met de extensie <b>.asbel</b>.</p>
+<hr>
+<h4><b>Belangrijkste Functies:</b></h4>
+<ul>
+  <li><b>Zelfstandige Archivering:</b> De container bevat de inschrijvingen van het dagboek, de ledenfiches, de CSV-sjablonen, de configuratie en de gescande bewijsstukken.</li>
+  <li><b>Boekjaar Bevriezen (Alleen-lezen):</b> Zodra de jaarrekening door de Algemene Vergadering is goedgekeurd, voorkomt het bevriezen van het boekjaar elke onbedoelde wijziging van de inschrijvingen.</li>
+  <li><b>Automatische Overdracht:</b> Bij het aanmaken van boekjaar N+1 berekent de wizard automatisch de eindsaldi van bank en kas om ze over te dragen naar 1 januari.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Funktionsweise der .asbel-Geschäftsjahrcontainer</b></h3>
+<p>Jedes Geschäftsjahr einer WBO wird in einer eigenständigen Containerdatei mit der Endung <b>.asbel</b> gespeichert.</p>
+<hr>
+<h4><b>Hauptfunktionen:</b></h4>
+<ul>
+  <li><b>Eigenständige Archivierung:</b> Der Container enthält die Journaleinträge, die Mitgliederkarten, die CSV-Vorlagen, die Konfiguration und die eingescannten Belege.</li>
+  <li><b>Geschäftsjahr Einfrieren (Nur Lesen):</b> Sobald der Jahresabschluss von der Hauptversammlung genehmigt wurde, verhindert das Einfrieren des Geschäftsjahres jede versehentliche Änderung der Einträge.</li>
+  <li><b>Automatischer Saldovortrag:</b> Beim Anlegen des Geschäftsjahres N+1 berechnet der Assistent automatisch die Schlusssalden von Bank und Kasse und überträgt sie auf den 1. Januar.</li>
+</ul>
+""",
+        "en": """
+<h3><b>How the .asbel Fiscal Year Containers Work</b></h3>
+<p>Each accounting year of an NPO is stored in a standalone container file with the <b>.asbel</b> extension.</p>
+<hr>
+<h4><b>Main Features:</b></h4>
+<ul>
+  <li><b>Standalone Archiving:</b> The container gathers the journal entries, member records, CSV templates, configuration and scanned supporting documents.</li>
+  <li><b>Fiscal Year Freeze (Read-only):</b> Once the annual accounts are approved by the General Assembly, freezing the fiscal year prevents any accidental modification of the entries.</li>
+  <li><b>Automatic Carry-over:</b> When creating fiscal year N+1, the wizard automatically calculates the closing balances of bank and cash and carries them over to 1 January.</li>
+</ul>
+"""
+    },
+
+    # Raccourcis Clavier (ShortcutManager) — dialogue
+    "sc_dialog_title": {
+        "fr": "Raccourcis Clavier d'ASB€L",
+        "nl": "Sneltoetsen van ASB€L",
+        "de": "Tastaturkürzel von ASB€L",
+        "en": "ASB€L Keyboard Shortcuts"
+    },
+    "sc_header": {
+        "fr": "Raccourcis Clavier Officiels d'ASB€L",
+        "nl": "Officiële Sneltoetsen van ASB€L",
+        "de": "Offizielle Tastaturkürzel von ASB€L",
+        "en": "Official ASB€L Keyboard Shortcuts"
+    },
+    "sc_subtitle": {
+        "fr": "Naviguez encore plus rapidement au clavier dans l'ensemble des modules d'ASB€L.",
+        "nl": "Navigeer nog sneller met het toetsenbord door alle modules van ASB€L.",
+        "de": "Navigieren Sie noch schneller per Tastatur durch alle Module von ASB€L.",
+        "en": "Navigate even faster with the keyboard across all ASB€L modules."
+    },
+    "sc_col_keys": {
+        "fr": "Combinaisons de touches",
+        "nl": "Toetsencombinaties",
+        "de": "Tastenkombinationen",
+        "en": "Key Combinations"
+    },
+    "sc_col_action": {
+        "fr": "Action / Fonctionnalité",
+        "nl": "Actie / Functie",
+        "de": "Aktion / Funktion",
+        "en": "Action / Feature"
+    },
+    "sc_col_category": {
+        "fr": "Catégorie",
+        "nl": "Categorie",
+        "de": "Kategorie",
+        "en": "Category"
+    },
+    "sc_empty": {
+        "fr": "Aucun raccourci enregistré actuellement.",
+        "nl": "Momenteel geen sneltoetsen geregistreerd.",
+        "de": "Derzeit sind keine Tastaturkürzel registriert.",
+        "en": "No shortcuts currently registered."
+    },
+
+    # Raccourcis Clavier — catégories
+    "sc_cat_exercise": {
+        "fr": "Exercice Comptable",
+        "nl": "Boekjaar",
+        "de": "Geschäftsjahr",
+        "en": "Fiscal Year"
+    },
+    "sc_cat_navigation": {
+        "fr": "Navigation Modules",
+        "nl": "Modulenavigatie",
+        "de": "Modulnavigation",
+        "en": "Module Navigation"
+    },
+    "sc_cat_quick": {
+        "fr": "Actions Rapides",
+        "nl": "Snelle Acties",
+        "de": "Schnellaktionen",
+        "en": "Quick Actions"
+    },
+    "sc_cat_help": {
+        "fr": "Aide",
+        "nl": "Hulp",
+        "de": "Hilfe",
+        "en": "Help"
+    },
+    "sc_cat_general": {
+        "fr": "Général",
+        "nl": "Algemeen",
+        "de": "Allgemein",
+        "en": "General"
+    },
+
+    # Raccourcis Clavier — descriptions
+    "sc_desc_new_exercise": {
+        "fr": "Créer un nouvel exercice comptable (.asbel)",
+        "nl": "Een nieuw boekjaar aanmaken (.asbel)",
+        "de": "Ein neues Geschäftsjahr anlegen (.asbel)",
+        "en": "Create a new fiscal year (.asbel)"
+    },
+    "sc_desc_open_exercise": {
+        "fr": "Ouvrir un conteneur d'exercice (.asbel)",
+        "nl": "Een boekjaarcontainer openen (.asbel)",
+        "de": "Einen Geschäftsjahrcontainer öffnen (.asbel)",
+        "en": "Open a fiscal year container (.asbel)"
+    },
+    "sc_desc_save_exercise": {
+        "fr": "Enregistrer l'exercice comptable sous (.asbel)",
+        "nl": "Het boekjaar opslaan als (.asbel)",
+        "de": "Das Geschäftsjahr speichern unter (.asbel)",
+        "en": "Save the fiscal year as (.asbel)"
+    },
+    "sc_desc_switch_module": {
+        "fr": "Basculer vers le module '{module}'",
+        "nl": "Overschakelen naar module '{module}'",
+        "de": "Zum Modul '{module}' wechseln",
+        "en": "Switch to the '{module}' module"
+    },
+    "sc_desc_new_item": {
+        "fr": "Créer/Encoder un nouvel élément dans la vue active",
+        "nl": "Een nieuw item aanmaken in de actieve weergave",
+        "de": "Ein neues Element in der aktiven Ansicht anlegen",
+        "en": "Create / enter a new item in the active view"
+    },
+    "sc_desc_search": {
+        "fr": "Rechercher et filtrer dans la vue active / Livre-Journal",
+        "nl": "Zoeken en filteren in de actieve weergave / Dagboek",
+        "de": "In der aktiven Ansicht / im Journal suchen und filtern",
+        "en": "Search and filter in the active view / Journal"
+    },
+    "sc_desc_help_guide": {
+        "fr": "Ouvrir le guide d'aide et les fiches réglementaires",
+        "nl": "De helpgids en de regelgevingsfiches openen",
+        "de": "Den Hilfeleitfaden und die Rechtsleitfäden öffnen",
+        "en": "Open the help guide and the regulatory sheets"
     }
 }
 

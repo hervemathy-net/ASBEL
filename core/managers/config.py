@@ -103,8 +103,12 @@ class ConfigManager:
 
     @classmethod
     def get(cls, key: str, default=None):
-        """Récupère une valeur spécifique de configuration."""
-        cfg = cls.load()
+        """
+        Récupère une valeur spécifique de configuration.
+        Utilise le cache mémoire pour éviter une lecture disque à chaque appel
+        (I18nManager.tr() passe par cette méthode pour chaque libellé traduit).
+        """
+        cfg = cls._cached_config if cls._cached_config is not None else cls.load()
         if key in cfg:
             return cfg[key]
         return default if default is not None else DEFAULT_CONFIG.get(key)
