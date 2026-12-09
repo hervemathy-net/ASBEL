@@ -82,6 +82,7 @@ def main():
         )
         from ui.managers import ThemeManager
         from ui.qt_compat import QApplication
+        from ui.utils.assets import get_qss_font_px
         from ui.views.main_window import MainWindow
 
         app = QApplication(sys.argv)
@@ -108,8 +109,10 @@ def main():
             app.setWindowIcon(icon)
 
         installer_fichier_desktop_linux()
+
+        # Les polices doivent être enregistrées AVANT d'appliquer la feuille de style qui les référence.
         charger_polices_custom(app, font_scale=font_scale)
-        app.setStyleSheet(ThemeManager.get_theme_qss(theme_name, density=density))
+        app.setStyleSheet(ThemeManager.get_theme_qss(theme_name, font_size=get_qss_font_px(font_scale), density=density))
 
         window = MainWindow()
         window.show()

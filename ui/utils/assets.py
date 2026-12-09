@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
+import importlib
 import os
 import sys
 from pathlib import Path
@@ -13,11 +14,33 @@ from core.storage.session import SessionManager
 
 FONTS_CONFIG = {"main": "Andika", "monospace": "Hack"}
 
+# Familles réellement enregistrées auprès de Qt lors du dernier chargement.
+FONTS_LOADED: list[str] = []
+
+_FONT_EXTENSIONS = {".ttf", ".otf"}
+
+# Taille de police selon l'échelle choisie : en points (QFont) et en pixels (feuille de style QSS).
+FONT_SCALE_PT = {"normal": 10.0, "large": 11.5, "xlarge": 13.0}
+FONT_SCALE_PX = {"normal": 13, "large": 15, "xlarge": 17}
+
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
+
+
+def _log_font_problem(message: str):
+    """Signale un problème de chargement de police (stderr + journal), de façon visible."""
+    with contextlib.suppress(Exception):
+        print(f"[ASBEL polices] {message}", file=sys.stderr)
+    with contextlib.suppress(Exception):
+        SessionManager.get_logger().warning(message)
+
+
+def get_qss_font_px(font_scale: str = "normal") -> int:
+    """Taille de police (en pixels) à passer à ThemeManager.get_theme_qss selon l'échelle choisie."""
+    return FONT_SCALE_PX.get(font_scale, FONT_SCALE_PX["normal"])
 
 
 def get_base_dir() -> Path:
@@ -104,40 +127,82 @@ def appliquer_echelle_police(app, font_scale: str = "normal"):
     if not app:
         return
     try:
-        scale_map = {"normal": 10.0, "large": 11.5, "xlarge": 13.0}
-        pt_size = scale_map.get(font_scale, 10.0)
+        pt_size = FONT_SCALE_PT.get(font_scale, FONT_SCALE_PT["normal"])
         font = app.font()
-        font.setFamily("Andika")
+        font.setFamily(FONTS_CONFIG["main"])
         if hasattr(font, "setPointSizeF"):
             font.setPointSizeF(float(pt_size))
         else:
             font.setPointSize(int(pt_size))
         app.setFont(font)
     except Exception as err:
-        _log_ignored(err)
+        _log_font_problem(f"Impossible d'appliquer l'échelle de police '{font_scale}' : {err}")
 
 
-def charger_polices_custom(app, font_scale: str = "normal"):
-    if not app:
-        return FONTS_CONFIG
-
-    base_dir = get_base_dir()
-    dossier_fonts = base_dir / "assets" / "fonts"
-
+def _get_font_database():
+    """Retourne la classe QFontDatabase (via qt_compat, sinon directement PySide6 / PyQt6)."""
     try:
         from ui.qt_compat import QFontDatabase
 
-        if dossier_fonts.exists() and dossier_fonts.is_dir():
-            for font_file in dossier_fonts.glob("*.[tT][tT][fF]"):
-                QFontDatabase.addApplicationFont(str(font_file.resolve()))
-
-        FONTS_CONFIG["main"] = "Andika"
-        FONTS_CONFIG["monospace"] = "Hack"
-
-        appliquer_echelle_police(app, font_scale)
+        return QFontDatabase
     except Exception as err:
         _log_ignored(err)
 
+    for module_name in ("PySide6.QtGui", "PyQt6.QtGui"):
+        try:
+            return importlib.import_module(module_name).QFontDatabase
+        except (ImportError, AttributeError):
+            continue
+    return None
+
+
+def charger_polices_custom(app, font_scale: str = "normal"):
+    """
+    Enregistre les polices embarquées (assets/fonts : .ttf et .otf, sous-dossiers inclus)
+    auprès de Qt, puis applique l'échelle de police. Tout problème est signalé explicitement.
+    """
+    if not app:
+        return FONTS_CONFIG
+
+    FONTS_LOADED.clear()
+
+    db = _get_font_database()
+    if db is None:
+        _log_font_problem("QFontDatabase est indisponible : les polices personnalisées ne peuvent pas être chargées.")
+        return FONTS_CONFIG
+
+    dossier_fonts = get_base_dir() / "assets" / "fonts"
+    if not dossier_fonts.is_dir():
+        _log_font_problem(f"Dossier de polices introuvable : {dossier_fonts}")
+        return FONTS_CONFIG
+
+    font_files = sorted(p for p in dossier_fonts.rglob("*") if p.is_file() and p.suffix.lower() in _FONT_EXTENSIONS)
+    if not font_files:
+        _log_font_problem(f"Aucun fichier .ttf / .otf trouvé dans {dossier_fonts}")
+
+    for font_file in font_files:
+        try:
+            font_id = db.addApplicationFont(str(font_file.resolve()))
+        except Exception as err:
+            _log_font_problem(f"Erreur lors du chargement de la police {font_file.name} : {err}")
+            continue
+
+        if font_id < 0:
+            _log_font_problem(f"Qt a refusé la police {font_file.name} (fichier invalide ou corrompu).")
+            continue
+
+        try:
+            FONTS_LOADED.extend(db.applicationFontFamilies(font_id))
+        except Exception as err:
+            _log_ignored(err)
+
+    loaded_lower = {f.lower() for f in FONTS_LOADED}
+    for role in ("main", "monospace"):
+        wanted = FONTS_CONFIG[role]
+        if font_files and wanted.lower() not in loaded_lower:
+            _log_font_problem(f"La famille '{wanted}' n'a pas été trouvée. Familles chargées : {sorted(set(FONTS_LOADED)) or 'aucune'}")
+
+    appliquer_echelle_police(app, font_scale)
     return FONTS_CONFIG
 
 
