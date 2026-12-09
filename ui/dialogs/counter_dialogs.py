@@ -24,11 +24,11 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
     if not check_exercise_or_prompt(parent_widget, "Ouverture du Comptoir Caisse"):
         return
 
-    is_active = self.session_config.get("statut") == "active"and bool(self.session_config.get("evenement"))
+    is_active = parent_widget.session_config.get("statut") == "active" and bool(parent_widget.session_config.get("evenement"))
     action_mode = ["new"] # 'new'or 'update'
 
-    if is_active or self.counter_data:
-        cur_ev = self.session_config.get("evenement", "Comptoir Active")
+    if is_active or parent_widget.counter_data:
+        cur_ev = parent_widget.session_config.get("evenement", "Comptoir Active")
         dlg_ask = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
         dlg_ask.setWindowTitle("ASB€L —  Session Comptoir en cours")
         dlg_ask.resize(480, 260)
@@ -96,8 +96,8 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
     f_lay = QFormLayout()
     f_lay.setVerticalSpacing(12)
 
-    default_ev = self.session_config.get("evenement") if action_mode[0] == "update"else "Bar / Buvette"
-    default_fond = float(self.session_config.get("fond_initial", 100.0))
+    default_ev = parent_widget.session_config.get("evenement") if action_mode[0] == "update" else "Bar / Buvette"
+    default_fond = float(parent_widget.session_config.get("fond_initial", 100.0))
 
     txt_event = QLineEdit(default_ev or "Bar / Buvette")
     txt_fond = QDoubleSpinBox()
@@ -121,7 +121,7 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
     lbl_p_desc = QLabel("<i>• Catalogue d'articles avec prix unitaires, panier et calcul automatique du total.<br>• Règlement immédiat au choix en Cash, QR Code SEPA ou Carte.</i>")
     lbl_p_desc.setObjectName("subText")
 
-    if self.session_config.get("formule") == "produits":
+    if parent_widget.session_config.get("formule") == "produits":
         rad_produits.setChecked(True)
     else:
         rad_tickets.setChecked(True)
@@ -134,10 +134,10 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
     def demarrer():
         ev = txt_event.text().strip() or "Comptoir"
         fond = txt_fond.value()
-        formule = "produits"if rad_produits.isChecked() else "tickets"
+        formule = "produits" if rad_produits.isChecked() else "tickets"
         now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
-        self.session_config = {
+        parent_widget.session_config = {
             "evenement": ev,
             "formule": formule,
             "fond_initial": fond,
@@ -145,7 +145,7 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
         }
 
         if action_mode[0] == "new":
-            self.counter_data = []
+            parent_widget.counter_data = []
             init_entry = {
                 "ticket": "FOND-INIT",
                 "date": now_str,
@@ -154,10 +154,10 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
                 "montant": fond,
                 "statut": "Fond Initial"
             }
-            self.counter_data.append(init_entry)
+            parent_widget.counter_data.append(init_entry)
         else:
             found_init = False
-            for item in self.counter_data:
+            for item in parent_widget.counter_data:
                 if item.get("ticket") == "FOND-INIT":
                     item["description"] = f"Fond de caisse initial — {ev}"
                     item["montant"] = fond
@@ -172,12 +172,12 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
                     "montant": fond,
                     "statut": "Fond Initial"
                 }
-                self.counter_data.insert(0, init_entry)
+                parent_widget.counter_data.insert(0, init_entry)
 
-        self._sauvegarder_caisse()
+        parent_widget._sauvegarder_caisse()
         if on_updated_cb: on_updated_cb()
         
-        f_label = "Caisse Tickets / Buvette"if formule == "tickets"else "Caisse Produits / Marché"
+        f_label = "Caisse Tickets / Buvette" if formule == "tickets" else "Caisse Produits / Marché"
         afficher_message_asbel(
             dlg,
             "Comptoir Configuré",
@@ -201,13 +201,13 @@ def encaissement_direct_dialog(parent_widget, on_updated_cb=None):
     if not check_exercise_or_prompt(parent_widget, "Encaissement Direct"):
         return
 
-    formule = self.session_config.get("formule", "tickets")
+    formule = parent_widget.session_config.get("formule", "tickets")
     if formule == "tickets":
-        self._encaissement_formule_tickets()
+        _encaissement_formule_tickets(parent_widget, on_updated_cb)
     else:
-        self._encaissement_formule_produits()
+        _encaissement_formule_produits(parent_widget, on_updated_cb)
 
-def _encaissement_formule_tickets(self):
+def _encaissement_formule_tickets(parent_widget, on_updated_cb=None):
     """Formule A : Caisse Tickets / Buvette — Pavé rapide et QR Code SEPA."""
     dlg = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
     dlg.setWindowTitle("ASB€L — ️ Caisse Tickets / Buvette (Encaissement Rapide)")
@@ -269,12 +269,12 @@ def _encaissement_formule_tickets(self):
             afficher_message_asbel(dlg, "Erreur", "️ Le montant doit être supérieur à 0 €.", "error")
             return
         dlg.accept()
-        self._afficher_sepa_qr_dialog(montant, "Tickets / Buvette")
+        _afficher_sepa_qr_dialog(parent_widget, montant, "Tickets / Buvette", on_updated_cb)
 
     def encaisser_cash():
         montant = spn_amount.value()
         now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-        tk_num = f"TK-{len(self.counter_data)+1:03d}"
+        tk_num = f"TK-{len(parent_widget.counter_data)+1:03d}"
         entry = {
             "ticket": tk_num,
             "date": now_str,
@@ -283,8 +283,8 @@ def _encaissement_formule_tickets(self):
             "montant": montant,
             "statut": "Encaissé Cash"
         }
-        self.counter_data.append(entry)
-        self._sauvegarder_caisse()
+        parent_widget.counter_data.append(entry)
+        parent_widget._sauvegarder_caisse()
         if on_updated_cb: on_updated_cb()
         afficher_message_asbel(
             dlg,
@@ -302,7 +302,7 @@ def _encaissement_formule_tickets(self):
     lay.addWidget(btn_cash)
     dlg.exec()
 
-def _encaissement_formule_produits(self):
+def _encaissement_formule_produits(parent_widget, on_updated_cb=None):
     """Formule B : Caisse Produits / Marché — Catalogue d'articles et panier."""
     dlg = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
     dlg.setWindowTitle("ASB€L — ️ Caisse Produits / Marché (Catalogue et Panier)")
@@ -365,15 +365,15 @@ def _encaissement_formule_produits(self):
             afficher_message_asbel(dlg, "Panier Vide", "️ Veuillez ajouter au moins un article au panier.", "error")
             return
 
-        desc_items = ", ".join([f"{qty}x {p_nom}"for (p_nom, price), qty in panier.items()])
+        desc_items = ", ".join([f"{qty}x {p_nom}" for (p_nom, price), qty in panier.items()])
         mode_txt = combo_mode.currentText()
 
-        if "QR"in mode_txt:
+        if "QR" in mode_txt:
             dlg.accept()
-            self._afficher_sepa_qr_dialog(tot, desc_items)
+            _afficher_sepa_qr_dialog(parent_widget, tot, desc_items, on_updated_cb)
         else:
             now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-            tk_num = f"TK-{len(self.counter_data)+1:03d}"
+            tk_num = f"TK-{len(parent_widget.counter_data)+1:03d}"
             entry = {
                 "ticket": tk_num,
                 "date": now_str,
@@ -382,8 +382,8 @@ def _encaissement_formule_produits(self):
                 "montant": tot,
                 "statut": "Encaissé"
             }
-            self.counter_data.append(entry)
-            self._sauvegarder_caisse()
+            parent_widget.counter_data.append(entry)
+            parent_widget._sauvegarder_caisse()
             if on_updated_cb: on_updated_cb()
             afficher_message_asbel(
                 dlg,
@@ -403,7 +403,7 @@ def _encaissement_formule_produits(self):
 
     dlg.exec()
 
-def _afficher_sepa_qr_dialog(self, montant: float, description: str):
+def _afficher_sepa_qr_dialog(parent_widget, montant: float, description: str, on_updated_cb=None):
     """Affiche la fenêtre de paiement QR Code SEPA avec VCS unique."""
     meta_data = {}
     if SessionManager.get_path("meta.json").exists():
@@ -426,7 +426,7 @@ def _afficher_sepa_qr_dialog(self, montant: float, description: str):
     nom_asbl = asbl_info["nom"] or "Votre ASBL"
     annee = meta_data.get("annee", 2026)
 
-    vcs_seq = len(self.counter_data) + 1
+    vcs_seq = len(parent_widget.counter_data) + 1
     mod = vcs_seq % 97 or 97
     vcs_str = f"+++{annee:04d}/9000/{vcs_seq:03d}{mod:02d}+++"
 
@@ -464,7 +464,7 @@ def _afficher_sepa_qr_dialog(self, montant: float, description: str):
 
     def valider_encaissement_qr():
         now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-        tk_num = f"TK-{len(self.counter_data)+1:03d}"
+        tk_num = f"TK-{len(parent_widget.counter_data)+1:03d}"
         entry = {
             "ticket": tk_num,
             "date": now_str,
@@ -474,8 +474,8 @@ def _afficher_sepa_qr_dialog(self, montant: float, description: str):
             "vcs": vcs_str,
             "statut": "Payé (QR SEPA)"
         }
-        self.counter_data.append(entry)
-        self._sauvegarder_caisse()
+        parent_widget.counter_data.append(entry)
+        parent_widget._sauvegarder_caisse()
         if on_updated_cb: on_updated_cb()
         afficher_message_asbel(
             dlg,
@@ -505,13 +505,13 @@ def _afficher_sepa_qr_dialog(self, montant: float, description: str):
     dlg.exec()
 
 def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
-    if not self.counter_data:
+    if not parent_widget.counter_data:
         afficher_message_asbel(parent_widget, "Clôture et comptage", "ℹ️ Aucune vente enregistrée dans la session de caisse actuelle.", "info")
         return
 
-    fond_init = float(self.session_config.get("fond_initial", 100.0))
-    tot_especes_enregistre = sum(float(x.get("montant", 0.0)) for x in self.counter_data if "Espèces"in x.get("mode", "") or "Cash"in x.get("mode", ""))
-    tot_elec = sum(float(x.get("montant", 0.0)) for x in self.counter_data if "QR"in x.get("mode", "") or "Carte"in x.get("mode", ""))
+    fond_init = float(parent_widget.session_config.get("fond_initial", 100.0))
+    tot_especes_enregistre = sum(float(x.get("montant", 0.0)) for x in parent_widget.counter_data if "Espèces" in x.get("mode", "") or "Cash" in x.get("mode", ""))
+    tot_elec = sum(float(x.get("montant", 0.0)) for x in parent_widget.counter_data if "QR" in x.get("mode", "") or "Carte" in x.get("mode", ""))
 
     dlg = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
     dlg.setWindowTitle("ASB€L —  Clôture et Comptage de Caisse (Feuille d'Arrêté)")
@@ -575,7 +575,7 @@ def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
         recette_nette_esp = max(0.0, tot_c - fond_init)
         recette_globale = recette_nette_esp + tot_elec
 
-        ev_name = self.session_config.get("evenement", "Comptoir Caisse")
+        ev_name = parent_widget.session_config.get("evenement", "Comptoir Caisse")
         now_str = datetime.date.today().strftime("%d/%m/%Y")
         clean_slug = ev_name.replace("", "_").replace("'", "_")
         pj_filename = f"2026-PJ_Feuille_Caisse_{clean_slug}.pdf"
@@ -642,13 +642,13 @@ def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
     dlg.exec()
 
 def supprimer_comptoir_dialog(parent_widget, on_updated_cb=None):
-    tbl_w = self.mat_tbl.get_widget(self.container)
+    tbl_w = parent_widget.mat_tbl.get_widget(parent_widget.container)
     cur_row = tbl_w.currentRow() if tbl_w else -1
 
-    if cur_row >= 0 and cur_row < len(self.counter_data):
-        item = self.counter_data[cur_row]
+    if cur_row >= 0 and cur_row < len(parent_widget.counter_data):
+        item = parent_widget.counter_data[cur_row]
         rep = QMessageBox.question(
-            self,
+            parent_widget,
             "ASB€L — Option de Suppression",
             f"<b>Que souhaitez-vous supprimer ?</b><br><br>"
             f"• <b>Oui :</b>Supprimer uniquement la ligne sélectionnée ({item.get('ticket','—')} : {item.get('description','—')})<br>"
@@ -657,8 +657,8 @@ def supprimer_comptoir_dialog(parent_widget, on_updated_cb=None):
             QMessageBox.Yes
         )
         if rep == QMessageBox.Yes:
-            self.counter_data.pop(cur_row)
-            self._sauvegarder_caisse()
+            parent_widget.counter_data.pop(cur_row)
+            parent_widget._sauvegarder_caisse()
             if on_updated_cb: on_updated_cb()
             afficher_message_asbel(parent_widget, "Suppression", "La ligne sélectionnée a été supprimée.", "success")
             return
@@ -666,7 +666,7 @@ def supprimer_comptoir_dialog(parent_widget, on_updated_cb=None):
             return
 
     rep = QMessageBox.question(
-        self,
+        parent_widget,
         "ASB€L — Réinitialiser / Effacer le Comptoir",
         "️ <b>Voulez-vous réinitialiser et EFFACER COMPLÈTEMENT le comptoir caisse ?</b><br><br>"
         "Cette action va :<br>"
@@ -677,20 +677,20 @@ def supprimer_comptoir_dialog(parent_widget, on_updated_cb=None):
         QMessageBox.No
     )
     if rep == QMessageBox.Yes:
-        self.counter_data = []
-        self.session_config = {
+        parent_widget.counter_data = []
+        parent_widget.session_config = {
             "evenement": "",
             "formule": "tickets",
             "fond_initial": 0.0,
             "statut": "fermee"
         }
-        self._sauvegarder_caisse()
+        parent_widget._sauvegarder_caisse()
         if on_updated_cb: on_updated_cb()
         afficher_message_asbel(parent_widget, "Réinitialisation", "Le comptoir caisse a été complètement réinitialisé et fermé.", "success")
 
 def exporter_caisse_nomade_dialog(parent_widget):
     target_path = demander_fichier_asbel(
-        self,
+        parent_widget,
         "Sélectionner l'emplacement d'export de la Caisse Nomade",
         "Fichiers JSON Nomades (*.json)",
         mode="save",
@@ -705,8 +705,8 @@ def exporter_caisse_nomade_dialog(parent_widget):
     try:
         with open(target_path, "w", encoding="utf-8") as f:
             json.dump({
-                "config": self.session_config,
-                "items": self.counter_data
+                "config": parent_widget.session_config,
+                "items": parent_widget.counter_data
             }, f, indent=2, ensure_ascii=False)
         
         # Sauvegarder également dans le répertoire de session
@@ -726,14 +726,14 @@ def fusionner_caisse_nomade_dialog(parent_widget, on_updated_cb=None):
             items_to_add = []
             if isinstance(nomade_data, dict):
                 if nomade_data.get("config"):
-                    self.session_config = nomade_data.get("config")
+                    parent_widget.session_config = nomade_data.get("config")
                 items_to_add = nomade_data.get("items", [])
             elif isinstance(nomade_data, list):
                 items_to_add = nomade_data
 
             if items_to_add:
-                self.counter_data.extend(items_to_add)
-                self._sauvegarder_caisse()
+                parent_widget.counter_data.extend(items_to_add)
+                parent_widget._sauvegarder_caisse()
                 if on_updated_cb: on_updated_cb()
                 afficher_message_asbel(parent_widget, "Fusion Caisse Nomade", f"<b>{len(items_to_add)} ligne(s) de caisse comptoir fusionnée(s) avec succès !</b>", "success")
         except Exception as e:
