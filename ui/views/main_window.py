@@ -37,7 +37,7 @@ from ui.qt_compat import (
     QVBoxLayout,
     QWidget,
 )
-from ui.utils.assets import appliquer_icone, get_hd_action_icon, get_icon_path
+from ui.utils.assets import appliquer_icone, get_hd_action_icon, get_icon_path, get_qss_font_px
 from ui.views.campaigns_view import CampaignsView
 from ui.views.counter_view import CounterView
 from ui.views.dashboard_view import DashboardView
@@ -417,7 +417,14 @@ class MainWindow(QMainWindow):
     def apply_theme_update(self, theme_name: str = "light"):
         from ui.qt_compat import QApplication
 
-        qss = ThemeManager.get_theme_qss(theme_name)
+        # La taille de police et la densité viennent de la configuration : sans elles,
+        # chaque changement de thème remettait 13 px et la densité « confortable ».
+        cfg = ConfigManager.load()
+        qss = ThemeManager.get_theme_qss(
+            theme_name,
+            font_size=get_qss_font_px(cfg.get("font_scale", "normal")),
+            density=cfg.get("density", "comfortable"),
+        )
         app = QApplication.instance()
         if app:
             app.setStyleSheet(qss)

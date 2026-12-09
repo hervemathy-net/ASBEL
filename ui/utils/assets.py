@@ -7,6 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import contextlib
 import importlib
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -46,6 +47,43 @@ def _log_font_info(message: str):
     """Affiche une information de diagnostic sur les polices (sortie standard)."""
     with contextlib.suppress(Exception):
         print(f"[ASBEL polices] {message}", flush=True)
+
+
+def _normaliser_famille(nom: str) -> str:
+    """Retire le suffixe de fonderie que Qt ajoute parfois : « Hack [Source] » devient « Hack »."""
+    return re.sub(r"\s*\[[^\]]*\]\s*$", "", str(nom or "")).strip()
+
+
+def _qtgui_attr(name: str):
+    """Retourne une classe QtGui (via qt_compat, sinon directement PySide6 / PyQt6), ou None."""
+    try:
+        from ui import qt_compat
+
+        obj = getattr(qt_compat, name, None)
+        if obj is not None:
+            return obj
+    except Exception as err:
+        _log_ignored(err)
+
+    for module_name in ("PySide6.QtGui", "PyQt6.QtGui"):
+        try:
+            return getattr(importlib.import_module(module_name), name)
+        except (ImportError, AttributeError):
+            continue
+    return None
+
+
+def _famille_effective(famille: str) -> str | None:
+    """Famille que Qt utilise réellement quand on demande `famille` (None si indéterminable)."""
+    qfont = _qtgui_attr("QFont")
+    qfontinfo = _qtgui_attr("QFontInfo")
+    if qfont is None or qfontinfo is None:
+        return None
+    try:
+        return qfontinfo(qfont(famille)).family()
+    except Exception as err:
+        _log_ignored(err)
+        return None
 
 
 def get_qss_font_px(font_scale: str = "normal") -> int:
@@ -221,26 +259,56 @@ def _get_font_database():
 
 
 def _verifier_polices(db, app=None):
-    """Diagnostic : indique, pour chaque rôle, la famille retenue et sa présence dans QFontDatabase."""
+    """
+    Diagnostic : pour chaque rôle, indique la famille retenue et ce que Qt utilise réellement.
+    Le test s'appuie sur QFontInfo (police effective) et ignore les suffixes de fonderie
+    que QFontDatabase.families() peut ajouter (« Hack [Source] »).
+    """
     try:
-        installees = set(db.families())
+        installees = {_normaliser_famille(f).casefold() for f in db.families()}
     except Exception as err:
         _log_ignored(err)
-        return
+        installees = set()
 
     for role in ("main", "monospace"):
         famille = FONTS_RESOLVED.get(role)
         if not famille:
             _log_font_problem(f"{role} : aucune famille résolue (attendue : {FONTS_CONFIG[role]}).")
             continue
-        if famille in installees:
-            _log_font_info(f"{role} : {famille} (OK, présente dans QFontDatabase)")
+
+        effective = _famille_effective(famille)
+        listee = famille.casefold() in installees
+        effective_ok = bool(effective) and _normaliser_famille(effective).casefold() == famille.casefold()
+
+        if effective_ok:
+            _log_font_info(f"{role} : {famille} (OK, Qt utilise bien cette famille)")
+        elif effective:
+            _log_font_problem(f"{role} : {famille} demandée, mais Qt utilise « {effective} » à la place (police de remplacement).")
+        elif listee:
+            _log_font_info(f"{role} : {famille} (présente dans QFontDatabase, police effective indéterminable)")
         else:
             _log_font_problem(f"{role} : {famille} est ABSENTE de QFontDatabase après chargement.")
 
     if app is not None:
         with contextlib.suppress(Exception):
             _log_font_info(f"police active de l'application : {app.font().family()}")
+
+
+def diagnostiquer_police_widget(widget, libelle: str = "widget"):
+    """
+    Affiche la famille demandée et la famille réellement utilisée par Qt pour un widget affiché.
+    Permet de savoir si la feuille de style (ou un setFont) a bien appliqué la police embarquée.
+    """
+    if widget is None:
+        return
+    try:
+        qfontinfo = _qtgui_attr("QFontInfo")
+        police = widget.font()
+        demandee = police.family()
+        effective = qfontinfo(police).family() if qfontinfo is not None else "indéterminable"
+        _log_font_info(f"widget « {libelle} » : demandée = {demandee}, effective Qt = {effective}")
+    except Exception as err:
+        _log_ignored(err)
 
 
 def charger_polices_custom(app, font_scale: str = "normal"):

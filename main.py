@@ -82,7 +82,7 @@ def main():
         )
         from ui.managers import ThemeManager
         from ui.qt_compat import QApplication
-        from ui.utils.assets import get_qss_font_px
+        from ui.utils.assets import diagnostiquer_police_widget, get_qss_font_px
         from ui.views.main_window import MainWindow
 
         app = QApplication(sys.argv)
@@ -116,6 +116,15 @@ def main():
 
         window = MainWindow()
         window.show()
+
+        # Diagnostic : police réellement utilisée par Qt sur des widgets affichés.
+        try:
+            app.processEvents()
+            diagnostiquer_police_widget(window, "fenêtre principale")
+            diagnostiquer_police_widget(getattr(window, "btn_new_ex", None), "bouton Nouveau")
+            diagnostiquer_police_widget(getattr(window, "lbl_ex_info", None), "information d'exercice")
+        except Exception as err:
+            print(f"Diagnostic des polices impossible : {err}", file=sys.stderr)
 
         print(f"ASB€L v{APP_VERSION} est en cours d'exécution.")
         sys.exit(app.exec())

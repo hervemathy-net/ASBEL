@@ -17,7 +17,7 @@ from ui.qt_compat import (
     QLabel,
     QPushButton,
 )
-from ui.utils.assets import appliquer_echelle_police, get_hd_action_icon
+from ui.utils.assets import appliquer_echelle_police, get_hd_action_icon, get_qss_font_px
 
 
 class SettingsView(BaseResponsiveView):
@@ -66,7 +66,12 @@ class SettingsView(BaseResponsiveView):
             if main_win and hasattr(main_win, "apply_theme_update"):
                 main_win.apply_theme_update(t_str)
             else:
-                qss = ThemeManager.get_theme_qss(t_str)
+                c_data = ConfigManager.load()
+                qss = ThemeManager.get_theme_qss(
+                    t_str,
+                    font_size=get_qss_font_px(c_data.get("font_scale", "normal")),
+                    density=c_data.get("density", "comfortable"),
+                )
                 app = QApplication.instance()
                 if app:
                     app.setStyleSheet(qss)
@@ -178,7 +183,7 @@ class SettingsView(BaseResponsiveView):
             app = QApplication.instance()
             if app:
                 appliquer_echelle_police(app, f_scale)
-                qss = ThemeManager.get_theme_qss(c_data.get("theme", "light"), density=dens)
+                qss = ThemeManager.get_theme_qss(c_data.get("theme", "light"), font_size=get_qss_font_px(f_scale), density=dens)
                 app.setStyleSheet(qss)
 
             self.update_button_styles()
