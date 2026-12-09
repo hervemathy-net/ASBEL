@@ -2,71 +2,71 @@
   "600000": {
     "label": "Achats de marchandises, denrées et fournitures",
     "type": "Dépense",
-    "classe": "60"
+    "account_class": "60"
   },
   "610000": {
     "label": "Services et biens divers (Loyer, Énergie, Entretien)",
     "type": "Dépense",
-    "classe": "61"
+    "account_class": "61"
   },
   "612000": {
     "label": "Assurances (RC, Incendie, Accidents)",
     "type": "Dépense",
-    "classe": "61"
+    "account_class": "61"
   },
   "613000": {
     "label": "Publications Moniteur Belge, Greffe et Honoraires",
     "type": "Dépense",
-    "classe": "61"
+    "account_class": "61"
   },
   "614000": {
     "label": "Frais postaux, Télécom et Internet",
     "type": "Dépense",
-    "classe": "61"
+    "account_class": "61"
   },
   "615000": {
     "label": "Impression, Papeterie et Communication",
     "type": "Dépense",
-    "classe": "61"
+    "account_class": "61"
   },
   "620000": {
     "label": "Rémunérations et Indemnités Volontaires",
     "type": "Dépense",
-    "classe": "62"
+    "account_class": "62"
   },
   "650000": {
     "label": "Frais financiers et bancaires",
     "type": "Dépense",
-    "classe": "65"
+    "account_class": "65"
   },
   "660000": {
     "label": "Dotations aux amortissements et Charges exceptionnelles",
     "type": "Dépense",
-    "classe": "66"
+    "account_class": "66"
   },
   "700000": {
     "label": "Cotisations et adhésions des membres",
     "type": "Recette",
-    "classe": "70"
+    "account_class": "70"
   },
   "701000": {
     "label": "Ventes, Buvette, Comptoir et Billetterie",
     "type": "Recette",
-    "classe": "70"
+    "account_class": "70"
   },
   "730000": {
     "label": "Subsides, Subventions et Aides publiques",
     "type": "Recette",
-    "classe": "73"
+    "account_class": "73"
   },
   "740000": {
     "label": "Dons, Legs et Mécénat",
     "type": "Recette",
-    "classe": "74"
+    "account_class": "74"
   },
   "750000": {
     "label": "Produits financiers et divers",
     "type": "Recette",
-    "classe": "75"
+    "account_class": "75"
   }
 }
