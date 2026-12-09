@@ -1,5 +1,3 @@
-from core.managers.i18n import I18nManager
-from ui.managers import ThemeManager
 """
 Counter View — ASB€L v0.7.64
 Module Comptoir Caisse et Ventes Directes en Temps Réel.
@@ -9,27 +7,33 @@ Supporte 2 formules de caisse :
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import os, json, datetime, shutil
-from pathlib import Path
-from ui.qt_compat import (
-    QLabel, QPushButton, QFrame, QVBoxLayout, QHBoxLayout, QTableWidgetItem,
-    QDialog, QFormLayout, QLineEdit, QComboBox, QDoubleSpinBox, QSpinBox,
-    QRadioButton, QButtonGroup, QScrollArea, QWidget, QPixmap, QMessageBox, Qt
-)
+import html
+import json
+from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
+from ui.qt_compat import QLabel, QFrame, QVBoxLayout
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.material_table import MaterialTable
 from core.managers.i18n import I18nManager
-from ui.managers import TableManager
-from core.utils.helpers import SessionManager, check_exercise_or_prompt, afficher_fiche_detaillee_operation, get_asbl_metadata
-from ui.dialogs.messages import afficher_message_asbel, demander_fichier_asbel, saisir_texte_asbel
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
-from core.sepa.qr_generator import generer_sepa_qr, matrix_to_qpixmap
+from ui.managers import TableManager, ThemeManager, create_button
+from core.utils.helpers import SessionManager, check_exercise_or_prompt, afficher_fiche_detaillee_operation
+from ui.dialogs.messages import afficher_message_asbel
 
 from ui.dialogs.counter_dialogs import (
     ouvrir_comptoir_dialog, encaissement_direct_dialog, arrete_caisse_dialog,
     supprimer_comptoir_dialog, exporter_caisse_nomade_dialog, fusionner_caisse_nomade_dialog
 )
+
+
+def _fmt_eur(value) -> str:
+    """Formate un montant en euros (Decimal, 2 décimales, ROUND_HALF_UP) : 1 234,50 €."""
+    try:
+        dec = Decimal(str(value if value not in (None, "") else 0))
+        dec = dec.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    except (InvalidOperation, ValueError):
+        dec = Decimal("0.00")
+    return f"{dec:,.2f} €".replace(",", " ").replace(".", ",")
+
 
 class CounterView(BaseResponsiveView):
     def __init__(self, parent=None):
@@ -37,7 +41,7 @@ class CounterView(BaseResponsiveView):
         self.counter_data = []
         self.session_config = {
             "evenement": "",
-            "formule": "tickets", # 'tickets'ou 'produits'
+            "formule": "tickets",  # 'tickets' ou 'produits'
             "fond_initial": 100.0,
             "statut": "fermee"
         }
@@ -51,41 +55,17 @@ class CounterView(BaseResponsiveView):
         act_frame = QFrame()
         act_frame.setProperty("class", "card-frame")
         act_lay = QVBoxLayout(act_frame)
-        
+
         self.lbl_session_info = QLabel("<b>Gestion du Comptoir Caisse, Encaissements Directs et Clôture :</b>")
+        self.lbl_session_info.setWordWrap(True)
         act_lay.addWidget(self.lbl_session_info)
 
-        b1 = QPushButton(I18nManager.tr("open_counter"))
-        b1.setObjectName("secondaryBtn")
-        icon_b1 = get_hd_action_icon("counter")
-        if icon_b1: b1.setIcon(icon_b1)
-        b2 = QPushButton(I18nManager.tr("direct_sale"))
-        b2.setObjectName("secondaryBtn")
-        icon_b2 = get_hd_action_icon("cash")
-        if icon_b2: b2.setIcon(icon_b2)
-        b3 = QPushButton(I18nManager.tr("counter_close"))
-        b3.setObjectName("secondaryBtn")
-        icon_b3 = get_hd_action_icon("refresh")
-        if icon_b3: b3.setIcon(icon_b3)
-        b4 = QPushButton(I18nManager.tr("delete"))
-        b4.setObjectName("secondaryBtn")
-        icon_b4 = get_hd_action_icon("delete")
-        if icon_b4: b4.setIcon(icon_b4)
-        b5 = QPushButton(I18nManager.tr("nomad_export"))
-        b5.setObjectName("secondaryBtn")
-        icon_b5 = get_hd_action_icon("export")
-        if icon_b5: b5.setIcon(icon_b5)
-        b6 = QPushButton(I18nManager.tr("nomad_merge"))
-        b6.setObjectName("secondaryBtn")
-        icon_b6 = get_hd_action_icon("import")
-        if icon_b6: b6.setIcon(icon_b6)
-
-        b1.clicked.connect(self._ouvrir_comptoir)
-        b2.clicked.connect(self._encaissement_direct)
-        b3.clicked.connect(self._arrete_caisse)
-        b4.clicked.connect(self._supprimer_comptoir)
-        b5.clicked.connect(self._exporter_caisse_nomade)
-        b6.clicked.connect(self._fusionner_caisse_nomade)
+        b1 = create_button(I18nManager.tr("open_counter"), role="secondary", icon="counter", on_click=self._ouvrir_comptoir)
+        b2 = create_button(I18nManager.tr("direct_sale"), role="secondary", icon="cash", on_click=self._encaissement_direct)
+        b3 = create_button(I18nManager.tr("counter_close"), role="secondary", icon="refresh", on_click=self._arrete_caisse)
+        b4 = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._supprimer_comptoir)
+        b5 = create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._exporter_caisse_nomade)
+        b6 = create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._fusionner_caisse_nomade)
 
         grid = ResponsiveGrid([b1, b2, b3, b4, b5, b6], act_frame)
         act_lay.addWidget(grid)
@@ -122,14 +102,9 @@ class CounterView(BaseResponsiveView):
                     "items": self.counter_data
                 }, f, indent=2, ensure_ascii=False)
         except Exception as err:
-
             try:
-
-                
                 SessionManager.get_logger().debug(f"Incident ignoré dans counter_view.py: {err}")
-
             except Exception:
-
                 pass
 
     def refresh_data(self):
@@ -147,33 +122,34 @@ class CounterView(BaseResponsiveView):
                     elif isinstance(raw, list):
                         data = raw
             except Exception as err:
-
                 try:
-
-                    
                     SessionManager.get_logger().debug(f"Incident ignoré dans counter_view.py: {err}")
-
                 except Exception:
-
                     pass
 
+        if not isinstance(data, list):
+            data = []
         self.counter_data = data
 
         st = self.session_config.get("statut", "fermee")
         ev_str = self.session_config.get("evenement", "")
 
-        if st == "fermee"or not ev_str:
+        if st == "fermee" or not ev_str:
             self.lbl_session_info.setText(
-                "<b>Statut Comptoir :</b><font color='{ThemeManager.get_color_hex('subtext')}'><i>Aucun comptoir ouvert actuellement. Cliquez sur 'Ouvrir Comptoir'pour démarrer une session.</i></font>"
+                f"<b>Statut Comptoir :</b> <font color='{ThemeManager.get_color_hex('subtext')}'>"
+                f"<i>Aucun comptoir ouvert actuellement. Cliquez sur « {I18nManager.tr('open_counter')} » "
+                f"pour démarrer une session.</i></font>"
             )
         else:
-            formule_str = "️ Formule Tickets / Buvette"if self.session_config.get("formule") == "tickets"else "️ Formule Produits / Marché"
-            fond_val = float(self.session_config.get('fond_initial', 100.0))
-            fond_str = f"{fond_val:,.2f} €".replace(",", "").replace(".", ",")
+            if self.session_config.get("formule") == "tickets":
+                formule_str = "Formule Tickets / Buvette"
+            else:
+                formule_str = "Formule Produits / Marché"
+            fond_str = _fmt_eur(self.session_config.get("fond_initial", 100.0))
             self.lbl_session_info.setText(
-                f"<b>Session Active :</b><font color='{ThemeManager.get_color_hex('success')}'>{ev_str}</font>&nbsp;|&nbsp; "
-                f"<b>Formule :</b>{formule_str} &nbsp;|&nbsp; "
-                f"<b>Fond Initial :</b><b>{fond_str}</b>"
+                f"<b>Session Active :</b> <font color='{ThemeManager.get_color_hex('success')}'>{html.escape(str(ev_str))}</font>&nbsp;|&nbsp; "
+                f"<b>Formule :</b> {formule_str}&nbsp;|&nbsp; "
+                f"<b>Fond Initial :</b> <b>{fond_str}</b>"
             )
 
         if data:

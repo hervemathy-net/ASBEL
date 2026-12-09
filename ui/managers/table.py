@@ -63,8 +63,8 @@ class TableManager:
         return item
 
     @staticmethod
-    def format_status_item(status_text: str, status_type: str = "info") -> QTableWidgetItem:
-        item = TableManager.format_cell_item(status_text, align="center")
+    def format_status_item(status_text: str, status_type: str = "info", align: str = "center") -> QTableWidgetItem:
+        item = TableManager.format_cell_item(status_text, align=align)
         return item
 
     @staticmethod
@@ -78,8 +78,14 @@ class TableManager:
         if not table:
             return
 
+        table.clearContents()
+
         if rows_data:
             table.setRowCount(len(rows_data))
+            for r, row_items in enumerate(rows_data):
+                for c, item in enumerate(row_items):
+                    if item is not None:
+                        table.setItem(r, c, item)
         else:
             table.setRowCount(1)
             cols = table.columnCount()
