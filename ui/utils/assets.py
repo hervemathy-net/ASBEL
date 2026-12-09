@@ -8,10 +8,21 @@ import os
 import sys
 from pathlib import Path
 
+from core.storage.session import SessionManager
+
 FONTS_CONFIG = {
     'main': 'Andika',
     'monospace': 'Hack'
 }
+
+
+def _log_ignored(err):
+    """Journalise un incident ignoré sans jamais lever d'exception."""
+    try:
+        SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
+    except Exception:
+        pass
+
 
 def get_base_dir() -> Path:
     """Retourne le dossier racine absolu d'ASB€L (compatibilité développement et exécutable PyInstaller)."""
@@ -19,14 +30,27 @@ def get_base_dir() -> Path:
         return Path(sys._MEIPASS).resolve()
     return Path(__file__).resolve().parent.parent.parent
 
+
+def get_hd_action_icon(action_name: str):
+    """Icône vectorielle Lucide HD d'une action (import différé : évite un import circulaire avec ui.managers)."""
+    from ui.managers.icons import get_hd_action_icon as _fn
+    return _fn(action_name)
+
+
+def get_lucide_icon(name: str, color_hex: str | None = None, size: int = 24):
+    """Icône vectorielle Lucide par nom (import différé : évite un import circulaire avec ui.managers)."""
+    from ui.managers.icons import get_lucide_icon as _fn
+    return _fn(name, color_hex=color_hex, size=size)
+
+
 def get_icon_paths():
     base_dir = get_base_dir()
     pkg_dir = Path(__file__).resolve().parent
     cwd = Path.cwd()
-    
+
     png_path = None
     ico_path = None
-    
+
     candidate_dirs = [base_dir, pkg_dir, cwd, base_dir / 'ui', base_dir / 'assets']
     for d in candidate_dirs:
         if d.exists():
@@ -39,7 +63,7 @@ def get_icon_paths():
                 png_path = str(p_png_alt)
             if not ico_path and p_ico.exists():
                 ico_path = str(p_ico)
-                
+
     return png_path, ico_path
 
 def get_icon_path():
@@ -56,28 +80,12 @@ def get_qicon():
             if not pix.isNull():
                 return QIcon(pix)
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
         try:
             from ui.qt_compat import QIcon
             return QIcon(icon_file)
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
     return None
 
 def appliquer_icone(dialog):
@@ -86,15 +94,7 @@ def appliquer_icone(dialog):
         try:
             dialog.setWindowIcon(icon)
         except Exception as err:
-
-            try:
-
-                
-                SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
-
-            except Exception:
-
-                pass
+            _log_ignored(err)
 
 def appliquer_echelle_police(app, font_scale: str = "normal"):
     if not app:
@@ -114,15 +114,7 @@ def appliquer_echelle_police(app, font_scale: str = "normal"):
             font.setPointSize(int(pt_size))
         app.setFont(font)
     except Exception as err:
-
-        try:
-
-            
-            SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
-
-        except Exception:
-
-            pass
+        _log_ignored(err)
 
 def charger_polices_custom(app, font_scale: str = "normal"):
     if not app:
@@ -142,23 +134,12 @@ def charger_polices_custom(app, font_scale: str = "normal"):
 
         appliquer_echelle_police(app, font_scale)
     except Exception as err:
-
-        try:
-
-            
-            SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
-
-        except Exception:
-
-            pass
+        _log_ignored(err)
 
     return FONTS_CONFIG
 
 
-_asbel_icon_provider_instance = None
-
 def get_asbel_file_icon_provider():
-    global _asbel_icon_provider_instance
     try:
         from ui.managers import IconKey, ThemeManager, get_icon
         from ui.qt_compat import QFileIconProvider
@@ -179,57 +160,51 @@ def get_asbel_file_icon_provider():
         }
 
         class AsbelFileIconProvider(QFileIconProvider):
+            # Correspondance : nom de l'énumération Qt -> clé d'icône
+            _TYPE_KEYS = (
+                ('Folder', 'folder'),
+                ('File', 'file'),
+                ('Drive', 'drive'),
+                ('Computer', 'computer'),
+            )
+
             def __init__(self, icons_dict):
                 super().__init__()
                 self.icons_dict = {k: v for k, v in icons_dict.items() if v is not None}
 
+            def _icon_for_file_info(self, arg):
+                if arg.isDir():
+                    return self.icons_dict.get('folder')
+                fn = str(arg.fileName()).lower()
+                if fn.endswith('.asbel') and 'asbel' in self.icons_dict:
+                    return self.icons_dict['asbel']
+                if fn.endswith('.zip') and 'zip' in self.icons_dict:
+                    return self.icons_dict['zip']
+                if fn.endswith(('.png', '.jpg', '.jpeg', '.ico', '.bmp')) and 'image' in self.icons_dict:
+                    return self.icons_dict['image']
+                if fn.endswith(('.pdf', '.txt', '.csv', '.json', '.md')) and 'doc' in self.icons_dict:
+                    return self.icons_dict['doc']
+                return self.icons_dict.get('file')
+
             def icon(self, arg):
                 try:
                     if hasattr(arg, 'isDir') and callable(arg.isDir):
-                        if arg.isDir():
-                            if 'folder' in self.icons_dict:
-                                return self.icons_dict['folder']
-                        else:
-                            fn = str(arg.fileName()).lower()
-                            if fn.endswith('.asbel') and 'asbel' in self.icons_dict:
-                                return self.icons_dict['asbel']
-                            elif fn.endswith('.zip') and 'zip' in self.icons_dict:
-                                return self.icons_dict['zip']
-                            elif fn.endswith(('.png', '.jpg', '.jpeg', '.ico', '.bmp')) and 'image' in self.icons_dict:
-                                return self.icons_dict['image']
-                            elif fn.endswith(('.pdf', '.txt', '.csv', '.json', '.md')) and 'doc' in self.icons_dict:
-                                return self.icons_dict['doc']
-                            elif 'file' in self.icons_dict:
-                                return self.icons_dict['file']
+                        found = self._icon_for_file_info(arg)
+                        if found is not None:
+                            return found
 
-                    if hasattr(QFileIconProvider, 'Folder') and arg == QFileIconProvider.Folder:
-                        if 'folder' in self.icons_dict: return self.icons_dict['folder']
-                    if hasattr(QFileIconProvider, 'File') and arg == QFileIconProvider.File:
-                        if 'file' in self.icons_dict: return self.icons_dict['file']
-                    if hasattr(QFileIconProvider, 'Drive') and arg == QFileIconProvider.Drive:
-                        if 'drive' in self.icons_dict: return self.icons_dict['drive']
-                    if hasattr(QFileIconProvider, 'Computer') and arg == QFileIconProvider.Computer:
-                        if 'computer' in self.icons_dict: return self.icons_dict['computer']
-
-                    if hasattr(QFileIconProvider, 'IconType'):
-                        if arg == QFileIconProvider.IconType.Folder and 'folder' in self.icons_dict:
-                            return self.icons_dict['folder']
-                        if arg == QFileIconProvider.IconType.File and 'file' in self.icons_dict:
-                            return self.icons_dict['file']
-                        if arg == QFileIconProvider.IconType.Drive and 'drive' in self.icons_dict:
-                            return self.icons_dict['drive']
-                        if arg == QFileIconProvider.IconType.Computer and 'computer' in self.icons_dict:
-                            return self.icons_dict['computer']
+                    icon_type_enum = getattr(QFileIconProvider, 'IconType', None)
+                    for enum_name, key in self._TYPE_KEYS:
+                        if key not in self.icons_dict:
+                            continue
+                        legacy = getattr(QFileIconProvider, enum_name, None)
+                        if legacy is not None and arg == legacy:
+                            return self.icons_dict[key]
+                        modern = getattr(icon_type_enum, enum_name, None) if icon_type_enum is not None else None
+                        if modern is not None and arg == modern:
+                            return self.icons_dict[key]
                 except Exception as err:
-
-                    try:
-
-                        
-                        SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
-
-                    except Exception:
-
-                        pass
+                    _log_ignored(err)
 
                 return super().icon(arg)
 
@@ -244,16 +219,16 @@ def installer_fichier_desktop_linux():
         icon_path = get_icon_path()
         if not icon_path or not os.path.exists(icon_path):
             return
-        
+
         icon_path = os.path.abspath(icon_path)
         base_dir = get_base_dir()
         main_py = str((base_dir / 'main.py').resolve())
         exec_cmd = f'{sys.executable} {main_py}'
-        
+
         desktop_dir = Path.home() / '.local' / 'share' / 'applications'
         desktop_dir.mkdir(parents=True, exist_ok=True)
         desktop_file = desktop_dir / 'asbel.desktop'
-        
+
         content = f"""[Desktop Entry]
 Type=Application
 Name=ASB€L
@@ -267,15 +242,7 @@ Categories=Office;Finance;
         with open(desktop_file, 'w', encoding='utf-8') as f:
             f.write(content)
     except Exception as err:
-
-        try:
-
-            
-            SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
-
-        except Exception:
-
-            pass
+        _log_ignored(err)
 
 
 def get_asset_path(filename: str) -> str:
