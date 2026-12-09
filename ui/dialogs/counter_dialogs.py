@@ -11,7 +11,7 @@ from ui.qt_compat import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLineEdit, QComboBox, QDoubleSpinBox,
     QSpinBox, QRadioButton, QButtonGroup, QScrollArea, QWidget, QPixmap, QMessageBox, QLabel, QPushButton, QFrame, QGroupBox, Qt
 )
-from ui.managers import DialogManager, TableManager, FormManager, create_button
+from ui.managers import DialogManager, TableManager, FormManager, ThemeManager, create_button
 from core.storage.session import SessionManager
 from core.managers.counter import CounterManager
 from core.utils.helpers import check_exercise_or_prompt, get_asbl_metadata
