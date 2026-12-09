@@ -37,7 +37,7 @@ class ReportsView(BaseResponsiveView):
         act_frame = QFrame()
         act_frame.setProperty("class", "card-frame")
         act_lay = QVBoxLayout(act_frame)
-        
+
         lbl_sub = QLabel("<b>Édition des Documents Légalement Requis :</b>")
         act_lay.addWidget(lbl_sub)
 
@@ -75,7 +75,7 @@ class ReportsView(BaseResponsiveView):
         jp = SessionManager.get_path("journal.json")
         if jp.exists():
             try:
-                with open(jp, "r", encoding="utf-8") as f:
+                with open(jp, encoding="utf-8") as f:
                     return json.load(f)
             except Exception:
                 pass
@@ -87,11 +87,7 @@ class ReportsView(BaseResponsiveView):
 
         filename = "2026-Livre_Journal_Complet.pdf"
         target_path = demander_fichier_asbel(
-            self,
-            "Sélectionner l'emplacement de sauvegarde du Livre-Journal PDF",
-            "Fichiers PDF (*.pdf)",
-            mode="save",
-            default_name=filename
+            self, "Sélectionner l'emplacement de sauvegarde du Livre-Journal PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=filename
         )
         if not target_path:
             return
@@ -110,7 +106,9 @@ class ReportsView(BaseResponsiveView):
         shutil.copy(out_file, doc_dir / Path(out_file).name)
 
         self.refresh_data()
-        afficher_message_asbel(self, "Livre-Journal PDF", f"<b>Livre-Journal PDF sauvegardé avec succès !</b><br><br><b>Emplacement :</b><br>{out_file}", "success")
+        afficher_message_asbel(
+            self, "Livre-Journal PDF", f"<b>Livre-Journal PDF sauvegardé avec succès !</b><br><br><b>Emplacement :</b><br>{out_file}", "success"
+        )
         PrintManager.preview_pdf(self, out_file)
 
     def _generer_annexe_8(self):
@@ -119,11 +117,7 @@ class ReportsView(BaseResponsiveView):
 
         filename = "2026-Annexe_8_Recettes_Depenses.pdf"
         target_path = demander_fichier_asbel(
-            self,
-            "Sélectionner l'emplacement de sauvegarde de l'Annexe 8 PDF",
-            "Fichiers PDF (*.pdf)",
-            mode="save",
-            default_name=filename
+            self, "Sélectionner l'emplacement de sauvegarde de l'Annexe 8 PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=filename
         )
         if not target_path:
             return
@@ -142,7 +136,9 @@ class ReportsView(BaseResponsiveView):
         shutil.copy(out_file, doc_dir / Path(out_file).name)
 
         self.refresh_data()
-        afficher_message_asbel(self, "Annexe 8 PDF", f"<b>Rapport Annexe 8 PDF sauvegardé avec succès !</b><br><br><b>Emplacement :</b><br>{out_file}", "success")
+        afficher_message_asbel(
+            self, "Annexe 8 PDF", f"<b>Rapport Annexe 8 PDF sauvegardé avec succès !</b><br><br><b>Emplacement :</b><br>{out_file}", "success"
+        )
         PrintManager.preview_pdf(self, out_file)
 
     def _generer_annexe_7(self):
@@ -151,11 +147,7 @@ class ReportsView(BaseResponsiveView):
 
         filename = "2026-Annexe_7_Etat_Patrimoine.pdf"
         target_path = demander_fichier_asbel(
-            self,
-            "Sélectionner l'emplacement de sauvegarde de l'Annexe 7 PDF",
-            "Fichiers PDF (*.pdf)",
-            mode="save",
-            default_name=filename
+            self, "Sélectionner l'emplacement de sauvegarde de l'Annexe 7 PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=filename
         )
         if not target_path:
             return
@@ -173,7 +165,9 @@ class ReportsView(BaseResponsiveView):
         shutil.copy(out_file, doc_dir / Path(out_file).name)
 
         self.refresh_data()
-        afficher_message_asbel(self, "Annexe 7 PDF", f"<b>Rapport Annexe 7 PDF sauvegardé avec succès !</b><br><br><b>Emplacement :</b><br>{out_file}", "success")
+        afficher_message_asbel(
+            self, "Annexe 7 PDF", f"<b>Rapport Annexe 7 PDF sauvegardé avec succès !</b><br><br><b>Emplacement :</b><br>{out_file}", "success"
+        )
         PrintManager.preview_pdf(self, out_file)
 
     def _generer_budget_pdf(self):
@@ -182,11 +176,7 @@ class ReportsView(BaseResponsiveView):
 
         filename = "2026-Budget_Previsionnel.pdf"
         target_path = demander_fichier_asbel(
-            self,
-            "Sélectionner l'emplacement de sauvegarde du Budget Prévisionnel PDF",
-            "Fichiers PDF (*.pdf)",
-            mode="save",
-            default_name=filename
+            self, "Sélectionner l'emplacement de sauvegarde du Budget Prévisionnel PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=filename
         )
         if not target_path:
             return
@@ -204,17 +194,44 @@ class ReportsView(BaseResponsiveView):
         shutil.copy(out_file, doc_dir / Path(out_file).name)
 
         self.refresh_data()
-        afficher_message_asbel(self, "Budget PDF", f"<b>Budget Prévisionnel PDF sauvegardé avec succès !</b><br><br><b>Emplacement :</b><br>{out_file}", "success")
+        afficher_message_asbel(
+            self, "Budget PDF", f"<b>Budget Prévisionnel PDF sauvegardé avec succès !</b><br><br><b>Emplacement :</b><br>{out_file}", "success"
+        )
         PrintManager.preview_pdf(self, out_file)
 
     def refresh_data(self):
         if hasattr(self, "lbl_t") and self.lbl_t:
             self.lbl_t.setText(I18nManager.tr("reports"))
-        reports = [
-            {"titre": "Annexe 8 — Recettes et Dépenses PDF", "date": datetime.date.today().strftime("%Y-%m-%d"), "desc": "Compte de résultats légal A4 Portrait (PCMN)", "montant": 3264.50, "statut": "Conforme Moniteur", "fichier": "2026-Annexe_8_Recettes_Depenses.pdf"},
-            {"titre": "Annexe 7 — État du Patrimoine PDF", "date": datetime.date.today().strftime("%Y-%m-%d"), "desc": "Bilan synthétique simplifié A4 Portrait", "montant": 3264.50, "statut": "Équilibré", "fichier": "2026-Annexe_7_Etat_Patrimoine.pdf"},
-            {"titre": "Livre-Journal Annuel 2026 PDF", "date": datetime.date.today().strftime("%Y-%m-%d"), "desc": "Chronologie complète A4 Paysage", "montant": 5260.00, "statut": "Validé", "fichier": "2026-Livre_Journal_Complet.pdf"}
-        ] if SessionManager.get_path("journal.json").exists() else []
+        reports = (
+            [
+                {
+                    "titre": "Annexe 8 — Recettes et Dépenses PDF",
+                    "date": datetime.date.today().strftime("%Y-%m-%d"),
+                    "desc": "Compte de résultats légal A4 Portrait (PCMN)",
+                    "montant": 3264.50,
+                    "statut": "Conforme Moniteur",
+                    "fichier": "2026-Annexe_8_Recettes_Depenses.pdf",
+                },
+                {
+                    "titre": "Annexe 7 — État du Patrimoine PDF",
+                    "date": datetime.date.today().strftime("%Y-%m-%d"),
+                    "desc": "Bilan synthétique simplifié A4 Portrait",
+                    "montant": 3264.50,
+                    "statut": "Équilibré",
+                    "fichier": "2026-Annexe_7_Etat_Patrimoine.pdf",
+                },
+                {
+                    "titre": "Livre-Journal Annuel 2026 PDF",
+                    "date": datetime.date.today().strftime("%Y-%m-%d"),
+                    "desc": "Chronologie complète A4 Paysage",
+                    "montant": 5260.00,
+                    "statut": "Validé",
+                    "fichier": "2026-Livre_Journal_Complet.pdf",
+                },
+            ]
+            if SessionManager.get_path("journal.json").exists()
+            else []
+        )
 
         self.reports_data = reports
 

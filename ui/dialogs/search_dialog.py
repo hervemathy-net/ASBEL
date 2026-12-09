@@ -5,6 +5,7 @@ Module de Recherche Globale et Filtres Avancés dans le Livre-Journal.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import datetime
 import json
 
@@ -36,18 +37,11 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
     journal_data = []
     if j_path.exists():
         try:
-            with open(j_path, "r", encoding="utf-8") as f:
+            with open(j_path, encoding="utf-8") as f:
                 journal_data = json.load(f)
         except Exception as err:
-
-            try:
-
-                
+            with contextlib.suppress(Exception):
                 SessionManager.get_logger().debug(f"Incident ignoré dans search_dialog.py: {err}")
-
-            except Exception:
-
-                pass
 
     motifs_dict = charger_motifs_categories()
 
@@ -117,7 +111,8 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
 
     ic_cal = get_hd_action_icon("calendar")
     for b in [btn_q1, btn_q2, btn_q3, btn_q4, btn_all_year]:
-        if ic_cal: b.setIcon(ic_cal)
+        if ic_cal:
+            b.setIcon(ic_cal)
         r2.addWidget(b)
     f_lay.addLayout(r2)
 
@@ -138,7 +133,7 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
 
     r3.addWidget(QLabel("<b>Motif :</b>"))
     combo_motif = QComboBox()
-    combo_motif.addItems(["Tous les motifs"] + sorted(list(motifs_dict.keys())))
+    combo_motif.addItems(["Tous les motifs", *sorted(motifs_dict.keys())])
     r3.addWidget(combo_motif, 1)
 
     r3.addWidget(QLabel("<b>Sous-catégorie :</b>"))
@@ -152,11 +147,13 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
     btn_search = QPushButton("Appliquer les Filtres")
     btn_search.setObjectName("primaryBtn")
     icon_btn_search = get_hd_action_icon("search")
-    if icon_btn_search: btn_search.setIcon(icon_btn_search)
+    if icon_btn_search:
+        btn_search.setIcon(icon_btn_search)
     btn_reset = QPushButton("Réinitialiser les filtres")
     btn_reset.setObjectName("secondaryBtn")
     icon_btn_reset = get_hd_action_icon("refresh")
-    if icon_btn_reset: btn_reset.setIcon(icon_btn_reset)
+    if icon_btn_reset:
+        btn_reset.setIcon(icon_btn_reset)
 
     r4.addWidget(btn_search)
     r4.addWidget(btn_reset)
@@ -175,10 +172,7 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
     main_lay.addWidget(summary_frame)
 
     # Tableau des résultats de recherche
-    tbl_results = MaterialTable([
-        "N° Ordre", "Date", "Tiers / Contact", "Motif", "Sous-catégorie",
-        "Recette (€)", "Dépense (€)", "Compte", "Note", "Statut PJ"
-    ])
+    tbl_results = MaterialTable(["N° Ordre", "Date", "Tiers / Contact", "Motif", "Sous-catégorie", "Recette (€)", "Dépense (€)", "Compte", "Note", "Statut PJ"])
     tbl_w = tbl_results.get_widget(dlg)
     main_lay.addWidget(tbl_w, 1)
 
@@ -201,7 +195,7 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
         kw = txt_keyword.text().strip().lower()
         d_deb = txt_date_deb.text().strip()
         d_fin = txt_date_fin.text().strip()
-        
+
         try:
             m_min = float(txt_m_min.text().replace(",", ".").strip()) if txt_m_min.text().strip() else None
         except Exception:
@@ -213,8 +207,8 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
             m_max = None
 
         t_idx = combo_type.currentIndex()
-        m_sel = combo_motif.currentText() if combo_motif.currentIndex() >0 else None
-        c_sel = combo_cat.currentText() if combo_cat.currentIndex() >0 else None
+        m_sel = combo_motif.currentText() if combo_motif.currentIndex() > 0 else None
+        c_sel = combo_cat.currentText() if combo_cat.currentIndex() > 0 else None
 
         tot_rec = 0.0
         tot_dep = 0.0
@@ -237,22 +231,22 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
                 continue
 
             # 3. Montant
-            amt = rec if rec >0 else dep
+            amt = rec if rec > 0 else dep
             if m_min is not None and amt < m_min:
                 continue
-            if m_max is not None and amt >m_max:
+            if m_max is not None and amt > m_max:
                 continue
 
             # 4. Dates
             op_dt = str(op.get("date", "")).strip()
             if d_deb and op_dt < d_deb:
                 continue
-            if d_fin and op_dt >d_fin:
+            if d_fin and op_dt > d_fin:
                 continue
 
             # 5. Mot-clé
             if kw:
-                haystack = f"{op.get('numero','')} {op.get('date','')} {op.get('tiers','')} {op_m} {op_c} {op.get('note','')} {op.get('pj','')}".lower()
+                haystack = f"{op.get('numero', '')} {op.get('date', '')} {op.get('tiers', '')} {op_m} {op_c} {op.get('note', '')} {op.get('pj', '')}".lower()
                 if kw not in haystack:
                     continue
 
@@ -284,8 +278,8 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
             TableManager.populate_table(tbl_results, [], empty_message="Aucune écriture ne correspond aux critères de recherche actuels.")
 
         res_net = tot_rec - tot_dep
-        res_color = "#059669"if res_net >= 0 else "#dc2626"
-        res_sign = "+"if res_net >0 else ""
+        res_color = "#059669" if res_net >= 0 else "#dc2626"
+        res_sign = "+" if res_net > 0 else ""
         rec_str = f"+{tot_rec:,.2f} €".replace(",", "").replace(".", ",")
         dep_str = f"-{tot_dep:,.2f} €".replace(",", "").replace(".", ",")
         net_str = f"{res_sign}{res_net:,.2f} €".replace(",", "").replace(".", ",")
@@ -303,18 +297,12 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
         meta_p = SessionManager.get_path("meta.json")
         if meta_p.exists():
             try:
-                with open(meta_p, "r", encoding="utf-8") as f:
+                with open(meta_p, encoding="utf-8") as f:
                     annee = json.load(f).get("annee", 2026)
             except Exception as err:
-
-                try:
-
-                    
+                with contextlib.suppress(Exception):
                     SessionManager.get_logger().debug(f"Incident ignoré dans search_dialog.py: {err}")
 
-                except Exception:
-
-                    pass
         txt_date_deb.setText(f"{annee}-{dt_start}")
         txt_date_fin.setText(f"{annee}-{dt_end}")
         exec_recherche()
@@ -353,22 +341,26 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
     btn_edit = QPushButton("Modifier l'écriture sélectionnée")
     btn_edit.setObjectName("primaryBtn")
     icon_btn_edit = get_hd_action_icon("edit")
-    if icon_btn_edit: btn_edit.setIcon(icon_btn_edit)
+    if icon_btn_edit:
+        btn_edit.setIcon(icon_btn_edit)
 
     btn_del = QPushButton("Supprimer l'écriture")
     btn_del.setObjectName("dangerBtn")
     icon_btn_del = get_hd_action_icon("delete")
-    if icon_btn_del: btn_del.setIcon(icon_btn_del)
+    if icon_btn_del:
+        btn_del.setIcon(icon_btn_del)
 
     btn_export_pdf = QPushButton("Exporter la Sélection en PDF")
     btn_export_pdf.setObjectName("secondaryBtn")
     icon_btn_export_pdf = get_hd_action_icon("pdf")
-    if icon_btn_export_pdf: btn_export_pdf.setIcon(icon_btn_export_pdf)
+    if icon_btn_export_pdf:
+        btn_export_pdf.setIcon(icon_btn_export_pdf)
 
     btn_close = QPushButton(I18nManager.tr("close"))
     btn_close.setObjectName("cancelBtn")
     icon_btn_close = get_hd_action_icon("close")
-    if icon_btn_close: btn_close.setIcon(icon_btn_close)
+    if icon_btn_close:
+        btn_close.setIcon(icon_btn_close)
 
     b_lay.addWidget(btn_edit)
     b_lay.addWidget(btn_del)
@@ -388,19 +380,13 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
                 # Recharger journal.json
                 if j_path.exists():
                     try:
-                        with open(j_path, "r", encoding="utf-8") as f:
+                        with open(j_path, encoding="utf-8") as f:
                             journal_data.clear()
                             journal_data.extend(json.load(f))
                     except Exception as err:
-
-                        try:
-
-                            
+                        with contextlib.suppress(Exception):
                             SessionManager.get_logger().debug(f"Incident ignoré dans search_dialog.py: {err}")
 
-                        except Exception:
-
-                            pass
                 exec_recherche()
 
     def supprimer_selection():
@@ -408,7 +394,7 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
         row = tbl_w_obj.currentRow() if tbl_w_obj else -1
         if row >= 0 and row < len(current_filtered):
             item = current_filtered[row]
-            if demander_confirmation_asbel(dlg, "Suppression", f"️ Voulez-vous supprimer l'écriture N° {item.get('numero','')} ?"):
+            if demander_confirmation_asbel(dlg, "Suppression", f"️ Voulez-vous supprimer l'écriture N° {item.get('numero', '')} ?"):
                 if item in journal_data:
                     journal_data.remove(item)
                     with open(j_path, "w", encoding="utf-8") as f:
@@ -435,8 +421,10 @@ def recherche_filtres_journal_dialog(parent_widget, on_journal_updated_cb=None):
         for op in current_filtered:
             rec = float(op.get("recette", 0))
             dep = float(op.get("depense", 0))
-            m_str = f"+{rec:,.2f} €"if rec >0 else f"-{dep:,.2f} €"
-            content += f"• {op.get('numero','—')} [{op.get('date','—')}] {op.get('tiers','—')} ({op.get('motif','—')} / {op.get('categorie','—')}) : {m_str}\n"
+            m_str = f"+{rec:,.2f} €" if rec > 0 else f"-{dep:,.2f} €"
+            content += (
+                f"• {op.get('numero', '—')} [{op.get('date', '—')}] {op.get('tiers', '—')} ({op.get('motif', '—')} / {op.get('categorie', '—')}) : {m_str}\n"
+            )
 
         with open(pdf_path, "w", encoding="utf-8") as f:
             f.write(content)

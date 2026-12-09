@@ -4,6 +4,7 @@ Gestion des Campagnes de Vente et Précommandes par lot avec catalogue structur�
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import json
 
 from core.managers.i18n import I18nManager
@@ -52,38 +53,45 @@ class CampaignsView(BaseResponsiveView):
         act_frame = QFrame()
         act_frame.setProperty("class", "card-frame")
         act_lay = QVBoxLayout(act_frame)
-        
+
         lbl_sub = QLabel("<b>Gestion des Campagnes de Vente, Bons de Commande et Rapprochements :</b>")
         act_lay.addWidget(lbl_sub)
 
         b1 = QPushButton(I18nManager.tr("launch_campaign"))
         b1.setObjectName("secondaryBtn")
         icon_b1 = get_hd_action_icon("campaign")
-        if icon_b1: b1.setIcon(icon_b1)
+        if icon_b1:
+            b1.setIcon(icon_b1)
         b2 = QPushButton(I18nManager.tr("reconcile_payments"))
         b2.setObjectName("secondaryBtn")
         icon_b2 = get_hd_action_icon("refresh")
-        if icon_b2: b2.setIcon(icon_b2)
+        if icon_b2:
+            b2.setIcon(icon_b2)
         b3 = QPushButton(I18nManager.tr("supplier_summary"))
         b3.setObjectName("secondaryBtn")
         icon_b3 = get_hd_action_icon("reports")
-        if icon_b3: b3.setIcon(icon_b3)
+        if icon_b3:
+            b3.setIcon(icon_b3)
         b4 = QPushButton(I18nManager.tr("close_campaign"))
         b4.setObjectName("secondaryBtn")
         icon_b4 = get_hd_action_icon("lock")
-        if icon_b4: b4.setIcon(icon_b4)
+        if icon_b4:
+            b4.setIcon(icon_b4)
         b5 = QPushButton(I18nManager.tr("delete_campaign"))
         b5.setObjectName("secondaryBtn")
         icon_b5 = get_hd_action_icon("delete")
-        if icon_b5: b5.setIcon(icon_b5)
+        if icon_b5:
+            b5.setIcon(icon_b5)
         b6 = QPushButton(I18nManager.tr("nomad_export"))
         b6.setObjectName("secondaryBtn")
         icon_b6 = get_hd_action_icon("export")
-        if icon_b6: b6.setIcon(icon_b6)
+        if icon_b6:
+            b6.setIcon(icon_b6)
         b7 = QPushButton(I18nManager.tr("nomad_merge"))
         b7.setObjectName("secondaryBtn")
         icon_b7 = get_hd_action_icon("import")
-        if icon_b7: b7.setIcon(icon_b7)
+        if icon_b7:
+            b7.setIcon(icon_b7)
 
         b1.clicked.connect(self._lancer_campagne_csv)
         b2.clicked.connect(self._rapprocher_paiements_vcs)
@@ -105,11 +113,7 @@ class CampaignsView(BaseResponsiveView):
 
         lbl_f = QLabel("<b>Affichage des Campagnes :</b>")
         self.combo_status_filter = QComboBox()
-        self.combo_status_filter.addItems([
-            "Campagnes Actives (En cours)",
-            "Campagnes Clôturées (Archivées)",
-            "Toutes les Campagnes"
-        ])
+        self.combo_status_filter.addItems(["Campagnes Actives (En cours)", "Campagnes Clôturées (Archivées)", "Toutes les Campagnes"])
         self.combo_status_filter.currentIndexChanged.connect(lambda _: self.refresh_data())
 
         filter_lay.addWidget(lbl_f)
@@ -123,17 +127,17 @@ class CampaignsView(BaseResponsiveView):
         self.refresh_data()
 
     def _on_cell_double_clicked(self, row, col):
-        data_src = getattr(self, 'filtered_campaigns_data', self.campaigns_data)
+        data_src = getattr(self, "filtered_campaigns_data", self.campaigns_data)
         if not data_src or row < 0 or row >= len(data_src):
             return
         item = data_src[row]
-        
-        if col in (4, 5): # Double click on Montant or Bon Rendu opens order return builder
+
+        if col in (4, 5):  # Double click on Montant or Bon Rendu opens order return builder
             editer_commande_rendu_dialog(self, item, all_campaigns=self.campaigns_data, on_updated_cb=self._on_commande_updated)
             return
-        elif col == 6: # Toggle payment status
+        elif col == 6:  # Toggle payment status
             cur = item.get("statut", "En attente")
-            item["statut"] = "Payé (Virement)"if ""in cur or "En attente"in cur else "En attente"
+            item["statut"] = "Payé (Virement)" if "" in cur or "En attente" in cur else "En attente"
             self._sauvegarder_campagnes()
             self.refresh_data()
             return
@@ -160,15 +164,8 @@ class CampaignsView(BaseResponsiveView):
             with open(v_path, "w", encoding="utf-8") as f:
                 json.dump(self.campaigns_data, f, indent=2, ensure_ascii=False)
         except Exception as err:
-
-            try:
-
-                
+            with contextlib.suppress(Exception):
                 SessionManager.get_logger().debug(f"Incident ignoré dans campaigns_view.py: {err}")
-
-            except Exception:
-
-                pass
 
     def refresh_data(self):
         if hasattr(self, "lbl_t") and self.lbl_t:
@@ -176,39 +173,26 @@ class CampaignsView(BaseResponsiveView):
         data = []
         c_path = SessionManager.get_path("campagnes.json")
         v_path = SessionManager.get_path("ventes.json")
-        
+
         if c_path.exists():
             try:
-                with open(c_path, "r", encoding="utf-8") as f:
+                with open(c_path, encoding="utf-8") as f:
                     data = json.load(f)
             except Exception as err:
-
-                try:
-
-                    
+                with contextlib.suppress(Exception):
                     SessionManager.get_logger().debug(f"Incident ignoré dans campaigns_view.py: {err}")
 
-                except Exception:
-
-                    pass
         elif v_path.exists():
             try:
-                with open(v_path, "r", encoding="utf-8") as f:
+                with open(v_path, encoding="utf-8") as f:
                     data = json.load(f)
             except Exception as err:
-
-                try:
-
-                    
+                with contextlib.suppress(Exception):
                     SessionManager.get_logger().debug(f"Incident ignoré dans campaigns_view.py: {err}")
-
-                except Exception:
-
-                    pass
 
         self.campaigns_data = data
 
-        filter_idx = self.combo_status_filter.currentIndex() if hasattr(self, 'combo_status_filter') else 0
+        filter_idx = self.combo_status_filter.currentIndex() if hasattr(self, "combo_status_filter") else 0
         if filter_idx == 0:
             visible_data = [x for x in data if not x.get("cloturee")]
         elif filter_idx == 1:
@@ -237,7 +221,11 @@ class CampaignsView(BaseResponsiveView):
                 rows.append([ref_item, date_item, client_item, motif_item, montant_item, bon_item, st_item])
             TableManager.populate_table(self.mat_tbl, rows)
         else:
-            msg_empty = "Aucune campagne active. Clôturez vos précommandes ou basculez le filtre sur 'Toutes'." if filter_idx == 0 else ("Aucune campagne clôturée." if filter_idx == 1 else "Aucune campagne enregistrée.")
+            msg_empty = (
+                "Aucune campagne active. Clôturez vos précommandes ou basculez le filtre sur 'Toutes'."
+                if filter_idx == 0
+                else ("Aucune campagne clôturée." if filter_idx == 1 else "Aucune campagne enregistrée.")
+            )
             TableManager.populate_table(self.mat_tbl, [], empty_message=msg_empty)
 
     def _lancer_campagne_csv(self):

@@ -4,6 +4,8 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
+
 from core.storage.session import SessionManager
 from ui.managers.factory import create_button
 from ui.managers.theme import ThemeManager
@@ -25,10 +27,8 @@ from ui.qt_compat import (
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
-    except Exception:
-        pass
 
 
 class DialogManager:
@@ -43,6 +43,7 @@ class DialogManager:
             return None
         try:
             from ui.qt_compat import QWidget
+
             if isinstance(parent, QWidget):
                 return parent
             if hasattr(parent, "window") and callable(parent.window):
@@ -67,6 +68,7 @@ class DialogManager:
 
         try:
             from ui.utils.assets import appliquer_icone
+
             appliquer_icone(dlg)
         except Exception as err:
             _log_ignored(err)
@@ -76,33 +78,33 @@ class DialogManager:
 
         dlg.setStyleSheet(f"""
             QDialog {{
-                background-color: {colors['dialog_bg']} !important;
-                color: {colors['text']} !important;
+                background-color: {colors["dialog_bg"]} !important;
+                color: {colors["text"]} !important;
             }}
             QDialog QLabel {{
                 background-color: transparent !important;
-                color: {colors['text']} !important;
+                color: {colors["text"]} !important;
             }}
             QDialog QGroupBox {{
-                background-color: {colors['card_bg']} !important;
-                color: {colors['text']} !important;
-                border: 1.5px solid {colors['border']} !important;
+                background-color: {colors["card_bg"]} !important;
+                color: {colors["text"]} !important;
+                border: 1.5px solid {colors["border"]} !important;
             }}
             QDialog QComboBox {{
-                background-color: {colors['card_bg']} !important;
-                color: {colors['text']} !important;
-                border: 1.5px solid {colors['border']} !important;
+                background-color: {colors["card_bg"]} !important;
+                color: {colors["text"]} !important;
+                border: 1.5px solid {colors["border"]} !important;
             }}
             QDialog QComboBox QAbstractItemView {{
-                background-color: {colors['card_bg']} !important;
-                color: {colors['text']} !important;
-                border: 1.5px solid {colors['border']} !important;
-                selection-background-color: {colors['accent']} !important;
+                background-color: {colors["card_bg"]} !important;
+                color: {colors["text"]} !important;
+                border: 1.5px solid {colors["border"]} !important;
+                selection-background-color: {colors["accent"]} !important;
                 selection-color: #ffffff !important;
             }}
             QDialog QComboBox QAbstractItemView::item {{
-                background-color: {colors['card_bg']} !important;
-                color: {colors['text']} !important;
+                background-color: {colors["card_bg"]} !important;
+                color: {colors["text"]} !important;
             }}
         """)
 
@@ -120,6 +122,7 @@ class DialogManager:
 
         if icon_key:
             from ui.managers.icons import get_icon
+
             ic = get_icon(icon_key, color_hex="#059669", size=22)
             if ic and hasattr(ic, "pixmap"):
                 pix = ic.pixmap(22, 22)
@@ -143,7 +146,16 @@ class DialogManager:
         return lay
 
     @classmethod
-    def create_button_box(cls, dlg: QDialog, on_accept=None, on_reject=None, accept_text: str = "Valider", cancel_text: str = "Annuler", accept_icon: str = "check", cancel_icon: str = "close") -> QHBoxLayout:
+    def create_button_box(
+        cls,
+        dlg: QDialog,
+        on_accept=None,
+        on_reject=None,
+        accept_text: str = "Valider",
+        cancel_text: str = "Annuler",
+        accept_icon: str = "check",
+        cancel_icon: str = "close",
+    ) -> QHBoxLayout:
         b_lay = QHBoxLayout()
         b_lay.setSpacing(10)
 
@@ -176,6 +188,7 @@ class DialogManager:
 
         try:
             from ui.utils.assets import get_asbel_file_icon_provider
+
             provider = get_asbel_file_icon_provider()
             if provider:
                 dlg.setIconProvider(provider)
@@ -195,6 +208,7 @@ class DialogManager:
             _log_ignored(err)
 
         from ui.managers.icons import get_icon
+
         cur_theme = getattr(ThemeManager, "current_theme", "light")
         is_dark = cur_theme in ["dark", "contrast"]
         nav_icon_color = "#f8fafc" if is_dark else "#334155"

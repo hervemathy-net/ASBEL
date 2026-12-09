@@ -9,11 +9,11 @@ from ui.qt_compat import QFrame, QHBoxLayout, QLabel, QSize, QSizePolicy, QVBoxL
 
 
 class StatCard(QFrame):
-    def __init__(self, title: str, value: str, subtext: str = "", icon: str = "", color: str = None, parent=None):
+    def __init__(self, title: str, value: str, subtext: str = "", icon: str = "", color: str | None = None, parent=None):
         super().__init__(parent)
         self.setObjectName("statCard")
         self.setMinimumHeight(92)
-        if hasattr(QSizePolicy, 'Preferred'):
+        if hasattr(QSizePolicy, "Preferred"):
             self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
 
         colors = ThemeManager.get_theme_colors()
@@ -30,7 +30,7 @@ class StatCard(QFrame):
         self.lbl_icon = QLabel()
         if icon:
             ic = get_icon(icon, color_hex=card_color, size=20)
-            if ic and hasattr(ic, 'pixmap'):
+            if ic and hasattr(ic, "pixmap"):
                 pix = ic.pixmap(20, 20)
                 if not pix.isNull():
                     self.lbl_icon.setPixmap(pix)
@@ -55,12 +55,12 @@ class StatCard(QFrame):
         self.lbl_sub.setWordWrap(True)
         lay.addWidget(self.lbl_sub)
 
-    def update_card(self, value: str = None, subtext: str = None, title: str = None):
-        if value is not None and hasattr(self, 'lbl_val'):
+    def update_card(self, value: str | None = None, subtext: str | None = None, title: str | None = None):
+        if value is not None and hasattr(self, "lbl_val"):
             self.lbl_val.setText(value)
-        if subtext is not None and hasattr(self, 'lbl_sub'):
+        if subtext is not None and hasattr(self, "lbl_sub"):
             self.lbl_sub.setText(subtext)
-        if title is not None and hasattr(self, 'lbl_title'):
+        if title is not None and hasattr(self, "lbl_title"):
             self.lbl_title.setText(f"<b>{title}</b>")
 
     def minimumSizeHint(self):

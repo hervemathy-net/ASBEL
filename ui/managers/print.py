@@ -33,11 +33,7 @@ class PrintManager:
         """
         p = Path(pdf_path).resolve()
         if not p.exists() or not p.is_file():
-            NotificationManager.show_error(
-                parent_widget,
-                "Document Introuvable",
-                f"Le fichier PDF <b>'{p.name}'</b> n'existe pas ou ne peut pas être lu."
-            )
+            NotificationManager.show_error(parent_widget, "Document Introuvable", f"Le fichier PDF <b>'{p.name}'</b> n'existe pas ou ne peut pas être lu.")
             return False
 
         try:
@@ -47,6 +43,7 @@ class PrintManager:
             else:
                 import subprocess
                 import sys
+
                 if sys.platform == "win32":
                     os.startfile(str(p))
                 elif sys.platform == "darwin":
@@ -54,18 +51,10 @@ class PrintManager:
                 else:
                     subprocess.Popen(["xdg-open", str(p)])
 
-            NotificationManager.show_toast(
-                parent_widget,
-                f"Document '{p.name}' ouvert dans la visionneuse PDF",
-                type_msg="info"
-            )
+            NotificationManager.show_toast(parent_widget, f"Document '{p.name}' ouvert dans la visionneuse PDF", type_msg="info")
             return True
         except Exception as err:
-            NotificationManager.show_error(
-                parent_widget,
-                "Erreur d'Ouverture",
-                f"Impossible d'ouvrir le document PDF :<br>{err}"
-            )
+            NotificationManager.show_error(parent_widget, "Erreur d'Ouverture", f"Impossible d'ouvrir le document PDF :<br>{err}")
             return False
 
     @classmethod
@@ -74,11 +63,7 @@ class PrintManager:
         Imprime un widget (ou tableau) via la boîte de dialogue d'impression système.
         """
         if not QT_AVAILABLE or QPrinter is None or QPrintDialog is None:
-            NotificationManager.show_info(
-                widget,
-                "Impression",
-                "Le module d'impression n'est pas disponible dans cet environnement."
-            )
+            NotificationManager.show_info(widget, "Impression", "Le module d'impression n'est pas disponible dans cet environnement.")
             return False
 
         try:
@@ -107,11 +92,7 @@ class PrintManager:
         Affiche la boîte de dialogue de prévisualisation avant impression Qt.
         """
         if not QT_AVAILABLE or QPrinter is None or QPrintPreviewDialog is None:
-            NotificationManager.show_info(
-                parent_widget,
-                "Prévisualisation",
-                "La prévisualisation d'impression n'est pas disponible dans cet environnement."
-            )
+            NotificationManager.show_info(parent_widget, "Prévisualisation", "La prévisualisation d'impression n'est pas disponible dans cet environnement.")
             return False
 
         try:
@@ -144,9 +125,5 @@ class PrintManager:
             cls.preview_pdf(parent_widget, str(target_path))
             return str(target_path)
         except Exception as err:
-            NotificationManager.show_error(
-                parent_widget,
-                "Erreur de Génération",
-                f"Impossible de générer le rapport '{default_filename}' :<br>{err}"
-            )
+            NotificationManager.show_error(parent_widget, "Erreur de Génération", f"Impossible de générer le rapport '{default_filename}' :<br>{err}")
             return ""

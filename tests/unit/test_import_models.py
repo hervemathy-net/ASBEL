@@ -16,7 +16,6 @@ from ui.dialogs.import_model_dialog import (
 
 
 class TestImportModels(unittest.TestCase):
-
     def test_default_import_models_exist(self):
         models = charger_modeles_importation()
         self.assertIn("Beobank CSV", models)
@@ -78,11 +77,11 @@ class TestImportModels(unittest.TestCase):
     def test_deduplication_logic(self):
         existing = [
             {"date": "2026-02-05", "tiers": "Supermarché Delhaize", "motif": "Achat fournitures", "recette": 0.0, "depense": 12.50},
-            {"date": "2026-02-10", "tiers": "Famille Martin", "motif": "Cotisation 2026", "recette": 150.0, "depense": 0.0}
+            {"date": "2026-02-10", "tiers": "Famille Martin", "motif": "Cotisation 2026", "recette": 150.0, "depense": 0.0},
         ]
         new_candidates = [
-            {"date": "2026-02-05", "tiers": "Supermarché Delhaize", "motif": "Achat fournitures", "recette": 0.0, "depense": 12.50}, # Duplicate!
-            {"date": "2026-02-15", "tiers": "Proximus", "motif": "Abonnement internet", "recette": 0.0, "depense": 45.00} # New!
+            {"date": "2026-02-05", "tiers": "Supermarché Delhaize", "motif": "Achat fournitures", "recette": 0.0, "depense": 12.50},  # Duplicate!
+            {"date": "2026-02-15", "tiers": "Proximus", "motif": "Abonnement internet", "recette": 0.0, "depense": 45.00},  # New!
         ]
 
         non_doublons, doublons = filtrer_doublons_importation(existing, new_candidates)
@@ -93,5 +92,6 @@ class TestImportModels(unittest.TestCase):
     def test_advanced_config_dialog_function_exists(self):
         self.assertTrue(callable(editer_configuration_avancee_dialog))
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

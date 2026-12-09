@@ -4,6 +4,7 @@ Registre des Membres et Cotisations avec édition, colonnes dédiées et rappels
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import json
 
 from core.managers.i18n import I18nManager
@@ -20,10 +21,8 @@ from ui.utils.assets import get_hd_action_icon
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans members_dues_view.py: {err}")
-    except Exception:
-        pass
 
 
 class MembersDuesView(BaseResponsiveView):
@@ -75,7 +74,7 @@ class MembersDuesView(BaseResponsiveView):
         if icon_b6:
             b6.setIcon(icon_b6)
 
-        b1.clicked.connect(lambda: self._editer_membre_dialog())
+        b1.clicked.connect(self._editer_membre_dialog)
         b2.clicked.connect(self._modifier_selection_action)
         b3.clicked.connect(self._imprimer_appel_action)
         b4.clicked.connect(self._generer_registre_pdf)
@@ -143,12 +142,7 @@ class MembersDuesView(BaseResponsiveView):
 
     def _supprimer_membre_item(self, item):
         """Supprime un membre et propose les démarches légales associées (Moniteur / UBO)."""
-        supprimer_membre_item(
-            self,
-            self.members_data,
-            item,
-            on_updated_cb=lambda: (self._sauvegarder_membres(), self.refresh_data())
-        )
+        supprimer_membre_item(self, self.members_data, item, on_updated_cb=lambda: (self._sauvegarder_membres(), self.refresh_data()))
 
     def _supprimer_membre_action(self):
         if not self.members_data:
@@ -165,10 +159,9 @@ class MembersDuesView(BaseResponsiveView):
             rep = QMessageBox.question(
                 self,
                 "ASB€L — Confirmation de Suppression",
-                f"<b>Voulez-vous supprimer le membre sélectionné :</b><br><br>"
-                f"• {nom_m} ({qual_m}) ?",
+                f"<b>Voulez-vous supprimer le membre sélectionné :</b><br><br>• {nom_m} ({qual_m}) ?",
                 QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No
+                QMessageBox.No,
             )
             if rep == QMessageBox.Yes:
                 self._supprimer_membre_item(item)
@@ -195,7 +188,9 @@ class MembersDuesView(BaseResponsiveView):
         with open(pdf_path, "w", encoding="utf-8") as f:
             f.write(content)
 
-        afficher_message_asbel(self, "Appel de Cotisation", f"<b>Appel de cotisation généré avec succès !</b><br><br><b>Document PDF :</b> {pdf_path.name}", "success")
+        afficher_message_asbel(
+            self, "Appel de Cotisation", f"<b>Appel de cotisation généré avec succès !</b><br><br><b>Document PDF :</b> {pdf_path.name}", "success"
+        )
 
     def _generer_registre_pdf(self):
         if not self.members_data:
@@ -217,7 +212,9 @@ class MembersDuesView(BaseResponsiveView):
         with open(pdf_path, "w", encoding="utf-8") as f:
             f.write(content)
 
-        afficher_message_asbel(self, "Registre Membres", f"<b>Registre officiel des membres généré au format PDF !</b><br><br><b>Fichier :</b> {pdf_path.name}", "success")
+        afficher_message_asbel(
+            self, "Registre Membres", f"<b>Registre officiel des membres généré au format PDF !</b><br><br><b>Fichier :</b> {pdf_path.name}", "success"
+        )
 
     def _export_contacts_action(self):
         if not self.members_data:
@@ -227,11 +224,22 @@ class MembersDuesView(BaseResponsiveView):
         s_file = SessionManager.get_path("contacts_membres_asbel.csv")
         try:
             import csv
+
             with open(s_file, "w", encoding="utf-8", newline="") as f:
                 writer = csv.writer(f)
                 writer.writerow(["Nom", "Qualite", "Email", "Telephone", "Adresse", "DateAdmission", "StatutCotisation"])
                 for m in self.members_data:
-                    writer.writerow([m.get("nom", ""), m.get("qualite", ""), m.get("email", ""), m.get("telephone", ""), m.get("adresse", ""), m.get("date_admission", ""), m.get("statut_cotisation", "")])
+                    writer.writerow(
+                        [
+                            m.get("nom", ""),
+                            m.get("qualite", ""),
+                            m.get("email", ""),
+                            m.get("telephone", ""),
+                            m.get("adresse", ""),
+                            m.get("date_admission", ""),
+                            m.get("statut_cotisation", ""),
+                        ]
+                    )
             afficher_message_asbel(self, "Export Contacts", f"<b>Liste de contacts exportée sous :</b><br>{s_file.name}", "success")
         except Exception as e:
             afficher_message_asbel(self, "Erreur", f"Erreur lors de l'export : {e}", "error")
@@ -242,7 +250,7 @@ class MembersDuesView(BaseResponsiveView):
         data = []
         if SessionManager.get_path("membres.json").exists():
             try:
-                with open(SessionManager.get_path("membres.json"), "r", encoding="utf-8") as f:
+                with open(SessionManager.get_path("membres.json"), encoding="utf-8") as f:
                     data = json.load(f)
             except Exception as err:
                 _log_ignored(err)

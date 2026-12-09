@@ -7,12 +7,11 @@ import unittest
 
 
 class TestJournalRenumber(unittest.TestCase):
-
     def test_journal_renumber_logic(self):
         journal = [
-            {'date': '2026-01-10', 'numero': '2026-001', 'motif': 'Achat A', 'pj': '2026-001_facture.pdf'},
-            {'date': '2026-01-12', 'numero': '2026-002', 'motif': 'Achat B', 'pj': '2026-002.pdf'},
-            {'date': '2026-01-15', 'numero': '2026-004', 'motif': 'Achat D', 'pj': '2026-004_contrat.pdf'}
+            {"date": "2026-01-10", "numero": "2026-001", "motif": "Achat A", "pj": "2026-001_facture.pdf"},
+            {"date": "2026-01-12", "numero": "2026-002", "motif": "Achat B", "pj": "2026-002.pdf"},
+            {"date": "2026-01-15", "numero": "2026-004", "motif": "Achat D", "pj": "2026-004_contrat.pdf"},
         ]
 
         annee = 2026
@@ -28,5 +27,6 @@ class TestJournalRenumber(unittest.TestCase):
         self.assertEqual(journal[2]["numero"], "2026-003")
         self.assertEqual(journal[2]["pj"], "2026-003_contrat.pdf")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

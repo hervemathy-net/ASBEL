@@ -15,6 +15,7 @@ from ui.qt_compat import QT_AVAILABLE, QGuiApplication
 
 logger = logging.getLogger("ASBEL.ExportManager")
 
+
 class ExportManager:
     """
     Gestionnaire unifié d'exportation de données pour tous les composants et vues UI.
@@ -40,19 +41,11 @@ class ExportManager:
                 writer.writeheader()
                 writer.writerows(data)
 
-            NotificationManager.show_toast(
-                parent_widget,
-                f"Exportation CSV réussie ({len(data)} ligne(s)) : {p.name}",
-                type_msg="success"
-            )
+            NotificationManager.show_toast(parent_widget, f"Exportation CSV réussie ({len(data)} ligne(s)) : {p.name}", type_msg="success")
             return True
         except Exception as err:
             logger.error(f"Échec de l'exportation CSV : {err}")
-            NotificationManager.show_error(
-                parent_widget,
-                "Erreur d'Exportation",
-                f"Impossible d'enregistrer le fichier CSV :<br>{err}"
-            )
+            NotificationManager.show_error(parent_widget, "Erreur d'Exportation", f"Impossible d'enregistrer le fichier CSV :<br>{err}")
             return False
 
     @classmethod
@@ -69,14 +62,11 @@ class ExportManager:
             p.parent.mkdir(parents=True, exist_ok=True)
 
             import pandas as pd
+
             df = pd.DataFrame(data)
             df.to_excel(p, index=False, engine="openpyxl")
 
-            NotificationManager.show_toast(
-                parent_widget,
-                f"Classeur Excel généré avec succès : {p.name}",
-                type_msg="success"
-            )
+            NotificationManager.show_toast(parent_widget, f"Classeur Excel généré avec succès : {p.name}", type_msg="success")
             return True
         except Exception as err:
             logger.warning(f"Pandas/Openpyxl non disponible, repli sur CSV : {err}")
@@ -104,13 +94,13 @@ class ExportManager:
             for item in data:
                 line = "\t".join(str(item.get(h, "")) for h in headers)
                 lines.append(line)
-            
+
             text = "\n".join(lines)
             if QT_AVAILABLE:
                 clipboard = QGuiApplication.clipboard()
                 if clipboard:
                     clipboard.setText(text)
-            
+
             NotificationManager.show_toast(parent_widget, f"{len(data)} ligne(s) copiée(s) dans le presse-papier !", type_msg="info")
             return True
         except Exception as err:

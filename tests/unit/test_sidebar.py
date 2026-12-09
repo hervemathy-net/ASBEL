@@ -11,9 +11,8 @@ from ui.qt_compat import QT_AVAILABLE, QApplication, QScrollArea
 
 
 class TestSidebarManager(unittest.TestCase):
-
     def setUp(self):
-        if QT_AVAILABLE and hasattr(QApplication, 'instance'):
+        if QT_AVAILABLE and hasattr(QApplication, "instance"):
             try:
                 self.app = QApplication.instance() or QApplication([])
             except Exception:
@@ -30,7 +29,7 @@ class TestSidebarManager(unittest.TestCase):
             selected_idx[0] = idx
 
         sidebar = SidebarManager(None, dummy_modules, on_select)
-        
+
         self.assertIsInstance(sidebar.get_widget(), QScrollArea)
         self.assertEqual(len(sidebar.buttons), 2)
         self.assertFalse(sidebar.collapsed)
@@ -48,5 +47,6 @@ class TestSidebarManager(unittest.TestCase):
         sidebar.toggle_collapse()
         self.assertFalse(sidebar.collapsed)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

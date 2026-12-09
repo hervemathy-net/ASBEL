@@ -15,22 +15,17 @@ from core.models.ecriture import EcritureComptable
 
 
 class TestPdfReportManager(unittest.TestCase):
-
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp(prefix="test_pdf_")
-        self.asbl_meta = {
-            "asbl_name": "Nano ASBL Test",
-            "bce": "0123.456.789",
-            "iban": "BE68 0012 3456 7890",
-            "annee": 2026
-        }
+        self.asbl_meta = {"asbl_name": "Nano ASBL Test", "bce": "0123.456.789", "iban": "BE68 0012 3456 7890", "annee": 2026}
         self.journal_items = [
             EcritureComptable(id_op=1, date="2026-01-15", tiers="Membre Dupont", motif="Cotisation", pcmn_code="700000", recette=Decimal("50.00")),
-            EcritureComptable(id_op=2, date="2026-02-10", tiers="Proximus", motif="Abonnement Internet", pcmn_code="614000", depense=Decimal("35.00"))
+            EcritureComptable(id_op=2, date="2026-02-10", tiers="Proximus", motif="Abonnement Internet", pcmn_code="614000", depense=Decimal("35.00")),
         ]
 
     def tearDown(self):
         import shutil
+
         if os.path.exists(self.tmp_dir):
             shutil.rmtree(self.tmp_dir, ignore_errors=True)
 
@@ -59,5 +54,5 @@ class TestPdfReportManager(unittest.TestCase):
         self.assertGreater(os.path.getsize(res), 1000)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

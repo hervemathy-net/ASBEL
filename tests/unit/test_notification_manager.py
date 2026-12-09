@@ -11,9 +11,8 @@ from ui.qt_compat import QT_AVAILABLE, QApplication
 
 
 class TestNotificationManager(unittest.TestCase):
-
     def setUp(self):
-        if QT_AVAILABLE and hasattr(QApplication, 'instance'):
+        if QT_AVAILABLE and hasattr(QApplication, "instance"):
             try:
                 self.app = QApplication.instance() or QApplication([])
             except Exception:
@@ -25,5 +24,6 @@ class TestNotificationManager(unittest.TestCase):
         toast = ToastNotification(None, "Notification de test", type_msg="success", duration_ms=1000)
         self.assertIsNotNone(toast)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

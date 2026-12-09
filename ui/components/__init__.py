@@ -7,8 +7,4 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.stat_card import StatCard
 
-__all__ = [
-    "MaterialTable",
-    "ResponsiveGrid",
-    "StatCard"
-]
+__all__ = ["MaterialTable", "ResponsiveGrid", "StatCard"]

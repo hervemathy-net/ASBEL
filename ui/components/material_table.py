@@ -5,6 +5,7 @@ Avec support du glisser-déposer (Glisser-déposer) de fichiers.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import inspect
 
 from core.storage.session import SessionManager
@@ -13,10 +14,8 @@ from ui.qt_compat import QHeaderView, Qt, QTableWidget, QTableWidgetItem
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans material_table.py: {err}")
-    except Exception:
-        pass
 
 
 class MaterialTable(QTableWidget):
@@ -31,11 +30,11 @@ class MaterialTable(QTableWidget):
         self._file_drop_callback = None
 
         # Désactiver l'édition directe de cellules au double clic ou frappe
-        if hasattr(self, 'setEditTriggers') and hasattr(QTableWidget, 'NoEditTriggers'):
+        if hasattr(self, "setEditTriggers") and hasattr(QTableWidget, "NoEditTriggers"):
             self.setEditTriggers(QTableWidget.NoEditTriggers)
 
         # Désactiver le bouton d'angle (carré noir)
-        if hasattr(self, 'setCornerButtonEnabled'):
+        if hasattr(self, "setCornerButtonEnabled"):
             self.setCornerButtonEnabled(False)
 
         header = self.horizontalHeader()
@@ -77,7 +76,7 @@ class MaterialTable(QTableWidget):
                     sig = inspect.signature(self._file_drop_callback)
                     params = len(sig.parameters)
                     if params == 3:
-                        pos = event.position().toPoint() if hasattr(event, 'position') else event.pos()
+                        pos = event.position().toPoint() if hasattr(event, "position") else event.pos()
                         row = self.rowAt(pos.y())
                         col = self.columnAt(pos.x())
                         self._file_drop_callback(file_paths, row, col)
@@ -164,7 +163,7 @@ class MaterialTable(QTableWidget):
 
     def set_cell_item(self, row: int, col: int, text: str):
         item = QTableWidgetItem(str(text))
-        if hasattr(Qt, 'ItemIsSelectable') and hasattr(Qt, 'ItemIsEnabled'):
+        if hasattr(Qt, "ItemIsSelectable") and hasattr(Qt, "ItemIsEnabled"):
             item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
         self.setItem(row, col, item)
         return item

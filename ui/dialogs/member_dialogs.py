@@ -4,6 +4,7 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import datetime
 import json
 from decimal import Decimal
@@ -37,10 +38,8 @@ QUALITES_MEMBRE = LISTE_QUALITES_MEMBRE
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans member_dialogs.py: {err}")
-    except Exception:
-        pass
 
 
 def editer_membre_dialog(parent_widget, members_data: list, item: dict | None = None, on_updated_cb=None):
@@ -129,7 +128,7 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict | None = 
             adresse=txt_adresse.text().strip(),
             date_admission=txt_date.text().strip(),
             cotisation_montant=Decimal(str(spn_cotis.value())),
-            statut_cotisation=combo_statut.currentText()
+            statut_cotisation=combo_statut.currentText(),
         )
         data_entry = m_obj.to_dict()
 
@@ -165,6 +164,7 @@ def editer_membre_dialog(parent_widget, members_data: list, item: dict | None = 
 
     dlg.exec()
 
+
 def supprimer_membre_item(parent_widget, members_data: list, item: dict, on_updated_cb=None):
     """
     Supprime un membre du registre, puis propose d'ajouter les démarches légales
@@ -181,6 +181,7 @@ def supprimer_membre_item(parent_widget, members_data: list, item: dict, on_upda
     afficher_message_asbel(parent_widget, "Suppression", f"Le membre <b>{nom_m}</b> a été supprimé du registre.", "success")
     proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m)
 
+
 def proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m):
     rep = QMessageBox.question(
         parent_widget,
@@ -192,19 +193,20 @@ def proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m):
         f"• La mise à jour du <b>Registre UBO</b> (SPF Finances).<br><br>"
         f"<b>Voulez-vous ajouter automatiquement un rappel dans votre Échéancier légal ?</b>",
         QMessageBox.Yes | QMessageBox.No,
-        QMessageBox.Yes
+        QMessageBox.Yes,
     )
     if rep == QMessageBox.Yes:
         ech_path = SessionManager.get_path("echeances.json")
         ech_list = []
         if ech_path.exists():
             try:
-                with open(ech_path, "r", encoding="utf-8") as f:
+                with open(ech_path, encoding="utf-8") as f:
                     ech_list = json.load(f)
             except Exception as err:
                 _log_ignored(err)
         if not ech_list:
             from ui.dialogs.legal_dialogs import DEFAULT_ECHEANCES
+
             ech_list = list(DEFAULT_ECHEANCES)
 
         now_date = datetime.date.today()
@@ -212,16 +214,23 @@ def proposer_echeance_legale_depart_dialog(parent_widget, nom_m, qual_m):
         mois_names = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
         date_limite_str = f"{in_30_days.day} {mois_names[in_30_days.month - 1]}"
 
-        ech_list.append({
-            "ech": date_limite_str,
-            "titre": f"Mise à jour Moniteur Belge et Registre UBO (Départ de {nom_m})",
-            "dest": "Greffe / Moniteur Belge et Registre UBO",
-            "statut": "À réaliser (Prioritaire)"
-        })
+        ech_list.append(
+            {
+                "ech": date_limite_str,
+                "titre": f"Mise à jour Moniteur Belge et Registre UBO (Départ de {nom_m})",
+                "dest": "Greffe / Moniteur Belge et Registre UBO",
+                "statut": "À réaliser (Prioritaire)",
+            }
+        )
 
         try:
             with open(ech_path, "w", encoding="utf-8") as f:
                 json.dump(ech_list, f, indent=2, ensure_ascii=False)
-            afficher_message_asbel(parent_widget, "Échéance Légale Ajoutée", f"<b>Rappel d'échéance légale ajouté à votre Échéancier !</b><br><br>• Formalité : Publication Moniteur et Registre UBO (Départ de {nom_m})", "success")
+            afficher_message_asbel(
+                parent_widget,
+                "Échéance Légale Ajoutée",
+                f"<b>Rappel d'échéance légale ajouté à votre Échéancier !</b><br><br>• Formalité : Publication Moniteur et Registre UBO (Départ de {nom_m})",
+                "success",
+            )
         except Exception as e:
             afficher_message_asbel(parent_widget, "Erreur", f"Impossible d'enregistrer l'échéance : {e}", "error")

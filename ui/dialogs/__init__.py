@@ -49,8 +49,8 @@ __all__ = [
     "editer_coordonnees_asbel_qt",
     "editer_motifs_categories_dialog",
     "recherche_filtres_journal_dialog",
-    "sauvegarder_motifs_categories",
     "saisir_entier_asbel",
     "saisir_texte_asbel",
+    "sauvegarder_motifs_categories",
     "verifier_et_afficher_rappel_echeances_qt",
 ]

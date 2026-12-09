@@ -14,7 +14,6 @@ from core.utils.helpers import SessionManager
 
 
 class TestContainerIntegration(unittest.TestCase):
-
     def test_archive_manager(self):
         tmp_dir = tempfile.mkdtemp()
         try:
@@ -34,18 +33,13 @@ class TestContainerIntegration(unittest.TestCase):
         try:
             SessionManager.set_session_dir(tmp_dir)
             meta_path = SessionManager.get_path("meta.json")
-            meta_data = {
-                "asbl_name": "ASBL Test Unit",
-                "bce": "0909337513",
-                "iban": "BE68 0012 3456 7803",
-                "description": "Test de sauvegarde des coordonnées"
-            }
+            meta_data = {"asbl_name": "ASBL Test Unit", "bce": "0909337513", "iban": "BE68 0012 3456 7803", "description": "Test de sauvegarde des coordonnées"}
             with open(meta_path, "w", encoding="utf-8") as f:
                 json.dump(meta_data, f, indent=2, ensure_ascii=False)
 
             self.assertTrue(meta_path.exists())
 
-            with open(meta_path, "r", encoding="utf-8") as f:
+            with open(meta_path, encoding="utf-8") as f:
                 read_back = json.load(f)
 
             self.assertEqual(read_back["asbl_name"], "ASBL Test Unit")
@@ -66,7 +60,7 @@ class TestContainerIntegration(unittest.TestCase):
 
             journal_src = [
                 {"numero": "001", "recette": 1000.0, "depense": 200.0, "mode": "Banque"},
-                {"numero": "002", "recette": 500.0, "depense": 100.0, "mode": "Banque"}
+                {"numero": "002", "recette": 500.0, "depense": 100.0, "mode": "Banque"},
             ]
             with open(os.path.join(tmp_src, "journal.json"), "w", encoding="utf-8") as f:
                 json.dump(journal_src, f)
@@ -89,13 +83,13 @@ class TestContainerIntegration(unittest.TestCase):
                 "annee": 2027,
                 "asbl_name": "ASBL Modèle",
                 "solde_initial_banque": 500.0 + report_net,
-                "solde_initial_caisse": 100.0
+                "solde_initial_caisse": 100.0,
             }
             with open(os.path.join(tmp_dst, "meta.json"), "w", encoding="utf-8") as f:
                 json.dump(new_meta, f)
 
             with open(os.path.join(tmp_dst, "journal.json"), "w", encoding="utf-8") as f:
-                json.dump([], f) # Journal stays clean!
+                json.dump([], f)  # Journal stays clean!
 
             shutil.copy(os.path.join(tmp_src, "membres.json"), os.path.join(tmp_dst, "membres.json"))
 
@@ -112,12 +106,7 @@ class TestContainerIntegration(unittest.TestCase):
         """Vérifie l'enregistrement des soldes initiaux de banque et caisse dans meta.json pour un exercice vierge."""
         tmp_dir = tempfile.mkdtemp(prefix="asbel_test_blank_")
         try:
-            meta_data = {
-                "application": "ASB€L",
-                "annee": 2026,
-                "solde_initial_banque": 2500.0,
-                "solde_initial_caisse": 150.0
-            }
+            meta_data = {"application": "ASB€L", "annee": 2026, "solde_initial_banque": 2500.0, "solde_initial_caisse": 150.0}
             with open(os.path.join(tmp_dir, "meta.json"), "w", encoding="utf-8") as f:
                 json.dump(meta_data, f)
 
@@ -133,5 +122,6 @@ class TestContainerIntegration(unittest.TestCase):
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

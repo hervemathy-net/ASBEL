@@ -10,7 +10,6 @@ from ui.qt_compat import QT_AVAILABLE, QTableWidgetItem
 
 
 class TestTableManager(unittest.TestCase):
-
     def test_format_cell_item(self):
         if not QT_AVAILABLE:
             self.skipTest("PySide/PyQt non disponible dans cet environnement")
@@ -35,5 +34,6 @@ class TestTableManager(unittest.TestCase):
         item = TableManager.format_status_item("Effectuée / Conforme")
         self.assertEqual(item.text(), "Effectuée / Conforme")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

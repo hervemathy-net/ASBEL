@@ -17,7 +17,6 @@ from core.managers.session import SessionManager
 
 
 class TestCoreManagers(unittest.TestCase):
-
     def test_config_manager(self):
         tmp_cfg = tempfile.mktemp(suffix=".json")
         ConfigManager.set_config_path(tmp_cfg)
@@ -49,5 +48,6 @@ class TestCoreManagers(unittest.TestCase):
         dep_val = RegulatoryManager.depreciation.linear_annual(1000.0, 5)
         self.assertEqual(dep_val, 200.0)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

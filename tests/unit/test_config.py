@@ -3,6 +3,7 @@ Tests unitaires pour le gestionnaire de configuration globale ConfigManager.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import os
 import shutil
 import tempfile
@@ -13,7 +14,6 @@ from core.storage.config import ConfigManager
 
 
 class TestConfigManager(unittest.TestCase):
-
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp(prefix="asbel_test_cfg_")
         self.cfg_file = Path(self.tmp_dir) / "config.json"
@@ -21,10 +21,8 @@ class TestConfigManager(unittest.TestCase):
 
     def tearDown(self):
         if os.path.exists(self.tmp_dir):
-            try:
+            with contextlib.suppress(Exception):
                 shutil.rmtree(self.tmp_dir, ignore_errors=True)
-            except Exception:
-                pass
 
     def test_default_config_loading(self):
         cfg = ConfigManager.load()
@@ -53,5 +51,6 @@ class TestConfigManager(unittest.TestCase):
         ConfigManager.reset()
         self.assertEqual(ConfigManager.get("theme"), "light")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

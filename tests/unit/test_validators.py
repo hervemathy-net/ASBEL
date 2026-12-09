@@ -16,7 +16,6 @@ from core.utils.validators import (
 
 
 class TestValidators(unittest.TestCase):
-
     def test_bce_validation(self):
         self.assertTrue(validate_bce_number("0909337513"))
         self.assertFalse(validate_bce_number("1234567890"))
@@ -39,5 +38,6 @@ class TestValidators(unittest.TestCase):
         self.assertTrue(validate_postal_code("1000"))
         self.assertFalse(validate_postal_code("123"))
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

@@ -7,6 +7,7 @@ Supporte 2 formules de caisse :
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import html
 import json
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
@@ -51,7 +52,7 @@ class CounterView(BaseResponsiveView):
             "evenement": "",
             "formule": "tickets",  # 'tickets' ou 'produits'
             "fond_initial": 100.0,
-            "statut": "fermee"
+            "statut": "fermee",
         }
         self._build_contents()
 
@@ -105,15 +106,10 @@ class CounterView(BaseResponsiveView):
         c_path = SessionManager.get_path("caisse_sessions.json")
         try:
             with open(c_path, "w", encoding="utf-8") as f:
-                json.dump({
-                    "config": self.session_config,
-                    "items": self.counter_data
-                }, f, indent=2, ensure_ascii=False)
+                json.dump({"config": self.session_config, "items": self.counter_data}, f, indent=2, ensure_ascii=False)
         except Exception as err:
-            try:
+            with contextlib.suppress(Exception):
                 SessionManager.get_logger().debug(f"Incident ignoré dans counter_view.py: {err}")
-            except Exception:
-                pass
 
     def refresh_data(self):
         if hasattr(self, "lbl_t") and self.lbl_t:
@@ -122,7 +118,7 @@ class CounterView(BaseResponsiveView):
         c_path = SessionManager.get_path("caisse_sessions.json")
         if c_path.exists():
             try:
-                with open(c_path, "r", encoding="utf-8") as f:
+                with open(c_path, encoding="utf-8") as f:
                     raw = json.load(f)
                     if isinstance(raw, dict):
                         self.session_config = raw.get("config", self.session_config)
@@ -130,10 +126,8 @@ class CounterView(BaseResponsiveView):
                     elif isinstance(raw, list):
                         data = raw
             except Exception as err:
-                try:
+                with contextlib.suppress(Exception):
                     SessionManager.get_logger().debug(f"Incident ignoré dans counter_view.py: {err}")
-                except Exception:
-                    pass
 
         if not isinstance(data, list):
             data = []
@@ -149,10 +143,7 @@ class CounterView(BaseResponsiveView):
                 f"pour démarrer une session.</i></font>"
             )
         else:
-            if self.session_config.get("formule") == "tickets":
-                formule_str = "Formule Tickets / Buvette"
-            else:
-                formule_str = "Formule Produits / Marché"
+            formule_str = "Formule Tickets / Buvette" if self.session_config.get("formule") == "tickets" else "Formule Produits / Marché"
             fond_str = _fmt_eur(self.session_config.get("fond_initial", 100.0))
             self.lbl_session_info.setText(
                 f"<b>Session Active :</b> <font color='{ThemeManager.get_color_hex('success')}'>{html.escape(str(ev_str))}</font>&nbsp;|&nbsp; "
@@ -163,7 +154,7 @@ class CounterView(BaseResponsiveView):
         if data:
             rows = []
             for row, item in enumerate(data):
-                tk_item = TableManager.format_cell_item(item.get("ticket", f"TK-{row+1:03d}"), align="center")
+                tk_item = TableManager.format_cell_item(item.get("ticket", f"TK-{row + 1:03d}"), align="center")
                 dt_item = TableManager.format_cell_item(item.get("date", "—"), align="center")
                 desc_item = TableManager.format_cell_item(item.get("description", "Vente comptoir"))
                 mode_item = TableManager.format_cell_item(item.get("mode", "Cash / Espèces"), align="center")

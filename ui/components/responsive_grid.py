@@ -3,6 +3,7 @@ Composant de grille réactive (4 ->3 ->2 ->1 colonne) sans défilement horizonta
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import math
 import re
 
@@ -12,10 +13,8 @@ from ui.qt_compat import QGridLayout, QSize, QSizePolicy, QWidget
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
-    except Exception:
-        pass
 
 
 class ResponsiveGrid(QWidget):
@@ -55,7 +54,7 @@ class ResponsiveGrid(QWidget):
         self._rearrange()
 
     def _get_available_width(self):
-        if self.window() and hasattr(self.window(), 'width'):
+        if self.window() and hasattr(self.window(), "width"):
             try:
                 win_w = self.window().width()
                 if isinstance(win_w, (int, float)) and win_w > 100:
@@ -65,14 +64,14 @@ class ResponsiveGrid(QWidget):
 
         curr = self.parentWidget()
         while curr:
-            if hasattr(curr, 'viewport') and callable(curr.viewport):
+            if hasattr(curr, "viewport") and callable(curr.viewport):
                 try:
                     vw = curr.viewport().width()
                     if isinstance(vw, (int, float)) and vw > 100:
                         return vw
                 except Exception as err:
                     _log_ignored(err)
-            elif hasattr(curr, 'width'):
+            elif hasattr(curr, "width"):
                 try:
                     pw = curr.width()
                     if isinstance(pw, (int, float)) and pw > 100:
@@ -90,16 +89,16 @@ class ResponsiveGrid(QWidget):
         max_req = 150
         for w in valid_items:
             txt = ""
-            if hasattr(w, 'text') and callable(w.text):
+            if hasattr(w, "text") and callable(w.text):
                 try:
                     txt = w.text()
                 except Exception as err:
                     _log_ignored(err)
-            elif hasattr(w, 'title') and isinstance(w.title, str):
+            elif hasattr(w, "title") and isinstance(w.title, str):
                 txt = w.title
 
             if txt:
-                clean = re.sub(r'<[^>]+>', '', str(txt))
+                clean = re.sub(r"<[^>]+>", "", str(txt))
                 req = len(clean) * 8.5 + 36
                 max_req = max(max_req, req)
 
@@ -127,15 +126,15 @@ class ResponsiveGrid(QWidget):
             self.grid_layout.takeAt(0)
 
         for idx, widget in enumerate(valid_items):
-            if hasattr(widget, 'setMinimumWidth'):
+            if hasattr(widget, "setMinimumWidth"):
                 widget.setMinimumWidth(0)
-            if hasattr(widget, 'minimumHeight') and hasattr(widget, 'setMinimumHeight'):
+            if hasattr(widget, "minimumHeight") and hasattr(widget, "setMinimumHeight"):
                 try:
                     if widget.minimumHeight() < 38:
                         widget.setMinimumHeight(38)
                 except Exception as err:
                     _log_ignored(err)
-            if hasattr(widget, 'setSizePolicy') and hasattr(QSizePolicy, 'Preferred'):
+            if hasattr(widget, "setSizePolicy") and hasattr(QSizePolicy, "Preferred"):
                 widget.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
 
             row = idx // cols
@@ -147,12 +146,12 @@ class ResponsiveGrid(QWidget):
         max_item_h = 38
         for w in valid_items:
             h = 0
-            if hasattr(w, 'minimumHeight'):
+            if hasattr(w, "minimumHeight"):
                 try:
                     h = w.minimumHeight()
                 except Exception as err:
                     _log_ignored(err)
-            if not h and hasattr(w, 'sizeHint'):
+            if not h and hasattr(w, "sizeHint"):
                 try:
                     h = w.sizeHint().height()
                 except Exception as err:
@@ -160,11 +159,11 @@ class ResponsiveGrid(QWidget):
             max_item_h = max(max_item_h, h)
 
         margins = self.grid_layout.contentsMargins()
-        top_m = margins.top() if hasattr(margins, 'top') else 0
-        bot_m = margins.bottom() if hasattr(margins, 'bottom') else 0
+        top_m = margins.top() if hasattr(margins, "top") else 0
+        bot_m = margins.bottom() if hasattr(margins, "bottom") else 0
 
         total_h = rows * max_item_h + max(0, rows - 1) * spacing + top_m + bot_m
         self.setMinimumWidth(0)
         self.setMinimumHeight(total_h)
-        if hasattr(QSizePolicy, 'Preferred'):
+        if hasattr(QSizePolicy, "Preferred"):
             self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)

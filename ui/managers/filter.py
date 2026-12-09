@@ -83,7 +83,9 @@ class SearchFilterManager:
         return filtered
 
     @classmethod
-    def apply_to_table(cls, material_table, dataset: list[Any], check_fn: Callable[[Any], list[Any]], empty_message: str = "Aucune donnée correspondant aux critères."):
+    def apply_to_table(
+        cls, material_table, dataset: list[Any], check_fn: Callable[[Any], list[Any]], empty_message: str = "Aucune donnée correspondant aux critères."
+    ):
         """
         Formate et peuple un MaterialTable avec un jeu de données filtré.
         """

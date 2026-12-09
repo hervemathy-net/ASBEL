@@ -4,22 +4,22 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
+
 from core.storage.session import SessionManager
 from ui.qt_compat import QT_AVAILABLE
 
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans responsive.py: {err}")
-    except Exception:
-        pass
 
 
 class ResponsiveBreakpoint:
-    NARROW = "narrow"    # < 950px (écrans compacts/portables)
-    MEDIUM = "medium"    # 950px - 1280px (résolution standard)
-    WIDE = "wide"        # > 1280px (grands écrans)
+    NARROW = "narrow"  # < 950px (écrans compacts/portables)
+    MEDIUM = "medium"  # 950px - 1280px (résolution standard)
+    WIDE = "wide"  # > 1280px (grands écrans)
 
 
 class ResponsiveManager:
@@ -69,6 +69,7 @@ class ResponsiveManager:
                 cur_widget = window.stacked_widget.currentWidget()
                 if cur_widget:
                     from ui.components.responsive_grid import ResponsiveGrid
+
                     for grid in cur_widget.findChildren(ResponsiveGrid):
                         try:
                             grid._rearrange(force=True)

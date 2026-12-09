@@ -10,14 +10,13 @@ from ui.qt_compat import QT_AVAILABLE, QPushButton
 
 
 class TestHelpManager(unittest.TestCase):
-
     def test_help_topics_integrity(self):
         self.assertIn("guide_general", HELP_TOPICS)
         self.assertIn("tva", HELP_TOPICS)
         self.assertIn("ipm", HELP_TOPICS)
         self.assertIn("ubo", HELP_TOPICS)
         self.assertIn("raccourcis", HELP_TOPICS)
-        
+
         info = HelpManager.get_topic_info("tva")
         self.assertIn("Art. 56bis", info["title"])
         self.assertIn("25 000", info["content"])
@@ -29,5 +28,6 @@ class TestHelpManager(unittest.TestCase):
         self.assertIsInstance(btn, QPushButton)
         self.assertEqual(btn.text(), "Aide IPM")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

@@ -13,7 +13,6 @@ from core.models.gouvernance import AssembleeGenerale, ResolutionAG
 
 
 class TestGovernanceManager(unittest.TestCase):
-
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp(prefix="test_gov_")
         SessionManager.set_session_dir(self.tmp_dir)
@@ -25,7 +24,7 @@ class TestGovernanceManager(unittest.TestCase):
         members = [
             {"nom": "Alice", "qualite": "Membre Effectif"},
             {"nom": "Bob", "qualite": "Administrateur et Membre Effectif"},
-            {"nom": "Charlie", "qualite": "Membre Adhérent"}
+            {"nom": "Charlie", "qualite": "Membre Adhérent"},
         ]
         stats = GovernanceManager.calculate_member_stats(members)
         self.assertEqual(stats["total"], 3)
@@ -61,9 +60,7 @@ class TestGovernanceManager(unittest.TestCase):
 
     def test_generate_pv_pdf(self):
         ag = AssembleeGenerale(type_ag="AGO", date_reunion="2026-06-15", membres_presents=5, membres_representes=2)
-        resolutions = [
-            ResolutionAG(titre="Approbation des comptes", description="Les comptes 2025 sont approuvés à l'unanimité.")
-        ]
+        resolutions = [ResolutionAG(titre="Approbation des comptes", description="Les comptes 2025 sont approuvés à l'unanimité.")]
         asbl_info = {"nom": "Test ASBL", "bce": "0123.456.789"}
 
         pdf_path = GovernanceManager.generate_pv_pdf(ag, resolutions, asbl_info)
@@ -79,5 +76,6 @@ class TestGovernanceManager(unittest.TestCase):
         self.assertEqual(len(loaded), 1)
         self.assertEqual(loaded[0]["nature"], "AG Ordinaire")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

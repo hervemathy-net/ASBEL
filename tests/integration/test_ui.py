@@ -7,19 +7,19 @@ import unittest
 
 
 class TestUIIntegration(unittest.TestCase):
-
     def test_ui_structure_and_window(self):
         try:
             from ui.qt_compat import QApplication, QScrollArea
             from ui.views.main_window import MainWindow
+
             app = QApplication.instance() or QApplication([])
             win = MainWindow()
             self.assertEqual(win.stacked_widget.count(), 10)
-            self.assertTrue(hasattr(win, 'sidebar_scroll'), "La fenêtre principale doit posséder une zone de défilement pour la barre latérale")
+            self.assertTrue(hasattr(win, "sidebar_scroll"), "La fenêtre principale doit posséder une zone de défilement pour la barre latérale")
             self.assertIsInstance(win.sidebar_scroll, QScrollArea)
             self.assertEqual(len(win.sidebar_buttons), 10)
-            
-            self.assertTrue(hasattr(win, 'btn_toggle_sidebar'))
+
+            self.assertTrue(hasattr(win, "btn_toggle_sidebar"))
             win.toggle_sidebar_collapse()
             self.assertTrue(win.sidebar_collapsed)
             self.assertEqual(win.sidebar_scroll.width(), 72)
@@ -42,5 +42,6 @@ class TestUIIntegration(unittest.TestCase):
                 cols = 1
             self.assertEqual(cols, exp_cols, f"Pour une fenêtre de {win_w}px, attendu: {exp_cols} col(s), obtenu: {cols}")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

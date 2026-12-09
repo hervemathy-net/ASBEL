@@ -4,6 +4,7 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 from pathlib import Path
 from typing import ClassVar
 
@@ -12,14 +13,13 @@ from core.storage.session import SessionManager
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans icons.py: {err}")
-    except Exception:
-        pass
 
 
 class IconKey:
     """Clés d'icônes typées et normalisées pour l'ensemble de l'interface ASB€L."""
+
     VIEW = "eye"
     DELETE = "trash-2"
     CLOSE = "x"
@@ -71,73 +71,111 @@ class IconKey:
 
 
 LUCIDE_ACTION_MAP = {
-    'view': ('eye', '#059669'),
-    'delete': ('trash-2', '#dc2626'),
-    'close': ('x', '#475569'),
-    'add': ('plus', '#059669'),
-    'edit': ('pencil', '#d97706'),
-    'save': ('save', '#2563eb'),
-    'search': ('search', '#475569'),
-    'new': ('plus', '#059669'),
-    'open': ('folder', '#d97706'),
-    'import': ('download', '#2563eb'),
-    'export': ('upload', '#2563eb'),
-    'identity': ('building', '#059669'),
-    'calendar': ('calendar', '#d97706'),
-    'lock': ('lock', '#d97706'),
-    'freeze': ('lock', '#d97706'),
-    'unlock': ('unlock', '#059669'),
-    'unfreeze': ('unlock', '#059669'),
-    'counter': ('shopping-bag', '#059669'),
-    'campaign': ('rocket', '#059669'),
-    'journal': ('book-open', '#059669'),
-    'members': ('users', '#059669'),
-    'satellite': ('shield-check', '#059669'),
-    'governance': ('file-check', '#059669'),
-    'reports': ('pie-chart', '#059669'),
-    'settings': ('settings', '#475569'),
-    'refresh': ('refresh-cw', '#059669'),
-    'qr': ('qr-code', '#059669'),
-    'cash': ('banknote', '#059669'),
-    'cloud': ('cloud', '#2563eb'),
-    'fingerprint': ('fingerprint', '#475569'),
-    'pdf': ('file-text', '#dc2626'),
-    'doc': ('file-text', '#2563eb'),
-    'check': ('check', '#059669'),
-    'ok': ('check', '#059669'),
-    'cancel': ('x', '#475569'),
-    'calculator': ('pie-chart', '#059669'),
-    'budget': ('pie-chart', '#059669'),
-    'browse': ('folder', '#d97706'),
+    "view": ("eye", "#059669"),
+    "delete": ("trash-2", "#dc2626"),
+    "close": ("x", "#475569"),
+    "add": ("plus", "#059669"),
+    "edit": ("pencil", "#d97706"),
+    "save": ("save", "#2563eb"),
+    "search": ("search", "#475569"),
+    "new": ("plus", "#059669"),
+    "open": ("folder", "#d97706"),
+    "import": ("download", "#2563eb"),
+    "export": ("upload", "#2563eb"),
+    "identity": ("building", "#059669"),
+    "calendar": ("calendar", "#d97706"),
+    "lock": ("lock", "#d97706"),
+    "freeze": ("lock", "#d97706"),
+    "unlock": ("unlock", "#059669"),
+    "unfreeze": ("unlock", "#059669"),
+    "counter": ("shopping-bag", "#059669"),
+    "campaign": ("rocket", "#059669"),
+    "journal": ("book-open", "#059669"),
+    "members": ("users", "#059669"),
+    "satellite": ("shield-check", "#059669"),
+    "governance": ("file-check", "#059669"),
+    "reports": ("pie-chart", "#059669"),
+    "settings": ("settings", "#475569"),
+    "refresh": ("refresh-cw", "#059669"),
+    "qr": ("qr-code", "#059669"),
+    "cash": ("banknote", "#059669"),
+    "cloud": ("cloud", "#2563eb"),
+    "fingerprint": ("fingerprint", "#475569"),
+    "pdf": ("file-text", "#dc2626"),
+    "doc": ("file-text", "#2563eb"),
+    "check": ("check", "#059669"),
+    "ok": ("check", "#059669"),
+    "cancel": ("x", "#475569"),
+    "calculator": ("pie-chart", "#059669"),
+    "budget": ("pie-chart", "#059669"),
+    "browse": ("folder", "#d97706"),
 }
 
 ALT_MAP = {
-    'view': 'eye', 'delete': 'trash-2', 'close': 'x', 'add': 'plus',
-    'edit': 'pencil', 'save': 'save', 'search': 'search', 'new': 'plus',
-    'open': 'folder', 'import': 'download', 'export': 'upload',
-    'identity': 'building', 'calendar': 'calendar', 'freeze': 'lock',
-    'lock': 'lock', 'unlock': 'unlock', 'unfreeze': 'unlock',
-    'counter': 'shopping-bag', 'campaign': 'rocket',
-    'journal': 'book-open', 'members': 'users', 'satellite': 'shield-check',
-    'governance': 'file-check', 'reports': 'pie-chart', 'settings': 'settings',
-    'refresh': 'refresh-cw', 'qr': 'qr-code', 'cash': 'banknote',
-    'cloud': 'cloud', 'fingerprint': 'fingerprint',
-    'nav_back': 'arrow-left', 'nav_forward': 'arrow-right', 'nav_up': 'arrow-up',
-    'nav_new_folder': 'folder-plus', 'nav_list': 'list', 'nav_details': 'layout-grid',
-    'folder': 'folder', 'file': 'file-text', 'asbel': 'file-check', 'zip': 'archive',
-    'image': 'image', 'doc': 'file-text', 'pdf': 'file-text', 'drive': 'hard-drive', 'computer': 'monitor',
-    'check': 'check', 'ok': 'check', 'cancel': 'x', 'calculator': 'pie-chart', 'budget': 'pie-chart',
-    'browse': 'folder'
+    "view": "eye",
+    "delete": "trash-2",
+    "close": "x",
+    "add": "plus",
+    "edit": "pencil",
+    "save": "save",
+    "search": "search",
+    "new": "plus",
+    "open": "folder",
+    "import": "download",
+    "export": "upload",
+    "identity": "building",
+    "calendar": "calendar",
+    "freeze": "lock",
+    "lock": "lock",
+    "unlock": "unlock",
+    "unfreeze": "unlock",
+    "counter": "shopping-bag",
+    "campaign": "rocket",
+    "journal": "book-open",
+    "members": "users",
+    "satellite": "shield-check",
+    "governance": "file-check",
+    "reports": "pie-chart",
+    "settings": "settings",
+    "refresh": "refresh-cw",
+    "qr": "qr-code",
+    "cash": "banknote",
+    "cloud": "cloud",
+    "fingerprint": "fingerprint",
+    "nav_back": "arrow-left",
+    "nav_forward": "arrow-right",
+    "nav_up": "arrow-up",
+    "nav_new_folder": "folder-plus",
+    "nav_list": "list",
+    "nav_details": "layout-grid",
+    "folder": "folder",
+    "file": "file-text",
+    "asbel": "file-check",
+    "zip": "archive",
+    "image": "image",
+    "doc": "file-text",
+    "pdf": "file-text",
+    "drive": "hard-drive",
+    "computer": "monitor",
+    "check": "check",
+    "ok": "check",
+    "cancel": "x",
+    "calculator": "pie-chart",
+    "budget": "pie-chart",
+    "browse": "folder",
 }
+
 
 def get_base_dir() -> Path:
     return Path(__file__).resolve().parent.parent.parent
+
 
 class IconManager:
     """
     Gestionnaire singleton avec cache mémoire et adaptation automatique de contraste
     au thème actif (Clair / Sombre / Haute Lisibilité).
     """
+
     _cache: ClassVar[dict] = {}
 
     @classmethod
@@ -149,6 +187,7 @@ class IconManager:
         cur_theme = "light"
         try:
             from ui.managers.theme import ThemeManager
+
             cur_theme = getattr(ThemeManager, "current_theme", "light")
         except Exception as err:
             _log_ignored(err)
@@ -156,17 +195,17 @@ class IconManager:
         is_dark = cur_theme in ["dark", "contrast"]
 
         target_name = ALT_MAP.get(name_or_key, name_or_key)
-        default_color = '#f8fafc' if is_dark else '#0f172a'
+        default_color = "#f8fafc" if is_dark else "#0f172a"
 
         if name_or_key in LUCIDE_ACTION_MAP:
             target_name, action_color = LUCIDE_ACTION_MAP[name_or_key]
             if is_dark:
-                if action_color in ['#475569', '#0f172a', '#334155']:
-                    default_color = '#f8fafc'
-                elif action_color == '#2563eb':
-                    default_color = '#60a5fa'
-                elif action_color == '#d97706':
-                    default_color = '#fbbf24'
+                if action_color in ["#475569", "#0f172a", "#334155"]:
+                    default_color = "#f8fafc"
+                elif action_color == "#2563eb":
+                    default_color = "#60a5fa"
+                elif action_color == "#d97706":
+                    default_color = "#fbbf24"
                 else:
                     default_color = action_color
             else:
@@ -180,6 +219,7 @@ class IconManager:
 
         try:
             from ui.qt_compat import QIcon, QPainter, QPixmap, QSvgRenderer, Qt
+
             base_dir = get_base_dir()
             svg_file = base_dir / "assets" / "icons" / "lucide" / f"{target_name}.svg"
 
@@ -188,7 +228,7 @@ class IconManager:
                 if not svg_file.exists():
                     return None
 
-            with open(svg_file, "r", encoding="utf-8") as f:
+            with open(svg_file, encoding="utf-8") as f:
                 svg_content = f.read()
 
             if final_color:
@@ -198,7 +238,7 @@ class IconManager:
             icon_obj = None
             if QSvgRenderer is not None:
                 try:
-                    renderer = QSvgRenderer(svg_content.encode('utf-8'))
+                    renderer = QSvgRenderer(svg_content.encode("utf-8"))
                     pixmap = QPixmap(size, size)
                     pixmap.fill(Qt.transparent)
                     painter = QPainter(pixmap)
@@ -219,11 +259,14 @@ class IconManager:
             _log_ignored(err)
         return None
 
+
 def get_icon(name_or_key: str, color_hex: str | None = None, size: int = 24):
     return IconManager.get_icon(name_or_key, color_hex=color_hex, size=size)
 
+
 def get_hd_action_icon(action_name: str):
     return IconManager.get_icon(action_name)
+
 
 def get_lucide_icon(name: str, color_hex: str | None = None, size: int = 24):
     return IconManager.get_icon(name, color_hex=color_hex, size=size)

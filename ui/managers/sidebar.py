@@ -23,17 +23,18 @@ class SidebarManager(QWidget):
     Gestionnaire autonome encapsulant la barre latérale réductible,
     les onglets pilules et la synchronisation avec la navigation.
     """
-    def __init__(self, main_win=None, modules: list = None, on_select_cb=None, parent=None):
+
+    def __init__(self, main_win=None, modules: list | None = None, on_select_cb=None, parent=None):
         super().__init__(parent)
         self.main_win = main_win
         self.modules = modules or []
         self.on_select_cb = on_select_cb if callable(on_select_cb) else None
         self.stacked_widget = getattr(main_win, "stacked_widget", None) if main_win else None
-        
+
         self.sidebar_buttons = []
         self.collapsed = False
         self.current_index = 0
-        
+
         self._init_ui()
 
     @property
@@ -53,9 +54,9 @@ class SidebarManager(QWidget):
         self.scroll_area.setObjectName("sidebarScroll")
         self.scroll_area.setFixedWidth(240)
         self.scroll_area.setWidgetResizable(True)
-        if hasattr(Qt, 'ScrollBarAlwaysOff'):
+        if hasattr(Qt, "ScrollBarAlwaysOff"):
             self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        elif hasattr(Qt, 'ScrollBarPolicy'):
+        elif hasattr(Qt, "ScrollBarPolicy"):
             self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         container = QWidget()
@@ -77,7 +78,7 @@ class SidebarManager(QWidget):
         self.btn_toggle.setObjectName("sidebarToggleBtn")
         self.btn_toggle.setToolTip(I18nManager.tr("collapse_sidebar") or "Réduire la barre latérale (icônes uniquement)")
         self.btn_toggle.setFixedSize(26, 24)
-        if hasattr(Qt, 'PointingHandCursor'):
+        if hasattr(Qt, "PointingHandCursor"):
             self.btn_toggle.setCursor(Qt.PointingHandCursor)
         self.btn_toggle.clicked.connect(self.toggle_collapse)
         hdr_lay.addWidget(self.btn_toggle)
@@ -89,13 +90,13 @@ class SidebarManager(QWidget):
 
         for idx, item in enumerate(self.modules):
             if len(item) >= 3:
-                mod_key, icon_key, label = item[0], item[1], item[2]
+                _mod_key, _icon_key, _label = item[0], item[1], item[2]
             else:
-                mod_key, icon_key, label = str(idx), "layout-grid", f"Module {idx+1}"
+                _mod_key, _icon_key, _label = str(idx), "layout-grid", f"Module {idx + 1}"
 
             btn = QPushButton()
             btn.setObjectName("sidebarNavBtn")
-            if hasattr(Qt, 'PointingHandCursor'):
+            if hasattr(Qt, "PointingHandCursor"):
                 btn.setCursor(Qt.PointingHandCursor)
             btn.clicked.connect(make_switcher(idx))
             lay.addWidget(btn)
@@ -124,6 +125,7 @@ class SidebarManager(QWidget):
         except Exception as err:
             try:
                 from core.storage.session import SessionManager
+
                 SessionManager.get_logger().debug(f"Incident ignoré dans sidebar.py: {err}")
             except Exception:
                 pass
@@ -162,11 +164,12 @@ class SidebarManager(QWidget):
                 except Exception as err:
                     try:
                         from core.storage.session import SessionManager
+
                         SessionManager.get_logger().debug(f"Incident ignoré dans sidebar.py: {err}")
                     except Exception:
                         pass
 
-            cur_theme = getattr(ThemeManager, 'current_theme', 'light')
+            cur_theme = getattr(ThemeManager, "current_theme", "light")
             colors = ThemeManager.get_theme_colors(cur_theme)
 
             mod_title = I18nManager.tr("modules")
@@ -180,13 +183,15 @@ class SidebarManager(QWidget):
                 mod_key = item[0] if len(item) > 0 else ""
                 icon_key = item[1] if len(item) > 1 else "layout-grid"
                 nav_key = f"nav_{mod_key}" if mod_key else ""
-                
-                label = I18nManager.tr(nav_key) if (nav_key and I18nManager.tr(nav_key) != nav_key) else (
-                    I18nManager.tr(mod_key) if mod_key else (item[2] if len(item) > 2 else f"Module {idx+1}")
+
+                label = (
+                    I18nManager.tr(nav_key)
+                    if (nav_key and I18nManager.tr(nav_key) != nav_key)
+                    else (I18nManager.tr(mod_key) if mod_key else (item[2] if len(item) > 2 else f"Module {idx + 1}"))
                 )
 
                 if idx == index:
-                    icon_color = "#000000" if cur_theme == 'contrast' else "#ffffff"
+                    icon_color = "#000000" if cur_theme == "contrast" else "#ffffff"
                     bg_act = colors["primary"]
                     bd_act = colors["primary_hover"]
                     fg_act = "#ffffff"
@@ -213,7 +218,7 @@ class SidebarManager(QWidget):
                     btn.setStyleSheet(f"""
                         QPushButton {{
                             background-color: transparent !important;
-                            color: {colors['text']} !important;
+                            color: {colors["text"]} !important;
                             font-weight: normal;
                             border: none !important;
                             border-radius: 6px;
@@ -223,8 +228,8 @@ class SidebarManager(QWidget):
                             {align_style}
                         }}
                         QPushButton:hover {{
-                            background-color: {colors['cancel_bg']} !important;
-                            color: {colors['accent']} !important;
+                            background-color: {colors["cancel_bg"]} !important;
+                            color: {colors["accent"]} !important;
                             border: none !important;
                         }}
                     """)

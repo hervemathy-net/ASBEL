@@ -82,11 +82,7 @@ def affecter_categorie_dialog(parent_widget, fpath: str, categories_list: list, 
 
     def enregistrer_cat():
         now_str = f_info.get("date", datetime.date.today().strftime("%Y-%m-%d"))
-        files_dict[fname] = {
-            "category": combo_cat.currentText(),
-            "date": now_str,
-            "note": txt_note.text().strip()
-        }
+        files_dict[fname] = {"category": combo_cat.currentText(), "date": now_str, "note": txt_note.text().strip()}
         meta["files"] = files_dict
         if on_updated_cb:
             on_updated_cb()
@@ -114,6 +110,7 @@ def affecter_categorie_dialog(parent_widget, fpath: str, categories_list: list, 
     lay.addLayout(b_lay)
 
     dlg.exec()
+
 
 def gerer_categories_dialog(parent_widget, categories_list: list, on_updated_cb=None):
     meta = _get_meta(parent_widget)

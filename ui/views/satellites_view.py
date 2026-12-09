@@ -3,6 +3,7 @@ Fiscalité et Satellites Métier View — ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import json
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
@@ -80,7 +81,9 @@ class SatellitesView(BaseResponsiveView):
         act_lay.addWidget(grid)
         self.content_layout.addWidget(act_frame)
 
-        self.mat_tbl = MaterialTable(["Module / Outil Réglementaire", "Plafond Légitime", "Description / Base de calcul", "Seuil / Montant (€)", "Conformité Légale"])
+        self.mat_tbl = MaterialTable(
+            ["Module / Outil Réglementaire", "Plafond Légitime", "Description / Base de calcul", "Seuil / Montant (€)", "Conformité Légale"]
+        )
         tbl_w = self.mat_tbl.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(tbl_w)
@@ -103,13 +106,11 @@ class SatellitesView(BaseResponsiveView):
         p = SessionManager.get_path(nom)
         if p.exists():
             try:
-                with open(p, "r", encoding="utf-8") as f:
+                with open(p, encoding="utf-8") as f:
                     return json.load(f)
             except Exception as err:
-                try:
+                with contextlib.suppress(Exception):
                     SessionManager.get_logger().debug(f"Incident ignoré dans satellites_view.py: {err}")
-                except Exception:
-                    pass
         return defaut
 
     def _charger_chiffres_exercice(self):
@@ -142,7 +143,7 @@ class SatellitesView(BaseResponsiveView):
         lay.addWidget(hdr)
         return dlg, lay
 
-    def _ajouter_pied(self, dlg, lay, topic_key: str = None, help_text: str = "", tooltip: str = ""):
+    def _ajouter_pied(self, dlg, lay, topic_key: str | None = None, help_text: str = "", tooltip: str = ""):
         b_lay = QHBoxLayout()
         if topic_key:
             btn_help = HelpManager.create_help_button(dlg, topic_key, text=help_text, tooltip=tooltip)
@@ -157,10 +158,7 @@ class SatellitesView(BaseResponsiveView):
     # ------------------------------------------------------------------
     def _calculateur_tva_dialog(self):
         ca, _ = self._charger_chiffres_exercice()
-        dlg, lay = self._creer_dialogue(
-            "Calculateur Régime Franchise TVA (Art. 56bis)",
-            "Seuil de Franchise TVA Petite Entreprise", 500, 360
-        )
+        dlg, lay = self._creer_dialogue("Calculateur Régime Franchise TVA (Art. 56bis)", "Seuil de Franchise TVA Petite Entreprise", 500, 360)
 
         f_lay = QFormLayout()
         spn_turnover = QDoubleSpinBox()
@@ -192,10 +190,7 @@ class SatellitesView(BaseResponsiveView):
 
     def _calculateur_ipm_dialog(self):
         _, avoir = self._charger_chiffres_exercice()
-        dlg, lay = self._creer_dialogue(
-            "Calculateur Taxe sur le Patrimoine (IPM)",
-            "Simulation Taxe sur le Patrimoine des ASBL (IPM)", 500, 360
-        )
+        dlg, lay = self._creer_dialogue("Calculateur Taxe sur le Patrimoine (IPM)", "Simulation Taxe sur le Patrimoine des ASBL (IPM)", 500, 360)
 
         f_lay = QFormLayout()
         spn_assets = QDoubleSpinBox()
@@ -233,10 +228,7 @@ class SatellitesView(BaseResponsiveView):
         dlg.exec()
 
     def _suivi_volontaires_dialog(self):
-        dlg, lay = self._creer_dialogue(
-            "Suivi des Plafonds d'Indemnités Volontaires",
-            "Vérification des Plafonds Légaux pour Volontaires", 520, 380
-        )
+        dlg, lay = self._creer_dialogue("Suivi des Plafonds d'Indemnités Volontaires", "Vérification des Plafonds Légaux pour Volontaires", 520, 380)
 
         f_lay = QFormLayout()
         spn_daily = QDoubleSpinBox()
@@ -281,10 +273,7 @@ class SatellitesView(BaseResponsiveView):
         dlg.exec()
 
     def _calculateur_amortissements_dialog(self):
-        dlg, lay = self._creer_dialogue(
-            "Calculateur d'Amortissements Linéaires",
-            "Tableau d'Amortissement du Matériel et Équipements", 500, 360
-        )
+        dlg, lay = self._creer_dialogue("Calculateur d'Amortissements Linéaires", "Tableau d'Amortissement du Matériel et Équipements", 500, 360)
 
         f_lay = QFormLayout()
         spn_val = QDoubleSpinBox()
@@ -308,8 +297,7 @@ class SatellitesView(BaseResponsiveView):
         def calculer():
             ann = DepreciationCalculator.linear_annual(spn_val.value(), spn_dur.value())
             lbl_res.setText(
-                f"<b>Dotation annuelle aux amortissements :</b> "
-                f"<font color='{ThemeManager.get_color_hex('info')}'><b>{_fmt_eur(ann)} / an</b></font>"
+                f"<b>Dotation annuelle aux amortissements :</b> <font color='{ThemeManager.get_color_hex('info')}'><b>{_fmt_eur(ann)} / an</b></font>"
             )
 
         spn_val.valueChanged.connect(calculer)
@@ -332,10 +320,7 @@ class SatellitesView(BaseResponsiveView):
             ipm = HeritageTaxCalculator.calculate_tax(float(max(avoir, Decimal(0))))
 
             seuil_ipm = _fmt_eur(HeritageTaxCalculator.EXEMPTION_THRESHOLD)
-            if ipm["is_exempt"]:
-                statut_ipm = f"Exonéré (Avoir inférieur à {seuil_ipm})"
-            else:
-                statut_ipm = f"Taxe due : {_fmt_eur(ipm['tax_due'])}"
+            statut_ipm = f"Exonéré (Avoir inférieur à {seuil_ipm})" if ipm["is_exempt"] else f"Taxe due : {_fmt_eur(ipm['tax_due'])}"
 
             satellites = [
                 {
@@ -343,22 +328,22 @@ class SatellitesView(BaseResponsiveView):
                     "plafond": f"{_fmt_eur(VATCalculator.VAT_EXEMPTION_THRESHOLD)} / an",
                     "desc": "Chiffre d'affaires annuel soumis (recettes de l'exercice)",
                     "montant": float(ca),
-                    "statut": tva["status"]
+                    "statut": tva["status"],
                 },
                 {
                     "nom": "Taxe sur le Patrimoine (IPM)",
                     "plafond": f"{seuil_ipm} exonéré",
                     "desc": "Avoir net global (soldes initiaux + résultat de l'exercice)",
                     "montant": float(avoir),
-                    "statut": statut_ipm
+                    "statut": statut_ipm,
                 },
                 {
                     "nom": "Plafond Indemnités Volontaires",
                     "plafond": f"{_fmt_eur(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE)} / an",
                     "desc": "Maximum journalier par volontaire",
                     "montant": VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE,
-                    "statut": f"Plafond : {_fmt_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)} / jour"
-                }
+                    "statut": f"Plafond : {_fmt_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)} / jour",
+                },
             ]
             self.satellites_data = satellites
             rows = []

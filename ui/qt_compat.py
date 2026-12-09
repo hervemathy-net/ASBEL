@@ -3,7 +3,6 @@ Compatibilité PySide6 / PyQt6 avec gestion de secours
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-
 try:
     from PySide6.QtCore import (
         QEvent,
@@ -67,6 +66,7 @@ try:
         QVBoxLayout,
         QWidget,
     )
+
     try:
         from PySide6.QtGui import QShortcut
     except ImportError:
@@ -144,6 +144,7 @@ except ImportError:
             QVBoxLayout,
             QWidget,
         )
+
         try:
             from PyQt6.QtGui import QShortcut
         except ImportError:
@@ -159,15 +160,23 @@ except ImportError:
         QT_AVAILABLE = True
     except ImportError:
         QT_AVAILABLE = False
+
         class DummyQt:
-            def __init__(self, *args, **kwargs): pass
-            def __getattr__(self, name): return DummyQt()
-            def __call__(self, *args, **kwargs): return DummyQt()
-        
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def __getattr__(self, name):
+                return DummyQt()
+
+            def __call__(self, *args, **kwargs):
+                return DummyQt()
+
         QApplication = QMainWindow = QWidget = QVBoxLayout = QHBoxLayout = QGridLayout = DummyQt
         QLabel = QPushButton = QFrame = QGroupBox = QLineEdit = QComboBox = QCheckBox = DummyQt
         QTableWidget = QTableWidgetItem = QHeaderView = QStackedWidget = QScrollArea = QFormLayout = QSizePolicy = DummyQt
         QFileDialog = QInputDialog = QMessageBox = QMenu = QDialog = QTextEdit = DummyQt
         QRadioButton = QSpinBox = QDoubleSpinBox = QToolButton = QListWidget = QListWidgetItem = DummyQt
         QFileIconProvider = QSizeGrip = QDialogButtonBox = QButtonGroup = QProgressBar = DummyQt
-        Qt = QSize = QEvent = QIcon = QFont = QPixmap = QFontDatabase = QLocale = QTranslator = QLibraryInfo = QPalette = QColor = QImage = QPainter = QDesktopServices = QUrl = QSvgRenderer = QTimer = QShortcut = QKeySequence = QPrinter = QPrintDialog = QPrintPreviewDialog = QGuiApplication = DummyQt
+        Qt = QSize = QEvent = QIcon = QFont = QPixmap = QFontDatabase = QLocale = QTranslator = QLibraryInfo = QPalette = QColor = QImage = QPainter = (
+            QDesktopServices
+        ) = QUrl = QSvgRenderer = QTimer = QShortcut = QKeySequence = QPrinter = QPrintDialog = QPrintPreviewDialog = QGuiApplication = DummyQt

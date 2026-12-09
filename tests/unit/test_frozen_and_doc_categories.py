@@ -16,16 +16,18 @@ class DummyWindow:
         self.active_asbel_file = active_asbel
         self.exercice_gele = exercice_gele
 
+
 class DummyWidget:
     def __init__(self, win):
         self._win = win
+
     def window(self):
         return self._win
 
-class TestFrozenAndDocCategories(unittest.TestCase):
 
+class TestFrozenAndDocCategories(unittest.TestCase):
     def test_check_exercise_frozen_warning(self):
-        with patch('ui.dialogs.exercise_wizard.afficher_message_asbel') as mock_msg:
+        with patch("ui.dialogs.exercise_wizard.afficher_message_asbel") as mock_msg:
             # 1. Unfrozen exercise -> True for write action
             win_unfrozen = DummyWindow(active_asbel="ex.asbel", exercice_gele=False)
             w_unfrozen = DummyWidget(win_unfrozen)
@@ -43,26 +45,21 @@ class TestFrozenAndDocCategories(unittest.TestCase):
     def test_document_categories_metadata(self):
         s_dir = SessionManager.get_session_dir()
         meta_p = s_dir / "documents_meta.json"
-        
+
         sample_meta = {
             "categories": ["📎 Pièces Justificatives", "🏛️ Statuts et Moniteur", "📁 Documents Divers"],
-            "files": {
-                "facture_001.pdf": {
-                    "category": "📎 Pièces Justificatives",
-                    "date": "2026-03-01",
-                    "note": "Facture traiteur"
-                }
-            }
+            "files": {"facture_001.pdf": {"category": "📎 Pièces Justificatives", "date": "2026-03-01", "note": "Facture traiteur"}},
         }
         with open(meta_p, "w", encoding="utf-8") as f:
             json.dump(sample_meta, f, indent=2, ensure_ascii=False)
 
         self.assertTrue(meta_p.exists())
-        with open(meta_p, "r", encoding="utf-8") as f:
+        with open(meta_p, encoding="utf-8") as f:
             read_back = json.load(f)
 
         self.assertEqual(len(read_back["categories"]), 3)
         self.assertEqual(read_back["files"]["facture_001.pdf"]["category"], "📎 Pièces Justificatives")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

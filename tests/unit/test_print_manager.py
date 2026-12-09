@@ -10,7 +10,6 @@ from ui.managers import PrintManager
 
 
 class TestPrintManager(unittest.TestCase):
-
     def test_export_and_preview_report_dry_run(self):
         content = "=== RAPPORT DE TEST ASB€L ==="
         result_path = PrintManager.export_and_preview_report(None, "Rapport Test", "test_report.txt", content)
@@ -20,5 +19,6 @@ class TestPrintManager(unittest.TestCase):
         res = PrintManager.preview_pdf(None, "/path/that/does/not/exist.pdf")
         self.assertFalse(res)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

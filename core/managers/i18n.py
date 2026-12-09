@@ -4,6 +4,7 @@ ASB€L v0.7.73
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 from pathlib import Path
 
 from core.storage.config import ConfigManager
@@ -12,585 +13,306 @@ SUPPORTED_LANGUAGES: dict[str, str] = {
     "fr": "Français (Belgique)",
     "nl": "Nederlands (België / VZW)",
     "de": "Deutsch (Belgien / WBO)",
-    "en": "English (UK / International)"
+    "en": "English (UK / International)",
 }
 
-ENTITY_ACRONYMS: dict[str, str] = {
-    "fr": "ASBL",
-    "nl": "VZW",
-    "de": "WBO",
-    "en": "NPO"
-}
+ENTITY_ACRONYMS: dict[str, str] = {"fr": "ASBL", "nl": "VZW", "de": "WBO", "en": "NPO"}
 
 ENTITY_FULL_NAMES: dict[str, str] = {
     "fr": "Association sans but lucratif",
     "nl": "Vereniging zonder winstoogmerk",
     "de": "Vereinigung ohne Gewinnzweck",
-    "en": "Non-profit Organization"
+    "en": "Non-profit Organization",
 }
 
 TRANSLATIONS: dict[str, dict[str, str]] = {
     # Navigation Sidebar Concise Labels (Fits cleanly in 240px sidebar)
-    "nav_dashboard": {
-        "fr": "Tableau de Bord",
-        "nl": "Dashboard",
-        "de": "Dashboard",
-        "en": "Dashboard"
-    },
-    "nav_journal": {
-        "fr": "Livre-Journal",
-        "nl": "Ontvangsten en Uitgaven",
-        "de": "Journal",
-        "en": "Journal"
-    },
-    "nav_campaigns": {
-        "fr": "Campagnes",
-        "nl": "Campagnes",
-        "de": "Aktionen",
-        "en": "Campaigns"
-    },
-    "nav_counter": {
-        "fr": "Comptoir",
-        "nl": "Kassa",
-        "de": "Kasse",
-        "en": "Counter"
-    },
-    "nav_members": {
-        "fr": "Membres et Cotisations",
-        "nl": "Leden en Bijdragen",
-        "de": "Mitglieder und Beiträge",
-        "en": "Members and Dues"
-    },
-    "nav_satellites": {
-        "fr": "Fiscalité et Calculs",
-        "nl": "Fiscaliteit en Calculators",
-        "de": "Steuern und Rechner",
-        "en": "Taxation and Calculators"
-    },
-    "nav_governance": {
-        "fr": "Gouvernance et AG",
-        "nl": "Bestuur en AV",
-        "de": "Governance und GV",
-        "en": "Governance and AG"
-    },
-    "nav_documents": {
-        "fr": "Documents et Archives",
-        "nl": "Documenten en Archief",
-        "de": "Dokumente und Archiv",
-        "en": "Documents and Archive"
-    },
-    "nav_reports": {
-        "fr": "Rapports PDF",
-        "nl": "PDF Rapporten",
-        "de": "PDF Berichte",
-        "en": "PDF Reports"
-    },
-    "nav_settings": {
-        "fr": "Paramètres et Thème",
-        "nl": "Instellingen",
-        "de": "Einstellungen",
-        "en": "Settings"
-    },
-    "modules": {
-        "fr": "MODULES",
-        "nl": "MODULES",
-        "de": "MODULE",
-        "en": "MODULES"
-    },
+    "nav_dashboard": {"fr": "Tableau de Bord", "nl": "Dashboard", "de": "Dashboard", "en": "Dashboard"},
+    "nav_journal": {"fr": "Livre-Journal", "nl": "Ontvangsten en Uitgaven", "de": "Journal", "en": "Journal"},
+    "nav_campaigns": {"fr": "Campagnes", "nl": "Campagnes", "de": "Aktionen", "en": "Campaigns"},
+    "nav_counter": {"fr": "Comptoir", "nl": "Kassa", "de": "Kasse", "en": "Counter"},
+    "nav_members": {"fr": "Membres et Cotisations", "nl": "Leden en Bijdragen", "de": "Mitglieder und Beiträge", "en": "Members and Dues"},
+    "nav_satellites": {"fr": "Fiscalité et Calculs", "nl": "Fiscaliteit en Calculators", "de": "Steuern und Rechner", "en": "Taxation and Calculators"},
+    "nav_governance": {"fr": "Gouvernance et AG", "nl": "Bestuur en AV", "de": "Governance und GV", "en": "Governance and AG"},
+    "nav_documents": {"fr": "Documents et Archives", "nl": "Documenten en Archief", "de": "Dokumente und Archiv", "en": "Documents and Archive"},
+    "nav_reports": {"fr": "Rapports PDF", "nl": "PDF Rapporten", "de": "PDF Berichte", "en": "PDF Reports"},
+    "nav_settings": {"fr": "Paramètres et Thème", "nl": "Instellingen", "de": "Einstellungen", "en": "Settings"},
+    "modules": {"fr": "MODULES", "nl": "MODULES", "de": "MODULE", "en": "MODULES"},
     "expand_sidebar": {
         "fr": "Développer la barre latérale (avec libellés)",
         "nl": "Zijbalk uitvouwen",
         "de": "Seitenleiste ausklappen",
-        "en": "Expand sidebar"
+        "en": "Expand sidebar",
     },
     "collapse_sidebar": {
         "fr": "Réduire la barre latérale (icônes uniquement)",
         "nl": "Zijbalk invouwen",
         "de": "Seitenleiste einklappen",
-        "en": "Collapse sidebar"
+        "en": "Collapse sidebar",
     },
-
     # Navigation & Views Titles
-    "dashboard": {
-        "fr": "Tableau de Bord Général",
-        "nl": "Algemeen Dashboard",
-        "de": "Gesamtdashboard",
-        "en": "General Dashboard"
-    },
+    "dashboard": {"fr": "Tableau de Bord Général", "nl": "Algemeen Dashboard", "de": "Gesamtdashboard", "en": "General Dashboard"},
     "journal": {
         "fr": "Livre-Journal des Recettes et Dépenses",
         "nl": "Ontvangsten- en Uitgavenboek",
         "de": "Einnahmen- und Ausgabenbuch",
-        "en": "Income and Expense Journal"
+        "en": "Income and Expense Journal",
     },
     "members": {
         "fr": "Membres et Registre des Cotisations",
         "nl": "Leden en Bijdragenregister",
         "de": "Mitglieder und Beitragsregister",
-        "en": "Members and Dues Register"
+        "en": "Members and Dues Register",
     },
     "reports": {
         "fr": "Générateur de Rapports et Annexes PDF",
         "nl": "Rapporten- en Bijlagen-generator",
         "de": "Berichte- und Anlagen-Generator",
-        "en": "PDF Reports and Annex Generator"
+        "en": "PDF Reports and Annex Generator",
     },
     "governance": {
         "fr": "Gouvernance, AG et Formalités Légales",
         "nl": "Bestuur, AV en Wettelijke Formaliteiten",
         "de": "Governance, GV und Gesetzliche Formalitäten",
-        "en": "Governance, AG and Legal Formalities"
+        "en": "Governance, AG and Legal Formalities",
     },
     "campaigns": {
         "fr": "Campagnes de Vente et Précommandes",
         "nl": "Verkoopcampagnes en Voorbestellingen",
         "de": "Verkaufsaktionen und Vorbestellungen",
-        "en": "Sales Campaigns and Pre-orders"
+        "en": "Sales Campaigns and Pre-orders",
     },
     "counter": {
         "fr": "Comptoir Caisse et Ventes Directes",
         "nl": "Kassa en Directe Verkoop",
         "de": "Kasse und Direktverkauf",
-        "en": "Cash Counter and Direct Sales"
+        "en": "Cash Counter and Direct Sales",
     },
     "documents": {
         "fr": "Archivage et Documents Officiels",
         "nl": "Archivering en Officiële Documenten",
         "de": "Archivierung und Offizielle Dokumente",
-        "en": "Archiving and Official Documents"
+        "en": "Archiving and Official Documents",
     },
-    "satellites": {
-        "fr": "Calculateurs Réglementaires",
-        "nl": "Wettelijke Calculators",
-        "de": "Rechtliche Rechner",
-        "en": "Regulatory Calculators"
-    },
+    "satellites": {"fr": "Calculateurs Réglementaires", "nl": "Wettelijke Calculators", "de": "Rechtliche Rechner", "en": "Regulatory Calculators"},
     "settings": {
         "fr": "Paramètres et Apparence Visuelle Globales",
         "nl": "Instellingen en Visuele Weergave",
         "de": "Einstellungen und Visuelle Erscheinung",
-        "en": "Settings and Visual Appearance"
+        "en": "Settings and Visual Appearance",
     },
-
     # Common Actions & Buttons
-    "new": {
-        "fr": "Nouveau",
-        "nl": "Nieuw",
-        "de": "Neu",
-        "en": "New"
-    },
-    "open": {
-        "fr": "Ouvrir",
-        "nl": "Openen",
-        "de": "Öffnen",
-        "en": "Open"
-    },
-    "identity": {
-        "fr": "Identité",
-        "nl": "Identiteit",
-        "de": "Identität",
-        "en": "Identity"
-    },
-    "calendar": {
-        "fr": "Échéancier",
-        "nl": "Kalender",
-        "de": "Kalender",
-        "en": "Calendar"
-    },
-    "help": {
-        "fr": "Aide",
-        "nl": "Hulp",
-        "de": "Hilfe",
-        "en": "Help"
-    },
-    "save": {
-        "fr": "Enregistrer",
-        "nl": "Opslaan",
-        "de": "Speichern",
-        "en": "Save"
-    },
-    "cancel": {
-        "fr": "Annuler",
-        "nl": "Annuleren",
-        "de": "Abbrechen",
-        "en": "Cancel"
-    },
-    "close": {
-        "fr": "Fermer",
-        "nl": "Sluiten",
-        "de": "Schließen",
-        "en": "Close"
-    },
-    "delete": {
-        "fr": "Supprimer",
-        "nl": "Verwijderen",
-        "de": "Löschen",
-        "en": "Delete"
-    },
-    "edit": {
-        "fr": "Modifier",
-        "nl": "Bewerken",
-        "de": "Bearbeiten",
-        "en": "Edit"
-    },
-    "import": {
-        "fr": "Importer",
-        "nl": "Importeren",
-        "de": "Importieren",
-        "en": "Import"
-    },
-    "export": {
-        "fr": "Exporter",
-        "nl": "Exporteren",
-        "de": "Exportieren",
-        "en": "Export"
-    },
-    "apply": {
-        "fr": "Appliquer",
-        "nl": "Toepassen",
-        "de": "Anwenden",
-        "en": "Apply"
-    },
-    "search": {
-        "fr": "Rechercher",
-        "nl": "Zoeken",
-        "de": "Suchen",
-        "en": "Search"
-    },
-    "preview": {
-        "fr": "Aperçu",
-        "nl": "Voorbeeld",
-        "de": "Vorschau",
-        "en": "Preview"
-    },
-    "ok": {
-        "fr": "OK",
-        "nl": "OK",
-        "de": "OK",
-        "en": "OK"
-    },
-    "yes": {
-        "fr": "Oui",
-        "nl": "Ja",
-        "de": "Ja",
-        "en": "Yes"
-    },
-    "no": {
-        "fr": "Non",
-        "nl": "Nee",
-        "de": "Nein",
-        "en": "No"
-    },
-    "confirm": {
-        "fr": "Confirmer",
-        "nl": "Bevestigen",
-        "de": "Bestätigen",
-        "en": "Confirm"
-    },
-    "refresh": {
-        "fr": "Rafraîchir",
-        "nl": "Vernieuwen",
-        "de": "Aktualisieren",
-        "en": "Refresh"
-    },
-
+    "new": {"fr": "Nouveau", "nl": "Nieuw", "de": "Neu", "en": "New"},
+    "open": {"fr": "Ouvrir", "nl": "Openen", "de": "Öffnen", "en": "Open"},
+    "identity": {"fr": "Identité", "nl": "Identiteit", "de": "Identität", "en": "Identity"},
+    "calendar": {"fr": "Échéancier", "nl": "Kalender", "de": "Kalender", "en": "Calendar"},
+    "help": {"fr": "Aide", "nl": "Hulp", "de": "Hilfe", "en": "Help"},
+    "save": {"fr": "Enregistrer", "nl": "Opslaan", "de": "Speichern", "en": "Save"},
+    "cancel": {"fr": "Annuler", "nl": "Annuleren", "de": "Abbrechen", "en": "Cancel"},
+    "close": {"fr": "Fermer", "nl": "Sluiten", "de": "Schließen", "en": "Close"},
+    "delete": {"fr": "Supprimer", "nl": "Verwijderen", "de": "Löschen", "en": "Delete"},
+    "edit": {"fr": "Modifier", "nl": "Bewerken", "de": "Bearbeiten", "en": "Edit"},
+    "import": {"fr": "Importer", "nl": "Importeren", "de": "Importieren", "en": "Import"},
+    "export": {"fr": "Exporter", "nl": "Exporteren", "de": "Exportieren", "en": "Export"},
+    "apply": {"fr": "Appliquer", "nl": "Toepassen", "de": "Anwenden", "en": "Apply"},
+    "search": {"fr": "Rechercher", "nl": "Zoeken", "de": "Suchen", "en": "Search"},
+    "preview": {"fr": "Aperçu", "nl": "Voorbeeld", "de": "Vorschau", "en": "Preview"},
+    "ok": {"fr": "OK", "nl": "OK", "de": "OK", "en": "OK"},
+    "yes": {"fr": "Oui", "nl": "Ja", "de": "Ja", "en": "Yes"},
+    "no": {"fr": "Non", "nl": "Nee", "de": "Nein", "en": "No"},
+    "confirm": {"fr": "Confirmer", "nl": "Bevestigen", "de": "Bestätigen", "en": "Confirm"},
+    "refresh": {"fr": "Rafraîchir", "nl": "Vernieuwen", "de": "Aktualisieren", "en": "Refresh"},
     # Section Headers & Actions in Views
-    "quick_actions": {
-        "fr": "Actions Rapides :",
-        "nl": "Snelle Acties:",
-        "de": "Schnellaktionen:",
-        "en": "Quick Actions:"
-    },
-    "bank_account": {
-        "fr": "Compte Bancaire (Banque)",
-        "nl": "Bankrekening",
-        "de": "Bankkonto",
-        "en": "Bank Account"
-    },
-    "cash_account": {
-        "fr": "Caisse Espèces",
-        "nl": "Kasgeld",
-        "de": "Barkasse",
-        "en": "Cash Account"
-    },
-    "total_treasury": {
-        "fr": "Trésorerie Totale",
-        "nl": "Totale Kas/Bank",
-        "de": "Gesamte Finanzmittel",
-        "en": "Total Treasury"
-    },
-    "next_deadline": {
-        "fr": "Prochaine Échéance",
-        "nl": "Eerstvolgende Deadline",
-        "de": "Nächste Fälligkeit",
-        "en": "Next Deadline"
-    },
+    "quick_actions": {"fr": "Actions Rapides :", "nl": "Snelle Acties:", "de": "Schnellaktionen:", "en": "Quick Actions:"},
+    "bank_account": {"fr": "Compte Bancaire (Banque)", "nl": "Bankrekening", "de": "Bankkonto", "en": "Bank Account"},
+    "cash_account": {"fr": "Caisse Espèces", "nl": "Kasgeld", "de": "Barkasse", "en": "Cash Account"},
+    "total_treasury": {"fr": "Trésorerie Totale", "nl": "Totale Kas/Bank", "de": "Gesamte Finanzmittel", "en": "Total Treasury"},
+    "next_deadline": {"fr": "Prochaine Échéance", "nl": "Eerstvolgende Deadline", "de": "Nächste Fälligkeit", "en": "Next Deadline"},
     "recent_transactions": {
         "fr": "Dernières Écritures du Livre-Journal :",
         "nl": "Laatste Inschrijvingen in het Boek:",
         "de": "Letzte Journaleinträge:",
-        "en": "Recent Journal Entries:"
+        "en": "Recent Journal Entries:",
     },
     "journal_operations": {
         "fr": "Encodage et Opérations du Journal :",
         "nl": "Invoer en Boekverwerking:",
         "de": "Erfassung und Journaloperationen:",
-        "en": "Journal Operations and Entry:"
+        "en": "Journal Operations and Entry:",
     },
-    "entry_cash_bank": {
-        "fr": "Saisie Caisse / Banque",
-        "nl": "Invoer Kas / Bank",
-        "de": "Erfassung Kasse / Bank",
-        "en": "Cash / Bank Entry"
-    },
+    "entry_cash_bank": {"fr": "Saisie Caisse / Banque", "nl": "Invoer Kas / Bank", "de": "Erfassung Kasse / Bank", "en": "Cash / Bank Entry"},
     "import_statement": {
         "fr": "Importer Extrait (CSV/OFX)",
         "nl": "Uittreksel Importeren (CSV/OFX)",
         "de": "Kontoauszug Importieren (CSV/OFX)",
-        "en": "Import Statement (CSV/OFX)"
+        "en": "Import Statement (CSV/OFX)",
     },
-    "import_presets": {
-        "fr": "Modèles d'Importation",
-        "nl": "Importsjablonen",
-        "de": "Importvorlagen",
-        "en": "Import Models"
-    },
-    "motifs_and_categories": {
-        "fr": "Motifs et Catégories",
-        "nl": "Redenen en Categorieën",
-        "de": "Motive und Kategorien",
-        "en": "Reasons and Categories"
-    },
-    "search_and_filters": {
-        "fr": "Recherche et Filtres",
-        "nl": "Zoeken en Filters",
-        "de": "Suche und Filter",
-        "en": "Search and Filters"
-    },
+    "import_presets": {"fr": "Modèles d'Importation", "nl": "Importsjablonen", "de": "Importvorlagen", "en": "Import Models"},
+    "motifs_and_categories": {"fr": "Motifs et Catégories", "nl": "Redenen en Categorieën", "de": "Motive und Kategorien", "en": "Reasons and Categories"},
+    "search_and_filters": {"fr": "Recherche et Filtres", "nl": "Zoeken en Filters", "de": "Suche und Filter", "en": "Search and Filters"},
     "missing_vouchers": {
         "fr": "Suivi Pièces Manquantes",
         "nl": "Ontbrekende Stukken Opvolgen",
         "de": "Fehlende Belege Nachverfolgen",
-        "en": "Missing Vouchers Follow-up"
+        "en": "Missing Vouchers Follow-up",
     },
-    "renumber_journal": {
-        "fr": "Renuméroter le Journal",
-        "nl": "Boek Hernummeren",
-        "de": "Journal Umnummerieren",
-        "en": "Renumber Journal"
-    },
-    "edit_transaction": {
-        "fr": "Modifier une écriture",
-        "nl": "Inschrijving Bewerken",
-        "de": "Eintrag Bearbeiten",
-        "en": "Edit Transaction"
-    },
-    "delete_transaction": {
-        "fr": "Supprimer une écriture",
-        "nl": "Inschrijving Verwijderen",
-        "de": "Eintrag Löschen",
-        "en": "Delete Transaction"
-    },
+    "renumber_journal": {"fr": "Renuméroter le Journal", "nl": "Boek Hernummeren", "de": "Journal Umnummerieren", "en": "Renumber Journal"},
+    "edit_transaction": {"fr": "Modifier une écriture", "nl": "Inschrijving Bewerken", "de": "Eintrag Bearbeiten", "en": "Edit Transaction"},
+    "delete_transaction": {"fr": "Supprimer une écriture", "nl": "Inschrijving Verwijderen", "de": "Eintrag Löschen", "en": "Delete Transaction"},
     "quick_search_placeholder": {
         "fr": "Filtrer rapidement le journal par tiers, motif, montant, note...",
         "nl": "Snel filteren op tegenpartij, reden, bedrag, nota...",
         "de": "Schnellfiltern nach Partei, Motiv, Betrag, Notiz...",
-        "en": "Quick filter by party, reason, amount, note..."
+        "en": "Quick filter by party, reason, amount, note...",
     },
-
     # Specific Action Buttons across Views
     "add_member": {"fr": "Ajouter un Membre", "nl": "Lid Toevoegen", "de": "Mitglied Hinzufügen", "en": "Add Member"},
     "edit_member": {"fr": "Modifier un Membre", "nl": "Lid Bewerken", "de": "Mitglied Bearbeiten", "en": "Edit Member"},
     "delete_member": {"fr": "Supprimer un Membre", "nl": "Lid Verwijderen", "de": "Mitglied Löschen", "en": "Delete Member"},
     "print_dues_call": {"fr": "Imprimer Appel Cotisation", "nl": "Bijdrageverzoek Afdrukken", "de": "Beitragsaufruf Drucken", "en": "Print Dues Call"},
-    "generate_member_register": {"fr": "Générer Registre Membres", "nl": "Ledenregister Genereren", "de": "Mitgliederregister Erstellen", "en": "Generate Member Register"},
+    "generate_member_register": {
+        "fr": "Générer Registre Membres",
+        "nl": "Ledenregister Genereren",
+        "de": "Mitgliederregister Erstellen",
+        "en": "Generate Member Register",
+    },
     "export_contacts": {"fr": "Export Contacts", "nl": "Contacten Exporteren", "de": "Kontakte Exportieren", "en": "Export Contacts"},
-
     "launch_campaign": {"fr": "Lancer Campagne (CSV)", "nl": "Campagne Starten (CSV)", "de": "Aktion Starten (CSV)", "en": "Launch Campaign (CSV)"},
     "reconcile_payments": {"fr": "Rapprocher Paiements", "nl": "Betalingen Afstemmen", "de": "Zahlungen Abgleichen", "en": "Reconcile Payments"},
     "supplier_summary": {"fr": "Synthèse Fournisseur", "nl": "Leveranciersoverzicht", "de": "Lieferantenübersicht", "en": "Supplier Summary"},
     "close_campaign": {"fr": "Clôturer Campagne", "nl": "Campagne Afsluiten", "de": "Aktion Abschließen", "en": "Close Campaign"},
-    "delete_campaign": {"fr": "Supprimer Campagne / Bon", "nl": "Campagne / Bestelling Verwijderen", "de": "Aktion / Bestellung Löschen", "en": "Delete Campaign / Order"},
+    "delete_campaign": {
+        "fr": "Supprimer Campagne / Bon",
+        "nl": "Campagne / Bestelling Verwijderen",
+        "de": "Aktion / Bestellung Löschen",
+        "en": "Delete Campaign / Order",
+    },
     "nomad_export": {"fr": "Export Nomade", "nl": "Mobiele Export", "de": "Mobiler Export", "en": "Nomad Export"},
     "nomad_merge": {"fr": "Fusion Nomade", "nl": "Mobiele Samenvoeging", "de": "Mobile Zusammenführung", "en": "Nomad Merge"},
-
     "open_counter": {"fr": "Ouvrir Comptoir", "nl": "Kassa Openen", "de": "Kasse Öffnen", "en": "Open Counter"},
     "direct_sale": {"fr": "Encaissement Direct", "nl": "Directe Ontvangst", "de": "Direkteinzahlung", "en": "Direct Sale"},
     "counter_close": {"fr": "Clôture et comptage", "nl": "Kassa Afsluiten", "de": "Kassenabschluss", "en": "Close Counter"},
-
     "attach_doc": {"fr": "Joindre un Document", "nl": "Document Toevoegen", "de": "Dokument Anhängen", "en": "Attach Document"},
     "manage_categories": {"fr": "Gérer les Catégories", "nl": "Categorieën Beheren", "de": "Kategorien Verwalten", "en": "Manage Categories"},
     "save_exercise": {"fr": "Sauvegarder Exercice", "nl": "Boekjaar Opslaan", "de": "Geschäftsjahr Speichern", "en": "Save Fiscal Year"},
     "sha256_fingerprint": {"fr": "Empreinte SHA-256", "nl": "SHA-256 Vingerafdruk", "de": "SHA-256 Fingerabdruck", "en": "SHA-256 Fingerprint"},
     "cloud_backup": {"fr": "Sauvegarde Cloud", "nl": "Cloud Back-up", "de": "Cloud-Sicherung", "en": "Cloud Backup"},
-
     # Governance
     "draft_ag_minutes": {"fr": "Rédaction PV d'AG", "nl": "AV-Notulen Opstellen", "de": "GV-Protokoll Erstellen", "en": "Draft AG Minutes"},
-    "publish_gazette": {"fr": "Publier au Moniteur Belge", "nl": "Publiceren in Staatsblad", "de": "Im Staatsblatt Veröffentlichen", "en": "Publish in Gazette"},
+    "publish_gazette": {
+        "fr": "Publier au Moniteur Belge",
+        "nl": "Publiceren in Staatsblad",
+        "de": "Im Staatsblatt Veröffentlichen",
+        "en": "Publish in Gazette",
+    },
     "legal_calendar": {"fr": "Calendrier Échéances Légales", "nl": "Wettelijke Kalender", "de": "Gesetzlicher Kalender", "en": "Legal Deadlines Calendar"},
     "ubo_administrators": {"fr": "Registre Administrateurs UBO", "nl": "UBO-Bestuurdersregister", "de": "UBO-Verwalterregister", "en": "UBO Register"},
-
     # Satellites
     "vat_franchise_calc": {"fr": "Calculateur Franchise TVA", "nl": "Btw-Kleine Onderneming", "de": "MwSt.-Kleinunternehmer", "en": "VAT Franchise Calculator"},
-    "patrimony_tax_calc": {"fr": "Calculateur Taxe Patrimoine IPM", "nl": "Rechtspersonenbelasting", "de": "Körperschaftsteuer", "en": "Patrimony Tax Calculator"},
+    "patrimony_tax_calc": {
+        "fr": "Calculateur Taxe Patrimoine IPM",
+        "nl": "Rechtspersonenbelasting",
+        "de": "Körperschaftsteuer",
+        "en": "Patrimony Tax Calculator",
+    },
     "volunteers_calc": {"fr": "Plafonds Indemnités Volontaires", "nl": "Vrijwilligersvergoedingen", "de": "Ehrenamtsfreibeträge", "en": "Volunteer Allowances"},
     "depreciation_calc": {"fr": "Calculateur Amortissements", "nl": "Afschrijvingstabel", "de": "Afschreibungstabelle", "en": "Depreciation Schedule"},
-
     # Reports
     "full_journal_pdf": {"fr": "Livre-Journal PDF (Paysage)", "nl": "Volledig Boek PDF", "de": "Vollständiges Journal PDF", "en": "Full Journal PDF"},
-    "annex_8_pdf": {"fr": "Recettes et Dépenses (Annexe 8 PDF)", "nl": "Resultatenrekening (Bijlage 8 PDF)", "de": "Erfolgsrechnung (Anlage 8 PDF)", "en": "Income and Expense (Annex 8 PDF)"},
-    "annex_7_pdf": {"fr": "État du Patrimoine (Annexe 7 PDF)", "nl": "Staat van het Vermogen (Bijlage 7 PDF)", "de": "Vermögensaufstellung (Anlage 7 PDF)", "en": "Assets Statement (Annex 7 PDF)"},
-
+    "annex_8_pdf": {
+        "fr": "Recettes et Dépenses (Annexe 8 PDF)",
+        "nl": "Resultatenrekening (Bijlage 8 PDF)",
+        "de": "Erfolgsrechnung (Anlage 8 PDF)",
+        "en": "Income and Expense (Annex 8 PDF)",
+    },
+    "annex_7_pdf": {
+        "fr": "État du Patrimoine (Annexe 7 PDF)",
+        "nl": "Staat van het Vermogen (Bijlage 7 PDF)",
+        "de": "Vermögensaufstellung (Anlage 7 PDF)",
+        "en": "Assets Statement (Annex 7 PDF)",
+    },
     # Financial & Legal Terms
-    "income": {
-        "fr": "Recette",
-        "nl": "Ontvangst",
-        "de": "Einnahme",
-        "en": "Income / Revenue"
-    },
-    "expense": {
-        "fr": "Dépense",
-        "nl": "Uitgave",
-        "de": "Ausgabe",
-        "en": "Expense"
-    },
-    "balance": {
-        "fr": "Solde",
-        "nl": "Saldo",
-        "de": "Saldo",
-        "en": "Balance"
-    },
-    "net_result": {
-        "fr": "Résultat Net",
-        "nl": "Netto Resultaat",
-        "de": "Nettoergebnis",
-        "en": "Net Result"
-    },
-    "bank": {
-        "fr": "Banque",
-        "nl": "Bank",
-        "de": "Bank",
-        "en": "Bank"
-    },
-    "cash": {
-        "fr": "Caisse",
-        "nl": "Kas",
-        "de": "Kasse",
-        "en": "Cash"
-    },
+    "income": {"fr": "Recette", "nl": "Ontvangst", "de": "Einnahme", "en": "Income / Revenue"},
+    "expense": {"fr": "Dépense", "nl": "Uitgave", "de": "Ausgabe", "en": "Expense"},
+    "balance": {"fr": "Solde", "nl": "Saldo", "de": "Saldo", "en": "Balance"},
+    "net_result": {"fr": "Résultat Net", "nl": "Netto Resultaat", "de": "Nettoergebnis", "en": "Net Result"},
+    "bank": {"fr": "Banque", "nl": "Bank", "de": "Bank", "en": "Bank"},
+    "cash": {"fr": "Caisse", "nl": "Kas", "de": "Kasse", "en": "Cash"},
     "annex_8": {
         "fr": "Compte de Résultats (Annexe 8)",
         "nl": "Resultatenrekening (Bijlage 8)",
         "de": "Erfolgsrechnung (Anlage 8)",
-        "en": "Income Statement (Annex 8)"
+        "en": "Income Statement (Annex 8)",
     },
     "annex_7": {
         "fr": "État du Patrimoine (Annexe 7)",
         "nl": "Staat van het Vermogen (Bijlage 7)",
         "de": "Vermögensaufstellung (Anlage 7)",
-        "en": "Statement of Assets (Annex 7)"
+        "en": "Statement of Assets (Annex 7)",
     },
-    "official_gazette": {
-        "fr": "Moniteur Belge",
-        "nl": "Belgisch Staatsblad",
-        "de": "Belgisches Staatsblatt",
-        "en": "Belgian Official Gazette"
-    },
-    "ubo_register": {
-        "fr": "Registre UBO",
-        "nl": "UBO-register",
-        "de": "UBO-Register",
-        "en": "UBO Register"
-    },
-    "general_assembly": {
-        "fr": "Assemblée Générale",
-        "nl": "Algemene Vergadering",
-        "de": "Hauptversammlung",
-        "en": "General Assembly"
-    },
-    "minutes": {
-        "fr": "Procès-Verbal",
-        "nl": "Proces-Verbaal",
-        "de": "Protokoll",
-        "en": "Minutes of Meeting"
-    },
-
+    "official_gazette": {"fr": "Moniteur Belge", "nl": "Belgisch Staatsblad", "de": "Belgisches Staatsblatt", "en": "Belgian Official Gazette"},
+    "ubo_register": {"fr": "Registre UBO", "nl": "UBO-register", "de": "UBO-Register", "en": "UBO Register"},
+    "general_assembly": {"fr": "Assemblée Générale", "nl": "Algemene Vergadering", "de": "Hauptversammlung", "en": "General Assembly"},
+    "minutes": {"fr": "Procès-Verbal", "nl": "Proces-Verbaal", "de": "Protokoll", "en": "Minutes of Meeting"},
     # Settings & Theme
     "visual_theme": {
         "fr": "Thème Visuel de l'Application",
         "nl": "Visueel Thema van de Applicatie",
         "de": "Visuelles Thema der Anwendung",
-        "en": "Application Visual Theme"
+        "en": "Application Visual Theme",
     },
     "interface_language": {
         "fr": "Langue de l'Interface et Localisation",
         "nl": "Interfacetaal en Lokalisatie",
         "de": "Schnittstellensprache und Lokalisierung",
-        "en": "Interface Language and Localization"
+        "en": "Interface Language and Localization",
     },
     "display_options": {
         "fr": "Options d'Affichage et Personnalisation Globales",
         "nl": "Weergaveopties en Algemene Aanpassingen",
         "de": "Anzeigeoptionen und Globale Anpassungen",
-        "en": "Display Options and Global Customization"
+        "en": "Display Options and Global Customization",
     },
     "help_and_shortcuts": {
         "fr": "Aide et Raccourcis Clavier (Navigation Rapide)",
         "nl": "Hulp en Sneltoetsen (Snelle Navigatie)",
         "de": "Hilfe und Tastaturkürzel (Schnellnavigation)",
-        "en": "Help and Keyboard Shortcuts (Quick Navigation)"
+        "en": "Help and Keyboard Shortcuts (Quick Navigation)",
     },
-    "active_exercise": {
-        "fr": "Exercice Actif",
-        "nl": "Actief Boekjaar",
-        "de": "Aktives Geschäftsjahr",
-        "en": "Active Fiscal Year"
-    },
-    "frozen_exercise": {
-        "fr": "Exercice Gelé",
-        "nl": "Bevroren Boekjaar",
-        "de": "Eingefrorenes Geschäftsjahr",
-        "en": "Frozen Fiscal Year"
-    },
-
+    "active_exercise": {"fr": "Exercice Actif", "nl": "Actief Boekjaar", "de": "Aktives Geschäftsjahr", "en": "Active Fiscal Year"},
+    "frozen_exercise": {"fr": "Exercice Gelé", "nl": "Bevroren Boekjaar", "de": "Eingefrorenes Geschäftsjahr", "en": "Frozen Fiscal Year"},
     # Centre d'Aide (HelpManager) — libellés de l'interface
     "help_dialog_title": {
         "fr": "Guide Réglementaire et Aide Contextuelle ASB€L",
         "nl": "Regelgevingsgids en Contextuele Hulp ASB€L",
         "de": "Rechtsleitfaden und Kontexthilfe ASB€L",
-        "en": "ASB€L Regulatory Guide and Contextual Help"
+        "en": "ASB€L Regulatory Guide and Contextual Help",
     },
     "help_center_header": {
         "fr": "Centre d'Aide et Guides Réglementaires des ASBL",
         "nl": "Helpcentrum en Regelgevingsgidsen voor VZW's",
         "de": "Hilfezentrum und Rechtsleitfäden für WBO",
-        "en": "Help Center and Regulatory Guides for NPOs"
+        "en": "Help Center and Regulatory Guides for NPOs",
     },
     "help_view_shortcuts": {
         "fr": "Voir tous les Raccourcis",
         "nl": "Alle Sneltoetsen Bekijken",
         "de": "Alle Tastaturkürzel Anzeigen",
-        "en": "View All Shortcuts"
+        "en": "View All Shortcuts",
     },
-    "help_button_default": {
-        "fr": "Aide ?",
-        "nl": "Hulp ?",
-        "de": "Hilfe ?",
-        "en": "Help ?"
-    },
+    "help_button_default": {"fr": "Aide ?", "nl": "Hulp ?", "de": "Hilfe ?", "en": "Help ?"},
     "help_button_tooltip": {
         "fr": "Consulter l'aide contextuelle",
         "nl": "Contextuele hulp raadplegen",
         "de": "Kontexthilfe aufrufen",
-        "en": "Open contextual help"
+        "en": "Open contextual help",
     },
-
     # Centre d'Aide — Guide Général
     "help_title_guide_general": {
         "fr": "Guide Général de Gestion des Nano-ASBL",
         "nl": "Algemene Beheergids voor Nano-VZW's",
         "de": "Allgemeiner Verwaltungsleitfaden für Nano-WBO",
-        "en": "General Management Guide for Nano-NPOs"
+        "en": "General Management Guide for Nano-NPOs",
     },
     "help_content_guide_general": {
         "fr": """
@@ -660,15 +382,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   </li>
 </ul>
 <p><i><b>Tip:</b> all your data is stored locally in secure <b>.asbel</b> containers. No data ever leaves your computer.</i></p>
-"""
+""",
     },
-
     # Centre d'Aide — Raccourcis
     "help_title_raccourcis": {
         "fr": "Raccourcis Clavier et Navigation Rapide",
         "nl": "Sneltoetsen en Snelle Navigatie",
         "de": "Tastaturkürzel und Schnellnavigation",
-        "en": "Keyboard Shortcuts and Quick Navigation"
+        "en": "Keyboard Shortcuts and Quick Navigation",
     },
     "help_content_raccourcis": {
         "fr": """
@@ -726,15 +447,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Ctrl + 1 to Ctrl + 0:</b> Switch directly to the 10 modules of ASB€L.</li>
 </ul>
 <p><i><b>Tip:</b> click the "View All Shortcuts" button below to open the full grid of registered shortcuts.</i></p>
-"""
+""",
     },
-
     # Centre d'Aide — TVA
     "help_title_tva": {
         "fr": "Régime de Franchise TVA (Art. 56bis)",
         "nl": "Btw-Vrijstellingsregeling (Art. 56bis)",
         "de": "MwSt.-Befreiungsregelung (Art. 56bis)",
-        "en": "VAT Franchise Scheme (Art. 56bis)"
+        "en": "VAT Franchise Scheme (Art. 56bis)",
     },
     "help_content_tva": {
         "fr": """
@@ -784,15 +504,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Annual Customer Listing:</b> Annual return (before 31 March) summarizing the Belgian VAT-liable customers who purchased more than 250 € during the year.</li>
 </ul>
 <p><i><b>Warning:</b> if the 25,000 € threshold is exceeded, the NPO must immediately contact its VAT office to switch to the normal scheme.</i></p>
-"""
+""",
     },
-
     # Centre d'Aide — IPM
     "help_title_ipm": {
         "fr": "Taxe sur le Patrimoine des ASBL (IPM)",
         "nl": "Taks op het Vermogen van VZW's (RPB)",
         "de": "Vermögenssteuer der WBO (IPM)",
-        "en": "Patrimony Tax for NPOs (IPM)"
+        "en": "Patrimony Tax for NPOs (IPM)",
     },
     "help_content_ipm": {
         "fr": """
@@ -862,15 +581,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   </li>
   <li><b>Legal Deadline:</b> Return to be filed annually before 31 March on the Myminfin portal (FPS Finance).</li>
 </ul>
-"""
+""",
     },
-
     # Centre d'Aide — UBO / Moniteur Belge
     "help_title_ubo": {
         "fr": "Registre UBO et Publication au Moniteur Belge",
         "nl": "UBO-register en Publicatie in het Belgisch Staatsblad",
         "de": "UBO-Register und Veröffentlichung im Belgischen Staatsblatt",
-        "en": "UBO Register and Publication in the Belgian Official Gazette"
+        "en": "UBO Register and Publication in the Belgian Official Gazette",
     },
     "help_content_ubo": {
         "fr": """
@@ -932,15 +650,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li>Any amendment of the articles of association, change of director or transfer of the registered office must be filed with the Registry using form I (Part B).</li>
 </ul>
-"""
+""",
     },
-
     # Centre d'Aide — Volontaires
     "help_title_volontaires": {
         "fr": "Défraiements et Indemnités des Volontaires",
         "nl": "Onkostenvergoedingen van Vrijwilligers",
         "de": "Aufwandsentschädigungen der Freiwilligen",
-        "en": "Volunteer Expense Allowances"
+        "en": "Volunteer Expense Allowances",
     },
     "help_content_volontaires": {
         "fr": """
@@ -990,15 +707,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Mandatory Register:</b> The NPO must keep the named list of reimbursed volunteers with the dates and amounts paid.</li>
 </ul>
 <p><i><b>Warning:</b> any excess subjects the ENTIRE allowances to ONSS social security contributions and income tax!</i></p>
-"""
+""",
     },
-
     # Centre d'Aide — Exercices .asbel
     "help_title_exercices": {
         "fr": "Gestion des Exercices Comptables (.asbel)",
         "nl": "Beheer van de Boekjaren (.asbel)",
         "de": "Verwaltung der Geschäftsjahre (.asbel)",
-        "en": "Fiscal Year Management (.asbel)"
+        "en": "Fiscal Year Management (.asbel)",
     },
     "help_content_exercices": {
         "fr": """
@@ -1044,128 +760,80 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Fiscal Year Freeze (Read-only):</b> Once the annual accounts are approved by the General Assembly, freezing the fiscal year prevents any accidental modification of the entries.</li>
   <li><b>Automatic Carry-over:</b> When creating fiscal year N+1, the wizard automatically calculates the closing balances of bank and cash and carries them over to 1 January.</li>
 </ul>
-"""
+""",
     },
-
     # Raccourcis Clavier (ShortcutManager) — dialogue
-    "sc_dialog_title": {
-        "fr": "Raccourcis Clavier d'ASB€L",
-        "nl": "Sneltoetsen van ASB€L",
-        "de": "Tastaturkürzel von ASB€L",
-        "en": "ASB€L Keyboard Shortcuts"
-    },
+    "sc_dialog_title": {"fr": "Raccourcis Clavier d'ASB€L", "nl": "Sneltoetsen van ASB€L", "de": "Tastaturkürzel von ASB€L", "en": "ASB€L Keyboard Shortcuts"},
     "sc_header": {
         "fr": "Raccourcis Clavier Officiels d'ASB€L",
         "nl": "Officiële Sneltoetsen van ASB€L",
         "de": "Offizielle Tastaturkürzel von ASB€L",
-        "en": "Official ASB€L Keyboard Shortcuts"
+        "en": "Official ASB€L Keyboard Shortcuts",
     },
     "sc_subtitle": {
         "fr": "Naviguez encore plus rapidement au clavier dans l'ensemble des modules d'ASB€L.",
         "nl": "Navigeer nog sneller met het toetsenbord door alle modules van ASB€L.",
         "de": "Navigieren Sie noch schneller per Tastatur durch alle Module von ASB€L.",
-        "en": "Navigate even faster with the keyboard across all ASB€L modules."
+        "en": "Navigate even faster with the keyboard across all ASB€L modules.",
     },
-    "sc_col_keys": {
-        "fr": "Combinaisons de touches",
-        "nl": "Toetsencombinaties",
-        "de": "Tastenkombinationen",
-        "en": "Key Combinations"
-    },
-    "sc_col_action": {
-        "fr": "Action / Fonctionnalité",
-        "nl": "Actie / Functie",
-        "de": "Aktion / Funktion",
-        "en": "Action / Feature"
-    },
-    "sc_col_category": {
-        "fr": "Catégorie",
-        "nl": "Categorie",
-        "de": "Kategorie",
-        "en": "Category"
-    },
+    "sc_col_keys": {"fr": "Combinaisons de touches", "nl": "Toetsencombinaties", "de": "Tastenkombinationen", "en": "Key Combinations"},
+    "sc_col_action": {"fr": "Action / Fonctionnalité", "nl": "Actie / Functie", "de": "Aktion / Funktion", "en": "Action / Feature"},
+    "sc_col_category": {"fr": "Catégorie", "nl": "Categorie", "de": "Kategorie", "en": "Category"},
     "sc_empty": {
         "fr": "Aucun raccourci enregistré actuellement.",
         "nl": "Momenteel geen sneltoetsen geregistreerd.",
         "de": "Derzeit sind keine Tastaturkürzel registriert.",
-        "en": "No shortcuts currently registered."
+        "en": "No shortcuts currently registered.",
     },
-
     # Raccourcis Clavier — catégories
-    "sc_cat_exercise": {
-        "fr": "Exercice Comptable",
-        "nl": "Boekjaar",
-        "de": "Geschäftsjahr",
-        "en": "Fiscal Year"
-    },
-    "sc_cat_navigation": {
-        "fr": "Navigation Modules",
-        "nl": "Modulenavigatie",
-        "de": "Modulnavigation",
-        "en": "Module Navigation"
-    },
-    "sc_cat_quick": {
-        "fr": "Actions Rapides",
-        "nl": "Snelle Acties",
-        "de": "Schnellaktionen",
-        "en": "Quick Actions"
-    },
-    "sc_cat_help": {
-        "fr": "Aide",
-        "nl": "Hulp",
-        "de": "Hilfe",
-        "en": "Help"
-    },
-    "sc_cat_general": {
-        "fr": "Général",
-        "nl": "Algemeen",
-        "de": "Allgemein",
-        "en": "General"
-    },
-
+    "sc_cat_exercise": {"fr": "Exercice Comptable", "nl": "Boekjaar", "de": "Geschäftsjahr", "en": "Fiscal Year"},
+    "sc_cat_navigation": {"fr": "Navigation Modules", "nl": "Modulenavigatie", "de": "Modulnavigation", "en": "Module Navigation"},
+    "sc_cat_quick": {"fr": "Actions Rapides", "nl": "Snelle Acties", "de": "Schnellaktionen", "en": "Quick Actions"},
+    "sc_cat_help": {"fr": "Aide", "nl": "Hulp", "de": "Hilfe", "en": "Help"},
+    "sc_cat_general": {"fr": "Général", "nl": "Algemeen", "de": "Allgemein", "en": "General"},
     # Raccourcis Clavier — descriptions
     "sc_desc_new_exercise": {
         "fr": "Créer un nouvel exercice comptable (.asbel)",
         "nl": "Een nieuw boekjaar aanmaken (.asbel)",
         "de": "Ein neues Geschäftsjahr anlegen (.asbel)",
-        "en": "Create a new fiscal year (.asbel)"
+        "en": "Create a new fiscal year (.asbel)",
     },
     "sc_desc_open_exercise": {
         "fr": "Ouvrir un conteneur d'exercice (.asbel)",
         "nl": "Een boekjaarcontainer openen (.asbel)",
         "de": "Einen Geschäftsjahrcontainer öffnen (.asbel)",
-        "en": "Open a fiscal year container (.asbel)"
+        "en": "Open a fiscal year container (.asbel)",
     },
     "sc_desc_save_exercise": {
         "fr": "Enregistrer l'exercice comptable sous (.asbel)",
         "nl": "Het boekjaar opslaan als (.asbel)",
         "de": "Das Geschäftsjahr speichern unter (.asbel)",
-        "en": "Save the fiscal year as (.asbel)"
+        "en": "Save the fiscal year as (.asbel)",
     },
     "sc_desc_switch_module": {
         "fr": "Basculer vers le module '{module}'",
         "nl": "Overschakelen naar module '{module}'",
         "de": "Zum Modul '{module}' wechseln",
-        "en": "Switch to the '{module}' module"
+        "en": "Switch to the '{module}' module",
     },
     "sc_desc_new_item": {
         "fr": "Créer/Encoder un nouvel élément dans la vue active",
         "nl": "Een nieuw item aanmaken in de actieve weergave",
         "de": "Ein neues Element in der aktiven Ansicht anlegen",
-        "en": "Create / enter a new item in the active view"
+        "en": "Create / enter a new item in the active view",
     },
     "sc_desc_search": {
         "fr": "Rechercher et filtrer dans la vue active / Livre-Journal",
         "nl": "Zoeken en filteren in de actieve weergave / Dagboek",
         "de": "In der aktiven Ansicht / im Journal suchen und filtern",
-        "en": "Search and filter in the active view / Journal"
+        "en": "Search and filter in the active view / Journal",
     },
     "sc_desc_help_guide": {
         "fr": "Ouvrir le guide d'aide et les fiches réglementaires",
         "nl": "De helpgids en de regelgevingsfiches openen",
         "de": "Den Hilfeleitfaden und die Rechtsleitfäden öffnen",
-        "en": "Open the help guide and the regulatory sheets"
-    }
+        "en": "Open the help guide and the regulatory sheets",
+    },
 }
 
 
@@ -1173,6 +841,7 @@ class I18nManager:
     """
     Gestionnaire centralisé d'internationalisation et de localisation (FR / NL / DE / EN).
     """
+
     _active_translator = None
 
     @classmethod
@@ -1244,16 +913,14 @@ class I18nManager:
             "fr": (QLocale.French, QLocale.Belgium, "qtbase_fr"),
             "nl": (QLocale.Dutch, QLocale.Belgium, "qtbase_nl"),
             "de": (QLocale.German, QLocale.Belgium, "qtbase_de"),
-            "en": (QLocale.English, QLocale.UnitedKingdom, "qtbase_en")
+            "en": (QLocale.English, QLocale.UnitedKingdom, "qtbase_en"),
         }
         loc_lang, loc_country, qm_name = locale_map.get(target_lang, (QLocale.French, QLocale.Belgium, "qtbase_fr"))
         QLocale.setDefault(QLocale(loc_lang, loc_country))
 
         if cls._active_translator is not None:
-            try:
+            with contextlib.suppress(Exception):
                 app.removeTranslator(cls._active_translator)
-            except Exception:
-                pass
 
         translator = QTranslator()
         cls._active_translator = translator

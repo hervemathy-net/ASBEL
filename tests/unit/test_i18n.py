@@ -9,7 +9,6 @@ from core.managers.i18n import I18nManager
 
 
 class TestI18nManager(unittest.TestCase):
-
     def test_supported_languages(self):
         langs = I18nManager.get_supported_languages()
         self.assertIn("fr", langs)
@@ -50,6 +49,7 @@ class TestI18nManager(unittest.TestCase):
             self.assertEqual(I18nManager.tr("dashboard"), "Gesamtdashboard")
         finally:
             I18nManager.set_language(orig_lang)
+
 
 if __name__ == "__main__":
     unittest.main()

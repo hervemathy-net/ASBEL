@@ -14,14 +14,13 @@ class BaseResponsiveView(QWidget):
 
         self.scroll_area = QScrollArea(self)
         self.scroll_area.setWidgetResizable(True)
-        if hasattr(Qt, 'ScrollBarAlwaysOff'):
+        if hasattr(Qt, "ScrollBarAlwaysOff"):
             self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        elif hasattr(Qt, 'ScrollBarPolicy'):
+        elif hasattr(Qt, "ScrollBarPolicy"):
             self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        
 
         self.container = QWidget()
-        
+
         self.content_layout = QVBoxLayout(self.container)
         self.content_layout.setContentsMargins(12, 12, 12, 12)
         self.content_layout.setSpacing(16)

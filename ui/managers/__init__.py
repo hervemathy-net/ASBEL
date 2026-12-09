@@ -48,5 +48,5 @@ __all__ = [
     "create_button",
     "get_hd_action_icon",
     "get_icon",
-    "get_lucide_icon"
+    "get_lucide_icon",
 ]

@@ -10,7 +10,6 @@ from ui.qt_compat import QT_AVAILABLE, QDialog, QFileDialog
 
 
 class TestDialogManager(unittest.TestCase):
-
     def test_create_dialog_instance(self):
         if not QT_AVAILABLE:
             self.skipTest("PySide/PyQt non disponible dans cet environnement")
@@ -26,5 +25,6 @@ class TestDialogManager(unittest.TestCase):
         DialogManager.configure_file_dialog(dlg)
         self.assertTrue(dlg is not None)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

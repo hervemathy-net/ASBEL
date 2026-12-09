@@ -4,16 +4,16 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
+
 from core.storage.session import SessionManager
 from ui.qt_compat import QT_AVAILABLE, QFrame, QHBoxLayout, QLabel, Qt, QTimer
 
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans notification.py: {err}")
-    except Exception:
-        pass
 
 
 class ToastNotification(QFrame):
@@ -21,11 +21,12 @@ class ToastNotification(QFrame):
     Bannière flottante non-bloquante (Toast Notification)
     apparaissant temporairement en superposition sur la fenêtre.
     """
+
     def __init__(self, parent_widget, message: str, type_msg: str = "success", duration_ms: int = 3000):
         super().__init__(parent_widget)
-        if hasattr(Qt, 'SubWindow') and hasattr(Qt, 'FramelessWindowHint'):
+        if hasattr(Qt, "SubWindow") and hasattr(Qt, "FramelessWindowHint"):
             self.setWindowFlags(Qt.SubWindow | Qt.FramelessWindowHint)
-        if hasattr(Qt, 'WA_StyledBackground'):
+        if hasattr(Qt, "WA_StyledBackground"):
             self.setAttribute(Qt.WA_StyledBackground, True)
 
         try:
@@ -39,7 +40,7 @@ class ToastNotification(QFrame):
                 "success": (colors.get("primary", "#059669"), "check"),
                 "warning": ("#d97706", "calendar"),
                 "error": ("#dc2626", "cancel"),
-                "info": ("#2563eb", "search")
+                "info": ("#2563eb", "search"),
             }
             accent_color, icon_key = type_styles.get(type_msg, type_styles["info"])
 
@@ -67,7 +68,7 @@ class ToastNotification(QFrame):
 
             lbl_ic = QLabel()
             ic = get_icon(icon_key, color_hex=accent_color, size=20)
-            if ic and hasattr(ic, 'pixmap'):
+            if ic and hasattr(ic, "pixmap"):
                 pix = ic.pixmap(20, 20)
                 if not pix.isNull():
                     lbl_ic.setPixmap(pix)
@@ -80,7 +81,7 @@ class ToastNotification(QFrame):
             if parent_widget and hasattr(parent_widget, "rect"):
                 p_rect = parent_widget.rect()
                 w, h = 340, 56
-                if hasattr(p_rect, 'width') and callable(p_rect.width):
+                if hasattr(p_rect, "width") and callable(p_rect.width):
                     self.setGeometry(p_rect.width() - w - 24, p_rect.height() - h - 24, w, h)
 
             self.show()
@@ -110,39 +111,47 @@ class NotificationManager:
     @staticmethod
     def show_info(parent, title: str, message: str):
         from ui.dialogs.messages import afficher_message_asbel
+
         afficher_message_asbel(parent, title, message, type_msg="info")
 
     @staticmethod
     def show_success(parent, title: str, message: str):
         from ui.dialogs.messages import afficher_message_asbel
+
         afficher_message_asbel(parent, title, message, type_msg="success")
 
     @staticmethod
     def show_warning(parent, title: str, message: str):
         from ui.dialogs.messages import afficher_message_asbel
+
         afficher_message_asbel(parent, title, message, type_msg="warning")
 
     @staticmethod
     def show_error(parent, title: str, message: str):
         from ui.dialogs.messages import afficher_message_asbel
+
         afficher_message_asbel(parent, title, message, type_msg="error")
 
     @staticmethod
     def ask_confirmation(parent, title: str, message: str) -> bool:
         from ui.dialogs.messages import demander_confirmation_asbel
+
         return demander_confirmation_asbel(parent, title, message)
 
     @staticmethod
     def ask_text(parent, title: str, message: str, default_value: str = "") -> tuple[str, bool]:
         from ui.dialogs.messages import demander_texte_asbel
+
         return demander_texte_asbel(parent, title, message, valeur_defaut=default_value)
 
     @staticmethod
     def ask_number(parent, title: str, message: str, min_val: int = 2000, max_val: int = 2100, val_defaut: int = 2026) -> tuple[int, bool]:
         from ui.dialogs.messages import demander_nombre_asbel
+
         return demander_nombre_asbel(parent, title, message, min_val=min_val, max_val=max_val, val_defaut=val_defaut)
 
     @staticmethod
     def select_file(parent, title: str, filter_str: str = "Tous (*.*)", mode: str = "open", default_name: str = "") -> str:
         from ui.dialogs.messages import demander_fichier_asbel
+
         return demander_fichier_asbel(parent, title, filtre=filter_str, mode=mode, default_name=default_name)

@@ -16,18 +16,13 @@ class FormValidator:
     Permet de lier un bouton de validation qui ne s'active que lorsque
     tous les champs obligatoires du formulaire sont valides.
     """
+
     def __init__(self, submit_button: QPushButton = None):
         self.submit_button = submit_button
         self.fields = []
 
     def add_field(self, widget, check_callback, feedback_label: QLabel = None, required: bool = True):
-        field_info = {
-            'widget': widget,
-            'check_callback': check_callback,
-            'label': feedback_label,
-            'required': required,
-            'is_valid': not required
-        }
+        field_info = {"widget": widget, "check_callback": check_callback, "label": feedback_label, "required": required, "is_valid": not required}
         self.fields.append(field_info)
 
         def validate(*args):
@@ -40,7 +35,7 @@ class FormValidator:
                 text = str(widget.value())
 
             if not text and not required:
-                field_info['is_valid'] = True
+                field_info["is_valid"] = True
                 if feedback_label:
                     feedback_label.setText("")
                 if hasattr(widget, "setStyleSheet"):
@@ -56,7 +51,7 @@ class FormValidator:
                 else:
                     is_valid = bool(res)
 
-            field_info['is_valid'] = is_valid
+            field_info["is_valid"] = is_valid
 
             cur_theme = getattr(ThemeManager, "current_theme", "light")
             colors = ThemeManager.get_theme_colors(cur_theme)
@@ -87,11 +82,11 @@ class FormValidator:
 
     def update_submit_button(self):
         if self.submit_button and hasattr(self.submit_button, "setEnabled"):
-            all_ok = all(f['is_valid'] for f in self.fields)
+            all_ok = all(f["is_valid"] for f in self.fields)
             self.submit_button.setEnabled(all_ok)
 
     def is_valid(self) -> bool:
-        return all(f['is_valid'] for f in self.fields)
+        return all(f["is_valid"] for f in self.fields)
 
 
 class FormManager:
@@ -111,25 +106,31 @@ class FormManager:
     @staticmethod
     def validate_iban_field(widget: QLineEdit, feedback_label: QLabel = None, required: bool = True):
         from core.utils.validators import valider_iban_belge
+
         def check_iban(val):
             ok = valider_iban_belge(val)
             return ok, "IBAN valide" if ok else "Format IBAN belge invalide (ex. BE68...)"
+
         return FormManager.setup_field_validation(widget, check_iban, feedback_label, required=required)
 
     @staticmethod
     def validate_bce_field(widget: QLineEdit, feedback_label: QLabel = None, required: bool = True):
         from core.utils.validators import valider_bce
+
         def check_bce(val):
             ok = valider_bce(val)
             return ok, "Numéro BCE valide" if ok else "Numéro BCE invalide (ex. 0123.456.789)"
+
         return FormManager.setup_field_validation(widget, check_bce, feedback_label, required=required)
 
     @staticmethod
     def validate_email_field(widget: QLineEdit, feedback_label: QLabel = None, required: bool = True):
         from core.utils.validators import valider_email
+
         def check_email(val):
             ok = valider_email(val)
             return ok, "Adresse e-mail valide" if ok else "Format e-mail invalide"
+
         return FormManager.setup_field_validation(widget, check_email, feedback_label, required=required)
 
     @staticmethod
@@ -140,14 +141,17 @@ class FormManager:
                 return True, "Date valide (AAAA-MM-JJ)"
             except Exception:
                 return False, "Format date invalide (AAAA-MM-JJ)"
+
         return FormManager.setup_field_validation(widget, check_date, feedback_label, required=required)
 
     @staticmethod
     def validate_postal_code_field(widget: QLineEdit, feedback_label: QLabel = None, required: bool = True):
         from core.utils.validators import valider_code_postal
+
         def check_postal(val):
             ok = valider_code_postal(val)
             return ok, "Code postal belge valide" if ok else "Code postal invalide (1000..9999)"
+
         return FormManager.setup_field_validation(widget, check_postal, feedback_label, required=required)
 
     @staticmethod
@@ -159,4 +163,5 @@ class FormManager:
                 return ok, f"Montant valide ({v:.2f} €)" if ok else f"Montant supérieur ou égal à {min_amount:.2f} € requis"
             except Exception:
                 return False, "Montant numérique invalide"
+
         return FormManager.setup_field_validation(widget, check_amount, feedback_label, required=required)

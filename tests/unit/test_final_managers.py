@@ -20,7 +20,6 @@ from ui.managers.filter import SearchFilterManager
 
 
 class TestFinalManagers(unittest.TestCase):
-
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp(prefix="asbel_test_final_mgrs_")
         SessionManager.set_session_dir(self.tmp_dir)
@@ -80,7 +79,9 @@ class TestFinalManagers(unittest.TestCase):
     def test_member_manager_crud_and_pdf(self):
         # Add members
         m1 = MembreASBL(nom="Dubois Jean", qualite="Membre Effectif", email="jean@example.com", cotisation_montant=Decimal("30.00"), statut_cotisation="Payé")
-        m2 = MembreASBL(nom="Laurent Sophie", qualite="Administrateur", email="sophie@example.com", cotisation_montant=Decimal("50.00"), statut_cotisation="En attente")
+        m2 = MembreASBL(
+            nom="Laurent Sophie", qualite="Administrateur", email="sophie@example.com", cotisation_montant=Decimal("50.00"), statut_cotisation="En attente"
+        )
 
         MemberManager.add_member(m1)
         MemberManager.add_member(m2)
@@ -109,7 +110,7 @@ class TestFinalManagers(unittest.TestCase):
         dataset = [
             {"date": "2026-01-15", "tiers": "Proximus", "motif": "Abonnement internet", "compte": "Banque", "recette": 0.0, "depense": 45.00},
             {"date": "2026-02-10", "tiers": "Delhaize", "motif": "Achats fournitures", "compte": "Caisse", "recette": 0.0, "depense": 12.50},
-            {"date": "2026-03-01", "tiers": "Dupont Marc", "motif": "Cotisation membre", "compte": "Banque", "recette": 30.00, "depense": 0.0}
+            {"date": "2026-03-01", "tiers": "Dupont Marc", "motif": "Cotisation membre", "compte": "Banque", "recette": 30.00, "depense": 0.0},
         ]
 
         # Keyword filter
@@ -126,5 +127,6 @@ class TestFinalManagers(unittest.TestCase):
         res3 = SearchFilterManager.filter_dataset(dataset, filters={"date_min": "2026-02-01", "date_max": "2026-03-31"})
         self.assertEqual(len(res3), 2)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

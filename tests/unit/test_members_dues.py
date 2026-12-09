@@ -11,7 +11,6 @@ from core.storage.session import SessionManager
 
 
 class TestMembersDues(unittest.TestCase):
-
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp(prefix="asbel_test_members_")
         SessionManager.set_session_dir(self.tmp_dir)
@@ -30,14 +29,14 @@ class TestMembersDues(unittest.TestCase):
                 "adresse": "Rue de la Station 15, 1000 Bruxelles",
                 "date_admission": "2026-01-15",
                 "cotisation_montant": 25.0,
-                "statut_cotisation": "🟢 Payé"
+                "statut_cotisation": "🟢 Payé",
             }
         ]
         with open(m_path, "w", encoding="utf-8") as f:
             json.dump(sample_members, f, indent=2, ensure_ascii=False)
 
         self.assertTrue(m_path.exists())
-        with open(m_path, "r", encoding="utf-8") as f:
+        with open(m_path, encoding="utf-8") as f:
             data = json.load(f)
 
         self.assertEqual(len(data), 1)
@@ -45,5 +44,6 @@ class TestMembersDues(unittest.TestCase):
         self.assertEqual(data[0]["email"], "marc.dupont@email.be")
         self.assertEqual(data[0]["adresse"], "Rue de la Station 15, 1000 Bruxelles")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

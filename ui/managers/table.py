@@ -15,12 +15,11 @@ class TableManager:
     de tous les tableaux de données de l'application (MaterialTable).
     """
 
-
     @staticmethod
     def get_widget(table, parent=None):
         if table is None:
             return None
-        if hasattr(table, 'get_widget'):
+        if hasattr(table, "get_widget"):
             return table.get_widget(parent)
         return table
 
@@ -30,28 +29,28 @@ class TableManager:
         return tbl
 
     @staticmethod
-    def format_cell_item(text: str, align: str = "left", flags=None, tooltip: str = None) -> QTableWidgetItem:
+    def format_cell_item(text: str, align: str = "left", flags=None, tooltip: str | None = None) -> QTableWidgetItem:
         item = QTableWidgetItem(str(text or "—"))
-        if hasattr(Qt, 'ItemIsSelectable') and hasattr(Qt, 'ItemIsEnabled'):
+        if hasattr(Qt, "ItemIsSelectable") and hasattr(Qt, "ItemIsEnabled"):
             item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
-            
-        if align == "center" and hasattr(Qt, 'AlignCenter'):
+
+        if align == "center" and hasattr(Qt, "AlignCenter"):
             item.setTextAlignment(Qt.AlignCenter)
-        elif align == "right" and hasattr(Qt, 'AlignRight') and hasattr(Qt, 'AlignVCenter'):
+        elif align == "right" and hasattr(Qt, "AlignRight") and hasattr(Qt, "AlignVCenter"):
             item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        elif hasattr(Qt, 'AlignLeft') and hasattr(Qt, 'AlignVCenter'):
+        elif hasattr(Qt, "AlignLeft") and hasattr(Qt, "AlignVCenter"):
             item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
-        if tooltip and hasattr(item, 'setToolTip'):
+        if tooltip and hasattr(item, "setToolTip"):
             item.setToolTip(str(tooltip))
-            
+
         return item
 
     @staticmethod
-    def format_amount_item(amount: float, is_recipe: bool = None, prefix_sign: bool = True, show_sign: bool = None) -> QTableWidgetItem:
+    def format_amount_item(amount: float, is_recipe: bool | None = None, prefix_sign: bool = True, show_sign: bool | None = None) -> QTableWidgetItem:
         amt = float(amount or 0.0)
         formatted = f"{amt:,.2f} €".replace(",", " ").replace(".", ",")
-        
+
         use_sign = show_sign if show_sign is not None else prefix_sign
 
         if use_sign and amt != 0:
@@ -69,7 +68,7 @@ class TableManager:
         return item
 
     @staticmethod
-    def create_cell_action_button(text: str, role: str = "secondary", icon: str = None, on_click=None) -> QPushButton:
+    def create_cell_action_button(text: str, role: str = "secondary", icon: str | None = None, on_click=None) -> QPushButton:
         btn = create_button(text, role=role, icon=icon, on_click=on_click)
         btn.setStyleSheet("min-height: 24px; max-height: 26px; padding: 2px 8px; font-size: 11px;")
         return btn

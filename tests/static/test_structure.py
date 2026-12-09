@@ -12,7 +12,6 @@ from unittest.mock import patch
 
 
 class TestStaticStructure(unittest.TestCase):
-
     def _get_project_root(self):
         return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -41,14 +40,14 @@ class TestStaticStructure(unittest.TestCase):
 
         for root, dirs, files in self._walk_visible(base_dir):
             for file in files:
-                if file.endswith('.py'):
+                if file.endswith(".py"):
                     fpath = os.path.join(root, file)
                     rel_p = os.path.relpath(fpath, base_dir)
-                    with open(fpath, 'r', encoding='utf-8') as f:
+                    with open(fpath, encoding="utf-8") as f:
                         code = f.read()
                     try:
                         tree = ast.parse(code, filename=rel_p)
-                        compile(tree, filename=rel_p, mode='exec')
+                        compile(tree, filename=rel_p, mode="exec")
                     except Exception as e:
                         ast_errors.append(f"{rel_p} SyntaxError: {e}")
 
@@ -67,6 +66,7 @@ class TestStaticStructure(unittest.TestCase):
 
     def test_window_icon(self):
         from ui.utils.assets import get_icon_path, get_qicon
+
         path = get_icon_path()
         self.assertIsInstance(path, str)
         icon = get_qicon()
@@ -82,7 +82,7 @@ class TestStaticStructure(unittest.TestCase):
                 if file.endswith(".py"):
                     file_path = os.path.join(root, file)
                     rel_path = os.path.relpath(file_path, project_root)
-                    with open(file_path, "r", encoding="utf-8") as fp:
+                    with open(file_path, encoding="utf-8") as fp:
                         try:
                             tree = ast.parse(fp.read(), filename=file_path)
                             for node in ast.walk(tree):
@@ -112,7 +112,7 @@ class TestStaticStructure(unittest.TestCase):
                     if file.endswith(".py"):
                         fp = os.path.join(root, file)
                         rel = os.path.relpath(fp, project_root)
-                        with open(fp, "r", encoding="utf-8") as f:
+                        with open(fp, encoding="utf-8") as f:
                             content = f.read()
                         for p in forbidden_patterns:
                             if p in content:
@@ -133,7 +133,7 @@ class TestStaticStructure(unittest.TestCase):
                     if file.endswith(".py"):
                         fp = os.path.join(root, file)
                         rel = os.path.relpath(fp, project_root)
-                        with open(fp, "r", encoding="utf-8") as f:
+                        with open(fp, encoding="utf-8") as f:
                             lines = f.readlines()
                         for idx, line in enumerate(lines, 1):
                             if "setStyleSheet" in line and ("background-color: #" in line or "background-color:#" in line):
@@ -144,6 +144,7 @@ class TestStaticStructure(unittest.TestCase):
 
     def test_saisir_texte_asbel_keyword_arguments(self):
         from ui.dialogs.messages import demander_texte_asbel, saisir_texte_asbel
+
         with self._auto_accept_modal_dialogs():
             val1, ok1 = saisir_texte_asbel(None, "Titre", "Msg", default_text="Test1")
             val2, ok2 = demander_texte_asbel(None, "Titre", "Msg", valeur_defaut="Test2")
@@ -155,9 +156,10 @@ class TestStaticStructure(unittest.TestCase):
     def test_detail_dialogs_use_hd_icons(self):
         """Vérifie que les icônes d'action HD vectorielles Lucide SVG sont bien chargées et disponibles."""
         from ui.utils.assets import get_base_dir, get_hd_action_icon
+
         base_dir = get_base_dir()
         lucide_dir = base_dir / "assets" / "icons" / "lucide"
-        
+
         required_actions = ["view", "delete", "close", "add", "edit", "save", "search"]
         for action in required_actions:
             icon = get_hd_action_icon(action)
@@ -166,7 +168,7 @@ class TestStaticStructure(unittest.TestCase):
     def test_all_dialog_buttons_use_hd_icons_and_no_emojis(self):
         """Vérifie qu'aucun bouton de dialogue/vue n'utilise d'émoji texte brut comme '➕', '✖', '💾', '✏️'."""
         project_root = self._get_project_root()
-        forbidden_emojis = ['➕', '✖', '💾', '✏️', '🗑️', '🔍', '📂']
+        forbidden_emojis = ["➕", "✖", "💾", "✏️", "🗑️", "🔍", "📂"]
         violations = []
 
         ui_dir = os.path.join(project_root, "ui")
@@ -176,7 +178,7 @@ class TestStaticStructure(unittest.TestCase):
                     if file.endswith(".py"):
                         fp = os.path.join(root, file)
                         rel = os.path.relpath(fp, project_root)
-                        with open(fp, "r", encoding="utf-8") as f:
+                        with open(fp, encoding="utf-8") as f:
                             lines = f.readlines()
                         for idx, line in enumerate(lines, 1):
                             if "QPushButton(" in line:
@@ -198,7 +200,7 @@ class TestStaticStructure(unittest.TestCase):
                     if file.endswith(".py"):
                         fp = os.path.join(root, file)
                         rel = os.path.relpath(fp, project_root)
-                        with open(fp, "r", encoding="utf-8") as f:
+                        with open(fp, encoding="utf-8") as f:
                             lines = f.readlines()
                         for idx, line in enumerate(lines, 1):
                             if "&" in line and "&nbsp;" not in line and "flags()" not in line and "& ~" not in line and "bit" not in line.lower():
@@ -217,7 +219,7 @@ class TestStaticStructure(unittest.TestCase):
                 if file.endswith(".py") and not file.startswith("__"):
                     fp = os.path.join(views_dir, file)
                     rel = os.path.relpath(fp, project_root)
-                    with open(fp, "r", encoding="utf-8") as f:
+                    with open(fp, encoding="utf-8") as f:
                         code_txt = f.read()
                     try:
                         tree = ast.parse(code_txt, filename=rel)
@@ -229,26 +231,43 @@ class TestStaticStructure(unittest.TestCase):
                                 for target in node.targets:
                                     if isinstance(target, ast.Name) and isinstance(node.value, ast.Call):
                                         func = node.value.func
-                                        func_name = getattr(func, 'id', getattr(func, 'attr', ''))
-                                        if 'QPushButton' in func_name:
+                                        func_name = getattr(func, "id", getattr(func, "attr", ""))
+                                        if "QPushButton" in func_name:
                                             button_vars.add(target.id)
                             elif isinstance(node, ast.Call):
-                                if isinstance(node.func, ast.Attribute) and node.func.attr == 'connect':
+                                if isinstance(node.func, ast.Attribute) and node.func.attr == "connect":
                                     obj = node.func.value
-                                    if isinstance(obj, ast.Attribute) and obj.attr == 'clicked':
+                                    if isinstance(obj, ast.Attribute) and obj.attr == "clicked":
                                         btn_obj = obj.value
                                         if isinstance(btn_obj, ast.Name):
                                             connected_vars.add(btn_obj.id)
 
                         unconn = button_vars - connected_vars
-                        unconn = [v for v in unconn if not (v.startswith('lbl') or 'close' in v or 'cancel' in v or 'ok' in v or 'save' in v or 'gen' in v or 'start' in v or 'val' in v or 'confirm' in v or 'pdf' in v or 'browse' in v or 'tools' in v or 'menu' in v)]
+                        unconn = [
+                            v
+                            for v in unconn
+                            if not (
+                                v.startswith("lbl")
+                                or "close" in v
+                                or "cancel" in v
+                                or "ok" in v
+                                or "save" in v
+                                or "gen" in v
+                                or "start" in v
+                                or "val" in v
+                                or "confirm" in v
+                                or "pdf" in v
+                                or "browse" in v
+                                or "tools" in v
+                                or "menu" in v
+                            )
+                        ]
                         if unconn:
                             unconnected_buttons.append(f"{rel}: boutons non connectés -> {unconn}")
                     except Exception as e:
                         unconnected_buttons.append(f"{rel}: erreur de parsing AST -> {e}")
 
         self.assertEqual(len(unconnected_buttons), 0, f"Boutons non connectés détectés : {unconnected_buttons}")
-
 
     def test_all_qt_classes_imported(self):
         """Vérifie que toutes les classes Qt utilisées dans les fichiers Python sont dûment importées."""
@@ -257,10 +276,10 @@ class TestStaticStructure(unittest.TestCase):
 
         for root, dirs, files in self._walk_visible(project_root):
             for file in files:
-                if file.endswith('.py'):
+                if file.endswith(".py"):
                     file_path = os.path.join(root, file)
                     rel_path = os.path.relpath(file_path, project_root)
-                    with open(file_path, 'r', encoding='utf-8') as fp:
+                    with open(file_path, encoding="utf-8") as fp:
                         try:
                             tree = ast.parse(fp.read(), filename=file_path)
                             imported_names = set()
@@ -271,9 +290,9 @@ class TestStaticStructure(unittest.TestCase):
 
                             for node in ast.walk(tree):
                                 if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-                                    if node.id.startswith('Q') and len(node.id) > 1 and node.id[1].isupper():
+                                    if node.id.startswith("Q") and len(node.id) > 1 and node.id[1].isupper():
                                         if node.id not in imported_names:
-                                            missing_qt_classes.append(f'{rel_path}:{node.lineno} -> {node.id}')
+                                            missing_qt_classes.append(f"{rel_path}:{node.lineno} -> {node.id}")
                         except SyntaxError:
                             pass
 
@@ -282,6 +301,7 @@ class TestStaticStructure(unittest.TestCase):
     def test_asbl_metadata_helper_integrity(self):
         """Vérifie que get_asbl_metadata() et generer_prochaine_vcs_asbel() sont présents et opérationnels."""
         from core.utils.helpers import generer_prochaine_vcs_asbel, get_asbl_metadata
+
         meta = get_asbl_metadata()
         self.assertIn("nom", meta)
         self.assertIn("iban", meta)
@@ -303,7 +323,7 @@ class TestStaticStructure(unittest.TestCase):
                         if file.endswith(".py"):
                             fp = os.path.join(root, file)
                             rel = os.path.relpath(fp, project_root)
-                            with open(fp, "r", encoding="utf-8") as f:
+                            with open(fp, encoding="utf-8") as f:
                                 lines = f.readlines()
                             for idx, line in enumerate(lines, 1):
                                 if line.strip().startswith("#"):
@@ -320,13 +340,41 @@ class TestStaticStructure(unittest.TestCase):
         missing_fn_calls = []
 
         callbacks = {
-            'on_updated_cb', 'on_delete', 'progress_callback', 'view_class', 'maj_comptage', 'maj_total',
-            'calculer', 'make_switcher', 'exec_recherche', 'fixer_periode', 'tout_sauvegarder', 'rafraichir_tableau',
-            'load_hd_icon', 'filtrer_doublons_importation', 'rafraichir_motifs', 'rafraichir_categories',
-            'detecter_et_lister_fichiers_annexes', 'charger_preset_UI', 'MaterialTable', 'rafraichir_apercu_simple',
-            'charger_et_construire_tableau_raw', 'create_high_res_checkbox', 'create_high_res_radio',
-            'create_high_res_arrow', 'create_hd_nav_icon', 'create_hd_file_system_icons', 'create_hd_action_icons',
-            'AsbelFileIconProvider', 'load_icon', 'DummyQt', 'on_journal_updated_cb', 'check_callback', 'check_fn', 'cls', 'self'
+            "on_updated_cb",
+            "on_delete",
+            "progress_callback",
+            "view_class",
+            "maj_comptage",
+            "maj_total",
+            "calculer",
+            "make_switcher",
+            "exec_recherche",
+            "fixer_periode",
+            "tout_sauvegarder",
+            "rafraichir_tableau",
+            "load_hd_icon",
+            "filtrer_doublons_importation",
+            "rafraichir_motifs",
+            "rafraichir_categories",
+            "detecter_et_lister_fichiers_annexes",
+            "charger_preset_UI",
+            "MaterialTable",
+            "rafraichir_apercu_simple",
+            "charger_et_construire_tableau_raw",
+            "create_high_res_checkbox",
+            "create_high_res_radio",
+            "create_high_res_arrow",
+            "create_hd_nav_icon",
+            "create_hd_file_system_icons",
+            "create_hd_action_icons",
+            "AsbelFileIconProvider",
+            "load_icon",
+            "DummyQt",
+            "on_journal_updated_cb",
+            "check_callback",
+            "check_fn",
+            "cls",
+            "self",
         }
 
         for root_dir in [os.path.join(project_root, "ui"), os.path.join(project_root, "core")]:
@@ -338,10 +386,11 @@ class TestStaticStructure(unittest.TestCase):
                         if file.endswith(".py"):
                             fp = os.path.join(root, file)
                             rel = os.path.relpath(fp, project_root)
-                            with open(fp, "r", encoding="utf-8") as f:
+                            with open(fp, encoding="utf-8") as f:
                                 try:
                                     tree = ast.parse(f.read(), filename=rel)
                                     import builtins
+
                                     globals_defined = set(dir(builtins))
                                     for node in ast.walk(tree):
                                         if isinstance(node, ast.FunctionDef) or isinstance(node, ast.ClassDef):
@@ -360,25 +409,26 @@ class TestStaticStructure(unittest.TestCase):
 
         self.assertEqual(len(missing_fn_calls), 0, f"Appels de fonctions globales non importées détectés : {missing_fn_calls}")
 
-
     def test_lucide_svg_assets_integrity(self):
         """Vérifie que la bibliothèque d'icônes vectorielles Lucide SVG est présente et fonctionnelle."""
         from ui.utils.assets import get_base_dir, get_lucide_icon
+
         base = get_base_dir()
         lucide_dir = base / "assets" / "icons" / "lucide"
         self.assertTrue(lucide_dir.exists(), "Le dossier assets/icons/lucide/ doit exister")
-        
+
         svg_files = list(lucide_dir.glob("*.svg"))
         self.assertGreaterEqual(len(svg_files), 30, "Le dossier assets/icons/lucide/ doit contenir au moins 30 icônes SVG")
-        
+
         for sf in svg_files:
             self.assertGreater(sf.stat().st_size, 0, f"Le fichier SVG '{sf.name}' ne doit pas être vide")
-            with open(sf, "r", encoding="utf-8") as f_in:
+            with open(sf, encoding="utf-8") as f_in:
                 c = f_in.read()
             self.assertIn("<svg", c, f"Le fichier '{sf.name}' doit contenir un élément <svg")
 
         ic = get_lucide_icon("search", color_hex="#059669")
         self.assertIsNotNone(ic, "get_lucide_icon('search') doit retourner un QIcon non nul")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

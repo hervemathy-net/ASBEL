@@ -14,7 +14,6 @@ from core.models.ecriture import EcritureComptable
 
 
 class TestBankParserManager(unittest.TestCase):
-
     def test_default_presets(self):
         presets = BankParserManager.load_import_presets()
         self.assertIn("Beobank CSV", presets)
@@ -77,5 +76,6 @@ class TestBankParserManager(unittest.TestCase):
             if os.path.exists(f_path):
                 os.unlink(f_path)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

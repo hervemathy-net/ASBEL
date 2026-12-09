@@ -10,22 +10,16 @@ from ui.managers.shortcut import ShortcutManager
 
 
 class TestShortcutManager(unittest.TestCase):
-
     def setUp(self):
         ShortcutManager.clear_registry()
 
     def test_register_shortcut(self):
         called = [False]
+
         def dummy_cb():
             called[0] = True
 
-        ShortcutManager.register_shortcut(
-            parent_widget=None,
-            key_sequence="Ctrl+S",
-            callback=dummy_cb,
-            description="Enregistrer l'exercice",
-            category="Test"
-        )
+        ShortcutManager.register_shortcut(parent_widget=None, key_sequence="Ctrl+S", callback=dummy_cb, description="Enregistrer l'exercice", category="Test")
 
         shortcuts = ShortcutManager.get_registered_shortcuts()
         self.assertEqual(len(shortcuts), 1)
@@ -42,12 +36,16 @@ class TestShortcutManager(unittest.TestCase):
             def __init__(self):
                 self.saved = False
                 self.opened = False
+
             def enregistrer_exercice(self):
                 self.saved = True
+
             def ouvrir_exercice(self):
                 self.opened = True
+
             def creer_nouvel_exercice(self):
                 pass
+
             def switch_view(self, idx):
                 pass
 
@@ -63,5 +61,6 @@ class TestShortcutManager(unittest.TestCase):
         self.assertIn("Navigation Modules", categories)
         self.assertIn("Aide", categories)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

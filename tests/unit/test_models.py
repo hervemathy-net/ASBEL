@@ -21,13 +21,8 @@ from core.models import (
 
 
 class TestModels(unittest.TestCase):
-
     def test_ecriture_comptable_decimal(self):
-        ecr = EcritureComptable(
-            tiers="Proximus",
-            motif="Abonnement internet",
-            depense=Decimal("54.30")
-        )
+        ecr = EcritureComptable(tiers="Proximus", motif="Abonnement internet", depense=Decimal("54.30"))
         self.assertIsInstance(ecr.depense, Decimal)
         self.assertEqual(ecr.depense, Decimal("54.30"))
         self.assertFalse(ecr.est_recette)
@@ -35,7 +30,7 @@ class TestModels(unittest.TestCase):
 
         d = ecr.to_dict()
         self.assertEqual(d["depense"], 54.30)
-        
+
         ecr2 = EcritureComptable.from_dict(d)
         self.assertIsInstance(ecr2.depense, Decimal)
         self.assertEqual(ecr2.depense, Decimal("54.30"))
@@ -61,10 +56,7 @@ class TestModels(unittest.TestCase):
         self.assertEqual(tkt.total, Decimal("12.00"))
 
         sess = SessionComptoir(
-            event_name="Bar Fête",
-            fond_caisse_initial=Decimal("100.00"),
-            fond_caisse_final_compte=Decimal("250.00"),
-            total_recettes_cash=Decimal("150.00")
+            event_name="Bar Fête", fond_caisse_initial=Decimal("100.00"), fond_caisse_final_compte=Decimal("250.00"), total_recettes_cash=Decimal("150.00")
         )
         self.assertEqual(sess.solde_theorique_cash, Decimal("250.00"))
         self.assertEqual(sess.ecart_caisse, Decimal("0.00"))
@@ -76,11 +68,7 @@ class TestModels(unittest.TestCase):
         self.assertEqual(ag.membres_presents, 15)
 
     def test_immobilisation_model(self):
-        bien = BienImmobilise(
-            designation="Projecteur HD",
-            valeur_acquisition=Decimal("1500.00"),
-            duree_amortissement_annees=5
-        )
+        bien = BienImmobilise(designation="Projecteur HD", valeur_acquisition=Decimal("1500.00"), duree_amortissement_annees=5)
         self.assertEqual(bien.dotation_annuelle, Decimal("300.00"))
 
     def test_import_preset_model(self):
@@ -88,5 +76,6 @@ class TestModels(unittest.TestCase):
         self.assertEqual(preset.name, "Beobank")
         self.assertEqual(preset.delimiter, ";")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

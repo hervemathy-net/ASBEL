@@ -12,7 +12,6 @@ from ui.dialogs.motifs_dialog import (
 
 
 class TestMotifsCategories(unittest.TestCase):
-
     def test_default_motifs_exist(self):
         motifs = charger_motifs_categories()
         self.assertIn("Cotisations", motifs)
@@ -25,5 +24,6 @@ class TestMotifsCategories(unittest.TestCase):
         self.assertIn("Subventions", motifs)
         self.assertIn("Subside Région Wallonne", motifs["Subventions"])
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

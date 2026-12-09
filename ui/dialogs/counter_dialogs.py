@@ -4,6 +4,7 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import datetime
 import json
 import os
@@ -45,10 +46,8 @@ from ui.utils.assets import appliquer_icone, get_hd_action_icon
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans counter_dialogs.py: {err}")
-    except Exception:
-        pass
 
 
 def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
@@ -148,11 +147,15 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
     lay.addWidget(lbl_f)
 
     rad_tickets = QRadioButton("Formule A : Caisse Tickets / Buvette (Mode Ultra-Rapide)")
-    lbl_t_desc = QLabel("<i>• Espèces physiques : aucun encodage au verre près (décompte au comptage du soir).<br>• QR Code SEPA : pavé numérique rapide pour générer le code QR instantanément.</i>")
+    lbl_t_desc = QLabel(
+        "<i>• Espèces physiques : aucun encodage au verre près (décompte au comptage du soir).<br>• QR Code SEPA : pavé numérique rapide pour générer le code QR instantanément.</i>"
+    )
     lbl_t_desc.setObjectName("subText")
 
     rad_produits = QRadioButton("Formule B : Caisse Produits / Marché (Catalogue et Articles)")
-    lbl_p_desc = QLabel("<i>• Catalogue d'articles avec prix unitaires, panier et calcul automatique du total.<br>• Règlement immédiat au choix en Cash, QR Code SEPA ou Carte.</i>")
+    lbl_p_desc = QLabel(
+        "<i>• Catalogue d'articles avec prix unitaires, panier et calcul automatique du total.<br>• Règlement immédiat au choix en Cash, QR Code SEPA ou Carte.</i>"
+    )
     lbl_p_desc.setObjectName("subText")
 
     if parent_widget.session_config.get("formule") == "produits":
@@ -171,12 +174,7 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
         formule = "produits" if rad_produits.isChecked() else "tickets"
         now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 
-        parent_widget.session_config = {
-            "evenement": ev,
-            "formule": formule,
-            "fond_initial": fond,
-            "statut": "active"
-        }
+        parent_widget.session_config = {"evenement": ev, "formule": formule, "fond_initial": fond, "statut": "active"}
 
         if action_mode[0] == "new":
             parent_widget.counter_data = []
@@ -186,7 +184,7 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
                 "description": f"Fond de caisse initial — {ev}",
                 "mode": "Espèces / Monnaie",
                 "montant": fond,
-                "statut": "Fond Initial"
+                "statut": "Fond Initial",
             }
             parent_widget.counter_data.append(init_entry)
         else:
@@ -204,7 +202,7 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
                     "description": f"Fond de caisse initial — {ev}",
                     "mode": "Espèces / Monnaie",
                     "montant": fond,
-                    "statut": "Fond Initial"
+                    "statut": "Fond Initial",
                 }
                 parent_widget.counter_data.insert(0, init_entry)
 
@@ -219,7 +217,7 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
             f"<b>Comptoir caisse ouvert avec succès pour '{ev}' !</b><br><br>"
             f"• <b>Formule choisie :</b> {f_label}<br>"
             f"• <b>Fond de caisse initial :</b> {fond:,.2f} €".replace(",", "").replace(".", ","),
-            "success"
+            "success",
         )
         dlg.accept()
 
@@ -233,6 +231,7 @@ def ouvrir_comptoir_dialog(parent_widget, on_updated_cb=None):
     lay.addWidget(btn_start)
     dlg.exec()
 
+
 def encaissement_direct_dialog(parent_widget, on_updated_cb=None):
     if not check_exercise_or_prompt(parent_widget, "Encaissement Direct"):
         return
@@ -242,6 +241,7 @@ def encaissement_direct_dialog(parent_widget, on_updated_cb=None):
         _encaissement_formule_tickets(parent_widget, on_updated_cb)
     else:
         _encaissement_formule_produits(parent_widget, on_updated_cb)
+
 
 def _encaissement_formule_tickets(parent_widget, on_updated_cb=None):
     """Formule A : Caisse Tickets / Buvette — Pavé rapide et QR Code SEPA."""
@@ -312,14 +312,7 @@ def _encaissement_formule_tickets(parent_widget, on_updated_cb=None):
         montant = spn_amount.value()
         now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
         tk_num = f"TK-{len(parent_widget.counter_data) + 1:03d}"
-        entry = {
-            "ticket": tk_num,
-            "date": now_str,
-            "description": "Tickets / Buvette",
-            "mode": "Cash / Espèces",
-            "montant": montant,
-            "statut": "Encaissé Cash"
-        }
+        entry = {"ticket": tk_num, "date": now_str, "description": "Tickets / Buvette", "mode": "Cash / Espèces", "montant": montant, "statut": "Encaissé Cash"}
         parent_widget.counter_data.append(entry)
         parent_widget._sauvegarder_caisse()
         if on_updated_cb:
@@ -327,9 +320,9 @@ def _encaissement_formule_tickets(parent_widget, on_updated_cb=None):
         afficher_message_asbel(
             dlg,
             "Vente Espèces",
-            f"<b>{montant:,.2f} € encaissés en liquide !</b><br><br>".replace(",", "").replace(".", ",") +
-            "<i>Les espèces s'accumulent dans le tiroir-caisse et seront certifiées lors du comptage de clôture.</i>",
-            "success"
+            f"<b>{montant:,.2f} € encaissés en liquide !</b><br><br>".replace(",", "").replace(".", ",")
+            + "<i>Les espèces s'accumulent dans le tiroir-caisse et seront certifiées lors du comptage de clôture.</i>",
+            "success",
         )
         dlg.accept()
 
@@ -339,6 +332,7 @@ def _encaissement_formule_tickets(parent_widget, on_updated_cb=None):
     lay.addWidget(btn_qr)
     lay.addWidget(btn_cash)
     dlg.exec()
+
 
 def _encaissement_formule_produits(parent_widget, on_updated_cb=None):
     """Formule B : Caisse Produits / Marché — Catalogue d'articles et panier."""
@@ -360,7 +354,7 @@ def _encaissement_formule_produits(parent_widget, on_updated_cb=None):
         ("Jus de Pomme 1L", 3.50),
         ("Livre Souvenir ASBL", 10.00),
         ("T-Shirt / Goodies", 15.00),
-        ("Article Divers / Custom", 1.00)
+        ("Article Divers / Custom", 1.00),
     ]
 
     panier = {}
@@ -412,14 +406,7 @@ def _encaissement_formule_produits(parent_widget, on_updated_cb=None):
         else:
             now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
             tk_num = f"TK-{len(parent_widget.counter_data) + 1:03d}"
-            entry = {
-                "ticket": tk_num,
-                "date": now_str,
-                "description": desc_items,
-                "mode": mode_txt,
-                "montant": tot,
-                "statut": "Encaissé"
-            }
+            entry = {"ticket": tk_num, "date": now_str, "description": desc_items, "mode": mode_txt, "montant": tot, "statut": "Encaissé"}
             parent_widget.counter_data.append(entry)
             parent_widget._sauvegarder_caisse()
             if on_updated_cb:
@@ -427,9 +414,8 @@ def _encaissement_formule_produits(parent_widget, on_updated_cb=None):
             afficher_message_asbel(
                 dlg,
                 "Vente Validée",
-                f"<b>Vente de {tot:,.2f} € enregistrée avec succès !</b><br><br>".replace(",", "").replace(".", ",") +
-                f"<b>Articles :</b> {desc_items}",
-                "success"
+                f"<b>Vente de {tot:,.2f} € enregistrée avec succès !</b><br><br>".replace(",", "").replace(".", ",") + f"<b>Articles :</b> {desc_items}",
+                "success",
             )
             dlg.accept()
 
@@ -443,12 +429,13 @@ def _encaissement_formule_produits(parent_widget, on_updated_cb=None):
 
     dlg.exec()
 
+
 def _afficher_sepa_qr_dialog(parent_widget, montant: float, description: str, on_updated_cb=None):
     """Affiche la fenêtre de paiement QR Code SEPA avec VCS unique."""
     meta_data = {}
     if SessionManager.get_path("meta.json").exists():
         try:
-            with open(SessionManager.get_path("meta.json"), "r", encoding="utf-8") as f:
+            with open(SessionManager.get_path("meta.json"), encoding="utf-8") as f:
                 meta_data = json.load(f)
         except Exception as err:
             _log_ignored(err)
@@ -504,7 +491,7 @@ def _afficher_sepa_qr_dialog(parent_widget, montant: float, description: str, on
             "mode": "QR Code SEPA",
             "montant": montant,
             "vcs": vcs_str,
-            "statut": "Payé (QR SEPA)"
+            "statut": "Payé (QR SEPA)",
         }
         parent_widget.counter_data.append(entry)
         parent_widget._sauvegarder_caisse()
@@ -514,7 +501,7 @@ def _afficher_sepa_qr_dialog(parent_widget, montant: float, description: str, on
             dlg,
             "Paiement QR Reçu",
             f"<b>Paiement de {montant:,.2f} € validé avec succès !</b><br>Communication VCS : {vcs_str}".replace(",", "").replace(".", ","),
-            "success"
+            "success",
         )
         dlg.accept()
 
@@ -538,6 +525,7 @@ def _afficher_sepa_qr_dialog(parent_widget, montant: float, description: str, on
     lay.addLayout(b_lay)
 
     dlg.exec()
+
 
 def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
     if not parent_widget.counter_data:
@@ -564,8 +552,16 @@ def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
     lay.addWidget(lbl_esp)
 
     billets_widgets = {}
-    denom = [("Billets 50 €", 50.0), ("Billets 20 €", 20.0), ("Billets 10 €", 10.0), ("Billets 5 €", 5.0),
-             ("Pièces 2 €", 2.0), ("Pièces 1 €", 1.0), ("Pièces 0.50 €", 0.50), ("Petite monnaie (rouleaux)", 1.0)]
+    denom = [
+        ("Billets 50 €", 50.0),
+        ("Billets 20 €", 20.0),
+        ("Billets 10 €", 10.0),
+        ("Billets 5 €", 5.0),
+        ("Pièces 2 €", 2.0),
+        ("Pièces 1 €", 1.0),
+        ("Pièces 0.50 €", 0.50),
+        ("Petite monnaie (rouleaux)", 1.0),
+    ]
 
     scroll_c = QScrollArea(dlg)
     scroll_c.setWidgetResizable(True)
@@ -615,11 +611,7 @@ def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
         pj_filename = f"2026-PJ_Feuille_Caisse_{clean_slug}.pdf"
 
         target_path = demander_fichier_asbel(
-            dlg,
-            "Sélectionner l'emplacement de sauvegarde de la Feuille de Caisse PDF",
-            "Fichiers PDF (*.pdf)",
-            mode="save",
-            default_name=pj_filename
+            dlg, "Sélectionner l'emplacement de sauvegarde de la Feuille de Caisse PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=pj_filename
         )
         if not target_path:
             return
@@ -632,24 +624,28 @@ def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
         pdf_path = Path(target_path)
 
         pdf_content = (
-            "======================================================================\n"
-            "ASB€L — FEUILLE DE CAISSE NUMÉRIQUE ET DÉCOMPTE D'ARRÊTÉ (AR CSA)\n"
-            "======================================================================\n\n"
-            f"Événement / Comptoir : {ev_name}\n"
-            f"Date d'Arrêté : {now_str}\n\n"
-            "1. DÉCOMPTE DES ESPÈCES (FOND ET RECETTES) :\n"
-            "----------------------------------------------------------------------\n"
-            f"Fond de Caisse Initial [A] : {fond_init:,.2f} €\n"
-            f"Total Espèces Physiques Comptées [B] : {tot_c:,.2f} €\n"
-            f"Recette Nette Espèces [B - A] : {recette_nette_esp:,.2f} €\n\n"
-            "2. ENCAISSEMENTS ÉLECTRONIQUES CERTIFIÉS (QR SEPA / CARTE) :\n"
-            "----------------------------------------------------------------------\n"
-            f"Total Ventes QR Code SEPA / Carte [C] : {tot_elec:,.2f} €\n\n"
-            "3. RECETTE GLOBALE CERTIFIÉE D'ÉVÉNEMENT [ (B - A) + C ] :\n"
-            "----------------------------------------------------------------------\n"
-            f"TOTAL GÉNÉRAL DE SESSION : {recette_globale:,.2f} €\n\n"
-            "[Document d'arrêté généré automatiquement par ASB€L — Pièce justificative certifiée]\n"
-        ).replace(",", "").replace(".", ",")
+            (
+                "======================================================================\n"
+                "ASB€L — FEUILLE DE CAISSE NUMÉRIQUE ET DÉCOMPTE D'ARRÊTÉ (AR CSA)\n"
+                "======================================================================\n\n"
+                f"Événement / Comptoir : {ev_name}\n"
+                f"Date d'Arrêté : {now_str}\n\n"
+                "1. DÉCOMPTE DES ESPÈCES (FOND ET RECETTES) :\n"
+                "----------------------------------------------------------------------\n"
+                f"Fond de Caisse Initial [A] : {fond_init:,.2f} €\n"
+                f"Total Espèces Physiques Comptées [B] : {tot_c:,.2f} €\n"
+                f"Recette Nette Espèces [B - A] : {recette_nette_esp:,.2f} €\n\n"
+                "2. ENCAISSEMENTS ÉLECTRONIQUES CERTIFIÉS (QR SEPA / CARTE) :\n"
+                "----------------------------------------------------------------------\n"
+                f"Total Ventes QR Code SEPA / Carte [C] : {tot_elec:,.2f} €\n\n"
+                "3. RECETTE GLOBALE CERTIFIÉE D'ÉVÉNEMENT [ (B - A) + C ] :\n"
+                "----------------------------------------------------------------------\n"
+                f"TOTAL GÉNÉRAL DE SESSION : {recette_globale:,.2f} €\n\n"
+                "[Document d'arrêté généré automatiquement par ASB€L — Pièce justificative certifiée]\n"
+            )
+            .replace(",", "")
+            .replace(".", ",")
+        )
 
         with open(pdf_path, "w", encoding="utf-8") as f:
             f.write(pdf_content)
@@ -662,7 +658,7 @@ def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
             f"• <b>Recette Électronique (QR/Carte) :</b> {tot_elec:,.2f} €<br>"
             f"• <b>RECETTE GLOBALE SESSION :</b> <b>{recette_globale:,.2f} €</b><br><br>"
             f"<b>Pièce justificative légale générée :</b> {pj_filename}".replace(",", "").replace(".", ","),
-            "success"
+            "success",
         )
         dlg.accept()
 
@@ -675,6 +671,7 @@ def arrete_caisse_dialog(parent_widget, on_updated_cb=None):
 
     lay.addWidget(btn_pdf)
     dlg.exec()
+
 
 def supprimer_comptoir_dialog(parent_widget, on_updated_cb=None):
     tbl_w = parent_widget.mat_tbl.get_widget(parent_widget.container)
@@ -689,7 +686,7 @@ def supprimer_comptoir_dialog(parent_widget, on_updated_cb=None):
             f"• <b>Oui :</b> Supprimer uniquement la ligne sélectionnée ({item.get('ticket', '—')} : {item.get('description', '—')})<br>"
             f"• <b>Non :</b> Réinitialiser et effacer COMPLÈTEMENT la session du comptoir caisse",
             QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel,
-            QMessageBox.Yes
+            QMessageBox.Yes,
         )
         if rep == QMessageBox.Yes:
             parent_widget.counter_data.pop(cur_row)
@@ -710,20 +707,16 @@ def supprimer_comptoir_dialog(parent_widget, on_updated_cb=None):
         "• Fermer la session de caisse active.<br>"
         "• Remettre l'affichage du comptoir à zéro.",
         QMessageBox.Yes | QMessageBox.No,
-        QMessageBox.No
+        QMessageBox.No,
     )
     if rep == QMessageBox.Yes:
         parent_widget.counter_data = []
-        parent_widget.session_config = {
-            "evenement": "",
-            "formule": "tickets",
-            "fond_initial": 0.0,
-            "statut": "fermee"
-        }
+        parent_widget.session_config = {"evenement": "", "formule": "tickets", "fond_initial": 0.0, "statut": "fermee"}
         parent_widget._sauvegarder_caisse()
         if on_updated_cb:
             on_updated_cb()
         afficher_message_asbel(parent_widget, "Réinitialisation", "Le comptoir caisse a été complètement réinitialisé et fermé.", "success")
+
 
 def exporter_caisse_nomade_dialog(parent_widget):
     target_path = demander_fichier_asbel(
@@ -731,7 +724,7 @@ def exporter_caisse_nomade_dialog(parent_widget):
         "Sélectionner l'emplacement d'export de la Caisse Nomade",
         "Fichiers JSON Nomades (*.json)",
         mode="save",
-        default_name="caisse_nomade_export.json"
+        default_name="caisse_nomade_export.json",
     )
     if not target_path:
         return
@@ -741,24 +734,27 @@ def exporter_caisse_nomade_dialog(parent_widget):
 
     try:
         with open(target_path, "w", encoding="utf-8") as f:
-            json.dump({
-                "config": parent_widget.session_config,
-                "items": parent_widget.counter_data
-            }, f, indent=2, ensure_ascii=False)
+            json.dump({"config": parent_widget.session_config, "items": parent_widget.counter_data}, f, indent=2, ensure_ascii=False)
 
         # Sauvegarder également dans le répertoire de session
         s_file = SessionManager.get_path("caisse_nomade_export.json")
         shutil.copy(target_path, s_file)
 
-        afficher_message_asbel(parent_widget, "Export Caisse Nomade", f"<b>Session nomade de caisse exportée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}", "success")
+        afficher_message_asbel(
+            parent_widget,
+            "Export Caisse Nomade",
+            f"<b>Session nomade de caisse exportée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}",
+            "success",
+        )
     except Exception as e:
         afficher_message_asbel(parent_widget, "Erreur", f"Erreur lors de l'export nomade : {e}", "error")
+
 
 def fusionner_caisse_nomade_dialog(parent_widget, on_updated_cb=None):
     sel = demander_fichier_asbel(parent_widget, "Fusionner Caisse Nomade", "Fichiers JSON Nomades (*.json)", mode="open")
     if sel and os.path.exists(sel):
         try:
-            with open(sel, "r", encoding="utf-8") as f:
+            with open(sel, encoding="utf-8") as f:
                 nomade_data = json.load(f)
             items_to_add = []
             if isinstance(nomade_data, dict):
@@ -773,6 +769,8 @@ def fusionner_caisse_nomade_dialog(parent_widget, on_updated_cb=None):
                 parent_widget._sauvegarder_caisse()
                 if on_updated_cb:
                     on_updated_cb()
-                afficher_message_asbel(parent_widget, "Fusion Caisse Nomade", f"<b>{len(items_to_add)} ligne(s) de caisse comptoir fusionnée(s) avec succès !</b>", "success")
+                afficher_message_asbel(
+                    parent_widget, "Fusion Caisse Nomade", f"<b>{len(items_to_add)} ligne(s) de caisse comptoir fusionnée(s) avec succès !</b>", "success"
+                )
         except Exception as e:
             afficher_message_asbel(parent_widget, "Erreur", f"Erreur lors de la fusion de caisse : {e}", "error")

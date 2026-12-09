@@ -3,6 +3,7 @@ Messages et Boîtes de Dialogue Interactives — ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import os
 
 from core.managers.i18n import I18nManager
@@ -40,10 +41,8 @@ _MSG_ICONS = {
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans messages.py: {err}")
-    except Exception:
-        pass
 
 
 def _get_valid_qwidget_parent(parent):
@@ -51,6 +50,7 @@ def _get_valid_qwidget_parent(parent):
         return None
     try:
         from ui.qt_compat import QWidget
+
         if isinstance(parent, QWidget):
             return parent
         if hasattr(parent, "window") and callable(parent.window):
@@ -86,6 +86,7 @@ def afficher_message_asbel(parent, titre: str, message: str, type_msg: str = "in
 
     parent_widget = _get_valid_qwidget_parent(parent)
     from ui.managers import DialogManager
+
     dlg = DialogManager.create_dialog(parent_widget, titre, min_width=380)
 
     lay = QVBoxLayout(dlg)
@@ -122,6 +123,7 @@ def demander_confirmation_asbel(parent, titre: str, message: str) -> bool:
 
     parent_widget = _get_valid_qwidget_parent(parent)
     from ui.managers import DialogManager
+
     dlg = DialogManager.create_dialog(parent_widget, titre, min_width=380)
 
     lay = QVBoxLayout(dlg)
@@ -145,7 +147,7 @@ def demander_confirmation_asbel(parent, titre: str, message: str) -> bool:
     btn_lay.addWidget(btn_cancel)
     lay.addLayout(btn_lay)
 
-    return (dlg.exec() == QDialog.Accepted)
+    return dlg.exec() == QDialog.Accepted
 
 
 def demander_texte_asbel(parent, titre: str, message: str, valeur_defaut: str = "", default_text: str = "") -> tuple[str, bool]:
@@ -160,6 +162,7 @@ def demander_texte_asbel(parent, titre: str, message: str, valeur_defaut: str = 
 
     parent_widget = _get_valid_qwidget_parent(parent)
     from ui.managers import DialogManager
+
     dlg = DialogManager.create_dialog(parent_widget, titre, min_width=380)
 
     lay = QVBoxLayout(dlg)
@@ -185,7 +188,7 @@ def demander_texte_asbel(parent, titre: str, message: str, valeur_defaut: str = 
     btn_lay.addWidget(btn_cancel)
     lay.addLayout(btn_lay)
 
-    ok = (dlg.exec() == QDialog.Accepted)
+    ok = dlg.exec() == QDialog.Accepted
     return txt_input.text().strip(), ok
 
 
@@ -198,6 +201,7 @@ def demander_nombre_asbel(parent, titre: str, message: str, min_val: int = 2000,
 
     parent_widget = _get_valid_qwidget_parent(parent)
     from ui.managers import DialogManager
+
     dlg = DialogManager.create_dialog(parent_widget, titre, min_width=380)
 
     lay = QVBoxLayout(dlg)
@@ -225,8 +229,9 @@ def demander_nombre_asbel(parent, titre: str, message: str, min_val: int = 2000,
     btn_lay.addWidget(btn_cancel)
     lay.addLayout(btn_lay)
 
-    ok = (dlg.exec() == QDialog.Accepted)
+    ok = dlg.exec() == QDialog.Accepted
     return spin.value(), ok
+
 
 # Aliases de rétrocompatibilité
 saisir_texte_asbel = demander_texte_asbel
@@ -346,11 +351,7 @@ def traduire_et_styler_dialogue_fichier(dlg: QFileDialog):
 
 
 def demander_fichier_asbel(
-    parent_widget,
-    titre: str,
-    filtre: str = "Conteneurs d'exercice ASB€L (*.asbel *.zip)",
-    mode: str = "open",
-    default_name: str = ""
+    parent_widget, titre: str, filtre: str = "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode: str = "open", default_name: str = ""
 ) -> str:
     """
     Ouvre un sélecteur de fichier non-natif Qt entièrement stylisé par la feuille QSS du thème
@@ -381,6 +382,7 @@ def demander_fichier_asbel(
             dlg.setAcceptMode(QFileDialog.AcceptOpen)
 
     from ui.managers import DialogManager
+
     DialogManager.configure_file_dialog(dlg)
 
     if dlg.exec():
@@ -418,20 +420,16 @@ def traiter_importation_avec_doublons(parent, anciennes_ecritures: list[dict], n
             "Doublons d'Importation Détectés",
             f"<b>Doublons d'importation identifiés :</b><br><br>"
             f"Les <b>{nb_doublons} opération(s)</b> de ce fichier existent DÉJÀ à l'identique dans votre Livre-Journal.<br><br>"
-            f"Voulez-vous forcer quand même leur ré-importation en double ?"
+            f"Voulez-vous forcer quand même leur ré-importation en double ?",
         )
         if rep:
             return list(nouvelles_ecritures)
-        afficher_message_asbel(
-            parent,
-            "Importation Ignorée",
-            "Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.",
-            "info"
-        )
+        afficher_message_asbel(parent, "Importation Ignorée", "Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.", "info")
         return []
 
     if QT_AVAILABLE:
         from ui.qt_compat import QMessageBox
+
         parent_widget = _get_valid_qwidget_parent(parent)
         msg_box = QMessageBox(parent_widget) if parent_widget else QMessageBox()
         msg_box.setWindowTitle("ASB€L — Doublons Partiels Détectés")

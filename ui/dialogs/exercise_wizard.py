@@ -3,6 +3,7 @@ Exercise Wizard — Assistant pas-à-pas de création/reprise d'exercice comptab
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import json
 import os
 import shutil
@@ -42,10 +43,8 @@ _AUCUN_EXERCICE = "Aucun exercice actuellement ouvert"
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans exercise_wizard.py: {err}")
-    except Exception:
-        pass
 
 
 def _copier_si_existe(src: Path, dst: Path) -> bool:
@@ -63,7 +62,7 @@ def _lire_json(path: Path, defaut):
     """Lit un fichier JSON ; retourne `defaut` si absent ou illisible."""
     try:
         if Path(path).exists():
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 return json.load(f)
     except Exception as err:
         _log_ignored(err)
@@ -75,7 +74,7 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
     Vérifie si un exercice comptable est ouvert (.asbel) et s'il est dégelé pour les opérations de modification.
     """
     main_win = widget.window()
-    has_ex = getattr(main_win, 'active_asbel_file', None) is not None
+    has_ex = getattr(main_win, "active_asbel_file", None) is not None
     if not has_ex:
         dlg = DialogManager.create_dialog(widget, "Exercice Comptable Requis")
 
@@ -98,11 +97,11 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
 
         # Les callbacks doivent exister AVANT la création des boutons qui les utilisent.
         def on_open():
-            choice[0] = 'open'
+            choice[0] = "open"
             dlg.accept()
 
         def on_new():
-            choice[0] = 'new'
+            choice[0] = "new"
             dlg.accept()
 
         btn_lay = QHBoxLayout()
@@ -117,15 +116,15 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
 
         dlg.exec()
 
-        if choice[0] == 'open':
-            if hasattr(main_win, 'ouvrir_exercice'):
+        if choice[0] == "open":
+            if hasattr(main_win, "ouvrir_exercice"):
                 main_win.ouvrir_exercice()
-        elif choice[0] == 'new':
+        elif choice[0] == "new":
             assistant_nouveau_conteneur_qt(widget)
         return False
 
     # Vérification de l'état gelé
-    is_frozen = getattr(main_win, 'exercice_gele', False)
+    is_frozen = getattr(main_win, "exercice_gele", False)
     if is_frozen and not allow_frozen:
         afficher_message_asbel(
             widget,
@@ -133,11 +132,12 @@ def check_exercise_or_prompt(widget, action_title: str = "cette action", allow_f
             f"<b>L'exercice comptable est actuellement GELÉ (lecture seule).</b><br><br>"
             f"L'action <b>'{action_title}'</b> est bloquée pour préserver l'intégrité de cet exercice clôturé.<br><br>"
             f"Pour effectuer cette modification, veuillez d'abord dégeler l'exercice via le bouton <b>'Gelé / Dégelé'</b> dans la barre supérieure.",
-            "warning"
+            "warning",
         )
         return False
 
     return True
+
 
 def assistant_nouveau_conteneur_qt(parent_widget):
     """
@@ -168,7 +168,9 @@ def assistant_nouveau_conteneur_qt(parent_widget):
     hdr.setObjectName("viewTitle")
     s_lay.addWidget(hdr)
 
-    sub = QLabel("<i>Préparez l'exercice comptable de la nouvelle année. Vous pouvez reporter les données et choisir individuellement les fichiers annexes à importer.</i>")
+    sub = QLabel(
+        "<i>Préparez l'exercice comptable de la nouvelle année. Vous pouvez reporter les données et choisir individuellement les fichiers annexes à importer.</i>"
+    )
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     s_lay.addWidget(sub)
@@ -312,7 +314,7 @@ def assistant_nouveau_conteneur_qt(parent_widget):
 
         tmp_src = tempfile.mkdtemp(prefix="asbel_detect_")
         try:
-            with zipfile.ZipFile(src_path_str, 'r') as zip_ref:
+            with zipfile.ZipFile(src_path_str, "r") as zip_ref:
                 zip_ref.extractall(tmp_src)
 
             doc_dir = Path(tmp_src) / "documents"
@@ -430,11 +432,7 @@ def assistant_nouveau_conteneur_qt(parent_widget):
             return
 
         sel_dest = demander_fichier_asbel(
-            dlg,
-            f"Enregistrer le nouvel exercice {new_year}",
-            "Conteneurs d'exercice ASB€L (*.asbel)",
-            mode="save",
-            default_name=f"exercice_{new_year}.asbel"
+            dlg, f"Enregistrer le nouvel exercice {new_year}", "Conteneurs d'exercice ASB€L (*.asbel)", mode="save", default_name=f"exercice_{new_year}.asbel"
         )
         if not sel_dest:
             return
@@ -454,7 +452,7 @@ def assistant_nouveau_conteneur_qt(parent_widget):
             "iban": "BE00 0000 0000 0000",
             "description": f"Exercice comptable {new_year}",
             "solde_initial_banque": 0.0,
-            "solde_initial_caisse": 0.0
+            "solde_initial_caisse": 0.0,
         }
 
         if not is_import:
@@ -467,7 +465,7 @@ def assistant_nouveau_conteneur_qt(parent_widget):
         elif src_file and os.path.exists(src_file):
             src_tmp = tempfile.mkdtemp(prefix="asbel_src_import_")
             try:
-                with zipfile.ZipFile(src_file, 'r') as z_src:
+                with zipfile.ZipFile(src_file, "r") as z_src:
                     z_src.extractall(src_tmp)
                 _reporter_depuis_source(Path(src_tmp), tmp_p, meta_data, fichiers_annexes_coches)
             finally:
@@ -477,6 +475,7 @@ def assistant_nouveau_conteneur_qt(parent_widget):
             json.dump(meta_data, f, indent=2, ensure_ascii=False)
 
         from ui.dialogs.legal_dialogs import DEFAULT_ECHEANCES
+
         with open(tmp_p / "echeances.json", "w", encoding="utf-8") as f:
             json.dump(DEFAULT_ECHEANCES, f, indent=2, ensure_ascii=False)
 
@@ -502,7 +501,7 @@ def assistant_nouveau_conteneur_qt(parent_widget):
             f"<b>Nouvel exercice {new_year} créé et chargé avec succès !</b><br><br>"
             f"<b>Fichier conteneur :</b> {os.path.basename(sel_dest)}<br>"
             f"{nb_docs_importes} fichier(s) annexe(s) et pièce(s) sélectionné(s) ont été importé(s).",
-            "success"
+            "success",
         )
         dlg.accept()
 

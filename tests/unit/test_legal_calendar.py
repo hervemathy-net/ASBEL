@@ -11,7 +11,6 @@ from core.storage.session import SessionManager
 
 
 class TestLegalCalendarManager(unittest.TestCase):
-
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp(prefix="test_legal_cal_")
         SessionManager.set_session_dir(self.tmp_dir)
@@ -43,5 +42,5 @@ class TestLegalCalendarManager(unittest.TestCase):
         self.assertGreater(summary["total_count"], 0)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

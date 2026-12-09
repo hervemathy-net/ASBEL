@@ -10,7 +10,6 @@ from ui.managers.responsive import ResponsiveBreakpoint, ResponsiveManager
 
 
 class TestResponsiveManager(unittest.TestCase):
-
     def test_breakpoint_detection(self):
         self.assertEqual(ResponsiveManager.get_breakpoint(800), ResponsiveBreakpoint.NARROW)
         self.assertEqual(ResponsiveManager.get_breakpoint(1000), ResponsiveBreakpoint.MEDIUM)
@@ -30,5 +29,6 @@ class TestResponsiveManager(unittest.TestCase):
         except Exception as e:
             self.fail(f"handle_window_resize a levé une exception inattendue: {e}")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

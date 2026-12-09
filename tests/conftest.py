@@ -37,17 +37,14 @@ def _no_blocking_modal_dialogs(monkeypatch):
 
     # --- exec() des dialogues modaux ---
     monkeypatch.setattr(QDialog, "exec", lambda self, *a, **k: accepted, raising=False)
-    monkeypatch.setattr(
-        QMessageBox, "exec",
-        lambda self, *a, **k: QMessageBox.StandardButton.Ok,
-        raising=False
-    )
+    monkeypatch.setattr(QMessageBox, "exec", lambda self, *a, **k: QMessageBox.StandardButton.Ok, raising=False)
     monkeypatch.setattr(QFileDialog, "exec", lambda self, *a, **k: accepted, raising=False)
     monkeypatch.setattr(QMenu, "exec", lambda self, *a, **k: None, raising=False)
 
     # Dialogues d'impression (module optionnel QtPrintSupport)
     try:
         from PySide6.QtPrintSupport import QPrintDialog, QPrintPreviewDialog
+
         monkeypatch.setattr(QPrintDialog, "exec", lambda self, *a, **k: accepted, raising=False)
         monkeypatch.setattr(QPrintPreviewDialog, "exec", lambda self, *a, **k: accepted, raising=False)
     except ImportError:

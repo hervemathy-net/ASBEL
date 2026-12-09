@@ -14,7 +14,6 @@ from ui.utils.icons import (
 
 
 class TestIconManager(unittest.TestCase):
-
     def setUp(self):
         IconManager.clear_cache()
 
@@ -27,7 +26,7 @@ class TestIconManager(unittest.TestCase):
     def test_icon_manager_rendering_and_caching(self):
         ic1 = IconManager.get_icon(IconKey.SAVE, color_hex="#2563eb", size=24)
         self.assertIsNotNone(ic1, "L'icône 'save' doit pouvoir être rendue")
-        
+
         # Test cache hit
         ic2 = IconManager.get_icon(IconKey.SAVE, color_hex="#2563eb", size=24)
         self.assertIs(ic1, ic2, "IconManager doit réutiliser la même instance QIcon depuis le cache mémoire")
@@ -39,5 +38,6 @@ class TestIconManager(unittest.TestCase):
         ic_lucide = get_lucide_icon("rocket", color_hex="#059669")
         self.assertIsNotNone(ic_lucide, "get_lucide_icon('rocket') doit renvoyer un QIcon")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()

@@ -10,10 +10,10 @@ from ui.qt_compat import QFrame, QLabel, QPushButton
 
 class UIFactory:
     @staticmethod
-    def create_button(text: str, role: str = "secondary", icon: str = None, tooltip: str = None, on_click=None) -> QPushButton:
+    def create_button(text: str, role: str = "secondary", icon: str | None = None, tooltip: str | None = None, on_click=None) -> QPushButton:
         """
         Fabrique un QPushButton standardisé avec son style QSS, son icône Lucide vectorielle et son infobulle.
-        
+
         Roles acceptés:
         - 'primary'   : Bouton d'action principale / validation (#primaryBtn - Vert émeraude)
         - 'secondary' : Bouton d'action secondaire / navigation (#secondaryBtn - Fond neutre)
@@ -21,31 +21,26 @@ class UIFactory:
         - 'cancel'    : Bouton d'annulation / fermeture (#cancelBtn - Ardoise neutre)
         """
         btn = QPushButton(text)
-        
-        role_map = {
-            "primary": "primaryBtn",
-            "secondary": "secondaryBtn",
-            "danger": "dangerBtn",
-            "cancel": "cancelBtn"
-        }
+
+        role_map = {"primary": "primaryBtn", "secondary": "secondaryBtn", "danger": "dangerBtn", "cancel": "cancelBtn"}
         obj_name = role_map.get(role, role)
         btn.setObjectName(obj_name)
-        
+
         if icon:
             if role in ("primary", "danger"):
                 ic = get_icon(icon, color_hex="#ffffff") or get_hd_action_icon(icon)
             else:
                 ic = get_hd_action_icon(icon) or get_icon(icon)
-                
+
             if ic:
                 btn.setIcon(ic)
-                
+
         if tooltip:
             btn.setToolTip(tooltip)
-            
+
         if on_click and callable(on_click):
             btn.clicked.connect(on_click)
-            
+
         return btn
 
     @staticmethod
@@ -67,5 +62,6 @@ class UIFactory:
         lbl.setWordWrap(True)
         return lbl
 
-def create_button(text: str, role: str = "secondary", icon: str = None, tooltip: str = None, on_click=None) -> QPushButton:
+
+def create_button(text: str, role: str = "secondary", icon: str | None = None, tooltip: str | None = None, on_click=None) -> QPushButton:
     return UIFactory.create_button(text, role=role, icon=icon, tooltip=tooltip, on_click=on_click)
