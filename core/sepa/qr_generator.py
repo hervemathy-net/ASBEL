@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import re
 import unicodedata
+from typing import ClassVar
 
 
 def supprimer_accents_qr(text: str) -> str:
@@ -18,7 +19,7 @@ def supprimer_accents_qr(text: str) -> str:
 class PureQRCode:
     """Générateur QR Code 100% Python conforme ISO/IEC 18004 (Byte Mode, V1-V10, BCH 15,5 et 18,6)."""
 
-    SPECS = {
+    SPECS: ClassVar[dict[tuple[int, str], tuple]] = {
         (1, "L"): (1, 26, 7, 1, 19, 0, 0, []),
         (1, "M"): (1, 26, 10, 1, 16, 0, 0, []),
         (2, "L"): (2, 44, 10, 1, 34, 0, 0, [6, 18]),
@@ -41,8 +42,8 @@ class PureQRCode:
         (10, "M"): (10, 346, 130, 4, 43, 1, 44, [6, 28, 50]),
     }
 
-    EXP = [0] * 512
-    LOG = [0] * 256
+    EXP: ClassVar[list[int]] = [0] * 512
+    LOG: ClassVar[list[int]] = [0] * 256
     _gf_inited = False
 
     @classmethod
@@ -152,11 +153,8 @@ class PureQRCode:
 
         bits = [0, 1, 0, 0]  # Byte mode
         count_bits = 8 if version < 10 else 16
-        for i in range(count_bits - 1, -1, -1):
-            bits.append((data_len >> i) & 1)
-        for byte in data_bytes:
-            for i in range(7, -1, -1):
-                bits.append((byte >> i) & 1)
+        bits.extend((data_len >> i) & 1 for i in range(count_bits - 1, -1, -1))
+        bits.extend((byte >> i) & 1 for byte in data_bytes for i in range(7, -1, -1))
 
         term_len = min(4, total_data_bytes * 8 - len(bits))
         bits.extend([0] * term_len)
@@ -167,8 +165,7 @@ class PureQRCode:
         pad_idx = 0
         while len(bits) < total_data_bytes * 8:
             pb = pad_bytes[pad_idx % 2]
-            for i in range(7, -1, -1):
-                bits.append((pb >> i) & 1)
+            bits.extend((pb >> i) & 1 for i in range(7, -1, -1))
             pad_idx += 1
 
         raw_bytes = []
@@ -195,12 +192,9 @@ class PureQRCode:
         final_stream = []
         max_dlen = max(len(b) for b in blocks)
         for i in range(max_dlen):
-            for b in blocks:
-                if i < len(b):
-                    final_stream.append(b[i])
+            final_stream.extend(b[i] for b in blocks if i < len(b))
         for i in range(ec_per_block):
-            for ec in ec_blocks:
-                final_stream.append(ec[i])
+            final_stream.extend(ec[i] for ec in ec_blocks)
 
         size = 21 + (version - 1) * 4
         matrix = [[None] * size for _ in range(size)]

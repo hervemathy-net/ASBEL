@@ -11,7 +11,7 @@ import logging
 import os
 import re
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any
+from typing import Any, ClassVar
 
 from core.managers.pcmn import PCMNManager
 from core.models.ecriture import EcritureComptable
@@ -26,7 +26,7 @@ class BankParserManager:
     et la classification PCMN des fichiers d'extraits bancaires (CSV Belges et CODA).
     """
 
-    DEFAULT_IMPORT_MODELS = {
+    DEFAULT_IMPORT_MODELS: ClassVar[dict[str, dict[str, Any]]] = {
         "Beobank CSV": {
             "delimiter": ";",
             "start_line": 2,

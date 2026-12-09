@@ -61,6 +61,8 @@ ignore = [
     "S112",
     # Style : conditions imbriquées parfois plus lisibles.
     "SIM102",
+    # Gestion d'erreur par élément de boucle voulue (le surcoût n'existe que sous Python < 3.11).
+    "PERF203",
     # Accents et tirets typographiques français volontaires.
     "RUF001",
     "RUF002",
@@ -74,8 +76,8 @@ ignore = [
 "**/__init__.py" = ["F401"]
 # Fichier de traductions de plus de 1000 lignes : annotation `str = None` conservée.
 "core/managers/i18n.py" = ["RUF013"]
-# Idiomes de test (instance QApplication conservée, etc.).
-"tests/**" = ["F841", "SIM101", "SIM102"]
+# Idiomes de test (instance QApplication conservée, collecte d'erreurs en boucle, etc.).
+"tests/**" = ["F841", "SIM101", "SIM102", "PERF401"]
 
 [tool.pytest.ini_options]
 timeout = 10
