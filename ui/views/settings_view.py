@@ -51,7 +51,8 @@ class SettingsView(BaseResponsiveView):
         self.btn_apply = QPushButton("Appliquer")
         self.btn_apply.setObjectName("secondaryBtn")
         icon_btn_apply = get_hd_action_icon("save")
-        if icon_btn_apply: self.btn_apply.setIcon(icon_btn_apply)
+        if icon_btn_apply:
+            self.btn_apply.setIcon(icon_btn_apply)
 
         b_lay1 = QHBoxLayout()
         b_lay1.addWidget(self.btn_apply)
@@ -83,12 +84,7 @@ class SettingsView(BaseResponsiveView):
         f_lang.setHorizontalSpacing(16)
 
         self.combo_lang = QComboBox()
-        self.combo_lang.addItems([
-            "Français (Belgique — ASBL)",
-            "Nederlands (België — VZW)",
-            "Deutsch (Belgien — WBO)",
-            "English (International — NPO)"
-        ])
+        self.combo_lang.addItems(["Français (Belgique — ASBL)", "Nederlands (België — VZW)", "Deutsch (Belgien — WBO)", "English (International — NPO)"])
         lang_val = cfg.get("language", "fr")
         lang_idx = 1 if lang_val == "nl" else (2 if lang_val == "de" else (3 if lang_val == "en" else 0))
         self.combo_lang.setCurrentIndex(lang_idx)
@@ -98,7 +94,8 @@ class SettingsView(BaseResponsiveView):
         self.btn_save_lang = QPushButton("Enregistrer la Langue")
         self.btn_save_lang.setObjectName("secondaryBtn")
         icon_btn_save_lang = get_hd_action_icon("save")
-        if icon_btn_save_lang: self.btn_save_lang.setIcon(icon_btn_save_lang)
+        if icon_btn_save_lang:
+            self.btn_save_lang.setIcon(icon_btn_save_lang)
 
         b_lay_lang = QHBoxLayout()
         b_lay_lang.addWidget(self.btn_save_lang)
@@ -122,7 +119,7 @@ class SettingsView(BaseResponsiveView):
                 I18nManager.tr("language_saved"),
                 f"<b>{I18nManager.tr('language')} : {self.combo_lang.currentText()}</b><br>"
                 f"Dénomination légale : <b>{acronym}</b> ({I18nManager.get_entity_full_name(sel_lang)})",
-                "success"
+                "success",
             )
 
         self.btn_save_lang.clicked.connect(save_lang_prefs)
@@ -156,7 +153,8 @@ class SettingsView(BaseResponsiveView):
         self.btn_save_disp = QPushButton("Enregistrer")
         self.btn_save_disp.setObjectName("secondaryBtn")
         icon_btn_save_disp = get_hd_action_icon("save")
-        if icon_btn_save_disp: self.btn_save_disp.setIcon(icon_btn_save_disp)
+        if icon_btn_save_disp:
+            self.btn_save_disp.setIcon(icon_btn_save_disp)
 
         b_lay2 = QHBoxLayout()
         b_lay2.addWidget(self.btn_save_disp)
@@ -191,10 +189,7 @@ class SettingsView(BaseResponsiveView):
                 main_win.update_exercise_display()
 
             afficher_message_asbel(
-                self,
-                "Préférences d'Affichage",
-                "<b>Vos préférences d'affichage et d'ergonomie ont été enregistrées sur le disque !</b>",
-                "success"
+                self, "Préférences d'Affichage", "<b>Vos préférences d'affichage et d'ergonomie ont été enregistrées sur le disque !</b>", "success"
             )
 
         self.btn_save_disp.clicked.connect(save_display_prefs)
@@ -207,11 +202,15 @@ class SettingsView(BaseResponsiveView):
         f_sc.setVerticalSpacing(12)
         f_sc.setHorizontalSpacing(16)
 
-        lbl_sc_info = QLabel("<b>Aide mémoire des raccourcis clavier :</b><br>Accédez à tout moment au récapitulatif des raccourcis clavier (F1 ou Ctrl+H) pour accélérer la saisie.")
+        lbl_sc_info = QLabel(
+            "<b>Aide mémoire des raccourcis clavier :</b><br>Accédez à tout moment au récapitulatif des raccourcis clavier (F1 ou Ctrl+H) pour accélérer la saisie."
+        )
         lbl_sc_info.setWordWrap(True)
         f_sc.addRow("", lbl_sc_info)
 
-        self.btn_show_sc = create_button("Afficher les Raccourcis Clavier (F1)", role="primary", icon="eye", on_click=lambda: ShortcutManager.show_shortcuts_dialog(self))
+        self.btn_show_sc = create_button(
+            "Afficher les Raccourcis Clavier (F1)", role="primary", icon="eye", on_click=lambda: ShortcutManager.show_shortcuts_dialog(self)
+        )
 
         b_lay3 = QHBoxLayout()
         b_lay3.addWidget(self.btn_show_sc)
@@ -224,35 +223,38 @@ class SettingsView(BaseResponsiveView):
         self.update_button_styles()
 
     def update_button_styles(self):
-        if hasattr(self, 'btn_apply') and self.btn_apply:
+        if hasattr(self, "btn_apply") and self.btn_apply:
             self.btn_apply.setObjectName("secondaryBtn")
             icon_btn_apply = get_hd_action_icon("save")
-            if icon_btn_apply: self.btn_apply.setIcon(icon_btn_apply)
-        if hasattr(self, 'btn_save_lang') and self.btn_save_lang:
+            if icon_btn_apply:
+                self.btn_apply.setIcon(icon_btn_apply)
+        if hasattr(self, "btn_save_lang") and self.btn_save_lang:
             self.btn_save_lang.setObjectName("secondaryBtn")
             icon_btn_save_lang = get_hd_action_icon("save")
-            if icon_btn_save_lang: self.btn_save_lang.setIcon(icon_btn_save_lang)
-        if hasattr(self, 'btn_save_disp') and self.btn_save_disp:
+            if icon_btn_save_lang:
+                self.btn_save_lang.setIcon(icon_btn_save_lang)
+        if hasattr(self, "btn_save_disp") and self.btn_save_disp:
             self.btn_save_disp.setObjectName("secondaryBtn")
             icon_btn_save_disp = get_hd_action_icon("save")
-            if icon_btn_save_disp: self.btn_save_disp.setIcon(icon_btn_save_disp)
+            if icon_btn_save_disp:
+                self.btn_save_disp.setIcon(icon_btn_save_disp)
 
     def refresh_data(self):
         cfg = ConfigManager.load()
-        if hasattr(self, 'lbl_t'):
+        if hasattr(self, "lbl_t"):
             self.lbl_t.setText(I18nManager.tr("settings"))
-        if hasattr(self, 'combo_theme'):
+        if hasattr(self, "combo_theme"):
             t_val = cfg.get("theme", "light")
             self.combo_theme.setCurrentIndex(1 if t_val == "dark" else (2 if t_val == "contrast" else 0))
-        if hasattr(self, 'combo_lang'):
+        if hasattr(self, "combo_lang"):
             l_val = cfg.get("language", "fr")
             self.combo_lang.setCurrentIndex(1 if l_val == "nl" else (2 if l_val == "de" else (3 if l_val == "en" else 0)))
-        if hasattr(self, 'combo_font'):
+        if hasattr(self, "combo_font"):
             f_val = cfg.get("font_scale", "normal")
             self.combo_font.setCurrentIndex(1 if f_val == "large" else (2 if f_val == "xlarge" else 0))
-        if hasattr(self, 'combo_density'):
+        if hasattr(self, "combo_density"):
             d_val = cfg.get("density", "comfortable")
             self.combo_density.setCurrentIndex(1 if d_val == "compact" else 0)
-        if hasattr(self, 'chk_alerts'):
+        if hasattr(self, "chk_alerts"):
             self.chk_alerts.setChecked(cfg.get("show_legal_reminders", True))
         self.update_button_styles()
