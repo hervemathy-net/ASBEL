@@ -4,6 +4,8 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest, os, ast, importlib
+from contextlib import contextmanager
+from unittest.mock import patch
 
 class TestStaticStructure(unittest.TestCase):
 
@@ -15,6 +17,19 @@ class TestStaticStructure(unittest.TestCase):
         for root, dirs, files in os.walk(top):
             dirs[:] = [d for d in dirs if not d.startswith(".")]
             yield root, dirs, files
+
+    @contextmanager
+    def _auto_accept_modal_dialogs(self):
+        """
+        Remplace QDialog.exec() par un retour immédiat 'Accepted' pendant le bloc.
+        Évite que les tests restent bloqués indéfiniment sur une boîte de dialogue modale
+        en mode offscreen (aucun utilisateur pour cliquer sur OK).
+        """
+        from PySide6.QtWidgets import QApplication, QDialog
+
+        self._qapp = QApplication.instance() or QApplication([])
+        with patch.object(QDialog, "exec", return_value=QDialog.DialogCode.Accepted):
+            yield
 
     def test_static_ast_and_module_imports(self):
         base_dir = self._get_project_root()
@@ -125,10 +140,13 @@ class TestStaticStructure(unittest.TestCase):
 
     def test_saisir_texte_asbel_keyword_arguments(self):
         from ui.dialogs.messages import saisir_texte_asbel, demander_texte_asbel
-        val1, ok1 = saisir_texte_asbel(None, "Titre", "Msg", default_text="Test1")
+        with self._auto_accept_modal_dialogs():
+            val1, ok1 = saisir_texte_asbel(None, "Titre", "Msg", default_text="Test1")
+            val2, ok2 = demander_texte_asbel(None, "Titre", "Msg", valeur_defaut="Test2")
         self.assertEqual(val1, "Test1")
-        val2, ok2 = demander_texte_asbel(None, "Titre", "Msg", valeur_defaut="Test2")
+        self.assertTrue(ok1)
         self.assertEqual(val2, "Test2")
+        self.assertTrue(ok2)
 
     def test_detail_dialogs_use_hd_icons(self):
         """Vérifie que les icônes d'action HD vectorielles Lucide SVG sont bien chargées et disponibles."""
