@@ -20,12 +20,7 @@ class CommandeCampagne:
             self.montant = Decimal(str(self.montant or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "ref": self.ref,
-            "nom": self.nom,
-            "montant": float(self.montant),
-            "statut": self.statut
-        }
+        return {"ref": self.ref, "nom": self.nom, "montant": float(self.montant), "statut": self.statut}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "CommandeCampagne":
@@ -33,5 +28,5 @@ class CommandeCampagne:
             ref=str(data.get("ref", "")),
             nom=str(data.get("nom", "")),
             montant=Decimal(str(data.get("montant", 0.0) or 0.0)).quantize(Decimal("0.01")),
-            statut=str(data.get("statut", "En cours"))
+            statut=str(data.get("statut", "En cours")),
         )

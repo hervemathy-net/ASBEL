@@ -13,11 +13,4 @@ from core.managers.regulatory import (
 
 VATFranchiseCalculator = VATCalculator
 
-__all__ = [
-    "DepreciationCalculator",
-    "HeritageTaxCalculator",
-    "RegulatoryManager",
-    "VATCalculator",
-    "VATFranchiseCalculator",
-    "VolunteerExpenseCalculator"
-]
+__all__ = ["DepreciationCalculator", "HeritageTaxCalculator", "RegulatoryManager", "VATCalculator", "VATFranchiseCalculator", "VolunteerExpenseCalculator"]

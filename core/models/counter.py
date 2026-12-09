@@ -23,19 +23,16 @@ class ProduitCatalogue:
                 self.price = Decimal("0.00")
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "name": self.name,
-            "price": float(self.price),
-            "category": self.category
-        }
+        return {"name": self.name, "price": float(self.price), "category": self.category}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ProduitCatalogue":
         return cls(
             name=str(data.get("name", data.get("nom", "Article"))),
             price=Decimal(str(data.get("price", data.get("prix", 0.0)) or 0.0)).quantize(Decimal("0.01")),
-            category=str(data.get("category", data.get("categorie", "Général")))
+            category=str(data.get("category", data.get("categorie", "Général"))),
         )
+
 
 @dataclass
 class TicketVente:
@@ -99,7 +96,7 @@ class TicketVente:
             "montant": float(self.total),
             "detail": self.detail,
             "description": self.detail,
-            "quantite_tickets": self.quantite_tickets
+            "quantite_tickets": self.quantite_tickets,
         }
 
     @classmethod
@@ -110,14 +107,8 @@ class TicketVente:
         tot_val = Decimal(str(data.get("total", data.get("montant", 0.0)) or 0.0)).quantize(Decimal("0.01"))
         det_val = str(data.get("detail", data.get("description", "")))
         q_val = int(data.get("quantite_tickets", 1))
-        return cls(
-            ticket_id=t_id,
-            timestamp=t_stamp,
-            mode=mode_val,
-            total=tot_val,
-            detail=det_val,
-            quantite_tickets=q_val
-        )
+        return cls(ticket_id=t_id, timestamp=t_stamp, mode=mode_val, total=tot_val, detail=det_val, quantite_tickets=q_val)
+
 
 @dataclass
 class SessionComptoir:
@@ -185,7 +176,7 @@ class SessionComptoir:
             "fond_caisse_final_compte": float(self.fond_caisse_final_compte),
             "total_recettes_cash": float(self.total_recettes_cash),
             "total_recettes_qr": float(self.total_recettes_qr),
-            "statut": self.statut
+            "statut": self.statut,
         }
 
     @classmethod
@@ -197,5 +188,5 @@ class SessionComptoir:
             fond_caisse_final_compte=Decimal(str(data.get("fond_caisse_final_compte", 0.0) or 0.0)).quantize(Decimal("0.01")),
             total_recettes_cash=Decimal(str(data.get("total_recettes_cash", 0.0) or 0.0)).quantize(Decimal("0.01")),
             total_recettes_qr=Decimal(str(data.get("total_recettes_qr", 0.0) or 0.0)).quantize(Decimal("0.01")),
-            statut=str(data.get("statut", "Ouverte"))
+            statut=str(data.get("statut", "Ouverte")),
         )

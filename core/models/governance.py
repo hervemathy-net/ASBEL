@@ -16,12 +16,7 @@ class ResolutionAG:
     majorite: str = "Unanimité"
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "titre": self.titre,
-            "description": self.description,
-            "statut": self.statut,
-            "majorite": self.majorite
-        }
+        return {"titre": self.titre, "description": self.description, "statut": self.statut, "majorite": self.majorite}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ResolutionAG":
@@ -29,8 +24,9 @@ class ResolutionAG:
             titre=str(data.get("titre", "Résolution")),
             description=str(data.get("description", "")),
             statut=str(data.get("statut", "Approuvée")),
-            majorite=str(data.get("majorite", "Unanimité"))
+            majorite=str(data.get("majorite", "Unanimité")),
         )
+
 
 @dataclass
 class AssembleeGenerale:
@@ -48,7 +44,7 @@ class AssembleeGenerale:
             "lieu": self.lieu,
             "membres_presents": self.membres_presents,
             "membres_representes": self.membres_representes,
-            "statut_greffe": self.statut_greffe
+            "statut_greffe": self.statut_greffe,
         }
 
     @classmethod
@@ -59,5 +55,5 @@ class AssembleeGenerale:
             lieu=str(data.get("lieu", "Siège Social")),
             membres_presents=int(data.get("membres_presents", 0)),
             membres_representes=int(data.get("membres_representes", 0)),
-            statut_greffe=str(data.get("statut_greffe", "À déposer"))
+            statut_greffe=str(data.get("statut_greffe", "À déposer")),
         )

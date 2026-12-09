@@ -3,13 +3,14 @@ Formatters — Utilitaires de conversion et de formatage de données
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+
 def clean_float(val) -> float:
     if val is None:
         return 0.0
-    v_str = str(val).strip().replace('€', '').replace('EUR', '').replace(' ', '')
-    if not v_str or v_str.lower() in ['nan', 'none', 'null']:
+    v_str = str(val).strip().replace("€", "").replace("EUR", "").replace(" ", "")
+    if not v_str or v_str.lower() in ["nan", "none", "null"]:
         return 0.0
-    v_str = v_str.replace(',', '.')
+    v_str = v_str.replace(",", ".")
     try:
         return abs(float(v_str))
     except Exception:

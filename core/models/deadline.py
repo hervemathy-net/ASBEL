@@ -15,18 +15,8 @@ class EcheanceLegale:
     statut: str = "À réaliser"
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "ech": self.ech,
-            "titre": self.titre,
-            "dest": self.dest,
-            "statut": self.statut
-        }
+        return {"ech": self.ech, "titre": self.titre, "dest": self.dest, "statut": self.statut}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "EcheanceLegale":
-        return cls(
-            ech=str(data.get("ech", "")),
-            titre=str(data.get("titre", "")),
-            dest=str(data.get("dest", "")),
-            statut=str(data.get("statut", "À réaliser"))
-        )
+        return cls(ech=str(data.get("ech", "")), titre=str(data.get("titre", "")), dest=str(data.get("dest", "")), statut=str(data.get("statut", "À réaliser")))

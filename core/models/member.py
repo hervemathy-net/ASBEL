@@ -33,7 +33,7 @@ class MembreASBL:
             "adresse": self.adresse,
             "date_admission": self.date_admission,
             "cotisation_montant": float(self.cotisation_montant),
-            "statut_cotisation": self.statut_cotisation
+            "statut_cotisation": self.statut_cotisation,
         }
 
     @classmethod
@@ -46,5 +46,5 @@ class MembreASBL:
             adresse=str(data.get("adresse", "")),
             date_admission=str(data.get("date_admission", datetime.date.today().strftime("%Y-%m-%d"))),
             cotisation_montant=Decimal(str(data.get("cotisation_montant", 25.0) or 25.0)).quantize(Decimal("0.01")),
-            statut_cotisation=str(data.get("statut_cotisation", "Payé"))
+            statut_cotisation=str(data.get("statut_cotisation", "Payé")),
         )

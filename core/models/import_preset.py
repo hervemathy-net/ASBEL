@@ -33,7 +33,7 @@ class ModeleImportationCSV:
             "col_debit": self.col_debit,
             "col_credit": self.col_credit,
             "col_solde": self.col_solde,
-            "encoding": self.encoding
+            "encoding": self.encoding,
         }
 
     @classmethod
@@ -49,5 +49,5 @@ class ModeleImportationCSV:
             col_debit=int(data.get("col_debit", -1)),
             col_credit=int(data.get("col_credit", -1)),
             col_solde=int(data.get("col_solde", -1)),
-            encoding=str(data.get("encoding", "utf-8"))
+            encoding=str(data.get("encoding", "utf-8")),
         )

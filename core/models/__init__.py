@@ -23,5 +23,5 @@ __all__ = [
     "ProduitCatalogue",
     "ResolutionAG",
     "SessionComptoir",
-    "TicketVente"
+    "TicketVente",
 ]

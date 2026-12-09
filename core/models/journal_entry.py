@@ -67,7 +67,7 @@ class EcritureComptable:
             "solde": float(self.solde),
             "compte": self.compte,
             "note": self.note,
-            "pj": self.pj
+            "pj": self.pj,
         }
 
     @classmethod
@@ -84,5 +84,5 @@ class EcritureComptable:
             solde=Decimal(str(data.get("solde", 0.0) or 0.0)).quantize(Decimal("0.01")),
             compte=str(data.get("compte", data.get("mode", "Banque"))),
             note=str(data.get("note", "")),
-            pj=str(data.get("pj", "—"))
+            pj=str(data.get("pj", "—")),
         )

@@ -39,7 +39,7 @@ class BienImmobilise:
             "valeur_acquisition": float(self.valeur_acquisition),
             "duree_amortissement_annees": self.duree_amortissement_annees,
             "pcmn_code": self.pcmn_code,
-            "dotation_annuelle": float(self.dotation_annuelle)
+            "dotation_annuelle": float(self.dotation_annuelle),
         }
 
     @classmethod
@@ -49,5 +49,5 @@ class BienImmobilise:
             date_acquisition=str(data.get("date_acquisition", datetime.date.today().strftime("%Y-%m-%d"))),
             valeur_acquisition=Decimal(str(data.get("valeur_acquisition", 0.0) or 0.0)).quantize(Decimal("0.01")),
             duree_amortissement_annees=int(data.get("duree_amortissement_annees", 5)),
-            pcmn_code=str(data.get("pcmn_code", "240000"))
+            pcmn_code=str(data.get("pcmn_code", "240000")),
         )
