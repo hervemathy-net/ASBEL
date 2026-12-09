@@ -1,0 +1,77 @@
+"""
+RegulatoryManager — Calculateurs et Gestionnaires Réglementaires Belges (TVA, IPM, Volontaires, Amortissements)
+ASB€L v0.7.64
+Copyright (C) 2026 Hervé Mathy - GNU GPLv3
+"""
+
+from typing import Dict, Any
+
+class VATCalculator:
+    VAT_EXEMPTION_THRESHOLD = 25000.0
+
+    @classmethod
+    def check_exemption_status(cls, annual_turnover: float) -> Dict[str, Any]:
+        exceeded = annual_turnover > cls.VAT_EXEMPTION_THRESHOLD
+        return {
+            "turnover": annual_turnover,
+            "threshold": cls.VAT_EXEMPTION_THRESHOLD,
+            "exceeded": exceeded,
+            "status": "Franchise Dépassée (TVA Due)" if exceeded else "Régime Franchise Valide"
+        }
+
+    check_threshold = check_exemption_status
+
+
+VATFranchiseCalculator = VATCalculator
+
+
+class HeritageTaxCalculator:
+    EXEMPTION_THRESHOLD = 50000.0
+    TAX_RATE = 0.0015
+
+    @classmethod
+    def calculate_tax(cls, net_patrimony: float) -> Dict[str, Any]:
+        if net_patrimony <= cls.EXEMPTION_THRESHOLD:
+            tax = 0.0
+        else:
+            tax = (net_patrimony - cls.EXEMPTION_THRESHOLD) * cls.TAX_RATE
+        return {
+            "patrimony": net_patrimony,
+            "exemption_limit": cls.EXEMPTION_THRESHOLD,
+            "tax_due": round(tax, 2),
+            "is_exempt": tax == 0.0
+        }
+
+
+class VolunteerExpenseCalculator:
+    MAX_DAILY_ALLOWANCE = 41.48
+    MAX_ANNUAL_ALLOWANCE = 1659.29
+
+    @classmethod
+    def validate_allowance(cls, daily_amount: float, annual_amount: float) -> Dict[str, Any]:
+        daily_ok = daily_amount <= cls.MAX_DAILY_ALLOWANCE
+        annual_ok = annual_amount <= cls.MAX_ANNUAL_ALLOWANCE
+        is_valid = daily_ok and annual_ok
+        return {
+            "daily_ok": daily_ok,
+            "annual_ok": annual_ok,
+            "is_valid": is_valid,
+            "compliant": is_valid,
+            "status": "Conforme ONSS / Fisc" if is_valid else "Dépassement de Plafond Légitime"
+        }
+
+
+class DepreciationCalculator:
+    @classmethod
+    def linear_annual(cls, asset_value: float, duration_years: int) -> float:
+        if duration_years <= 0:
+            return 0.0
+        return round(asset_value / float(duration_years), 2)
+
+
+class RegulatoryManager:
+    """Façade regroupant l'ensemble des contrôles et calculateurs réglementaires ASBL."""
+    vat = VATCalculator
+    heritage_tax = HeritageTaxCalculator
+    volunteer = VolunteerExpenseCalculator
+    depreciation = DepreciationCalculator

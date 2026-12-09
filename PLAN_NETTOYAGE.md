@@ -1,0 +1,61 @@
+# PLAN_NETTOYAGE.md — Plan de Correctifs, Risques de Blocage et Optimisations ASB€L
+
+Ce document recense l'intégralité des anomalies, risques de blocage d'interface (UI thread), fuites mémoire et incohérences d'architecture identifiés dans la version v0.7.73, classés du plus critique au moins critique.
+
+---
+
+## 🚨 Priorité 1 : BUGS CRITIQUES & BLOCAGES D'INTERFACE (UI THREAD)
+
+### 1.1 Unité de remplissage des tableaux manquante dans `TableManager`
+- **Fichiers concernés** : `ui/managers/table.py` (`populate_table`), `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
+- **Symptôme** : Lors du chargement d'un exercice `.asbel`, les tableaux affichent le bon nombre de lignes mais aucune donnée n'apparaît à l'écran.
+- **Analyse de la cause** : `TableManager.populate_table()` exécute `table.setRowCount(len(rows_data))` sans parcourir la liste pour faire `table.setItem(r, c, item)`.
+- **Piste de correction** : Ajouter la double boucle d'attribution `table.setItem(r, c, item)` dans `TableManager.populate_table()`.
+
+### 1.2 Échec de validation systématique des champs monétaires (`QDoubleSpinBox`)
+- **Fichiers concernés** : `ui/managers/form.py` (`FormValidator`, `validate_amount_field`), `ui/dialogs/journal_dialogs.py`.
+- **Symptôme** : Message "Montant numérique invalide" permanent dans le dialogue d'encodage/modification d'écriture, empêchant l'enregistrement.
+- **Analyse de la cause** : `FormValidator` lit `widget.text()` qui renvoie `"12,50 €"`. La conversion `float("12,50 €".replace(",", "."))` échoue avec `ValueError`.
+- **Piste de correction** : Prise en compte de `widget.value()` si le widget est un `QSpinBox` / `QDoubleSpinBox`, ou nettoyage des caractères non numériques via regex `re.sub(r"[^\d.-]", "", val)`.
+
+### 1.3 Risque de gel d'interface (UI Thread) lors des opérations lourdes
+- **Fichiers concernés** : `core/managers/pdf_report.py` (`generate_journal_pdf`, `generate_annexe_8_pdf`), `core/managers/container.py` (`pack_asbel`, `unpack_asbel`), `ui/dialogs/documents_dialogs.py` (calcul d'empreinte SHA-256).
+- **Symptôme** : L'interface freeze durant 1 à 3 secondes lors de l'impression de gros rapports PDF ou du hachage de gros fichiers.
+- **Piste de correction** : Isoler la compilation ReportLab et le hachage SHA-256 dans un `QThread` ou `QRunnable` avec signal de progression pour maintenir la réactivité GUI.
+
+---
+
+## 🎨 Priorité 2 : INCOHÉRENCES DE THÈME VISUEL & ERGONOMIE
+
+### 2.1 Défaut de contraste sur la bannière supérieure (`#headerFrame`)
+- **Fichiers concernés** : `ui/managers/theme.py`, `ui/views/main_window.py`.
+- **Symptôme** : L'icône de logo verte (`icon.png`) s'efface sur le fond vert clair de la bannière.
+- **Piste de correction** : Ajuster `palette['header_bg']` sur un vert forêt/ardoise très sombre (`#064e3b` ou `#0f172a`) pour faire ressortir l'icône et les textes blancs.
+
+### 2.2 Réapparition du fond gris sur `QScrollArea` et `QDialog`
+- **Fichiers concernés** : `ui/components/responsive_scroll.py`, `ui/dialogs/detail_dialogs.py`, `ui/managers/theme.py`.
+- **Symptôme** : Fond gris système (`#f1f5f9`) visible derrière les cartes et les dialogues.
+- **Piste de correction** : Appliquer explicitement `QScrollArea#responsiveScroll { background-color: transparent; }` et `QDialog { background-color: palette(dialog_bg); }` dans la feuille de style globale QSS.
+
+---
+
+## 🧹 Priorité 3 : NETTOYAGE ET FUITES MÉMOIRE POTENTIELLES
+
+### 3.1 Rétention mémoire des fenêtres modales (`QDialog`)
+- **Fichiers concernés** : `ui/dialogs/journal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/detail_dialogs.py`.
+- **Symptôme** : Accumulation de widgets orphelins en mémoire lors de l'ouverture successive de sous-dialogues.
+- **Piste de correction** : Ajouter `dlg.setAttribute(Qt.WA_DeleteOnClose)` lors de la création de chaque dialogue dans `DialogManager`.
+
+### 3.2 Nettoyage des caractères émojis résiduels
+- **Fichiers concernés** : `ui/dialogs/detail_dialogs.py`, `ui/dialogs/messages.py`.
+- **Symptôme** : Présence de caractères émojis Unicode masqués (ex. `ℹ️`, `️`) dans les boîtes de message.
+- **Piste de correction** : Remplacer l'ensemble des chaînes par les fonctions d'icônes vectorielles Lucide HD `get_hd_action_icon()`.
+
+---
+
+## 🌐 Priorité 4 : DÉPLOIEMENT TRADUCTION MULTILINGUE (FR / NL / DE / EN)
+
+### 4.1 Couverture incomplète du dictionnaire `TRANSLATIONS`
+- **Fichiers concernés** : `core/managers/i18n.py`, `ui/dialogs/*.py`, `ui/views/*.py`.
+- **Symptôme** : Plusieurs sous-dialogues et étiquettes de formulaires affichent encore du texte en français brut.
+- **Piste de correction** : Étendre le dictionnaire `TRANSLATIONS` (passer de 60 à ~250 clés) et raccorder systématiquement les étiquettes via `I18nManager.tr()`.

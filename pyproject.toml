@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asbel"
+version = "0.7.73"
+description = "Comptabilité et Gestion simplifiée pour Nano-ASBL Belges"
+readme = "README.md"
+authors = [
+    { name = "Hervé Mathy" }
+]
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+dependencies = [
+    "PySide6>=6.4.0",
+    "reportlab>=3.6.12",
+    "pypdf>=3.10.0",
+    "Pillow>=9.5.0",
+    "pandas>=2.0.0",
+]
+
+[project.optional-dependencies]
+pyqt = [
+    "PyQt6>=6.4.0",
+]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-qt>=4.2.0",
+]
+
+[project.gui-scripts]
+asbel = "main:main"
+
+[tool.setuptools]
+packages = ["core", "ui", "assets"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-qt>=4.5.0",
+]

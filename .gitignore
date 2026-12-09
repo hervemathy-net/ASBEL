@@ -1,0 +1,9 @@
+.venv/
+.cache/
+.local/
+.config/
+.bash*
+__pycache__/
+*.pyc
+.pytest_cache/
+.aider*

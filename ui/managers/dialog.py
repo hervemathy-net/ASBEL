@@ -1,0 +1,278 @@
+"""
+DialogManager — Gestionnaire Centralisé des Fenêtres Modales et Sélecteur de Fichiers
+ASB€L v0.7.64
+Copyright (C) 2026 Hervé Mathy - GNU GPLv3
+"""
+
+import os
+from pathlib import Path
+from ui.qt_compat import (
+    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFileDialog, QToolButton, QIcon,
+    QSize, QDialogButtonBox, QSizeGrip, QT_AVAILABLE, Qt
+)
+from ui.managers.theme import ThemeManager
+from ui.managers.factory import UIFactory, create_button
+
+class DialogManager:
+    """
+    Gestionnaire centralisé pour instancier, thématiser et configurer
+    toutes les fenêtres modales et boîtes de dialogue de l'application.
+    """
+
+    @staticmethod
+    def _get_valid_parent(parent):
+        if not QT_AVAILABLE or parent is None:
+            return None
+        try:
+            from ui.qt_compat import QWidget
+            if isinstance(parent, QWidget):
+                return parent
+            if hasattr(parent, "window") and callable(parent.window):
+                win = parent.window()
+                if isinstance(win, QWidget):
+                    return win
+        except Exception as err:
+
+            try:
+
+                
+                SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
+
+            except Exception:
+
+                pass
+        return None
+
+    @classmethod
+    def create_dialog(cls, parent, title: str, min_width: int = 400, min_height: int = None) -> QDialog:
+        parent_widget = cls._get_valid_parent(parent)
+        dlg = QDialog(parent_widget)
+        dlg.setWindowTitle(f"ASB€L — {title}")
+        dlg.setMinimumWidth(min_width)
+        if min_height:
+            dlg.setMinimumHeight(min_height)
+            
+        if hasattr(Qt, "WA_StyledBackground"):
+            dlg.setAttribute(Qt.WA_StyledBackground, True)
+
+        try:
+            from ui.utils.assets import appliquer_icone
+            appliquer_icone(dlg)
+        except Exception as err:
+
+            try:
+
+                
+                SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
+
+            except Exception:
+
+                pass
+
+        cur_theme = getattr(ThemeManager, "current_theme", "light")
+        colors = ThemeManager.get_theme_colors(cur_theme)
+
+        dlg.setStyleSheet(f"""
+            QDialog {{
+                background-color: {colors['dialog_bg']} !important;
+                color: {colors['text']} !important;
+            }}
+            QDialog QLabel {{
+                background-color: transparent !important;
+                color: {colors['text']} !important;
+            }}
+            QDialog QGroupBox {{
+                background-color: {colors['card_bg']} !important;
+                color: {colors['text']} !important;
+                border: 1.5px solid {colors['border']} !important;
+            }}
+            QDialog QComboBox {{
+                background-color: {colors['card_bg']} !important;
+                color: {colors['text']} !important;
+                border: 1.5px solid {colors['border']} !important;
+            }}
+            QDialog QComboBox QAbstractItemView {{
+                background-color: {colors['card_bg']} !important;
+                color: {colors['text']} !important;
+                border: 1.5px solid {colors['border']} !important;
+                selection-background-color: {colors['accent']} !important;
+                selection-color: #ffffff !important;
+            }}
+            QDialog QComboBox QAbstractItemView::item {{
+                background-color: {colors['card_bg']} !important;
+                color: {colors['text']} !important;
+            }}
+        """)
+
+        return dlg
+
+    @classmethod
+    def setup_header(cls, dlg: QDialog, title: str, icon_key: str = None, subtext: str = None) -> QVBoxLayout:
+        lay = QVBoxLayout(dlg)
+        lay.setContentsMargins(18, 18, 18, 18)
+        lay.setSpacing(12)
+
+        hdr_lay = QHBoxLayout()
+        hdr_lay.setContentsMargins(0, 0, 0, 0)
+        hdr_lay.setSpacing(8)
+
+        if icon_key:
+            from ui.managers.icons import get_icon
+            ic = get_icon(icon_key, color_hex="#059669", size=22)
+            if ic and hasattr(ic, "pixmap"):
+                pix = ic.pixmap(22, 22)
+                if not pix.isNull():
+                    lbl_ic = QLabel()
+                    lbl_ic.setPixmap(pix)
+                    lbl_ic.setStyleSheet("background: transparent;")
+                    hdr_lay.addWidget(lbl_ic)
+
+        lbl_title = QLabel(f"<b>{title}</b>")
+        lbl_title.setObjectName("viewTitle")
+        hdr_lay.addWidget(lbl_title, 1)
+        lay.addLayout(hdr_lay)
+
+        if subtext:
+            lbl_sub = QLabel(subtext)
+            lbl_sub.setObjectName("subText")
+            lbl_sub.setWordWrap(True)
+            lay.addWidget(lbl_sub)
+
+        return lay
+
+    @classmethod
+    def create_button_box(cls, dlg: QDialog, on_accept=None, on_reject=None, accept_text: str = "Valider", cancel_text: str = "Annuler", accept_icon: str = "check", cancel_icon: str = "close") -> QHBoxLayout:
+        b_lay = QHBoxLayout()
+        b_lay.setSpacing(10)
+
+        btn_accept = create_button(accept_text, role="primary", icon=accept_icon, on_click=on_accept or dlg.accept)
+        btn_cancel = create_button(cancel_text, role="cancel", icon=cancel_icon, on_click=on_reject or dlg.reject)
+
+        b_lay.addWidget(btn_accept, 2)
+        b_lay.addWidget(btn_cancel, 1)
+        return b_lay
+
+    @classmethod
+    def configure_file_dialog(cls, dlg: QFileDialog):
+        if not QT_AVAILABLE:
+            return
+
+        if hasattr(QFileDialog, "DialogLabel"):
+            try:
+                if hasattr(QFileDialog.DialogLabel, "Accept"):
+                    dlg.setLabelText(QFileDialog.DialogLabel.Accept, "Valider")
+                if hasattr(QFileDialog.DialogLabel, "Reject"):
+                    dlg.setLabelText(QFileDialog.DialogLabel.Reject, "Annuler")
+                if hasattr(QFileDialog.DialogLabel, "LookIn"):
+                    dlg.setLabelText(QFileDialog.DialogLabel.LookIn, "Dossier :")
+                if hasattr(QFileDialog.DialogLabel, "FileName"):
+                    dlg.setLabelText(QFileDialog.DialogLabel.FileName, "Nom du fichier :")
+                if hasattr(QFileDialog.DialogLabel, "FileType"):
+                    dlg.setLabelText(QFileDialog.DialogLabel.FileType, "Type de fichier :")
+            except Exception as err:
+
+                try:
+
+                    
+                    SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
+
+                except Exception:
+
+                    pass
+
+        try:
+            from ui.utils.assets import get_asbel_file_icon_provider
+            provider = get_asbel_file_icon_provider()
+            if provider:
+                dlg.setIconProvider(provider)
+        except Exception as err:
+
+            try:
+
+                
+                SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
+
+            except Exception:
+
+                pass
+
+        try:
+            for grip in dlg.findChildren(QSizeGrip):
+                grip.setStyleSheet("background: transparent; image: none; max-width: 0px; max-height: 0px;")
+                try:
+                    grip.setVisible(False)
+                except Exception as err:
+
+                    try:
+
+                        
+                        SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
+
+                    except Exception:
+
+                        pass
+            for box in dlg.findChildren(QDialogButtonBox):
+                box.setStyleSheet("QDialogButtonBox { margin-right: 14px; margin-bottom: 4px; }")
+        except Exception as err:
+
+            try:
+
+                
+                SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
+
+            except Exception:
+
+                pass
+
+        from ui.managers.icons import get_icon
+        cur_theme = getattr(ThemeManager, "current_theme", "light")
+        is_dark = cur_theme in ["dark", "contrast"]
+        nav_icon_color = "#f8fafc" if is_dark else "#334155"
+
+        tool_buttons = dlg.findChildren(QToolButton)
+        for btn in tool_buttons:
+            obj_name = str(btn.objectName() or "").lower()
+            tooltip_cur = str(btn.toolTip() or "").lower()
+            text_cur = str(btn.text() or "").lower()
+
+            btn.setAutoRaise(False)
+            btn.setCheckable(False)
+            btn.setIconSize(QSize(20, 20))
+
+            if "back" in obj_name or "back" in tooltip_cur or "back" in text_cur:
+                btn.setToolTip("Dossier précédent")
+                ic = get_icon("nav_back", color_hex=nav_icon_color, size=20)
+                if ic: btn.setIcon(ic)
+                btn.setText("")
+            elif "forward" in obj_name or "forward" in tooltip_cur or "forward" in text_cur:
+                btn.setToolTip("Dossier suivant")
+                ic = get_icon("nav_forward", color_hex=nav_icon_color, size=20)
+                if ic: btn.setIcon(ic)
+                btn.setText("")
+            elif "parent" in obj_name or "up" in obj_name or "toparent" in obj_name or "parent" in tooltip_cur or "up" in tooltip_cur:
+                btn.setToolTip("Dossier parent (remonter)")
+                ic = get_icon("nav_up", color_hex=nav_icon_color, size=20)
+                if ic: btn.setIcon(ic)
+                btn.setText("")
+            elif "new" in obj_name or "create" in obj_name or "folder" in obj_name or "new" in tooltip_cur or "folder" in tooltip_cur:
+                btn.setToolTip("Créer un nouveau dossier")
+                ic = get_icon("nav_new_folder", color_hex=nav_icon_color, size=20)
+                if ic: btn.setIcon(ic)
+                btn.setText("")
+            elif "list" in obj_name or "list" in tooltip_cur:
+                btn.setToolTip("Affichage en liste")
+                ic = get_icon("nav_list", color_hex=nav_icon_color, size=20)
+                if ic: btn.setIcon(ic)
+                btn.setText("")
+            elif "detail" in obj_name or "detail" in tooltip_cur:
+                btn.setToolTip("Affichage détaillé")
+                ic = get_icon("nav_details", color_hex=nav_icon_color, size=20)
+                if ic: btn.setIcon(ic)
+                btn.setText("")
+
+        for btn in dlg.findChildren(QPushButton):
+            txt = str(btn.text() or "").lower()
+            if "annuler" in txt or "cancel" in txt:
+                btn.setObjectName("cancelBtn")
+            else:
+                btn.setObjectName("primaryBtn")

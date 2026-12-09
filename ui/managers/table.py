@@ -1,0 +1,90 @@
+"""
+TableManager — Gestionnaire Centralisé des Tableaux et Grilles de Données
+ASB€L v0.7.64
+Copyright (C) 2026 Hervé Mathy - GNU GPLv3
+"""
+
+from ui.qt_compat import QTableWidget, QTableWidgetItem, QPushButton, Qt
+from ui.components.material_table import MaterialTable
+from ui.managers.factory import UIFactory, create_button
+
+class TableManager:
+    """
+    Gestionnaire centralisé pour la création, la configuration et le peuplement
+    de tous les tableaux de données de l'application (MaterialTable).
+    """
+
+
+    @staticmethod
+    def get_widget(table, parent=None):
+        if table is None:
+            return None
+        if hasattr(table, 'get_widget'):
+            return table.get_widget(parent)
+        return table
+
+    @staticmethod
+    def create_table(headers: list[str], parent=None) -> MaterialTable:
+        tbl = MaterialTable(headers=headers, parent=parent)
+        return tbl
+
+    @staticmethod
+    def format_cell_item(text: str, align: str = "left", flags=None, tooltip: str = None) -> QTableWidgetItem:
+        item = QTableWidgetItem(str(text or "—"))
+        if hasattr(Qt, 'ItemIsSelectable') and hasattr(Qt, 'ItemIsEnabled'):
+            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+            
+        if align == "center" and hasattr(Qt, 'AlignCenter'):
+            item.setTextAlignment(Qt.AlignCenter)
+        elif align == "right" and hasattr(Qt, 'AlignRight') and hasattr(Qt, 'AlignVCenter'):
+            item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        elif hasattr(Qt, 'AlignLeft') and hasattr(Qt, 'AlignVCenter'):
+            item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+
+        if tooltip and hasattr(item, 'setToolTip'):
+            item.setToolTip(str(tooltip))
+            
+        return item
+
+    @staticmethod
+    def format_amount_item(amount: float, is_recipe: bool = None, prefix_sign: bool = True, show_sign: bool = None) -> QTableWidgetItem:
+        amt = float(amount or 0.0)
+        formatted = f"{amt:,.2f} €".replace(",", " ").replace(".", ",")
+        
+        use_sign = show_sign if show_sign is not None else prefix_sign
+
+        if use_sign and amt != 0:
+            if is_recipe is True or (is_recipe is None and amt > 0):
+                formatted = f"+{formatted}"
+            elif is_recipe is False or (is_recipe is None and amt < 0):
+                formatted = f"-{abs(amt):,.2f} €".replace(",", " ").replace(".", ",")
+
+        item = TableManager.format_cell_item(formatted, align="right")
+        return item
+
+    @staticmethod
+    def format_status_item(status_text: str, status_type: str = "info") -> QTableWidgetItem:
+        item = TableManager.format_cell_item(status_text, align="center")
+        return item
+
+    @staticmethod
+    def create_cell_action_button(text: str, role: str = "secondary", icon: str = None, on_click=None) -> QPushButton:
+        btn = create_button(text, role=role, icon=icon, on_click=on_click)
+        btn.setStyleSheet("min-height: 24px; max-height: 26px; padding: 2px 8px; font-size: 11px;")
+        return btn
+
+    @staticmethod
+    def populate_table(table: MaterialTable, rows_data: list, empty_message: str = "Aucune donnée disponible."):
+        if not table:
+            return
+
+        if rows_data:
+            table.setRowCount(len(rows_data))
+        else:
+            table.setRowCount(1)
+            cols = table.columnCount()
+            for c in range(cols):
+                if c == cols // 2 or cols == 1 or c == 2:
+                    table.setItem(0, c, TableManager.format_cell_item(empty_message, align="center"))
+                else:
+                    table.setItem(0, c, TableManager.format_cell_item("—", align="center"))
