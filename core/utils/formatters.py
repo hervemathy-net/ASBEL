@@ -29,6 +29,34 @@ def clean_float(value) -> float:
         return 0.0
 
 
+def format_euro(amount, show_sign: bool = False) -> str:
+    """
+    Format an amount for display, in the Belgian way: ``1 234,50 €``.
+
+    The thousands separator and the space before the euro sign are non-breaking spaces, so that an
+    amount never wraps over two lines.
+
+    Args:
+        amount: Amount to format (number, numeric string or None, taken as 0).
+        show_sign: Prefix a positive amount with "+". A negative amount always keeps its "-".
+
+    Returns:
+        The formatted amount.
+    """
+    try:
+        value = float(amount or 0)
+    except (TypeError, ValueError):
+        value = 0.0
+    digits = f"{abs(value):,.2f}".replace(",", "\u00a0").replace(".", ",")
+    if value < 0:
+        sign = "-"
+    elif show_sign and value > 0:
+        sign = "+"
+    else:
+        sign = ""
+    return f"{sign}{digits}\u00a0€"
+
+
 def filter_import_duplicates(existing_entries: list[dict], new_entries: list[dict]) -> tuple[list[dict], list[dict]]:
     """
     Split imported journal entries into genuinely new entries and duplicates.

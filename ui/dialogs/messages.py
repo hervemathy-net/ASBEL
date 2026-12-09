@@ -1,5 +1,6 @@
 """
-Messages et Boîtes de Dialogue Interactives — ASB€L v0.7.64
+Messages and interactive dialogs — Message boxes, confirmations, prompts and file picker
+ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -8,29 +9,27 @@ import os
 
 from core.managers.i18n import I18nManager
 from core.storage.session import SessionManager
-from ui.managers import ThemeManager, create_button, get_icon
+from core.utils.formatters import filter_import_duplicates, format_euro
+from ui.managers import DialogManager, create_button, get_icon
 from ui.qt_compat import (
     QT_AVAILABLE,
+    QCheckBox,
     QDialog,
-    QDialogButtonBox,
     QFileDialog,
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QPushButton,
-    QSize,
-    QSizeGrip,
+    QMessageBox,
+    QPixmap,
+    QScrollArea,
     QSpinBox,
-    QToolButton,
+    Qt,
     QVBoxLayout,
+    QWidget,
 )
-from ui.utils.assets import (
-    appliquer_icone,
-    get_asbel_file_icon_provider,
-    get_asset_path,
-)
+from ui.utils.assets import apply_window_icon, get_asset_path
 
-# Icône Lucide et couleur associées à chaque type de message (aucun émoji texte).
+# Lucide icon and color of each message type (no text emoji, see CONVENTIONS.md).
 _MSG_ICONS = {
     "info": ("search", "#0284c7"),
     "success": ("check", "#059669"),
@@ -40,17 +39,16 @@ _MSG_ICONS = {
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans messages.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in messages.py: {err}")
 
 
-def _get_valid_qwidget_parent(parent):
+def _get_valid_parent_widget(parent):
+    """Return the widget to use as the parent of a Qt dialog (the parent itself or its window), or None."""
     if not QT_AVAILABLE or parent is None:
         return None
     try:
-        from ui.qt_compat import QWidget
-
         if isinstance(parent, QWidget):
             return parent
         if hasattr(parent, "window") and callable(parent.window):
@@ -62,32 +60,35 @@ def _get_valid_qwidget_parent(parent):
     return None
 
 
-def _icone_message(type_msg: str):
-    """Retourne un QLabel contenant l'icône vectorielle du type de message (ou None)."""
-    nom, couleur = _MSG_ICONS.get(type_msg, _MSG_ICONS["info"])
-    ic = get_icon(nom, color_hex=couleur, size=22)
-    if ic and hasattr(ic, "pixmap"):
-        pix = ic.pixmap(22, 22)
+def _message_icon(msg_type: str):
+    """Return a ``QLabel`` holding the vector icon of a message type, or None when it cannot be built."""
+    name, color = _MSG_ICONS.get(msg_type, _MSG_ICONS["info"])
+    icon = get_icon(name, color_hex=color, size=22)
+    if icon and hasattr(icon, "pixmap"):
+        pix = icon.pixmap(22, 22)
         if not pix.isNull():
-            lbl = QLabel()
-            lbl.setPixmap(pix)
-            lbl.setStyleSheet("background: transparent;")
-            return lbl
+            label = QLabel()
+            label.setPixmap(pix)
+            label.setStyleSheet("background: transparent;")
+            return label
     return None
 
 
-def afficher_message_asbel(parent, titre: str, message: str, type_msg: str = "info"):
+def show_message(parent, title: str, message: str, type_msg: str = "info"):
     """
-    Affiche une boîte de message personnalisée et stylisée.
+    Show a styled, blocking message box.
+
+    Args:
+        parent: Parent widget (or any object exposing ``window()``).
+        title: Title of the message.
+        message: Text of the message (HTML allowed).
+        type_msg: ``info``, ``success``, ``warning`` or ``error`` (selects the icon).
     """
     if not QT_AVAILABLE:
-        print(f"[{titre}] {message}")
+        print(f"[{title}] {message}")
         return
 
-    parent_widget = _get_valid_qwidget_parent(parent)
-    from ui.managers import DialogManager
-
-    dlg = DialogManager.create_dialog(parent_widget, titre, min_width=380)
+    dlg = DialogManager.create_dialog(parent, title, min_width=380)
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
@@ -95,10 +96,10 @@ def afficher_message_asbel(parent, titre: str, message: str, type_msg: str = "in
 
     hdr_lay = QHBoxLayout()
     hdr_lay.setSpacing(8)
-    lbl_ic = _icone_message(type_msg)
-    if lbl_ic is not None:
-        hdr_lay.addWidget(lbl_ic)
-    hdr_lbl = QLabel(f"<b>{titre}</b>")
+    icon_label = _message_icon(type_msg)
+    if icon_label is not None:
+        hdr_lay.addWidget(icon_label)
+    hdr_lbl = QLabel(f"<b>{title}</b>")
     hdr_lbl.setObjectName("viewTitle")
     hdr_lay.addWidget(hdr_lbl, 1)
     lay.addLayout(hdr_lay)
@@ -114,23 +115,28 @@ def afficher_message_asbel(parent, titre: str, message: str, type_msg: str = "in
     dlg.exec()
 
 
-def demander_confirmation_asbel(parent, titre: str, message: str) -> bool:
+def ask_confirmation(parent, title: str, message: str) -> bool:
     """
-    Affiche une boîte de dialogue de confirmation (Oui / Non).
+    Show a yes / no confirmation dialog.
+
+    Args:
+        parent: Parent widget.
+        title: Title of the dialog.
+        message: Question (HTML allowed).
+
+    Returns:
+        True when the user confirms (always True when Qt is not available).
     """
     if not QT_AVAILABLE:
         return True
 
-    parent_widget = _get_valid_qwidget_parent(parent)
-    from ui.managers import DialogManager
-
-    dlg = DialogManager.create_dialog(parent_widget, titre, min_width=380)
+    dlg = DialogManager.create_dialog(parent, title, min_width=380)
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr_lbl = QLabel(f"<b>{titre}</b>")
+    hdr_lbl = QLabel(f"<b>{title}</b>")
     hdr_lbl.setObjectName("viewTitle")
     lay.addWidget(hdr_lbl)
 
@@ -140,36 +146,39 @@ def demander_confirmation_asbel(parent, titre: str, message: str) -> bool:
     lay.addWidget(msg_lbl)
 
     btn_lay = QHBoxLayout()
-    btn_ok = create_button(I18nManager.tr("yes"), role="primary", icon="check", on_click=dlg.accept)
-    btn_cancel = create_button(I18nManager.tr("no"), role="cancel", icon="close", on_click=dlg.reject)
+    btn_yes = create_button(I18nManager.tr("yes"), role="primary", icon="check", on_click=dlg.accept)
+    btn_no = create_button(I18nManager.tr("no"), role="cancel", icon="close", on_click=dlg.reject)
 
-    btn_lay.addWidget(btn_ok)
-    btn_lay.addWidget(btn_cancel)
+    btn_lay.addWidget(btn_yes)
+    btn_lay.addWidget(btn_no)
     lay.addLayout(btn_lay)
 
     return dlg.exec() == QDialog.Accepted
 
 
-def demander_texte_asbel(parent, titre: str, message: str, valeur_defaut: str = "", default_text: str = "") -> tuple[str, bool]:
+def ask_text(parent, title: str, message: str, default_value: str = "") -> tuple[str, bool]:
     """
-    Affiche une boîte de saisie de texte.
-    Accepte 'valeur_defaut' et 'default_text' pour compatibilité d'arguments nommés.
-    """
-    initial_text = default_text if default_text else valeur_defaut
+    Show a single-line text prompt.
 
+    Args:
+        parent: Parent widget.
+        title: Title of the dialog.
+        message: Text shown above the input field.
+        default_value: Initial content of the field.
+
+    Returns:
+        A tuple ``(text, accepted)``; the text is stripped.
+    """
     if not QT_AVAILABLE:
-        return initial_text, True
+        return default_value, True
 
-    parent_widget = _get_valid_qwidget_parent(parent)
-    from ui.managers import DialogManager
-
-    dlg = DialogManager.create_dialog(parent_widget, titre, min_width=380)
+    dlg = DialogManager.create_dialog(parent, title, min_width=380)
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr_lbl = QLabel(f"<b>{titre}</b>")
+    hdr_lbl = QLabel(f"<b>{title}</b>")
     hdr_lbl.setObjectName("viewTitle")
     lay.addWidget(hdr_lbl)
 
@@ -177,7 +186,7 @@ def demander_texte_asbel(parent, titre: str, message: str, valeur_defaut: str = 
     msg_lbl.setWordWrap(True)
     lay.addWidget(msg_lbl)
 
-    txt_input = QLineEdit(initial_text)
+    txt_input = QLineEdit(default_value)
     lay.addWidget(txt_input)
 
     btn_lay = QHBoxLayout()
@@ -188,27 +197,35 @@ def demander_texte_asbel(parent, titre: str, message: str, valeur_defaut: str = 
     btn_lay.addWidget(btn_cancel)
     lay.addLayout(btn_lay)
 
-    ok = dlg.exec() == QDialog.Accepted
-    return txt_input.text().strip(), ok
+    accepted = dlg.exec() == QDialog.Accepted
+    return txt_input.text().strip(), accepted
 
 
-def demander_nombre_asbel(parent, titre: str, message: str, min_val: int = 2000, max_val: int = 2100, val_defaut: int = 2026) -> tuple[int, bool]:
+def ask_number(parent, title: str, message: str, min_val: int = 2000, max_val: int = 2100, default_val: int = 2026) -> tuple[int, bool]:
     """
-    Affiche une boîte de saisie numérique (QSpinBox).
+    Show an integer prompt (spin box).
+
+    Args:
+        parent: Parent widget.
+        title: Title of the dialog.
+        message: Text shown above the spin box.
+        min_val: Smallest accepted value.
+        max_val: Largest accepted value.
+        default_val: Initial value.
+
+    Returns:
+        A tuple ``(number, accepted)``.
     """
     if not QT_AVAILABLE:
-        return val_defaut, True
+        return default_val, True
 
-    parent_widget = _get_valid_qwidget_parent(parent)
-    from ui.managers import DialogManager
-
-    dlg = DialogManager.create_dialog(parent_widget, titre, min_width=380)
+    dlg = DialogManager.create_dialog(parent, title, min_width=380)
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr_lbl = QLabel(f"<b>{titre}</b>")
+    hdr_lbl = QLabel(f"<b>{title}</b>")
     hdr_lbl.setObjectName("viewTitle")
     lay.addWidget(hdr_lbl)
 
@@ -218,7 +235,7 @@ def demander_nombre_asbel(parent, titre: str, message: str, min_val: int = 2000,
 
     spin = QSpinBox()
     spin.setRange(min_val, max_val)
-    spin.setValue(val_defaut)
+    spin.setValue(default_val)
     lay.addWidget(spin)
 
     btn_lay = QHBoxLayout()
@@ -229,139 +246,33 @@ def demander_nombre_asbel(parent, titre: str, message: str, min_val: int = 2000,
     btn_lay.addWidget(btn_cancel)
     lay.addLayout(btn_lay)
 
-    ok = dlg.exec() == QDialog.Accepted
-    return spin.value(), ok
+    accepted = dlg.exec() == QDialog.Accepted
+    return spin.value(), accepted
 
 
-# Aliases de rétrocompatibilité
-saisir_texte_asbel = demander_texte_asbel
-saisir_entier_asbel = demander_nombre_asbel
-saisir_nombre_asbel = demander_nombre_asbel
-
-
-def traduire_et_styler_dialogue_fichier(dlg: QFileDialog):
-    """
-    Parcourt l'arbre de widgets de QFileDialog pour :
-    1. Traduire en français tous les tooltips et libellés.
-    2. Affecter le provider d'icônes haute définition et contrastées (fichiers/dossiers).
-    3. Supprimer tout carré blanc ou chevauchement de QSizeGrip.
-    4. Appliquer les icônes vectorielles et les styles réactifs du thème actif sur les QToolButton.
-    """
-    if not QT_AVAILABLE:
-        return
-
-    # Traduction explicite des libellés de dialogue
-    if hasattr(QFileDialog, "DialogLabel"):
-        try:
-            if hasattr(QFileDialog.DialogLabel, "Accept"):
-                dlg.setLabelText(QFileDialog.DialogLabel.Accept, "Valider")
-            if hasattr(QFileDialog.DialogLabel, "Reject"):
-                dlg.setLabelText(QFileDialog.DialogLabel.Reject, "Annuler")
-            if hasattr(QFileDialog.DialogLabel, "LookIn"):
-                dlg.setLabelText(QFileDialog.DialogLabel.LookIn, "Dossier :")
-            if hasattr(QFileDialog.DialogLabel, "FileName"):
-                dlg.setLabelText(QFileDialog.DialogLabel.FileName, "Nom du fichier :")
-            if hasattr(QFileDialog.DialogLabel, "FileType"):
-                dlg.setLabelText(QFileDialog.DialogLabel.FileType, "Type de fichier :")
-        except Exception as err:
-            _log_ignored(err)
-
-    # Provider d'icônes haute résolution et contrastées pour les dossiers/fichiers/drives
-    try:
-        provider = get_asbel_file_icon_provider()
-        if provider:
-            dlg.setIconProvider(provider)
-    except Exception as err:
-        _log_ignored(err)
-
-    # Neutraliser l'indicateur de redimensionnement QSizeGrip pour éviter tout carré blanc
-    try:
-        for grip in dlg.findChildren(QSizeGrip):
-            grip.setStyleSheet("background: transparent; image: none; max-width: 0px; max-height: 0px;")
-            try:
-                grip.setVisible(False)
-            except Exception as err:
-                _log_ignored(err)
-        for box in dlg.findChildren(QDialogButtonBox):
-            box.setStyleSheet("QDialogButtonBox { margin-right: 14px; margin-bottom: 4px; }")
-    except Exception as err:
-        _log_ignored(err)
-
-    # Charger les icônes vectorielles Lucide SVG adaptées au thème pour les QToolButton
-    cur_theme = getattr(ThemeManager, "current_theme", "light")
-    is_dark = cur_theme in ["dark", "contrast"]
-    nav_icon_color = "#f8fafc" if is_dark else "#334155"
-
-    tool_buttons = dlg.findChildren(QToolButton)
-    for btn in tool_buttons:
-        obj_name = str(btn.objectName() or "").lower()
-        tooltip_cur = str(btn.toolTip() or "").lower()
-        text_cur = str(btn.text() or "").lower()
-
-        btn.setAutoRaise(False)
-        btn.setCheckable(False)
-        btn.setIconSize(QSize(20, 20))
-        btn.setStyleSheet("")
-
-        if "back" in obj_name or "back" in tooltip_cur or "back" in text_cur:
-            btn.setToolTip("Dossier précédent")
-            ic = get_icon("nav_back", color_hex=nav_icon_color, size=20)
-            if ic:
-                btn.setIcon(ic)
-            btn.setText("")
-        elif "forward" in obj_name or "forward" in tooltip_cur or "forward" in text_cur:
-            btn.setToolTip("Dossier suivant")
-            ic = get_icon("nav_forward", color_hex=nav_icon_color, size=20)
-            if ic:
-                btn.setIcon(ic)
-            btn.setText("")
-        elif "parent" in obj_name or "up" in obj_name or "toparent" in obj_name or "parent" in tooltip_cur or "up" in tooltip_cur:
-            btn.setToolTip("Dossier parent (remonter)")
-            ic = get_icon("nav_up", color_hex=nav_icon_color, size=20)
-            if ic:
-                btn.setIcon(ic)
-            btn.setText("")
-        elif "new" in obj_name or "create" in obj_name or "folder" in obj_name or "new" in tooltip_cur or "folder" in tooltip_cur:
-            btn.setToolTip("Créer un nouveau dossier")
-            ic = get_icon("nav_new_folder", color_hex=nav_icon_color, size=20)
-            if ic:
-                btn.setIcon(ic)
-            btn.setText("")
-        elif "list" in obj_name or "list" in tooltip_cur:
-            btn.setToolTip("Affichage en liste")
-            ic = get_icon("nav_list", color_hex=nav_icon_color, size=20)
-            if ic:
-                btn.setIcon(ic)
-            btn.setText("")
-        elif "detail" in obj_name or "detail" in tooltip_cur:
-            btn.setToolTip("Affichage détaillé")
-            ic = get_icon("nav_details", color_hex=nav_icon_color, size=20)
-            if ic:
-                btn.setIcon(ic)
-            btn.setText("")
-
-    # Styliser explicitement les boutons de validation / annulation de QFileDialog via la QSS globale
-    for btn in dlg.findChildren(QPushButton):
-        txt = str(btn.text() or "").lower()
-        if "annuler" in txt or "cancel" in txt:
-            btn.setObjectName("cancelBtn")
-        else:
-            btn.setObjectName("primaryBtn")
-        btn.setStyleSheet("")
-
-
-def demander_fichier_asbel(
-    parent_widget, titre: str, filtre: str = "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode: str = "open", default_name: str = ""
+def ask_file_path(
+    parent_widget, title: str, filter_str: str = "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode: str = "open", default_name: str = ""
 ) -> str:
     """
-    Ouvre un sélecteur de fichier non-natif Qt entièrement stylisé par la feuille QSS du thème
-    et traduit en français (remplace QFileDialog.getOpenFileName et QFileDialog.getSaveFileName).
+    Open a non-native Qt file picker, fully styled by the QSS of the active theme and translated into French.
+
+    Replaces ``QFileDialog.getOpenFileName`` and ``QFileDialog.getSaveFileName``.
+
+    Args:
+        parent_widget: Parent widget.
+        title: Title of the dialog, prefixed with "ASB€L — ".
+        filter_str: Qt file filter (e.g. ``"Fichiers PDF (*.pdf)"``).
+        mode: ``open`` to pick an existing file, ``save`` to choose where to write one.
+        default_name: Suggested file name in save mode.
+
+    Returns:
+        The selected path, or an empty string when the dialog is cancelled.
     """
     if not QT_AVAILABLE:
         return default_name
 
-    parent_widget = _get_valid_qwidget_parent(parent_widget)
-    dlg = QFileDialog(parent_widget, f"ASB€L — {titre}", "", filtre)
+    parent = _get_valid_parent_widget(parent_widget)
+    dlg = QFileDialog(parent, f"ASB€L — {title}", "", filter_str)
 
     if hasattr(QFileDialog, "Option") and hasattr(QFileDialog.Option, "DontUseNativeDialog"):
         dlg.setOption(QFileDialog.Option.DontUseNativeDialog, True)
@@ -381,8 +292,6 @@ def demander_fichier_asbel(
         elif hasattr(QFileDialog, "AcceptOpen"):
             dlg.setAcceptMode(QFileDialog.AcceptOpen)
 
-    from ui.managers import DialogManager
-
     DialogManager.configure_file_dialog(dlg)
 
     if dlg.exec():
@@ -392,90 +301,90 @@ def demander_fichier_asbel(
     return ""
 
 
-def traiter_importation_avec_doublons(parent, anciennes_ecritures: list[dict], nouvelles_ecritures: list[dict]) -> list[dict]:
+def handle_import_duplicates(parent, existing_entries: list[dict], new_entries: list[dict]) -> list[dict]:
     """
-    Identifie et filtre les doublons entre 'nouvelles_ecritures' et 'anciennes_ecritures'.
-    Demande confirmation si des doublons sont détectés.
-    Retourne la liste des opérations validées à ajouter.
-    """
-    from core.utils.formatters import filtrer_doublons_importation
+    Detect the duplicates between imported entries and the entries already in the journal, and ask what to do.
 
-    if not nouvelles_ecritures:
+    Args:
+        parent: Parent widget of the confirmation dialogs.
+        existing_entries: Entries already present in the journal.
+        new_entries: Freshly imported entries.
+
+    Returns:
+        The entries to add to the journal: all of them when there is no duplicate, otherwise
+        the selection made by the user (only the new ones, all of them, or none).
+    """
+    if not new_entries:
         return []
 
-    if not anciennes_ecritures:
-        return list(nouvelles_ecritures)
+    if not existing_entries:
+        return list(new_entries)
 
-    non_doublons, doublons = filtrer_doublons_importation(anciennes_ecritures, nouvelles_ecritures)
+    non_duplicates, duplicates = filter_import_duplicates(existing_entries, new_entries)
 
-    if not doublons:
-        return list(nouvelles_ecritures)
+    if not duplicates:
+        return list(new_entries)
 
-    nb_nouv = len(non_doublons)
-    nb_doublons = len(doublons)
+    new_count = len(non_duplicates)
+    duplicate_count = len(duplicates)
 
-    if nb_nouv == 0:
-        rep = demander_confirmation_asbel(
+    if new_count == 0:
+        force_import = ask_confirmation(
             parent,
             "Doublons d'Importation Détectés",
             f"<b>Doublons d'importation identifiés :</b><br><br>"
-            f"Les <b>{nb_doublons} opération(s)</b> de ce fichier existent DÉJÀ à l'identique dans votre Livre-Journal.<br><br>"
+            f"Les <b>{duplicate_count} opération(s)</b> de ce fichier existent DÉJÀ à l'identique dans votre Livre-Journal.<br><br>"
             f"Voulez-vous forcer quand même leur ré-importation en double ?",
         )
-        if rep:
-            return list(nouvelles_ecritures)
-        afficher_message_asbel(parent, "Importation Ignorée", "Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.", "info")
+        if force_import:
+            return list(new_entries)
+        show_message(parent, "Importation Ignorée", "Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.", "info")
         return []
 
     if QT_AVAILABLE:
-        from ui.qt_compat import QMessageBox
-
-        parent_widget = _get_valid_qwidget_parent(parent)
+        parent_widget = _get_valid_parent_widget(parent)
         msg_box = QMessageBox(parent_widget) if parent_widget else QMessageBox()
         msg_box.setWindowTitle("ASB€L — Doublons Partiels Détectés")
         msg_box.setText(
             f"<b>Des doublons ont été identifiés dans le fichier :</b><br><br>"
-            f"• <b>{nb_nouv} nouvelle(s) opération(s)</b> inédite(s)<br>"
-            f"• <b>{nb_doublons} doublon(s)</b> déjà présent(s) dans le journal<br><br>"
-            f"Voulez-vous <b>ignorer les {nb_doublons} doublon(s)</b> et n'importer que les <b>{nb_nouv} nouvelle(s) écriture(s)</b> ?"
+            f"• <b>{new_count} nouvelle(s) opération(s)</b> inédite(s)<br>"
+            f"• <b>{duplicate_count} doublon(s)</b> déjà présent(s) dans le journal<br><br>"
+            f"Voulez-vous <b>ignorer les {duplicate_count} doublon(s)</b> et n'importer que les <b>{new_count} nouvelle(s) écriture(s)</b> ?"
         )
-        btn_ignorer = msg_box.addButton("Ignorer les doublons (Recommandé)", QMessageBox.YesRole)
-        btn_tout = msg_box.addButton("Tout importer quand même", QMessageBox.NoRole)
+        btn_ignore = msg_box.addButton("Ignorer les doublons (Recommandé)", QMessageBox.YesRole)
+        btn_all = msg_box.addButton("Tout importer quand même", QMessageBox.NoRole)
         msg_box.addButton("Annuler", QMessageBox.RejectRole)
-        msg_box.setDefaultButton(btn_ignorer)
+        msg_box.setDefaultButton(btn_ignore)
         msg_box.exec()
 
         clicked = msg_box.clickedButton()
-        if clicked == btn_ignorer:
-            return non_doublons
-        if clicked == btn_tout:
-            return list(nouvelles_ecritures)
+        if clicked == btn_ignore:
+            return non_duplicates
+        if clicked == btn_all:
+            return list(new_entries)
         return []
 
-    return non_doublons
+    return non_duplicates
 
 
-def choisir_doublons_a_conserver_dialog(parent_widget, doublons: list[dict]) -> list[dict]:
+def choose_duplicates_to_keep_dialog(parent_widget, duplicates: list[dict]) -> list[dict]:
     """
-    Boîte de dialogue permettant de sélectionner individuellement (ligne par ligne)
-    les doublons d'importation à conserver et importer.
-    """
-    if not doublons:
-        return []
+    Let the user pick, line by line, the import duplicates to keep and import anyway.
 
-    try:
-        from ui.qt_compat import (
-            QCheckBox,
-            QScrollArea,
-            QWidget,
-        )
-    except ImportError:
+    Args:
+        parent_widget: Parent widget.
+        duplicates: Entries detected as duplicates (dictionaries).
+
+    Returns:
+        The duplicates ticked by the user (none when the dialog is cancelled).
+    """
+    if not duplicates:
         return []
 
     dlg = QDialog(parent_widget)
     dlg.setWindowTitle("ASB€L — Sélection Ligne par Ligne des Doublons")
     dlg.resize(600, 420)
-    appliquer_icone(dlg)
+    apply_window_icon(dlg)
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(18, 16, 18, 16)
@@ -500,16 +409,16 @@ def choisir_doublons_a_conserver_dialog(parent_widget, doublons: list[dict]) -> 
     s_lay.setSpacing(10)
 
     checkboxes = []
-    for op in doublons:
-        d_str = str(op.get("date", "—"))
-        t_str = str(op.get("tiers", "—"))
-        m_str_mot = str(op.get("motif", "—"))
-        rec = float(op.get("recette", 0) or 0)
-        dep = float(op.get("depense", 0) or 0)
-        m_val = f"+{rec:.2f} €" if rec > 0 else f"-{dep:.2f} €"
+    for op in duplicates:
+        date_text = str(op.get("date", "—"))
+        counterparty = str(op.get("counterparty", "—"))
+        reason = str(op.get("reason", "—"))
+        income = float(op.get("income", 0) or 0)
+        expense = float(op.get("expense", 0) or 0)
+        amount_text = format_euro(income, show_sign=True) if income > 0 else format_euro(-expense)
 
-        chk = QCheckBox(f"<b>{d_str}</b> | {t_str} | {m_str_mot} | <b>{m_val}</b>")
-        chk.setChecked(False)  # Décoché par défaut pour sécurité
+        chk = QCheckBox(f"<b>{date_text}</b> | {counterparty} | {reason} | <b>{amount_text}</b>")
+        chk.setChecked(False)  # Unticked by default, for safety
         s_lay.addWidget(chk)
         checkboxes.append(chk)
 
@@ -517,17 +426,14 @@ def choisir_doublons_a_conserver_dialog(parent_widget, doublons: list[dict]) -> 
     scroll.setWidget(scroll_content)
     lay.addWidget(scroll, 1)
 
-    # Les callbacks doivent être définis AVANT les boutons qui les utilisent
+    # The callbacks must be defined BEFORE the buttons using them.
     def check_all():
-        for c in checkboxes:
-            c.setChecked(True)
+        for chk in checkboxes:
+            chk.setChecked(True)
 
     def check_none():
-        for c in checkboxes:
-            c.setChecked(False)
-
-    def on_validate():
-        dlg.accept()
+        for chk in checkboxes:
+            chk.setChecked(False)
 
     btn_sel_lay = QHBoxLayout()
     btn_all = create_button("Tout cocher", role="secondary", icon="check", on_click=check_all)
@@ -539,45 +445,43 @@ def choisir_doublons_a_conserver_dialog(parent_widget, doublons: list[dict]) -> 
     lay.addLayout(btn_sel_lay)
 
     b_lay = QHBoxLayout()
-    btn_val = create_button("Valider la Sélection", role="primary", icon="save", on_click=on_validate)
+    btn_validate = create_button("Valider la Sélection", role="primary", icon="save", on_click=dlg.accept)
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
-    b_lay.addWidget(btn_val, 2)
+    b_lay.addWidget(btn_validate, 2)
     b_lay.addWidget(btn_cancel, 1)
     lay.addLayout(b_lay)
 
     if dlg.exec() == QDialog.Accepted:
-        return [doublons[row] for row, chk in enumerate(checkboxes) if chk.isChecked()]
+        return [duplicates[row] for row, chk in enumerate(checkboxes) if chk.isChecked()]
     return []
 
 
-def afficher_visuel_modele_dialog(mode_num: int, parent_dialog=None):
+def show_layout_preview_dialog(mode_num: int, parent_dialog=None):
     """
-    Affiche une fenêtre modale montrant le schéma explicatif de disposition
-    officiel (modele_1.png ou modele_2.png).
-    """
-    try:
-        from ui.qt_compat import QPixmap, Qt
-    except ImportError:
-        return
+    Show a modal window with the explanatory diagram of an order form layout (``layout_1.png`` or ``layout_2.png``).
 
-    fname = f"modele_{mode_num}.png"
-    img_path = get_asset_path(fname)
+    Args:
+        mode_num: Layout number, 1 (two forms per A4 landscape page) or 2 (one form per page).
+        parent_dialog: Parent dialog.
+    """
+    file_name = f"layout_{mode_num}.png"
+    img_path = get_asset_path(file_name)
 
     dlg = QDialog(parent_dialog)
-    titre_m = "Modèle 1 (2 coupons par page A4 Paysage)" if mode_num == 1 else "Modèle 2 (1 coupon par page A4 Paysage)"
-    dlg.setWindowTitle(f"ASB€L — Schéma Explicatif : {titre_m}")
+    layout_title = "Modèle 1 (2 coupons par page A4 Paysage)" if mode_num == 1 else "Modèle 2 (1 coupon par page A4 Paysage)"
+    dlg.setWindowTitle(f"ASB€L — Schéma Explicatif : {layout_title}")
     dlg.resize(720, 540)
-    appliquer_icone(dlg)
+    apply_window_icon(dlg)
 
     v_lay = QVBoxLayout(dlg)
     v_lay.setContentsMargins(18, 16, 18, 16)
     v_lay.setSpacing(12)
 
-    lbl_t = QLabel(f"<b>Schéma Explicatif de Disposition — {titre_m}</b>")
-    lbl_t.setObjectName("viewTitle")
-    lbl_t.setAlignment(Qt.AlignCenter)
-    v_lay.addWidget(lbl_t)
+    lbl_title = QLabel(f"<b>Schéma Explicatif de Disposition — {layout_title}</b>")
+    lbl_title.setObjectName("viewTitle")
+    lbl_title.setAlignment(Qt.AlignCenter)
+    v_lay.addWidget(lbl_title)
 
     lbl_desc = QLabel(
         "Ce schéma illustre l'organisation des zones "
@@ -599,11 +503,11 @@ def afficher_visuel_modele_dialog(mode_num: int, parent_dialog=None):
         else:
             lbl_img.setText("Impossible de charger le visuel du schéma.")
     else:
-        lbl_img.setText(f"L'image du schéma explicatif '{fname}' est introuvable.")
+        lbl_img.setText(f"L'image du schéma explicatif '{file_name}' est introuvable.")
 
     v_lay.addWidget(lbl_img, 1)
 
-    btn_c = create_button("Fermer la visualisation", role="secondary", icon="close", on_click=dlg.accept)
-    v_lay.addWidget(btn_c, 0, Qt.AlignCenter)
+    btn_close = create_button("Fermer la visualisation", role="secondary", icon="close", on_click=dlg.accept)
+    v_lay.addWidget(btn_close, 0, Qt.AlignCenter)
 
     dlg.exec()
