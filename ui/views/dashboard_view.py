@@ -175,7 +175,7 @@ class DashboardView(BaseResponsiveView):
             annee_active = int(meta_data.get("annee", 2026))
             summary_ech = LegalCalendarManager.get_summary(annee_active)
             if summary_ech["has_overdue"]:
-                self.card_ech.update_card(summary_ech["next_date"], f"⚠️ RETARD ({summary_ech['overdue_count']}): {summary_ech['next_title']}")
+                self.card_ech.update_card(summary_ech["next_date"], f"RETARD ({summary_ech['overdue_count']}): {summary_ech['next_title']}")
             else:
                 self.card_ech.update_card(summary_ech["next_date"], summary_ech["next_title"])
 

@@ -115,13 +115,13 @@ def editer_motifs_categories_dialog(parent_widget) -> bool:
     """
     local_motifs = charger_motifs_categories()
 
-    dlg = DialogManager.create_dialog(parent_widget, "️ Gestionnaire des Motifs et Sous-catégories")
+    dlg = DialogManager.create_dialog(parent_widget, "Gestionnaire des Motifs et Sous-catégories")
 
     main_lay = QVBoxLayout(dlg)
     main_lay.setContentsMargins(18, 18, 18, 18)
     main_lay.setSpacing(12)
 
-    hdr = QLabel("<b>️ Gestionnaire des Motifs et Sous-catégories d'Opérations</b>")
+    hdr = QLabel("<b>Gestionnaire des Motifs et Sous-catégories d'Opérations</b>")
     hdr.setObjectName("viewTitle")
     main_lay.addWidget(hdr)
 

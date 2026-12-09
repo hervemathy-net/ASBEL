@@ -162,7 +162,7 @@ class JournalView(BaseResponsiveView):
     def _modifier_ecriture_action(self):
         data_src = self.filtered_data if self.filtered_data else self.journal_data
         if not data_src:
-            afficher_message_asbel(self, "Modification", "ℹ️ Aucune écriture à modifier dans le journal.", "info")
+            afficher_message_asbel(self, "Modification", "Aucune écriture à modifier dans le journal.", "info")
             return
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             w = self.mat_tbl.get_widget(self.container)
@@ -170,12 +170,12 @@ class JournalView(BaseResponsiveView):
             if 0 <= cur_row < len(data_src):
                 self._saisie_manuelle_action(item_to_edit=data_src[cur_row])
                 return
-        afficher_message_asbel(self, "Sélection requise", "ℹ️ Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de modifier.", "info")
+        afficher_message_asbel(self, "Sélection requise", "Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de modifier.", "info")
 
     def _supprimer_ecriture_action(self):
         data_src = self.filtered_data if self.filtered_data else self.journal_data
         if not data_src:
-            afficher_message_asbel(self, "Suppression", "ℹ️ Aucune écriture à supprimer dans le journal.", "info")
+            afficher_message_asbel(self, "Suppression", "Aucune écriture à supprimer dans le journal.", "info")
             return
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             w = self.mat_tbl.get_widget(self.container)
@@ -195,7 +195,7 @@ class JournalView(BaseResponsiveView):
                     self.refresh_data()
                     afficher_message_asbel(self, "Suppression", "L'écriture a été supprimée du Livre-Journal.", "success")
                 return
-        afficher_message_asbel(self, "Sélection requise", "ℹ️ Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de supprimer.", "info")
+        afficher_message_asbel(self, "Sélection requise", "Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de supprimer.", "info")
 
     def _editer_modeles_action(self):
         if not check_exercise_or_prompt(self, "Édition des modèles d'importation"):
@@ -256,7 +256,7 @@ class JournalView(BaseResponsiveView):
             )
             return
 
-        msg_txt = f"<b>️ {len(manquantes)} écriture(s) sans pièce justificative rattachée :</b><br><br>"
+        msg_txt = f"<b>{len(manquantes)} écriture(s) sans pièce justificative rattachée :</b><br><br>"
         for item in manquantes[:8]:
             msg_txt += f"• <b>{item.get('date', '—')} :</b>{item.get('tiers', '—')} ({item.get('motif', '—')}) — {float(item.get('recette', 0)) or float(item.get('depense', 0)):,.2f} €<br>".replace(
                 ",", ""
@@ -269,7 +269,7 @@ class JournalView(BaseResponsiveView):
     def _renumeroter_journal_logic(self, interactive=True):
         if not self.journal_data:
             if interactive:
-                afficher_message_asbel(self, "Renumérotation", "ℹ️ Le Livre-Journal est vide.", "info")
+                afficher_message_asbel(self, "Renumérotation", "Le Livre-Journal est vide.", "info")
             return
 
         meta_data = {}
@@ -365,7 +365,7 @@ class JournalView(BaseResponsiveView):
 
         if hasattr(self, "lbl_solde_init") and self.lbl_solde_init:
             self.lbl_solde_init.setText(
-                f"️ <b>Solde de Départ au 01/01/{annee} :</b>"
+                f"<b>Solde de Départ au 01/01/{annee} :</b> "
                 f"Compte Banque = <b>{solde_init_bq:,.2f} €</b>&nbsp;|&nbsp; "
                 f"Caisse Espèces = <b>{solde_init_cs:,.2f} €</b>&nbsp;|&nbsp; "
                 f"<b>Trésorerie Initiale Totale = <font color='{ThemeManager.get_color_hex('success')}'>{tot_init:,.2f} €</font></b>".replace(",", "").replace(

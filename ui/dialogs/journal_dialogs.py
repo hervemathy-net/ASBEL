@@ -40,7 +40,7 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
         return
 
     dlg = DialogManager.create_dialog(parent_widget, "Saisie d'Écriture Comptable")
-    dlg.setWindowTitle("ASB€L — ️ Modifier une Écriture" if is_edit else "ASB€L —  Encodage d'une Nouvelle Écriture")
+    dlg.setWindowTitle("ASB€L — Modifier une Écriture" if is_edit else "ASB€L — Encodage d'une Nouvelle Écriture")
     dlg.resize(540, 500)
     appliquer_icone(dlg)
 
@@ -48,7 +48,7 @@ def saisie_ecriture_dialog(parent_widget, journal_data: list, item_to_edit: dict
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>️ Modification d'une Écriture Comptable</b>" if is_edit else "<b>Saisie d'une Nouvelle Écriture au Livre-Journal</b>")
+    hdr = QLabel("<b>Modification d'une Écriture Comptable</b>" if is_edit else "<b>Saisie d'une Nouvelle Écriture au Livre-Journal</b>")
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 

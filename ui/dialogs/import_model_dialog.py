@@ -198,7 +198,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) -> tupl
     main_lay.setSpacing(12)
 
     # 1. En-tête
-    hdr = QLabel("<b>️ Modèle d'Importation et Correspondance des Colonnes (CSV)</b>")
+    hdr = QLabel("<b>Modèle d'Importation et Correspondance des Colonnes (CSV)</b>")
     hdr.setObjectName("viewTitle")
     main_lay.addWidget(hdr)
 
@@ -248,7 +248,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) -> tupl
     main_lay.addWidget(card_file)
 
     # 3. GROUPE CONFIGURATION DE STRUCTURE ET MAPPING DES COLONNES (Visibilité directe côte-à-côte)
-    grp_cols = QGroupBox("️ Correspondance des Colonnes du Fichier (Mise à jour en direct)")
+    grp_cols = QGroupBox("Correspondance des Colonnes du Fichier (Mise à jour en direct)")
     lay_cols = QGridLayout(grp_cols)
     lay_cols.setContentsMargins(14, 12, 14, 12)
     lay_cols.setVerticalSpacing(10)
@@ -422,7 +422,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) -> tupl
                 )
             else:
                 TableManager.populate_table(tbl_prev, [], empty_message="Aucune ligne valide extraite. Vérifiez les numéros de colonnes.")
-                lbl_prev_status.setText(f"⚠️ <font color='{ThemeManager.get_color_hex('warning')}'>Aucune donnée extraite avec les colonnes actuelles.</font>")
+                lbl_prev_status.setText(f"<font color='{ThemeManager.get_color_hex('warning')}'>Aucune donnée extraite avec les colonnes actuelles.</font>")
         except Exception as err:
             lbl_prev_status.setText(f"<font color='{ThemeManager.get_color_hex('danger')}'>Erreur de lecture : {err}</font>")
 
@@ -555,7 +555,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) -> tupl
             enregistrer_modele()
             dlg.accept()
         else:
-            afficher_message_asbel(dlg, "Importation", "️ Aucune donnée extraite. Veuillez vérifier le fichier et la configuration des colonnes.", "warning")
+            afficher_message_asbel(dlg, "Importation", "Aucune donnée extraite. Veuillez vérifier le fichier et la configuration des colonnes.", "warning")
 
     btn_import_now.clicked.connect(valider_et_importer)
 

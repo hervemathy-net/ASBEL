@@ -64,7 +64,7 @@ def editer_coordonnees_asbel_qt(parent_widget):
             with contextlib.suppress(Exception):
                 SessionManager.get_logger().debug(f"Incident ignoré dans legal_dialogs.py: {err}")
 
-    dlg = DialogManager.create_dialog(parent_widget, "️ Coordonnées Officielles de l'ASBL")
+    dlg = DialogManager.create_dialog(parent_widget, "Coordonnées Officielles de l'ASBL")
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
@@ -78,7 +78,7 @@ def editer_coordonnees_asbel_qt(parent_widget):
     s_lay.setContentsMargins(0, 0, 0, 0)
     s_lay.setSpacing(14)
 
-    hdr = QLabel("<b>️ Coordonnées Officielles de l'Association</b>")
+    hdr = QLabel("<b>Coordonnées Officielles de l'Association</b>")
     hdr.setObjectName("viewTitle")
     s_lay.addWidget(hdr)
 
@@ -149,7 +149,7 @@ def editer_coordonnees_asbel_qt(parent_widget):
             afficher_message_asbel(dlg, "Enregistrement", "Coordonnées de l'ASBL enregistrées avec succès dans le conteneur d'exercice !", "success")
             dlg.accept()
         except Exception as err:
-            afficher_message_asbel(dlg, "Erreur", f"️ Erreur lors de la sauvegarde : {err}", "error")
+            afficher_message_asbel(dlg, "Erreur", f"Erreur lors de la sauvegarde : {err}", "error")
 
     btn_lay = QHBoxLayout()
     btn_help_ubo = HelpManager.create_help_button(
@@ -296,13 +296,13 @@ def verifier_et_afficher_rappel_echeances_qt(parent_widget):
     if not en_retard:
         return
 
-    dlg = DialogManager.create_dialog(parent_widget, "️ Rappel des Échéances Légales en Retard")
+    dlg = DialogManager.create_dialog(parent_widget, "Rappel des Échéances Légales en Retard")
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr = QLabel(f"<b>️ Rappel des Échéances Légales en Retard — Exercice {annee_active}</b>")
+    hdr = QLabel(f"<b>Rappel des Échéances Légales en Retard — Exercice {annee_active}</b>")
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 

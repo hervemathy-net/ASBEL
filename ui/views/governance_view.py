@@ -323,7 +323,7 @@ class GovernanceView(BaseResponsiveView):
 
     def _supprimer_acte_action(self):
         if not self.gov_data:
-            afficher_message_asbel(self, "Suppression", "ℹ️ Aucun acte de gouvernance enregistré à supprimer.", "info")
+            afficher_message_asbel(self, "Suppression", "Aucun acte de gouvernance enregistré à supprimer.", "info")
             return
 
         tbl_w = self.mat_tbl.get_widget(self.container)
@@ -334,7 +334,7 @@ class GovernanceView(BaseResponsiveView):
             rep = QMessageBox.question(
                 self,
                 "ASB€L — Confirmation de Suppression",
-                f"️ <b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>• {item.get('nature', '—')} ({item.get('date', '—')}) ?",
+                f"<b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>• {item.get('nature', '—')} ({item.get('date', '—')}) ?",
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
@@ -344,7 +344,7 @@ class GovernanceView(BaseResponsiveView):
                 self.refresh_data()
                 afficher_message_asbel(self, "Suppression", "L'acte de gouvernance a été supprimé.", "success")
         else:
-            afficher_message_asbel(self, "Sélection Requise", "ℹ️ Veuillez cliquer sur un acte dans le tableau pour le sélectionner avant de supprimer.", "info")
+            afficher_message_asbel(self, "Sélection Requise", "Veuillez cliquer sur un acte dans le tableau pour le sélectionner avant de supprimer.", "info")
 
     def refresh_data(self):
         if hasattr(self, "lbl_t") and self.lbl_t:
