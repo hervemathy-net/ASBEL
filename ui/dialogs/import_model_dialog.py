@@ -404,8 +404,7 @@ def editer_modele_importation_dialog(parent_widget, file_to_import=None) -> tupl
 
         try:
             ecritures = BankParserManager.parse_file(f_path, cfg_mapping)
-            for e in ecritures:
-                extracted_ops.append(e.to_dict())
+            extracted_ops.extend(e.to_dict() for e in ecritures)
 
             if extracted_ops:
                 rows = []

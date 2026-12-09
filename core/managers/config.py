@@ -66,9 +66,7 @@ class ConfigManager:
                 with open(config_file, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
-                        for k, v in data.items():
-                            if k in DEFAULT_CONFIG:
-                                cfg[k] = v
+                        cfg.update({k: v for k, v in data.items() if k in DEFAULT_CONFIG})
             except Exception as err:
                 try:
                     from core.storage.session import SessionManager

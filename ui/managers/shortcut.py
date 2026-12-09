@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, ClassVar
 
 from core.managers.i18n import I18nManager
 from ui.qt_compat import QT_AVAILABLE, QKeySequence, QShortcut, Qt
@@ -42,7 +42,7 @@ class ShortcutManager:
     les raccourcis clavier globaux et contextuels de l'application ASB€L.
     """
 
-    _registry: list[dict[str, Any]] = []
+    _registry: ClassVar[list[dict[str, Any]]] = []
 
     @classmethod
     def clear_registry(cls):
