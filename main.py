@@ -31,6 +31,7 @@ def _securiser_sorties_console():
 
 def run_headless_tests():
     import unittest
+
     print("=" * 70)
     print(f"ASB€L v{APP_VERSION} — Lancement de la suite de tests automatisés")
     print("=" * 70)
@@ -51,10 +52,12 @@ def main():
     if sys.platform == "win32":
         try:
             import ctypes
+
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("HerveMathy.ASBEL.Comptabilite.0.2")
         except Exception as err:
             try:
                 from core.storage.session import SessionManager
+
                 SessionManager.get_logger().debug(f"Incident ignoré dans main.py: {err}")
             except Exception:
                 pass

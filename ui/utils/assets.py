@@ -4,29 +4,25 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 import os
 import sys
 from pathlib import Path
 
 from core.storage.session import SessionManager
 
-FONTS_CONFIG = {
-    'main': 'Andika',
-    'monospace': 'Hack'
-}
+FONTS_CONFIG = {"main": "Andika", "monospace": "Hack"}
 
 
 def _log_ignored(err):
     """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
+    with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
-    except Exception:
-        pass
 
 
 def get_base_dir() -> Path:
     """Retourne le dossier racine absolu d'ASB€L (compatibilité développement et exécutable PyInstaller)."""
-    if hasattr(sys, '_MEIPASS') and sys._MEIPASS:
+    if hasattr(sys, "_MEIPASS") and sys._MEIPASS:
         return Path(sys._MEIPASS).resolve()
     return Path(__file__).resolve().parent.parent.parent
 
@@ -34,12 +30,14 @@ def get_base_dir() -> Path:
 def get_hd_action_icon(action_name: str):
     """Icône vectorielle Lucide HD d'une action (import différé : évite un import circulaire avec ui.managers)."""
     from ui.managers.icons import get_hd_action_icon as _fn
+
     return _fn(action_name)
 
 
 def get_lucide_icon(name: str, color_hex: str | None = None, size: int = 24):
     """Icône vectorielle Lucide par nom (import différé : évite un import circulaire avec ui.managers)."""
     from ui.managers.icons import get_lucide_icon as _fn
+
     return _fn(name, color_hex=color_hex, size=size)
 
 
@@ -51,7 +49,7 @@ def get_icon_paths():
     png_path = None
     ico_path = None
 
-    candidate_dirs = [base_dir, pkg_dir, cwd, base_dir / 'ui', base_dir / 'assets']
+    candidate_dirs = [base_dir, pkg_dir, cwd, base_dir / "ui", base_dir / "assets"]
     for d in candidate_dirs:
         if d.exists():
             p_png = d / "icon.png"
@@ -66,9 +64,11 @@ def get_icon_paths():
 
     return png_path, ico_path
 
+
 def get_icon_path():
     png_p, ico_p = get_icon_paths()
     return png_p or ico_p or ""
+
 
 def get_qicon():
     png_p, ico_p = get_icon_paths()
@@ -76,6 +76,7 @@ def get_qicon():
     if icon_file and os.path.exists(icon_file):
         try:
             from ui.qt_compat import QIcon, QPixmap
+
             pix = QPixmap(icon_file)
             if not pix.isNull():
                 return QIcon(pix)
@@ -83,28 +84,27 @@ def get_qicon():
             _log_ignored(err)
         try:
             from ui.qt_compat import QIcon
+
             return QIcon(icon_file)
         except Exception as err:
             _log_ignored(err)
     return None
 
+
 def appliquer_icone(dialog):
     icon = get_qicon()
-    if icon and hasattr(dialog, 'setWindowIcon'):
+    if icon and hasattr(dialog, "setWindowIcon"):
         try:
             dialog.setWindowIcon(icon)
         except Exception as err:
             _log_ignored(err)
 
+
 def appliquer_echelle_police(app, font_scale: str = "normal"):
     if not app:
         return
     try:
-        scale_map = {
-            "normal": 10.0,
-            "large": 11.5,
-            "xlarge": 13.0
-        }
+        scale_map = {"normal": 10.0, "large": 11.5, "xlarge": 13.0}
         pt_size = scale_map.get(font_scale, 10.0)
         font = app.font()
         font.setFamily("Andika")
@@ -116,6 +116,7 @@ def appliquer_echelle_police(app, font_scale: str = "normal"):
     except Exception as err:
         _log_ignored(err)
 
+
 def charger_polices_custom(app, font_scale: str = "normal"):
     if not app:
         return FONTS_CONFIG
@@ -125,12 +126,13 @@ def charger_polices_custom(app, font_scale: str = "normal"):
 
     try:
         from ui.qt_compat import QFontDatabase
+
         if dossier_fonts.exists() and dossier_fonts.is_dir():
             for font_file in dossier_fonts.glob("*.[tT][tT][fF]"):
                 QFontDatabase.addApplicationFont(str(font_file.resolve()))
 
-        FONTS_CONFIG['main'] = 'Andika'
-        FONTS_CONFIG['monospace'] = 'Hack'
+        FONTS_CONFIG["main"] = "Andika"
+        FONTS_CONFIG["monospace"] = "Hack"
 
         appliquer_echelle_police(app, font_scale)
     except Exception as err:
@@ -149,23 +151,23 @@ def get_asbel_file_icon_provider():
         neutral_color = "#f8fafc" if is_dark else "#334155"
 
         icons_map = {
-            'folder': get_icon(IconKey.FOLDER, color_hex='#fbbf24' if is_dark else '#d97706'),
-            'file': get_icon(IconKey.FILE, color_hex=neutral_color),
-            'asbel': get_icon('file-check', color_hex='#059669'),
-            'zip': get_icon(IconKey.ZIP, color_hex='#60a5fa' if is_dark else '#2563eb'),
-            'image': get_icon(IconKey.IMAGE, color_hex='#60a5fa' if is_dark else '#2563eb'),
-            'doc': get_icon(IconKey.DOC, color_hex=neutral_color),
-            'drive': get_icon(IconKey.DRIVE, color_hex=neutral_color),
-            'computer': get_icon(IconKey.COMPUTER, color_hex=neutral_color),
+            "folder": get_icon(IconKey.FOLDER, color_hex="#fbbf24" if is_dark else "#d97706"),
+            "file": get_icon(IconKey.FILE, color_hex=neutral_color),
+            "asbel": get_icon("file-check", color_hex="#059669"),
+            "zip": get_icon(IconKey.ZIP, color_hex="#60a5fa" if is_dark else "#2563eb"),
+            "image": get_icon(IconKey.IMAGE, color_hex="#60a5fa" if is_dark else "#2563eb"),
+            "doc": get_icon(IconKey.DOC, color_hex=neutral_color),
+            "drive": get_icon(IconKey.DRIVE, color_hex=neutral_color),
+            "computer": get_icon(IconKey.COMPUTER, color_hex=neutral_color),
         }
 
         class AsbelFileIconProvider(QFileIconProvider):
             # Correspondance : nom de l'énumération Qt -> clé d'icône
             _TYPE_KEYS = (
-                ('Folder', 'folder'),
-                ('File', 'file'),
-                ('Drive', 'drive'),
-                ('Computer', 'computer'),
+                ("Folder", "folder"),
+                ("File", "file"),
+                ("Drive", "drive"),
+                ("Computer", "computer"),
             )
 
             def __init__(self, icons_dict):
@@ -174,26 +176,26 @@ def get_asbel_file_icon_provider():
 
             def _icon_for_file_info(self, arg):
                 if arg.isDir():
-                    return self.icons_dict.get('folder')
+                    return self.icons_dict.get("folder")
                 fn = str(arg.fileName()).lower()
-                if fn.endswith('.asbel') and 'asbel' in self.icons_dict:
-                    return self.icons_dict['asbel']
-                if fn.endswith('.zip') and 'zip' in self.icons_dict:
-                    return self.icons_dict['zip']
-                if fn.endswith(('.png', '.jpg', '.jpeg', '.ico', '.bmp')) and 'image' in self.icons_dict:
-                    return self.icons_dict['image']
-                if fn.endswith(('.pdf', '.txt', '.csv', '.json', '.md')) and 'doc' in self.icons_dict:
-                    return self.icons_dict['doc']
-                return self.icons_dict.get('file')
+                if fn.endswith(".asbel") and "asbel" in self.icons_dict:
+                    return self.icons_dict["asbel"]
+                if fn.endswith(".zip") and "zip" in self.icons_dict:
+                    return self.icons_dict["zip"]
+                if fn.endswith((".png", ".jpg", ".jpeg", ".ico", ".bmp")) and "image" in self.icons_dict:
+                    return self.icons_dict["image"]
+                if fn.endswith((".pdf", ".txt", ".csv", ".json", ".md")) and "doc" in self.icons_dict:
+                    return self.icons_dict["doc"]
+                return self.icons_dict.get("file")
 
             def icon(self, arg):
                 try:
-                    if hasattr(arg, 'isDir') and callable(arg.isDir):
+                    if hasattr(arg, "isDir") and callable(arg.isDir):
                         found = self._icon_for_file_info(arg)
                         if found is not None:
                             return found
 
-                    icon_type_enum = getattr(QFileIconProvider, 'IconType', None)
+                    icon_type_enum = getattr(QFileIconProvider, "IconType", None)
                     for enum_name, key in self._TYPE_KEYS:
                         if key not in self.icons_dict:
                             continue
@@ -212,8 +214,9 @@ def get_asbel_file_icon_provider():
     except Exception:
         return None
 
+
 def installer_fichier_desktop_linux():
-    if not sys.platform.startswith('linux'):
+    if not sys.platform.startswith("linux"):
         return
     try:
         icon_path = get_icon_path()
@@ -222,12 +225,12 @@ def installer_fichier_desktop_linux():
 
         icon_path = os.path.abspath(icon_path)
         base_dir = get_base_dir()
-        main_py = str((base_dir / 'main.py').resolve())
-        exec_cmd = f'{sys.executable} {main_py}'
+        main_py = str((base_dir / "main.py").resolve())
+        exec_cmd = f"{sys.executable} {main_py}"
 
-        desktop_dir = Path.home() / '.local' / 'share' / 'applications'
+        desktop_dir = Path.home() / ".local" / "share" / "applications"
         desktop_dir.mkdir(parents=True, exist_ok=True)
-        desktop_file = desktop_dir / 'asbel.desktop'
+        desktop_file = desktop_dir / "asbel.desktop"
 
         content = f"""[Desktop Entry]
 Type=Application
@@ -239,7 +242,7 @@ StartupWMClass=asbel
 Terminal=false
 Categories=Office;Finance;
 """
-        with open(desktop_file, 'w', encoding='utf-8') as f:
+        with open(desktop_file, "w", encoding="utf-8") as f:
             f.write(content)
     except Exception as err:
         _log_ignored(err)
