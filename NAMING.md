@@ -41,7 +41,7 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 | `import_models.json` | `IMPORT_PRESETS_FILE` (fait partout) | `import_presets.json` |
 | `caisse_sessions.json` | `COUNTER_SESSION_FILE` (session, dict) et `COUNTER_TICKETS_FILE` (tickets, liste) | `counter_session.json` et `counter_tickets.json` (décidé et fait dans `counter_view.py`) |
 | `satellites.json` | `SATELLITES_FILE` (supprimée de `filenames.py` et de l'assistant d'exercice) | supprimé : aucun code ne l'écrit |
-| `motifs_categories.json` | `REASONS_FILE` (provisoirement dans `reasons_dialog.py`, à déplacer dans `filenames.py`) | `reasons.json` |
+| `motifs_categories.json` | `REASONS_CATEGORIES_FILE` (dans `filenames.py`, déjà importée par l'assistant d'exercice) | `reasons.json` (fait) |
 
 Fichiers hors conteneur, laissés tels quels : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée).
 
@@ -339,6 +339,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 **Terminé (suite 21)** : regroupement des doublons. `to_money` est dans `core/utils/money.py` (copies supprimées de `campaign.py`, `fiscal_year.py` et `fiscal_year_wizard.py`). `read_json_file(path, default)` est dans `core/utils/session_files.py`, et `read_session_json` s'appuie dessus. `ARCHITECTURE.md` et `CONVENTIONS.md` sont à jour. `PLAN_NETTOYAGE.md` n'est pas concerné. Reste à faire à la fin : fusion de `NAMING.md` dans `CONVENTIONS.md`.
 
 **Pytest complet (suite 21)** : 127 réussis sur 127.
+
+**Terminé (suite 22)** : la constante des motifs est unique. `REASONS_CATEGORIES_FILE` (`filenames.py`) vaut `reasons.json`, et `ui/dialogs/reasons_dialog.py` l'importe au lieu de définir `REASONS_FILE`. Le dialogue et l'assistant d'exercice utilisent désormais le même fichier.
 
 **Tests et appelants encore à finir** : aucun.
 

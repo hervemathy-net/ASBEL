@@ -9,6 +9,7 @@ import json
 
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
+from core.utils.filenames import REASONS_CATEGORIES_FILE
 from ui.dialogs.messages import show_message
 from ui.managers import DialogManager, create_button
 from ui.managers.icons import get_hd_action_icon
@@ -24,9 +25,6 @@ from ui.qt_compat import (
     QPushButton,
     QVBoxLayout,
 )
-
-# Provisional: this constant belongs in core/utils/filenames.py (REASONS_FILE).
-REASONS_FILE = "reasons.json"
 
 DEFAULT_REASONS = {
     "Cotisations": ["Cotisation membre effectif", "Adhésion membre adhérent", "Cotisation de soutien", "Appel annuel"],
@@ -87,7 +85,7 @@ def load_reasons_categories() -> dict:
         A dictionary ``{reason: [category, ...]}``. The default reasons are returned when
         the active fiscal year has no (or an invalid) reasons file.
     """
-    path = SessionManager.get_path(REASONS_FILE)
+    path = SessionManager.get_path(REASONS_CATEGORIES_FILE)
     if path.exists():
         try:
             with open(path, encoding="utf-8") as f:
@@ -108,7 +106,7 @@ def save_reasons_categories(reasons: dict):
         reasons: dictionary ``{reason: [category, ...]}``.
     """
     try:
-        with open(SessionManager.get_path(REASONS_FILE), "w", encoding="utf-8") as f:
+        with open(SessionManager.get_path(REASONS_CATEGORIES_FILE), "w", encoding="utf-8") as f:
             json.dump(reasons, f, indent=2, ensure_ascii=False)
     except Exception as err:
         _log_ignored(err)
