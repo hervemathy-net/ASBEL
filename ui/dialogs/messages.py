@@ -10,7 +10,8 @@ import os
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.formatters import filter_import_duplicates, format_euro
-from ui.managers import DialogManager, create_button, get_icon
+from ui.managers import DialogManager, create_button
+from ui.managers.icons import get_icon
 from ui.qt_compat import (
     QT_AVAILABLE,
     QCheckBox,

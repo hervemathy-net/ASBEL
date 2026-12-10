@@ -10,13 +10,6 @@ from ui.managers.factory import UIFactory, create_button
 from ui.managers.filter import SearchFilterManager
 from ui.managers.form import FormManager, FormValidator
 from ui.managers.help import HELP_TOPICS, HelpManager
-from ui.managers.icons import (
-    IconKey,
-    IconManager,
-    get_hd_action_icon,
-    get_icon,
-    get_lucide_icon,
-)
 from ui.managers.notification import NotificationManager
 from ui.managers.print import PrintManager
 from ui.managers.responsive import ResponsiveBreakpoint, ResponsiveManager
@@ -33,8 +26,6 @@ __all__ = [
     "FormValidator",
     "HelpManager",
     "I18nManager",
-    "IconKey",
-    "IconManager",
     "NotificationManager",
     "PrintManager",
     "ResponsiveBreakpoint",
@@ -46,7 +37,4 @@ __all__ = [
     "ThemeManager",
     "UIFactory",
     "create_button",
-    "get_hd_action_icon",
-    "get_icon",
-    "get_lucide_icon",
 ]
