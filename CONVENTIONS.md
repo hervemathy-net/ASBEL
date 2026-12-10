@@ -31,11 +31,12 @@ L'application respecte une séparation stricte des responsabilités :
 ---
 
 ## 3. Conventions de Code Python
-1. **Types Monétaires** : Tout calcul financier, solde, recette ou dépense DOIT utiliser le type `decimal.Decimal` quantizé à 2 décimales (`ROUND_HALF_UP`). Aucun calcul flottant direct.
+1. **Types Monétaires** : Tout calcul financier, solde, recette ou dépense DOIT utiliser le type `decimal.Decimal` quantizé à 2 décimales (`ROUND_HALF_UP`). Aucun calcul flottant direct. Pour convertir une valeur (nombre, texte ou `None`) en montant, utiliser `to_money` (`core/utils/money.py`) : ne jamais réécrire de copie locale.
 2. **Propriétés & Setters** : Chaque `@property` sur un modèle de données DOIT être accompagnée de son setter `@<property_name>.setter` sécurisé contre les erreurs de conversion.
 3. **Interdiction du caractère `&`** : Ne JAMAIS utiliser le caractère `&` dans les libellés de l'interface GUI (remplacé par "et" en FR, "en" en NL, "und" en DE, "and" en EN) pour éviter les bogues de mnémoniques Qt.
 4. **Absence d'Émojis Texte** : Aucun émoji texte brut (ex. `➕`, `💾`, `✏️`) ne doit figurer dans les boutons ou dialogues. Utiliser exclusivement la bibliothèque vectorielle Lucide SVG HD via `get_hd_action_icon()`.
 5. **Gestion de la Compatibilité Qt** : Les imports Qt doivent passer par `ui/qt_compat.py` avec repli gracieux si PySide6/PyQt6 est absent.
+6. **Lecture et écriture JSON** : les fichiers de la session passent par `read_session_json` et `write_session_json`, et un fichier situé à un chemin quelconque par `read_json_file(path, default)` (tous dans `core/utils/session_files.py`). Les noms de fichiers viennent de `core/utils/filenames.py`. Aucune fonction `_read_json` locale.
 
 ---
 
