@@ -71,22 +71,6 @@ def _copy_if_exists(src: Path, dst: Path) -> bool:
     return False
 
 
-def _read_json(path: Path, default):
-    """Read a JSON file; return ``default`` when it is missing or unreadable."""
-    try:
-        if Path(path).exists():
-            with open(path, encoding="utf-8") as f:
-                return json.load(f)
-    except Exception as err:
-        _log_ignored(err)
-    return default
-
-
-def _to_money(value) -> Decimal:
-    """Convert a value to ``Decimal`` quantized to 2 decimals (0.00 when empty)."""
-    return Decimal(str(value or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
 def require_fiscal_year(widget, action_title: str = "cette action", allow_frozen: bool = False) -> bool:
     """
     Check that a fiscal year (.asbel) is open and, unless allowed, that it is not frozen.
