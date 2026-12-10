@@ -41,6 +41,7 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 | `import_models.json` | `IMPORT_PRESETS_FILE` (fait partout) | `import_presets.json` |
 | `caisse_sessions.json` | à décider (`COUNTER_SESSION_FILE` existe déjà) | à décider à la lecture de `counter_view.py` et `counter.py` |
 | `satellites.json` | `SATELLITES_FILE` (supprimée de `filenames.py` et de l'assistant d'exercice) | supprimé : aucun code ne l'écrit |
+| `motifs_categories.json` | `REASONS_FILE` (provisoirement dans `reasons_dialog.py`, à déplacer dans `filenames.py`) | `reasons.json` |
 
 Fichiers hors conteneur, laissés tels quels : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée).
 
@@ -135,6 +136,9 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `VATFranchiseCalculator` | supprimé (alias) |
 | clé `is_valid` de `validate_allowance` | supprimée, on garde `compliant` |
 | `_d` / `_q` (`regulatory.py`) | `_to_decimal` / `_quantize` |
+| `saisie_ecriture_dialog` | `edit_journal_entry` (paramètre `on_updated`) |
+| `PCMNManager.detect_pcmn_code(is_recipe=...)` (appel erroné) | `is_income=...` |
+| champ `number` de `JournalEntry` | ajouté (numéro d'ordre assigné par la vue du journal) |
 
 ## 6. Textes
 
@@ -201,13 +205,12 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 
 ## 9. État d'avancement (à mettre à jour à chaque lot)
 
-**Terminé** : `core/utils/filenames.py`, `core/managers/order_form.py`, `core/sepa/qr_generator.py`, `core/managers/bank_parser.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/messages.py`, `ui/dialogs/search_dialogs.py`, `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/__init__.py`. Les modules de `core/models` ont déjà leurs nouveaux noms de fichiers (noms des classes à vérifier avec `git grep -n "^class " core/models`).
+**Terminé** : `core/utils/filenames.py`, `core/managers/order_form.py`, `core/sepa/qr_generator.py`, `core/managers/bank_parser.py`, `core/models/journal_entry.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/messages.py`, `ui/dialogs/search_dialogs.py`, `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/journal_dialogs.py`, `ui/dialogs/reasons_dialog.py`, `ui/dialogs/__init__.py`. Les autres modules de `core/models` ont déjà leurs nouveaux noms de fichiers (noms des classes à vérifier avec `git grep -n "^class " core/models`).
 
 **Imports cassés connus** (causent l'échec de pytest, car `ui/dialogs/__init__.py` charge tous les dialogues) :
 
 | Fichier | Ancien import | Nouvel import |
 |---|---|---|
-| `ui/dialogs/journal_dialogs.py` | `core.models.ecriture.EcritureComptable` | `core.models.journal_entry.JournalEntry` |
 | `ui/views/governance_view.py` | `core.models.gouvernance.AssembleeGenerale, ResolutionAG` | `core.models.governance.GeneralAssembly, AssemblyResolution` |
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
@@ -220,12 +223,16 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 | `ui/views/main_window.py` | `editer_coordonnees_asbel_qt`, `afficher_calendrier_echeances_qt`, `verifier_et_afficher_rappel_echeances_qt` | `edit_organization_details`, `show_deadlines_calendar`, `show_overdue_reminder` |
 | `ui/views/dashboard_view.py`, `ui/views/governance_view.py` | `afficher_calendrier_echeances_qt` | `show_deadlines_calendar` |
 | `ui/views/main_window.py` | méthode `update_exercise_display` | `update_fiscal_year_display` |
+| `ui/views/journal_view.py` | `saisie_ecriture_dialog(..., on_updated_cb=...)` | `edit_journal_entry(..., on_updated=...)` (import depuis `ui.dialogs.journal_dialogs`) |
+| `ui/views/journal_view.py` | clés de `journal.json` : `numero`, `tiers`, `motif`, `categorie`, `recette`, `depense`, `compte`, `pj`, `id_op` | `number`, `counterparty`, `reason`, `category`, `income`, `expense`, `account`, `supporting_doc`, `entry_id` |
+| `ui/views/journal_view.py`, `ui/dialogs/search_dialogs.py` | méthode `_saisie_manuelle_action` | à renommer dans le lot des vues (par exemple `_edit_entry_action`) |
+| tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
-**Dépendances en attente** : `ui/dialogs/reasons_dialog.py` doit exposer `load_reasons_categories` ; `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; les clés de `JournalEntry.to_dict` (`number`, `reason`, `income`, `expense`) sont à vérifier.
+**Dépendances en attente** : `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`).
 
 **Reste à faire, dans cet ordre** :
 
-1. Dialogues chargés par `ui/dialogs/__init__.py` : `journal_dialogs`, `motifs_dialog` (à renommer en `reasons_dialog` avec `git mv`), puis `campaign_dialogs`, `counter_dialogs`, `detail_dialogs` et les autres. Vérifier d'abord `core/models/journal_entry.py` (clés de `to_dict`).
+1. Dialogues : `campaign_dialogs` (a besoin de `core/models/campaign.py` pour les clés, de la signature de `OrderFormPdfExporter.export_order_forms` et de `core/utils/structured_reference.py`), puis `counter_dialogs`, `detail_dialogs`, `document_dialogs` et les autres.
 2. Vues : `journal_view`, `dashboard_view` (elles appellent encore `afficher_message_asbel`, `demander_fichier_asbel`, `check_exercise_or_prompt` et `core.utils.helpers`), `governance_view`, `main_window`, `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`.
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).

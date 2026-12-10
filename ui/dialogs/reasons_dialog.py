@@ -1,16 +1,17 @@
-from core.managers.i18n import I18nManager
-from ui.managers import DialogManager, create_button
-
 """
-Éditeur de Motifs et Sous-catégories d'Opérations — ASB€L v0.6.5
+Reasons dialog — editor of the reasons (natures) and sub-categories of operations.
+ASB€L v0.6.5
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
 import json
 
-from core.storage.session import SessionManager
-from ui.dialogs.messages import afficher_message_asbel
+from core.managers.i18n import I18nManager
+from core.managers.session import SessionManager
+from ui.dialogs.messages import show_message
+from ui.managers import DialogManager, create_button
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QDialog,
     QGroupBox,
@@ -23,9 +24,10 @@ from ui.qt_compat import (
     QPushButton,
     QVBoxLayout,
 )
-from ui.utils.assets import get_hd_action_icon
+# Provisional: this constant belongs in core/utils/filenames.py (REASONS_FILE).
+REASONS_FILE = "reasons.json"
 
-DEFAULT_MOTIFS_CATEGORIES = {
+DEFAULT_REASONS = {
     "Cotisations": ["Cotisation membre effectif", "Adhésion membre adhérent", "Cotisation de soutien", "Appel annuel"],
     "Événements et Fêtes": [
         "Achat fournitures et denrées",
@@ -52,8 +54,8 @@ DEFAULT_MOTIFS_CATEGORIES = {
     "Frais bancaires": ["Carte de débit", "Forfait mensuel de compte", "Frais d'extrait et tenues de compte"],
 }
 
-MODELES_MOTIFS_PREDEFINIS = {
-    "Nano-ASBL Générale / École / Parents d'élèves": DEFAULT_MOTIFS_CATEGORIES,
+REASON_PRESETS = {
+    "Nano-ASBL Générale / École / Parents d'élèves": DEFAULT_REASONS,
     "ASBL Sportive et Loisirs": {
         "Cotisations et Licences": ["Cotisation membre", "Licence fédération", "Assurance sportive"],
         "Frais bancaires": ["Carte de débit", "Forfait mensuel"],
@@ -70,50 +72,80 @@ MODELES_MOTIFS_PREDEFINIS = {
 }
 
 
-def charger_motifs_categories() -> dict:
-    p = SessionManager.get_path("motifs_categories.json")
-    if p.exists():
+def _log_ignored(err):
+    """Log an ignored incident without ever raising."""
+    with contextlib.suppress(Exception):
+        SessionManager.get_logger().debug(f"Incident ignoré dans reasons_dialog.py: {err}")
+
+
+def load_reasons_categories() -> dict:
+    """
+    Load the reasons and their sub-categories.
+
+    Returns:
+        A dictionary ``{reason: [category, ...]}``. The default reasons are returned when
+        the active fiscal year has no (or an invalid) reasons file.
+    """
+    path = SessionManager.get_path(REASONS_FILE)
+    if path.exists():
         try:
-            with open(p, encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, dict) and data:
                     return data
         except Exception as err:
-            with contextlib.suppress(Exception):
-                SessionManager.get_logger().debug(f"Incident ignoré dans motifs_dialog.py: {err}")
+            _log_ignored(err)
 
-    return {k: list(v) for k, v in DEFAULT_MOTIFS_CATEGORIES.items()}
+    return {reason: list(categories) for reason, categories in DEFAULT_REASONS.items()}
 
 
-def sauvegarder_motifs_categories(motifs_dict: dict):
-    p = SessionManager.get_path("motifs_categories.json")
+def save_reasons_categories(reasons: dict):
+    """
+    Save the reasons and their sub-categories in the active fiscal year.
+
+    Args:
+        reasons: dictionary ``{reason: [category, ...]}``.
+    """
     try:
-        with open(p, "w", encoding="utf-8") as f:
-            json.dump(motifs_dict, f, indent=2, ensure_ascii=False)
+        with open(SessionManager.get_path(REASONS_FILE), "w", encoding="utf-8") as f:
+            json.dump(reasons, f, indent=2, ensure_ascii=False)
     except Exception as err:
-        with contextlib.suppress(Exception):
-            SessionManager.get_logger().debug(f"Incident ignoré dans motifs_dialog.py: {err}")
+        _log_ignored(err)
 
 
-def ajouter_ou_mettre_a_jour_motif_categorie(motif: str, sous_categorie: str = ""):
-    m_clean = str(motif or "").strip()
-    s_clean = str(sous_categorie or "").strip()
-    if not m_clean:
+def add_or_update_reason_category(reason: str, category: str = ""):
+    """
+    Register a reason and, optionally, one of its sub-categories.
+
+    Args:
+        reason: the reason (nature of the operation); nothing is done when it is empty.
+        category: the sub-category to attach to the reason.
+    """
+    reason = str(reason or "").strip()
+    category = str(category or "").strip()
+    if not reason:
         return
-    data = charger_motifs_categories()
-    if m_clean not in data:
-        data[m_clean] = []
-    if s_clean and s_clean not in data[m_clean]:
-        data[m_clean].append(s_clean)
-    sauvegarder_motifs_categories(data)
+    reasons = load_reasons_categories()
+    if reason not in reasons:
+        reasons[reason] = []
+    if category and category not in reasons[reason]:
+        reasons[reason].append(category)
+    save_reasons_categories(reasons)
 
 
-def editer_motifs_categories_dialog(parent_widget) -> bool:
+def edit_reasons_categories_dialog(parent_widget) -> bool:
     """
-    Ouvre l'éditeur interactif de Motifs et Sous-catégories d'opérations.
-    Permet de gérer la liaison dynamique entre Natures et Sous-catégories.
+    Open the editor of the reasons and sub-categories of operations.
+
+    It manages the link between the reasons (natures) and their sub-categories.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
+
+    Returns:
+        True when the structure has been saved.
     """
-    local_motifs = charger_motifs_categories()
+    local_reasons = load_reasons_categories()
 
     dlg = DialogManager.create_dialog(parent_widget, "Gestionnaire des Motifs et Sous-catégories")
 
@@ -132,189 +164,185 @@ def editer_motifs_categories_dialog(parent_widget) -> bool:
     sub.setWordWrap(True)
     main_lay.addWidget(sub)
 
-    grp = QGroupBox("Motifs et Sous-catégories associées")
-    grp_lay = QHBoxLayout(grp)
-    grp_lay.setSpacing(14)
+    group = QGroupBox("Motifs et Sous-catégories associées")
+    group_lay = QHBoxLayout(group)
+    group_lay.setSpacing(14)
 
-    # Gauche : Liste des Motifs
-    lay_left = QVBoxLayout()
-    lay_left.addWidget(QLabel("<b>Motifs d'opérations (Natures) :</b>"))
+    # Left: list of reasons
+    left_lay = QVBoxLayout()
+    left_lay.addWidget(QLabel("<b>Motifs d'opérations (Natures) :</b>"))
 
-    list_motifs_w = QListWidget()
-    lay_left.addWidget(list_motifs_w, 1)
+    reasons_list = QListWidget()
+    left_lay.addWidget(reasons_list, 1)
 
-    lay_btn_m = QHBoxLayout()
-    btn_add_m = QPushButton("Ajouter")
-    btn_add_m.setObjectName("primaryBtn")
-    icon_btn_add_m = get_hd_action_icon("add")
-    if icon_btn_add_m:
-        btn_add_m.setIcon(icon_btn_add_m)
-    btn_ren_m = QPushButton("Renommer")
-    btn_ren_m.setObjectName("secondaryBtn")
-    icon_btn_ren_m = get_hd_action_icon("edit")
-    if icon_btn_ren_m:
-        btn_ren_m.setIcon(icon_btn_ren_m)
-    btn_del_m = QPushButton("Supprimer")
-    btn_del_m.setObjectName("secondaryBtn")
-    icon_btn_del_m = get_hd_action_icon("delete")
-    if icon_btn_del_m:
-        btn_del_m.setIcon(icon_btn_del_m)
+    reason_btn_lay = QHBoxLayout()
+    btn_add_reason = QPushButton("Ajouter")
+    btn_add_reason.setObjectName("primaryBtn")
+    icon_add_reason = get_hd_action_icon("add")
+    if icon_add_reason:
+        btn_add_reason.setIcon(icon_add_reason)
+    btn_rename_reason = QPushButton("Renommer")
+    btn_rename_reason.setObjectName("secondaryBtn")
+    icon_rename_reason = get_hd_action_icon("edit")
+    if icon_rename_reason:
+        btn_rename_reason.setIcon(icon_rename_reason)
+    btn_delete_reason = QPushButton("Supprimer")
+    btn_delete_reason.setObjectName("secondaryBtn")
+    icon_delete_reason = get_hd_action_icon("delete")
+    if icon_delete_reason:
+        btn_delete_reason.setIcon(icon_delete_reason)
 
-    lay_btn_m.addWidget(btn_add_m)
-    lay_btn_m.addWidget(btn_ren_m)
-    lay_btn_m.addWidget(btn_del_m)
-    lay_left.addLayout(lay_btn_m)
+    reason_btn_lay.addWidget(btn_add_reason)
+    reason_btn_lay.addWidget(btn_rename_reason)
+    reason_btn_lay.addWidget(btn_delete_reason)
+    left_lay.addLayout(reason_btn_lay)
 
     btn_preset = create_button("Charger un modèle prédéfini...", role="secondary", icon="import")
-    lay_left.addWidget(btn_preset)
+    left_lay.addWidget(btn_preset)
 
-    grp_lay.addLayout(lay_left, 1)
+    group_lay.addLayout(left_lay, 1)
 
-    # Droite : Liste des Sous-catégories
-    lay_right = QVBoxLayout()
-    lay_right.addWidget(QLabel("<b>Sous-catégories rattachées :</b>"))
+    # Right: list of sub-categories
+    right_lay = QVBoxLayout()
+    right_lay.addWidget(QLabel("<b>Sous-catégories rattachées :</b>"))
 
-    list_cats_w = QListWidget()
-    lay_right.addWidget(list_cats_w, 1)
+    categories_list = QListWidget()
+    right_lay.addWidget(categories_list, 1)
 
-    lay_btn_c = QHBoxLayout()
-    btn_add_c = QPushButton("Ajouter")
-    btn_add_c.setObjectName("primaryBtn")
-    icon_btn_add_c = get_hd_action_icon("add")
-    if icon_btn_add_c:
-        btn_add_c.setIcon(icon_btn_add_c)
-    btn_ren_c = QPushButton("Renommer")
-    btn_ren_c.setObjectName("secondaryBtn")
-    icon_btn_ren_c = get_hd_action_icon("edit")
-    if icon_btn_ren_c:
-        btn_ren_c.setIcon(icon_btn_ren_c)
-    btn_del_c = QPushButton("Supprimer")
-    btn_del_c.setObjectName("secondaryBtn")
-    icon_btn_del_c = get_hd_action_icon("delete")
-    if icon_btn_del_c:
-        btn_del_c.setIcon(icon_btn_del_c)
+    category_btn_lay = QHBoxLayout()
+    btn_add_category = QPushButton("Ajouter")
+    btn_add_category.setObjectName("primaryBtn")
+    icon_add_category = get_hd_action_icon("add")
+    if icon_add_category:
+        btn_add_category.setIcon(icon_add_category)
+    btn_rename_category = QPushButton("Renommer")
+    btn_rename_category.setObjectName("secondaryBtn")
+    icon_rename_category = get_hd_action_icon("edit")
+    if icon_rename_category:
+        btn_rename_category.setIcon(icon_rename_category)
+    btn_delete_category = QPushButton("Supprimer")
+    btn_delete_category.setObjectName("secondaryBtn")
+    icon_delete_category = get_hd_action_icon("delete")
+    if icon_delete_category:
+        btn_delete_category.setIcon(icon_delete_category)
 
-    lay_btn_c.addWidget(btn_add_c)
-    lay_btn_c.addWidget(btn_ren_c)
-    lay_btn_c.addWidget(btn_del_c)
-    lay_right.addLayout(lay_btn_c)
+    category_btn_lay.addWidget(btn_add_category)
+    category_btn_lay.addWidget(btn_rename_category)
+    category_btn_lay.addWidget(btn_delete_category)
+    right_lay.addLayout(category_btn_lay)
 
-    grp_lay.addLayout(lay_right, 1)
-    main_lay.addWidget(grp)
+    group_lay.addLayout(right_lay, 1)
+    main_lay.addWidget(group)
 
-    def rafraichir_motifs():
-        list_motifs_w.clear()
-        for m in sorted(local_motifs.keys()):
-            list_motifs_w.addItem(m)
-        if list_motifs_w.count() > 0:
-            list_motifs_w.setCurrentRow(0)
+    def refresh_reasons():
+        reasons_list.clear()
+        for reason in sorted(local_reasons.keys()):
+            reasons_list.addItem(reason)
+        if reasons_list.count() > 0:
+            reasons_list.setCurrentRow(0)
 
-    def rafraichir_categories():
-        list_cats_w.clear()
-        sel = list_motifs_w.selectedItems()
-        if not sel:
+    def refresh_categories():
+        categories_list.clear()
+        selected = reasons_list.selectedItems()
+        if not selected:
             return
-        m_sel = sel[0].text()
-        cats = local_motifs.get(m_sel, [])
-        for c in sorted(cats):
-            list_cats_w.addItem(c)
+        for category in sorted(local_reasons.get(selected[0].text(), [])):
+            categories_list.addItem(category)
 
-    list_motifs_w.itemSelectionChanged.connect(rafraichir_categories)
+    reasons_list.itemSelectionChanged.connect(refresh_categories)
 
-    def on_add_motif():
-        val, ok = QInputDialog.getText(dlg, "Nouveau Motif", "Intitulé du motif principal (ex. Événements et Fêtes) :")
-        if ok and val.strip():
-            m_clean = val.strip()
-            if m_clean not in local_motifs:
-                local_motifs[m_clean] = []
-                rafraichir_motifs()
+    def add_reason():
+        value, ok = QInputDialog.getText(dlg, "Nouveau Motif", "Intitulé du motif principal (ex. Événements et Fêtes) :")
+        if ok and value.strip():
+            reason = value.strip()
+            if reason not in local_reasons:
+                local_reasons[reason] = []
+                refresh_reasons()
 
-    def on_ren_motif():
-        sel = list_motifs_w.selectedItems()
-        if not sel:
+    def rename_reason():
+        selected = reasons_list.selectedItems()
+        if not selected:
             return
-        m_old = sel[0].text()
-        val, ok = QInputDialog.getText(dlg, "Renommer Motif", f"Nouveau nom pour '{m_old}':", QLineEdit.Normal, m_old)
-        if ok and val.strip() and val.strip() != m_old:
-            m_new = val.strip()
-            local_motifs[m_new] = local_motifs.pop(m_old)
-            rafraichir_motifs()
+        old_name = selected[0].text()
+        value, ok = QInputDialog.getText(dlg, "Renommer Motif", f"Nouveau nom pour '{old_name}' :", QLineEdit.Normal, old_name)
+        if ok and value.strip() and value.strip() != old_name:
+            local_reasons[value.strip()] = local_reasons.pop(old_name)
+            refresh_reasons()
 
-    def on_del_motif():
-        sel = list_motifs_w.selectedItems()
-        if not sel:
+    def delete_reason():
+        selected = reasons_list.selectedItems()
+        if not selected:
             return
-        m_sel = sel[0].text()
-        rep = QMessageBox.question(
-            dlg, "Suppression Motif", f"Supprimer le motif '{m_sel}'et ses sous-catégories ?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+        reason = selected[0].text()
+        answer = QMessageBox.question(
+            dlg, "Suppression Motif", f"Supprimer le motif '{reason}' et ses sous-catégories ?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No
         )
-        if rep == QMessageBox.Yes:
-            local_motifs.pop(m_sel, None)
-            rafraichir_motifs()
+        if answer == QMessageBox.Yes:
+            local_reasons.pop(reason, None)
+            refresh_reasons()
 
-    def on_add_cat():
-        sel = list_motifs_w.selectedItems()
-        if not sel:
-            afficher_message_asbel(dlg, "Sélection requise", "Veuillez d'abord sélectionner un motif dans la liste de gauche.", "info")
+    def add_category():
+        selected = reasons_list.selectedItems()
+        if not selected:
+            show_message(dlg, "Sélection requise", "Veuillez d'abord sélectionner un motif dans la liste de gauche.", "info")
             return
-        m_sel = sel[0].text()
-        val, ok = QInputDialog.getText(dlg, "Nouvelle Sous-catégorie", f"Sous-catégorie à ajouter sous '{m_sel}':")
-        if ok and val.strip():
-            c_clean = val.strip()
-            if c_clean not in local_motifs[m_sel]:
-                local_motifs[m_sel].append(c_clean)
-                rafraichir_categories()
+        reason = selected[0].text()
+        value, ok = QInputDialog.getText(dlg, "Nouvelle Sous-catégorie", f"Sous-catégorie à ajouter sous '{reason}' :")
+        if ok and value.strip():
+            category = value.strip()
+            if category not in local_reasons[reason]:
+                local_reasons[reason].append(category)
+                refresh_categories()
 
-    def on_ren_cat():
-        sel_m = list_motifs_w.selectedItems()
-        sel_c = list_cats_w.selectedItems()
-        if not sel_m or not sel_c:
+    def rename_category():
+        selected_reason = reasons_list.selectedItems()
+        selected_category = categories_list.selectedItems()
+        if not selected_reason or not selected_category:
             return
-        m_sel = sel_m[0].text()
-        c_old = sel_c[0].text()
-        val, ok = QInputDialog.getText(dlg, "Renommer Sous-catégorie", f"Nouveau nom pour '{c_old}':", QLineEdit.Normal, c_old)
-        if ok and val.strip() and val.strip() != c_old:
-            c_new = val.strip()
-            idx = local_motifs[m_sel].index(c_old)
-            local_motifs[m_sel][idx] = c_new
-            rafraichir_categories()
+        reason = selected_reason[0].text()
+        old_name = selected_category[0].text()
+        value, ok = QInputDialog.getText(dlg, "Renommer Sous-catégorie", f"Nouveau nom pour '{old_name}' :", QLineEdit.Normal, old_name)
+        if ok and value.strip() and value.strip() != old_name:
+            index = local_reasons[reason].index(old_name)
+            local_reasons[reason][index] = value.strip()
+            refresh_categories()
 
-    def on_del_cat():
-        sel_m = list_motifs_w.selectedItems()
-        sel_c = list_cats_w.selectedItems()
-        if not sel_m or not sel_c:
+    def delete_category():
+        selected_reason = reasons_list.selectedItems()
+        selected_category = categories_list.selectedItems()
+        if not selected_reason or not selected_category:
             return
-        m_sel = sel_m[0].text()
-        c_sel = sel_c[0].text()
-        if c_sel in local_motifs[m_sel]:
-            local_motifs[m_sel].remove(c_sel)
-            rafraichir_categories()
+        reason = selected_reason[0].text()
+        category = selected_category[0].text()
+        if category in local_reasons[reason]:
+            local_reasons[reason].remove(category)
+            refresh_categories()
 
-    def on_load_preset():
-        items_preset = list(MODELES_MOTIFS_PREDEFINIS.keys())
-        item, ok = QInputDialog.getItem(dlg, "Modèle de Motifs", "Choisir un modèle d'activité prédéfini :", items_preset, 0, False)
-        if ok and item in MODELES_MOTIFS_PREDEFINIS:
-            for m, c_list in MODELES_MOTIFS_PREDEFINIS[item].items():
-                if m not in local_motifs:
-                    local_motifs[m] = list(c_list)
+    def load_preset():
+        preset_names = list(REASON_PRESETS.keys())
+        name, ok = QInputDialog.getItem(dlg, "Modèle de Motifs", "Choisir un modèle d'activité prédéfini :", preset_names, 0, False)
+        if ok and name in REASON_PRESETS:
+            for reason, categories in REASON_PRESETS[name].items():
+                if reason not in local_reasons:
+                    local_reasons[reason] = list(categories)
                 else:
-                    for c in c_list:
-                        if c not in local_motifs[m]:
-                            local_motifs[m].append(c)
-            rafraichir_motifs()
-            afficher_message_asbel(dlg, "Modèle Appliqué", f"Le modèle <b>'{item}'</b>a été importé avec succès !", "success")
+                    for category in categories:
+                        if category not in local_reasons[reason]:
+                            local_reasons[reason].append(category)
+            refresh_reasons()
+            show_message(dlg, "Modèle Appliqué", f"Le modèle <b>'{name}'</b> a été importé avec succès !", "success")
 
-    btn_add_m.clicked.connect(on_add_motif)
-    btn_ren_m.clicked.connect(on_ren_motif)
-    btn_del_m.clicked.connect(on_del_motif)
+    btn_add_reason.clicked.connect(add_reason)
+    btn_rename_reason.clicked.connect(rename_reason)
+    btn_delete_reason.clicked.connect(delete_reason)
 
-    btn_add_c.clicked.connect(on_add_cat)
-    btn_ren_c.clicked.connect(on_ren_cat)
-    btn_del_c.clicked.connect(on_del_cat)
+    btn_add_category.clicked.connect(add_category)
+    btn_rename_category.clicked.connect(rename_category)
+    btn_delete_category.clicked.connect(delete_category)
 
-    btn_preset.clicked.connect(on_load_preset)
+    btn_preset.clicked.connect(load_preset)
 
-    rafraichir_motifs()
+    refresh_reasons()
 
     btn_save = QPushButton("Enregistrer la Structure")
     btn_save.setObjectName("primaryBtn")
@@ -322,12 +350,12 @@ def editer_motifs_categories_dialog(parent_widget) -> bool:
     if icon_btn_save:
         btn_save.setIcon(icon_btn_save)
 
-    def valider_sauvegarde():
-        sauvegarder_motifs_categories(local_motifs)
-        afficher_message_asbel(dlg, "Motifs Enregistrés", "Structure des Motifs et Sous-catégories enregistrée avec succès !", "success")
+    def save_structure():
+        save_reasons_categories(local_reasons)
+        show_message(dlg, "Motifs Enregistrés", "Structure des Motifs et Sous-catégories enregistrée avec succès !", "success")
         dlg.accept()
 
-    btn_save.clicked.connect(valider_sauvegarde)
+    btn_save.clicked.connect(save_structure)
 
     btn_cancel = QPushButton(I18nManager.tr("cancel"))
     btn_cancel.setObjectName("cancelBtn")
@@ -336,9 +364,9 @@ def editer_motifs_categories_dialog(parent_widget) -> bool:
         btn_cancel.setIcon(icon_btn_cancel)
     btn_cancel.clicked.connect(dlg.reject)
 
-    b_lay = QHBoxLayout()
-    b_lay.addWidget(btn_save, 2)
-    b_lay.addWidget(btn_cancel, 1)
-    main_lay.addLayout(b_lay)
+    btn_lay = QHBoxLayout()
+    btn_lay.addWidget(btn_save, 2)
+    btn_lay.addWidget(btn_cancel, 1)
+    main_lay.addLayout(btn_lay)
 
     return dlg.exec() == QDialog.Accepted

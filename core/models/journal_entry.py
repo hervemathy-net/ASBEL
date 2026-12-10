@@ -29,6 +29,7 @@ class JournalEntry:
         account: Treasury account used ("Banque" or "Caisse").
         note: Free remark.
         supporting_doc: File name of the supporting document, or "—" when there is none.
+        number: Sequential order number of the entry in the journal ("" until assigned by the view).
     """
 
     entry_id: int | None = None
@@ -43,6 +44,7 @@ class JournalEntry:
     account: str = "Banque"
     note: str = ""
     supporting_doc: str = "—"
+    number: str = ""
 
     def __post_init__(self):
         """Coerce the amounts to ``Decimal`` quantized to 2 decimals."""
@@ -97,6 +99,7 @@ class JournalEntry:
             "account": self.account,
             "note": self.note,
             "supporting_doc": self.supporting_doc,
+            "number": self.number,
         }
 
     @classmethod
@@ -120,4 +123,5 @@ class JournalEntry:
             account=str(data.get("account", "Banque")),
             note=str(data.get("note", "")),
             supporting_doc=str(data.get("supporting_doc", "—")),
+            number=str(data.get("number", "")),
         )
