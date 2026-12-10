@@ -1,5 +1,5 @@
 """
-Tests unitaires pour l'avertissement 'Exercice Gelé' et le classement par catégories des documents.
+Unit tests for the "frozen fiscal year" warning and the category classification of documents.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -8,16 +8,20 @@ import unittest
 from unittest.mock import patch
 
 from core.storage.session import SessionManager
-from ui.dialogs.exercise_wizard import check_exercise_or_prompt
+from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 
 
 class DummyWindow:
-    def __init__(self, active_asbel="exercice.asbel", exercice_gele=False):
+    """Minimal stand-in for MainWindow exposing the attributes read by ``require_fiscal_year``."""
+
+    def __init__(self, active_asbel="fiscal_year.asbel", fiscal_year_frozen=False):
         self.active_asbel_file = active_asbel
-        self.exercice_gele = exercice_gele
+        self.fiscal_year_frozen = fiscal_year_frozen
 
 
 class DummyWidget:
+    """Minimal stand-in for a widget whose ``window()`` returns the main window."""
+
     def __init__(self, win):
         self._win = win
 
@@ -26,21 +30,21 @@ class DummyWidget:
 
 
 class TestFrozenAndDocCategories(unittest.TestCase):
-    def test_check_exercise_frozen_warning(self):
-        with patch("ui.dialogs.exercise_wizard.afficher_message_asbel") as mock_msg:
-            # 1. Unfrozen exercise -> True for write action
-            win_unfrozen = DummyWindow(active_asbel="ex.asbel", exercice_gele=False)
+    def test_require_fiscal_year_frozen_warning(self):
+        with patch("ui.dialogs.fiscal_year_wizard.show_message") as mock_msg:
+            # 1. Unfrozen fiscal year -> True for a write action
+            win_unfrozen = DummyWindow(active_asbel="ex.asbel", fiscal_year_frozen=False)
             w_unfrozen = DummyWidget(win_unfrozen)
-            self.assertTrue(check_exercise_or_prompt(w_unfrozen, "Action Test", allow_frozen=False))
+            self.assertTrue(require_fiscal_year(w_unfrozen, "Action Test", allow_frozen=False))
 
-            # 2. Frozen exercise -> False for write action
-            win_frozen = DummyWindow(active_asbel="ex.asbel", exercice_gele=True)
+            # 2. Frozen fiscal year -> False for a write action, with a warning message
+            win_frozen = DummyWindow(active_asbel="ex.asbel", fiscal_year_frozen=True)
             w_frozen = DummyWidget(win_frozen)
-            self.assertFalse(check_exercise_or_prompt(w_frozen, "Action Test", allow_frozen=False))
+            self.assertFalse(require_fiscal_year(w_frozen, "Action Test", allow_frozen=False))
             self.assertTrue(mock_msg.called)
 
-            # 3. Frozen exercise -> True for read-only action (allow_frozen=True)
-            self.assertTrue(check_exercise_or_prompt(w_frozen, "Action Lecture", allow_frozen=True))
+            # 3. Frozen fiscal year -> True for a read-only action (allow_frozen=True)
+            self.assertTrue(require_fiscal_year(w_frozen, "Action Lecture", allow_frozen=True))
 
     def test_document_categories_metadata(self):
         s_dir = SessionManager.get_session_dir()

@@ -22,6 +22,7 @@ from core.utils.filenames import (
     DOCUMENTS_DIR,
     GOVERNANCE_FILE,
     IMPORT_MODELS_FILE,
+    JOURNAL_FILE,
     MEMBERS_FILE,
     META_FILE,
     REASONS_CATEGORIES_FILE,
@@ -437,7 +438,7 @@ def new_fiscal_year_wizard(parent_widget):
         _copy_if_exists(source_dir / SATELLITES_FILE, target_dir / SATELLITES_FILE)
 
         if chk_balance.isChecked():
-            journal = _read_json(source_dir / "journal.json", [])
+            journal = _read_json(source_dir / JOURNAL_FILE, [])
             try:
                 totals = FiscalYearManager.calculate_totals_and_carryover(
                     journal, _to_money(source_meta.get("initial_bank_balance")), _to_money(source_meta.get("initial_cash_balance"))
