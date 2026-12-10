@@ -101,8 +101,8 @@ class DashboardView(BaseResponsiveView):
         self.journal_data = journal
 
         if has_fiscal_year:
-            opening_bank = float(meta.get("solde_initial_banque", 0.0))
-            opening_cash = float(meta.get("solde_initial_caisse", 0.0))
+            opening_bank = float(meta.get("initial_bank_balance", 0.0))
+            opening_cash = float(meta.get("initial_cash_balance", 0.0))
 
             total_income = sum(float(entry.get("income", 0)) for entry in journal)
             total_expense = sum(float(entry.get("expense", 0)) for entry in journal)
@@ -127,7 +127,7 @@ class DashboardView(BaseResponsiveView):
             self.card_cash.update_card(cash_text, f"Initial: {opening_cash_text} | Caisse arrêtée")
             self.card_total.update_card(total_text, f"Résultat net exercice: {net_result_text}")
 
-            year = int(meta.get("annee", 2026))
+            year = int(meta.get("year", 2026))
             deadlines = LegalCalendarManager.get_summary(year)
             if deadlines["has_overdue"]:
                 self.card_deadline.update_card(deadlines["next_date"], f"RETARD ({deadlines['overdue_count']}): {deadlines['next_title']}")

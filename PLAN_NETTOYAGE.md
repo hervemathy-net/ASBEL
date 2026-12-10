@@ -59,3 +59,36 @@ Ce document recense l'intégralité des anomalies, risques de blocage d'interfac
 - **Fichiers concernés** : `core/managers/i18n.py`, `ui/dialogs/*.py`, `ui/views/*.py`.
 - **Symptôme** : Plusieurs sous-dialogues et étiquettes de formulaires affichent encore du texte en français brut.
 - **Piste de correction** : Étendre le dictionnaire `TRANSLATIONS` (passer de 60 à ~250 clés) et raccorder systématiquement les étiquettes via `I18nManager.tr()`.
+
+---
+
+## 🔧 Priorité 5 : PROBLÈMES FONCTIONNELS CONSTATÉS PENDANT LE RENOMMAGE
+
+Liste complète et à jour dans `NAMING.md`, chapitre 9. Les plus graves :
+
+### 5.1 Import d'extrait depuis le tableau de bord non enregistré
+- **Fichiers concernés** : `ui/views/dashboard_view.py` (`_on_import`).
+- **Symptôme** : Le message annonce « importée(s) dans le Livre-Journal » alors que rien n'est écrit dans `journal.json`.
+- **Analyse de la cause** : Les opérations sont ajoutées à une liste locale, sans numéro d'ordre ni sauvegarde.
+- **Piste de correction** : Passer par `JournalView` (numérotation et sauvegarde), ou extraire cette logique dans un manager du `core`.
+
+### 5.2 Boutons du tableau de bord sans effet
+- **Fichiers concernés** : `ui/views/dashboard_view.py` (`_on_counter`, `_on_campaigns`), `ui/views/main_window.py`.
+- **Symptôme** : Les boutons « Comptoir » et « Campagnes » ne font rien.
+- **Analyse de la cause** : Appel de `window().display_module(...)`, méthode absente de `MainWindow`, qui expose `switch_view(index)`.
+- **Piste de correction** : Ajouter une méthode de navigation par nom dans `MainWindow`.
+
+### 5.3 Fichiers OFX et QFX acceptés mais non analysés
+- **Fichiers concernés** : `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
+- **Symptôme** : Le journal affiche « traité avec succès » pour un fichier OFX sans importer la moindre écriture.
+- **Piste de correction** : Implémenter l'analyse OFX dans `BankParserManager`, ou retirer ces extensions du sélecteur.
+
+### 5.4 Registre UBO affichant une conformité non vérifiée
+- **Fichiers concernés** : `ui/views/governance_view.py`.
+- **Symptôme** : Le dialogue affiche « Conformité vérifiée pour l'exercice en cours » sans aucun contrôle.
+- **Piste de correction** : Retirer l'affirmation, ou la fonder sur une confirmation enregistrée par l'utilisateur.
+
+### 5.5 Calculs monétaires en `float` et formatage des montants
+- **Fichiers concernés** : `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
+- **Symptôme** : Non-respect de la convention `Decimal`. Le formatage `.replace(",", "")` supprime le séparateur de milliers et les virgules du texte.
+- **Piste de correction** : Un formateur commun en `Decimal`, sur le modèle de `counter_view._format_eur`.

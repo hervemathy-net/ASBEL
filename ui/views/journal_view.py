@@ -267,7 +267,7 @@ class JournalView(BaseResponsiveView):
                 show_message(self, "Renumérotation", "Le Livre-Journal est vide.", "info")
             return
 
-        year = read_session_json(META_FILE, {}).get("annee", 2026)
+        year = read_session_json(META_FILE, {}).get("year", 2026)
         self.journal_data.sort(key=lambda entry: (str(entry.get("date", "")), str(entry.get("number", ""))))
 
         for index, entry in enumerate(self.journal_data, 1):
@@ -324,9 +324,9 @@ class JournalView(BaseResponsiveView):
 
         # Opening balance
         meta = read_session_json(META_FILE, {})
-        year = meta.get("annee", 2026)
-        opening_bank = float(meta.get("solde_initial_banque", 0.0))
-        opening_cash = float(meta.get("solde_initial_caisse", 0.0))
+        year = meta.get("year", 2026)
+        opening_bank = float(meta.get("initial_bank_balance", 0.0))
+        opening_cash = float(meta.get("initial_cash_balance", 0.0))
         opening_total = opening_bank + opening_cash
 
         if hasattr(self, "lbl_opening") and self.lbl_opening:
