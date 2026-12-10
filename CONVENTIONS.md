@@ -17,7 +17,8 @@ L'application respecte une séparation stricte des responsabilités :
 │   ├── calculators/       # Calculs réglementaires (TVA, IPM, Amortissements)
 │   ├── managers/          # 13 Managers Métier (Session, Conteneur, PCMN, PDF...)
 │   ├── models/            # 8 Modèles de données typés (Decimal, Dataclasses)
-│   └── regulatory/        # Nomenclature PCMN légale JSON (AR/CSA)
+│   ├── regulatory/        # Nomenclature PCMN légale JSON (AR/CSA)
+│   └── utils/             # Validateurs, noms des fichiers de données, montants (money), lecture et écriture JSON (session_files)
 ├── ui/                    # Interface Graphique (PySide6 / PyQt6)
 │   ├── components/        # Tableaux Material, Grilles réactives, Carte KPI
 │   ├── dialogs/           # Sub-dialogues d'encodage et fenêtres modales
