@@ -14,7 +14,7 @@ from ui.dialogs.fiscal_year_wizard import (
 from ui.dialogs.legal_dialogs import (
     edit_organization_details,
     show_deadlines_calendar,
-    show_overdue_deadlines_reminder,
+    show_overdue_reminder,
 )
 from ui.dialogs.messages import (
     ask_confirmation,
@@ -31,7 +31,7 @@ from ui.dialogs.reasons_dialog import (
     load_reasons_categories,
     save_reasons_categories,
 )
-from ui.dialogs.search_dialog import journal_search_dialog
+from ui.dialogs.search_dialogs import search_journal
 
 __all__ = [
     "add_or_update_reason_category",
@@ -42,15 +42,15 @@ __all__ = [
     "choose_duplicates_to_keep_dialog",
     "edit_organization_details",
     "edit_reasons_categories_dialog",
-    "journal_search_dialog",
     "load_reasons_categories",
     "new_fiscal_year_wizard",
     "require_fiscal_year",
     "save_reasons_categories",
+    "search_journal",
     "show_deadlines_calendar",
     "show_entry_details",
     "show_layout_preview_dialog",
     "show_message",
-    "show_overdue_deadlines_reminder",
+    "show_overdue_reminder",
     "show_supporting_document",
 ]

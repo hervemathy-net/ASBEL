@@ -1,22 +1,21 @@
-from core.managers.i18n import I18nManager
-from ui.managers import DialogManager, create_button
-
 """
-Legal Dialogs — Dialogues pour l'Échéancier réglementaire et l'Édition des coordonnées de l'ASBL
+Legal dialogs — regulatory deadlines calendar and organization details editing.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
 import json
 
+from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
-from core.models.echeance import EcheanceLegale
-from core.storage.session import SessionManager
-from core.utils.helpers import get_asbl_metadata
+from core.managers.session import SessionManager
+from core.models.deadline import LegalDeadline
+from core.utils.organization import get_organization_metadata
 from ui.components.material_table import MaterialTable
-from ui.dialogs.exercise_wizard import check_exercise_or_prompt
-from ui.dialogs.messages import afficher_message_asbel, saisir_texte_asbel
-from ui.managers import FormManager, HelpManager, TableManager
+from ui.dialogs.fiscal_year_wizard import require_fiscal_year
+from ui.dialogs.messages import ask_text, show_message
+from ui.managers import DialogManager, FormManager, HelpManager, TableManager, create_button
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QFormLayout,
     QHBoxLayout,
@@ -28,9 +27,8 @@ from ui.qt_compat import (
     QVBoxLayout,
     QWidget,
 )
-from ui.utils.assets import get_hd_action_icon
 
-DEFAULT_ECHEANCES = [
+DEFAULT_DEADLINES = [
     {"ech": "31 Mars", "titre": "Déclaration Taxe sur le Patrimoine (IPM)", "dest": "SPF Finances", "statut": "À réaliser"},
     {"ech": "31 Mars", "titre": "Listing Clients TVA (Franchise Art. 56bis)", "dest": "SPF Finances (TVA)", "statut": "À réaliser"},
     {"ech": "30 Juin", "titre": "AG Ordinaire d'Approbation des Comptes", "dest": "Membres / AG", "statut": "À réaliser (Prioritaire)"},
@@ -39,19 +37,37 @@ DEFAULT_ECHEANCES = [
 ]
 
 
-def est_echeance_en_retard(item, annee_active=2026):
-    """Utilise LegalCalendarManager pour vérifier le retard d'une échéance."""
-    ech_obj = EcheanceLegale.from_dict(item) if isinstance(item, dict) else item
-    return LegalCalendarManager.is_overdue(ech_obj, annee_active)
+def _active_year() -> int:
+    """Return the year of the active fiscal year (2026 when unavailable)."""
+    return int(get_organization_metadata().get("year", 2026))
 
 
-def editer_coordonnees_asbel_qt(parent_widget):
+def is_deadline_overdue(item, active_year: int = 2026) -> bool:
     """
-    Ouvre une boîte de dialogue permettant de modifier les coordonnées officielles de l'ASBL
-    (Nom, BCE, IBAN, Objet) et de les enregistrer directement dans le conteneur .asbel actif (meta.json).
+    Check whether a legal deadline is overdue.
+
+    Args:
+        item: a ``LegalDeadline`` or its dictionary form.
+        active_year: year of the fiscal year in progress.
+
+    Returns:
+        True when the deadline has passed and is not marked as done.
+    """
+    deadline = LegalDeadline.from_dict(item) if isinstance(item, dict) else item
+    return LegalCalendarManager.is_overdue(deadline, active_year)
+
+
+def edit_organization_details(parent_widget):
+    """
+    Edit the official details of the organization (name, CBE number, IBAN, purpose).
+
+    The values are saved in the ``meta.json`` of the active ``.asbel`` container.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
     """
     main_win = parent_widget.window()
-    if not check_exercise_or_prompt(parent_widget, "modification des coordonnées de l'ASBL"):
+    if not require_fiscal_year(parent_widget, "modification des coordonnées de l'ASBL"):
         return
 
     meta_path = SessionManager.get_path("meta.json")
@@ -91,31 +107,31 @@ def editer_coordonnees_asbel_qt(parent_widget):
     f_lay.setVerticalSpacing(12)
     f_lay.setHorizontalSpacing(14)
 
-    asbl_info = get_asbl_metadata()
-    txt_nom = QLineEdit(asbl_info["nom"])
-    txt_nom.setPlaceholderText("ex. Votre ASBL")
-    txt_bce = QLineEdit(asbl_info["bce"])
-    txt_bce.setPlaceholderText("ex. 0123.456.789")
-    txt_iban = QLineEdit(asbl_info["iban"])
+    org_info = get_organization_metadata()
+    txt_name = QLineEdit(org_info["name"])
+    txt_name.setPlaceholderText("ex. Votre ASBL")
+    txt_cbe = QLineEdit(org_info["cbe_number"])
+    txt_cbe.setPlaceholderText("ex. 0123.456.789")
+    txt_iban = QLineEdit(org_info["iban"])
     txt_iban.setPlaceholderText("ex. BE68 0000 0000 0000")
-    txt_desc = QTextEdit()
-    txt_desc.setMaximumHeight(90)
-    txt_desc.setText(str(meta_data.get("description", "Exercice comptable de démonstration")))
+    txt_description = QTextEdit()
+    txt_description.setMaximumHeight(90)
+    txt_description.setText(str(meta_data.get("description", "Exercice comptable de démonstration")))
 
-    lbl_bce_feedback = QLabel()
-    lbl_bce_feedback.setObjectName("subText")
+    lbl_cbe_feedback = QLabel()
+    lbl_cbe_feedback.setObjectName("subText")
     lbl_iban_feedback = QLabel()
     lbl_iban_feedback.setObjectName("subText")
 
-    FormManager.validate_bce_field(txt_bce, lbl_bce_feedback, required=False)
+    FormManager.validate_bce_field(txt_cbe, lbl_cbe_feedback, required=False)
     FormManager.validate_iban_field(txt_iban, lbl_iban_feedback, required=False)
 
-    f_lay.addRow("Nom de l'ASBL :", txt_nom)
-    f_lay.addRow("N° BCE / BCE :", txt_bce)
-    f_lay.addRow("", lbl_bce_feedback)
+    f_lay.addRow("Nom de l'ASBL :", txt_name)
+    f_lay.addRow("N° BCE / BCE :", txt_cbe)
+    f_lay.addRow("", lbl_cbe_feedback)
     f_lay.addRow("IBAN Bancaire :", txt_iban)
     f_lay.addRow("", lbl_iban_feedback)
-    f_lay.addRow("Objet / Description :", txt_desc)
+    f_lay.addRow("Objet / Description :", txt_description)
 
     s_lay.addLayout(f_lay)
     s_lay.addStretch()
@@ -123,33 +139,28 @@ def editer_coordonnees_asbel_qt(parent_widget):
     scroll.setWidget(scroll_content)
     lay.addWidget(scroll, 1)
 
-    def enregistrer_coordonnees():
-        bce_val = txt_bce.text().strip()
-        iban_val = txt_iban.text().strip()
+    def save_details():
+        cbe_value = txt_cbe.text().strip()
+        iban_value = txt_iban.text().strip()
 
-        nom_saisi = txt_nom.text().strip() or "Votre ASBL"
-        meta_data["asbl_name"] = nom_saisi
-        meta_data["asbel_name"] = nom_saisi
-        meta_data["nom_asbl"] = nom_saisi
-        meta_data["nom"] = nom_saisi
-        meta_data["bce"] = bce_val
-        meta_data["iban"] = iban_val
-        meta_data["numero_compte_bancaire"] = iban_val
-        meta_data["description"] = txt_desc.toPlainText().strip()
+        meta_data["org_name"] = txt_name.text().strip() or "Votre ASBL"
+        meta_data["cbe_number"] = cbe_value
+        meta_data["iban"] = iban_value
+        meta_data["description"] = txt_description.toPlainText().strip()
 
         try:
             with open(meta_path, "w", encoding="utf-8") as f:
                 json.dump(meta_data, f, indent=2, ensure_ascii=False)
 
-            if hasattr(main_win, "update_exercise_display"):
-                main_win.update_exercise_display()
+            if hasattr(main_win, "update_fiscal_year_display"):
+                main_win.update_fiscal_year_display()
             if hasattr(main_win, "refresh_all_views"):
                 main_win.refresh_all_views()
 
-            afficher_message_asbel(dlg, "Enregistrement", "Coordonnées de l'ASBL enregistrées avec succès dans le conteneur d'exercice !", "success")
+            show_message(dlg, "Enregistrement", "Coordonnées de l'ASBL enregistrées avec succès dans le conteneur d'exercice !", "success")
             dlg.accept()
         except Exception as err:
-            afficher_message_asbel(dlg, "Erreur", f"Erreur lors de la sauvegarde : {err}", "error")
+            show_message(dlg, "Erreur", f"Erreur lors de la sauvegarde : {err}", "error")
 
     btn_lay = QHBoxLayout()
     btn_help_ubo = HelpManager.create_help_button(
@@ -162,7 +173,7 @@ def editer_coordonnees_asbel_qt(parent_widget):
     icon_btn_save = get_hd_action_icon("save")
     if icon_btn_save:
         btn_save.setIcon(icon_btn_save)
-    btn_save.clicked.connect(enregistrer_coordonnees)
+    btn_save.clicked.connect(save_details)
 
     btn_cancel = QPushButton(I18nManager.tr("cancel"))
     btn_cancel.setObjectName("cancelBtn")
@@ -178,25 +189,20 @@ def editer_coordonnees_asbel_qt(parent_widget):
     dlg.exec()
 
 
-def afficher_calendrier_echeances_qt(parent_widget):
+def show_deadlines_calendar(parent_widget):
     """
-    Ouvre l'interface de gestion du Calendrier et Échéancier Réglementaire Belge (AG, Greffe, IPM, UBO, TVA).
-    Utilise LegalCalendarManager pour la gestion centralisée des données.
+    Open the Belgian regulatory deadlines calendar (general assembly, registry, IPM, UBO, VAT).
+
+    The data is handled by ``LegalCalendarManager``. A double click toggles the status of a deadline.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
     """
-    if not check_exercise_or_prompt(parent_widget, "consultation de l'échéancier"):
+    if not require_fiscal_year(parent_widget, "consultation de l'échéancier"):
         return
 
-    meta_path = SessionManager.get_path("meta.json")
-    annee_active = 2026
-    if meta_path.exists():
-        try:
-            with open(meta_path, encoding="utf-8") as f:
-                meta_data = json.load(f)
-                annee_active = int(meta_data.get("annee", 2026))
-        except Exception:
-            pass
-
-    echeances_objects = LegalCalendarManager.load_echeances(annee_active)
+    active_year = _active_year()
+    deadlines = LegalCalendarManager.load_echeances(active_year)
 
     dlg = DialogManager.create_dialog(parent_widget, "Calendrier et Échéancier Réglementaire Belge")
 
@@ -219,49 +225,49 @@ def afficher_calendrier_echeances_qt(parent_widget):
     tbl_w = tbl.get_widget(dlg)
     lay.addWidget(tbl_w, 1)
 
-    def rafraichir_tableau():
-        nonlocal echeances_objects
-        echeances_objects = LegalCalendarManager.load_echeances(annee_active)
-        if echeances_objects:
+    def refresh_table():
+        nonlocal deadlines
+        deadlines = LegalCalendarManager.load_echeances(active_year)
+        if deadlines:
             rows = []
-            for item in echeances_objects:
-                ech_item = TableManager.format_cell_item(item.ech or "—", align="center")
-                titre_item = TableManager.format_cell_item(item.titre or "—")
-                dest_item = TableManager.format_cell_item(item.dest or "—")
-                st_item = TableManager.format_status_item(item.statut or "—", align="center")
-                rows.append([ech_item, titre_item, dest_item, st_item])
+            for item in deadlines:
+                date_item = TableManager.format_cell_item(item.ech or "—", align="center")
+                title_item = TableManager.format_cell_item(item.titre or "—")
+                recipient_item = TableManager.format_cell_item(item.dest or "—")
+                status_item = TableManager.format_status_item(item.statut or "—", align="center")
+                rows.append([date_item, title_item, recipient_item, status_item])
             TableManager.populate_table(tbl, rows)
         else:
             TableManager.populate_table(tbl, [], empty_message="Aucune échéance réglementaire définie.")
 
-    rafraichir_tableau()
+    refresh_table()
 
-    def basculer_statut_row(row, col):
-        if 0 <= row < len(echeances_objects):
-            LegalCalendarManager.toggle_echeance_status(row, annee_active)
-            rafraichir_tableau()
+    def toggle_status(row, _col):
+        if 0 <= row < len(deadlines):
+            LegalCalendarManager.toggle_echeance_status(row, active_year)
+            refresh_table()
             tbl.clear_cell_focus()
 
-    tbl_w.cellDoubleClicked.connect(basculer_statut_row)
+    tbl_w.cellDoubleClicked.connect(toggle_status)
 
     btn_lay = QHBoxLayout()
     btn_add = create_button("Ajouter une Échéance Personnalisée", role="primary", icon="add")
 
-    def ajouter_echeance():
-        titre, ok1 = saisir_texte_asbel(dlg, "Nouvelle Échéance", "Intitulé de la formalité / obligation :")
-        if not ok1 or not titre.strip():
+    def add_deadline():
+        title, ok_title = ask_text(dlg, "Nouvelle Échéance", "Intitulé de la formalité / obligation :")
+        if not ok_title or not title.strip():
             return
-        dt, ok2 = saisir_texte_asbel(dlg, "Nouvelle Échéance", "Date limite (ex. 15 Octobre) :")
-        if not ok2 or not dt.strip():
+        due_date, ok_date = ask_text(dlg, "Nouvelle Échéance", "Date limite (ex. 15 Octobre) :")
+        if not ok_date or not due_date.strip():
             return
-        dest, ok3 = saisir_texte_asbel(dlg, "Nouvelle Échéance", "Destinataire / Organisme (ex. Commune, Bailleur) :")
-        if not ok3:
-            dest = "Administration"
+        recipient, ok_recipient = ask_text(dlg, "Nouvelle Échéance", "Destinataire / Organisme (ex. Commune, Bailleur) :")
+        if not ok_recipient:
+            recipient = "Administration"
 
-        LegalCalendarManager.add_echeance(titre, dt, dest, annee_active)
-        rafraichir_tableau()
+        LegalCalendarManager.add_echeance(title, due_date, recipient, active_year)
+        refresh_table()
 
-    btn_add.clicked.connect(ajouter_echeance)
+    btn_add.clicked.connect(add_deadline)
     btn_lay.addWidget(btn_add)
 
     btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close")
@@ -272,28 +278,22 @@ def afficher_calendrier_echeances_qt(parent_widget):
     dlg.exec()
 
 
-def verifier_et_afficher_rappel_echeances_qt(parent_widget):
+def show_overdue_reminder(parent_widget):
     """
-    Vérifie s'il y a des échéances légales en retard pour l'exercice actif via LegalCalendarManager.
-    Si et seulement s'il y a des échéances en retard, affiche une pop-up de rappel ciblée.
+    Remind the user of the overdue legal deadlines of the active fiscal year.
+
+    The dialog is displayed only when at least one deadline is overdue.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
     """
     if not SessionManager.get_session_dir().exists():
         return
 
-    meta_path = SessionManager.get_path("meta.json")
-    annee_active = 2026
-    if meta_path.exists():
-        try:
-            with open(meta_path, encoding="utf-8") as f:
-                meta_data = json.load(f)
-                annee_active = int(meta_data.get("annee", 2026))
-        except Exception as err:
-            with contextlib.suppress(Exception):
-                SessionManager.get_logger().debug(f"Incident ignoré dans legal_dialogs.py: {err}")
+    active_year = _active_year()
+    overdue = LegalCalendarManager.get_overdue_echeances(active_year)
 
-    en_retard = LegalCalendarManager.get_overdue_echeances(annee_active)
-
-    if not en_retard:
+    if not overdue:
         return
 
     dlg = DialogManager.create_dialog(parent_widget, "Rappel des Échéances Légales en Retard")
@@ -302,12 +302,12 @@ def verifier_et_afficher_rappel_echeances_qt(parent_widget):
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr = QLabel(f"<b>Rappel des Échéances Légales en Retard — Exercice {annee_active}</b>")
+    hdr = QLabel(f"<b>Rappel des Échéances Légales en Retard — Exercice {active_year}</b>")
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
     sub = QLabel(
-        f"<i>Attention : <b>{len(en_retard)} formalité(s) réglementaire(s)</b>présente(nt) une date dépassée et n'a/ont pas été marquée(s) comme effectuée(s).</i>"
+        f"<i>Attention : <b>{len(overdue)} formalité(s) réglementaire(s)</b> présente(nt) une date dépassée et n'a/ont pas été marquée(s) comme effectuée(s).</i>"
     )
     sub.setObjectName("subText")
     sub.setWordWrap(True)
@@ -317,8 +317,8 @@ def verifier_et_afficher_rappel_echeances_qt(parent_widget):
     tbl_w = tbl.get_widget(dlg)
     lay.addWidget(tbl_w, 1)
 
-    tbl_w.setRowCount(len(en_retard))
-    for row, item in enumerate(en_retard):
+    tbl_w.setRowCount(len(overdue))
+    for row, item in enumerate(overdue):
         tbl.set_cell_item(row, 0, str(item.ech or "—"))
         tbl.set_cell_item(row, 1, str(item.titre or "—"))
         tbl.set_cell_item(row, 2, str(item.dest or "—"))
@@ -327,11 +327,11 @@ def verifier_et_afficher_rappel_echeances_qt(parent_widget):
     btn_lay = QHBoxLayout()
     btn_open_full = create_button("Ouvrir le Calendrier Complet", role="primary", icon="view")
 
-    def ouvrir_calendrier_complet():
+    def open_full_calendar():
         dlg.accept()
-        afficher_calendrier_echeances_qt(parent_widget)
+        show_deadlines_calendar(parent_widget)
 
-    btn_open_full.clicked.connect(ouvrir_calendrier_complet)
+    btn_open_full.clicked.connect(open_full_calendar)
     btn_lay.addWidget(btn_open_full)
 
     btn_close = create_button("Ignorer pour l'instant", role="cancel", icon="close")
