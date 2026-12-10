@@ -25,8 +25,8 @@ class CampaignManager:
     Business logic of the sales campaigns: financial summary of the orders and automatic
     reconciliation with the bank payments through the structured communication (VCS).
 
-    An order is a dictionary with the keys ``amount`` (or ``total``), ``status``, ``product``,
-    ``vcs`` (or ``ref``).
+    An order is a dictionary with the keys ``amount`` (or ``total``), ``status``, ``product``
+    and ``structured_reference`` (the VCS used to match the bank payments).
     """
 
     @classmethod
@@ -104,7 +104,7 @@ class CampaignManager:
         updated_orders = []
         for order in orders_list:
             order_copy = dict(order)
-            vcs_ref = str(order_copy.get("vcs", order_copy.get("ref", ""))).replace(" ", "")
+            vcs_ref = str(order_copy.get("structured_reference", "")).replace(" ", "")
 
             if vcs_ref in paid_by_vcs:
                 paid_amount = paid_by_vcs[vcs_ref]

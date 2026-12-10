@@ -115,6 +115,8 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | paramètre `val_defaut` de `NotificationManager.ask_number` | `default_value` (comme `ask_text`) |
 | `_securiser_sorties_console` (`main.py`) | `_secure_console_output` |
 | `PdfReportManager.generate_annexe_8_pdf` / `generate_annexe_7_pdf` | `generate_annex_8_pdf` / `generate_annex_7_pdf` (déjà en place dans `pdf_report.py`) |
+| clé `vcs` ou `ref` lue par `CampaignManager.reconcile_vcs_payments` | `structured_reference` (seule clé lue, comme dans `campaigns.json`) |
+| clés lues par `SearchFilterManager` : `date_reunion`, `date_admission`, `recette`, `depense`, `montant` | `meeting_date`, `admission_date`, `income`, `expense`, `amount` |
 | `reapply_application_font` / `install_linux_desktop_file` (`assets.py`) | `reapply_app_font` / `install_desktop_entry` (alias français supprimés) |
 | `editer_modele_importation_dialog` | `edit_import_preset` (l'alias `editer_configuration_avancee_dialog` est supprimé) |
 | `charger_modeles_importation` / `sauvegarder_modeles_importation` | `BankParserManager.load_import_presets` / `BankParserManager.save_import_presets` (pas de copie dans le module de dialogues) |
@@ -309,7 +311,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 11)** : suppression des six alias français de `ui/utils/assets.py` (`git grep` ne trouvait plus aucun appelant). Tests : `test_pdf_report` (clés `name`, `cbe_number`, `iban`, `year`, `JournalEntry`), `test_governance_manager` (modèles `GeneralAssembly` et `AssemblyResolution`, arguments de `verify_quorum`, clés des membres et des actes), `test_new_managers` (import et classe `FiscalYearManager` seulement), `test_final_managers` (setters des modèles, `CounterManager`, constructeur de `Member`).
 
-**Tests encore à finir** : `test_final_managers` (clés de `MemberManager.calculate_stats`, données de `SearchFilterManager`), `test_new_managers` (données et résultats de `FiscalYearManager` et `CampaignManager`), `test_governance_manager` (clés `adherents`, `moniteur_required`, `ubo_required`, `formulaire`). `test_pdf_report` est terminé (méthodes `generate_annex_*`). Les noms vagues `test_final_managers.py` et `test_new_managers.py` seront scindés par module testé.
+**Terminé (suite 12)** : `test_new_managers.py` scindé en `test_fiscal_year_manager.py`, `test_campaign_manager.py` et `test_export_manager.py` (clés alignées sur les retours réels des managers). `CampaignManager` ne lit plus que la clé `structured_reference`. `SearchFilterManager` lit les clés anglaises. `PLAN_NETTOYAGE.md` : `generate_annex_8_pdf`.
+
+**Tests encore à finir** : `test_final_managers` (clés de `MemberManager.calculate_stats` : `total_members`, `effective_count`, `associate_count`, `director_count`, `dues_collected`, `dues_pending` ; données de `SearchFilterManager`), `test_governance_manager` (clés `associates`, `gazette_required`, `ubo_required`, `form`). `test_pdf_report` est terminé. Le nom vague `test_final_managers.py` sera scindé par module testé (`test_counter_manager.py`, `test_member_manager.py`, `test_filter.py`, `test_models.py`).
 
 **Imports cassés connus** : aucun.
 
