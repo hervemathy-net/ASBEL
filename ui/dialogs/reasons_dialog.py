@@ -4,12 +4,9 @@ ASB€L v0.6.5
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
-import json
-
 from core.managers.i18n import I18nManager
-from core.managers.session import SessionManager
 from core.utils.filenames import REASONS_CATEGORIES_FILE
+from core.utils.session_files import read_session_json, write_session_json
 from ui.dialogs.messages import show_message
 from ui.managers import DialogManager, create_button
 from ui.managers.icons import get_hd_action_icon
@@ -71,12 +68,6 @@ REASON_PRESETS = {
 }
 
 
-def _log_ignored(err):
-    """Log an ignored incident without ever raising."""
-    with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans reasons_dialog.py: {err}")
-
-
 def load_reasons_categories() -> dict:
     """
     Load the reasons and their sub-categories.
@@ -85,15 +76,9 @@ def load_reasons_categories() -> dict:
         A dictionary ``{reason: [category, ...]}``. The default reasons are returned when
         the active fiscal year has no (or an invalid) reasons file.
     """
-    path = SessionManager.get_path(REASONS_CATEGORIES_FILE)
-    if path.exists():
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-                if isinstance(data, dict) and data:
-                    return data
-        except Exception as err:
-            _log_ignored(err)
+    data = read_session_json(REASONS_CATEGORIES_FILE)
+    if isinstance(data, dict) and data:
+        return data
 
     return {reason: list(categories) for reason, categories in DEFAULT_REASONS.items()}
 
@@ -105,11 +90,7 @@ def save_reasons_categories(reasons: dict):
     Args:
         reasons: dictionary ``{reason: [category, ...]}``.
     """
-    try:
-        with open(SessionManager.get_path(REASONS_CATEGORIES_FILE), "w", encoding="utf-8") as f:
-            json.dump(reasons, f, indent=2, ensure_ascii=False)
-    except Exception as err:
-        _log_ignored(err)
+    write_session_json(REASONS_CATEGORIES_FILE, reasons)
 
 
 def add_or_update_reason_category(reason: str, category: str = ""):
