@@ -1,5 +1,5 @@
 """
-Tests statiques (Analyse AST, vérification des ressources et icônes, vérification des imports internes).
+Static tests (AST analysis, check of the resources and icons, check of the internal imports).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -16,7 +16,7 @@ class TestStaticStructure(unittest.TestCase):
         return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
     def _walk_visible(self, top):
-        """Équivalent de os.walk() qui ignore les répertoires cachés (.venv, .cache, .local, .git...)."""
+        """Equivalent of os.walk() that skips the hidden folders (.venv, .cache, .local, .git...)."""
         for root, dirs, files in os.walk(top):
             dirs[:] = [d for d in dirs if not d.startswith(".")]
             yield root, dirs, files
@@ -24,9 +24,9 @@ class TestStaticStructure(unittest.TestCase):
     @contextmanager
     def _auto_accept_modal_dialogs(self):
         """
-        Remplace QDialog.exec() par un retour immédiat 'Accepted' pendant le bloc.
-        Évite que les tests restent bloqués indéfiniment sur une boîte de dialogue modale
-        en mode offscreen (aucun utilisateur pour cliquer sur OK).
+        Replace QDialog.exec() with an immediate 'Accepted' return inside the block.
+        Prevents the tests from hanging forever on a modal dialog in offscreen mode
+        (nobody to click OK).
         """
         from PySide6.QtWidgets import QApplication, QDialog
 
@@ -51,18 +51,18 @@ class TestStaticStructure(unittest.TestCase):
                     except Exception as e:
                         ast_errors.append(f"{rel_p} SyntaxError: {e}")
 
-        self.assertEqual(len(ast_errors), 0, f"Erreurs de syntaxe AST trouvées : {ast_errors}")
+        self.assertEqual(len(ast_errors), 0, f"AST syntax errors found: {ast_errors}")
 
     def test_assets_exist(self):
         base = self._get_project_root()
         self.assertTrue(os.path.exists(os.path.join(base, "icon.png")) or os.path.exists(os.path.join(base, "asbel_icon.png")))
         fonts_dir = os.path.join(base, "assets", "fonts")
-        self.assertTrue(os.path.exists(fonts_dir), "Le dossier assets/fonts doit exister")
+        self.assertTrue(os.path.exists(fonts_dir), "The assets/fonts folder must exist")
         ttf_files = [f for f in os.listdir(fonts_dir) if f.lower().endswith((".ttf", ".otf"))]
-        self.assertGreater(len(ttf_files), 0, "Le dossier assets/fonts doit contenir au moins un fichier TTF")
+        self.assertGreater(len(ttf_files), 0, "The assets/fonts folder must contain at least one TTF file")
         for lang in ["fr", "nl", "de", "en"]:
             i18n_file = os.path.join(base, "assets", "i18n", f"qtbase_{lang}.qm")
-            self.assertTrue(os.path.exists(i18n_file), f"Le fichier de traduction assets/i18n/qtbase_{lang}.qm doit exister")
+            self.assertTrue(os.path.exists(i18n_file), f"The translation file assets/i18n/qtbase_{lang}.qm must exist")
 
     def test_window_icon(self):
         from ui.utils.assets import get_icon_path, get_qicon
@@ -71,7 +71,7 @@ class TestStaticStructure(unittest.TestCase):
         self.assertIsInstance(path, str)
         icon = get_qicon()
         if icon is not None:
-            self.assertNotIsInstance(icon, str, "get_qicon() ne doit pas renvoyer une chaîne str")
+            self.assertNotIsInstance(icon, str, "get_qicon() must not return a str")
 
     def test_internal_module_imports_exist(self):
         project_root = self._get_project_root()
@@ -92,13 +92,13 @@ class TestStaticStructure(unittest.TestCase):
                                             mod = importlib.import_module(node.module)
                                             for alias in node.names:
                                                 if alias.name != "*" and not hasattr(mod, alias.name):
-                                                    import_errors.append(f"{rel_path}:{node.lineno} -> {alias.name} introuvable dans {node.module}")
+                                                    import_errors.append(f"{rel_path}:{node.lineno} -> {alias.name} not found in {node.module}")
                                         except Exception as e:
-                                            import_errors.append(f"{rel_path}:{node.lineno} -> Erreur d'import de {node.module}: {e}")
+                                            import_errors.append(f"{rel_path}:{node.lineno} -> Import error of {node.module}: {e}")
                         except SyntaxError as se:
-                            import_errors.append(f"{rel_path} -> Erreur de syntaxe: {se}")
+                            import_errors.append(f"{rel_path} -> Syntax error: {se}")
 
-        self.assertEqual(len(import_errors), 0, f"Symboles importés manquants : {import_errors}")
+        self.assertEqual(len(import_errors), 0, f"Missing imported symbols: {import_errors}")
 
     def test_no_hardcoded_light_colors_in_dialogs(self):
         project_root = self._get_project_root()
@@ -116,9 +116,9 @@ class TestStaticStructure(unittest.TestCase):
                             content = f.read()
                         for p in forbidden_patterns:
                             if p in content:
-                                violations.append(f"{rel} contient la couleur fixe '{p}' au lieu d'utiliser une règle QSS de thème.")
+                                violations.append(f"{rel} contains the fixed color '{p}' instead of using a theme QSS rule.")
 
-        self.assertEqual(len(violations), 0, f"Violations de styles en ligne détectées: {violations}")
+        self.assertEqual(len(violations), 0, f"Inline style violations detected: {violations}")
 
     def test_no_inline_style_violations_in_ui(self):
         project_root = self._get_project_root()
@@ -140,33 +140,27 @@ class TestStaticStructure(unittest.TestCase):
                                 if "status_badge" not in rel and "stat_card" not in rel and "main_window" not in rel:
                                     violations.append(f"{rel}:{idx} -> {line.strip()}")
 
-        self.assertEqual(len(violations), 0, f"Styles en ligne interdits avec couleurs fixes dans UI: {violations}")
+        self.assertEqual(len(violations), 0, f"Inline styles with fixed colors are forbidden in the UI: {violations}")
 
-    def test_saisir_texte_asbel_keyword_arguments(self):
-        from ui.dialogs.messages import demander_texte_asbel, saisir_texte_asbel
+    def test_ask_text_keyword_arguments(self):
+        from ui.dialogs.messages import ask_text
 
         with self._auto_accept_modal_dialogs():
-            val1, ok1 = saisir_texte_asbel(None, "Titre", "Msg", default_text="Test1")
-            val2, ok2 = demander_texte_asbel(None, "Titre", "Msg", valeur_defaut="Test2")
-        self.assertEqual(val1, "Test1")
-        self.assertTrue(ok1)
-        self.assertEqual(val2, "Test2")
-        self.assertTrue(ok2)
+            value, accepted = ask_text(None, "Titre", "Msg", default_value="Test1")
+        self.assertEqual(value, "Test1")
+        self.assertTrue(accepted)
 
     def test_detail_dialogs_use_hd_icons(self):
-        """Vérifie que les icônes d'action HD vectorielles Lucide SVG sont bien chargées et disponibles."""
-        from ui.utils.assets import get_base_dir, get_hd_action_icon
-
-        base_dir = get_base_dir()
-        lucide_dir = base_dir / "assets" / "icons" / "lucide"
+        """Check that the HD vector Lucide SVG action icons are loaded and available."""
+        from ui.utils.assets import get_hd_action_icon
 
         required_actions = ["view", "delete", "close", "add", "edit", "save", "search"]
         for action in required_actions:
             icon = get_hd_action_icon(action)
-            self.assertIsNotNone(icon, f"L'icône d'action '{action}' doit pouvoir être chargée via get_hd_action_icon")
+            self.assertIsNotNone(icon, f"The action icon '{action}' must be loadable through get_hd_action_icon")
 
     def test_all_dialog_buttons_use_hd_icons_and_no_emojis(self):
-        """Vérifie qu'aucun bouton de dialogue/vue n'utilise d'émoji texte brut comme '➕', '✖', '💾', '✏️'."""
+        """Check that no dialog or view button uses a raw text emoji such as '➕', '✖', '💾', '✏️'."""
         project_root = self._get_project_root()
         forbidden_emojis = ["➕", "✖", "💾", "✏️", "🗑️", "🔍", "📂"]
         violations = []
@@ -186,10 +180,10 @@ class TestStaticStructure(unittest.TestCase):
                                     if f'"{em}' in line or f"'{em}" in line:
                                         violations.append(f"{rel}:{idx} -> {line.strip()}")
 
-        self.assertEqual(len(violations), 0, f"Boutons avec émojis texte interdits détectés : {violations}")
+        self.assertEqual(len(violations), 0, f"Buttons with text emojis are forbidden: {violations}")
 
     def test_no_ampersand_in_ui_text(self):
-        """Vérifie qu'aucun caractère '&' réservé ou inapproprié ne figure dans les libellés de l'interface UI."""
+        """Check that no reserved or inappropriate '&' character appears in the labels of the UI."""
         project_root = self._get_project_root()
         ui_dir = os.path.join(project_root, "ui")
         ampersand_violations = []
@@ -206,10 +200,10 @@ class TestStaticStructure(unittest.TestCase):
                             if "&" in line and "&nbsp;" not in line and "flags()" not in line and "& ~" not in line and "bit" not in line.lower():
                                 ampersand_violations.append(f"{rel}:{idx} -> {line.strip()}")
 
-        self.assertEqual(len(ampersand_violations), 0, f"Caractères '&' interdits trouvés dans l'UI : {ampersand_violations}")
+        self.assertEqual(len(ampersand_violations), 0, f"Forbidden '&' characters found in the UI: {ampersand_violations}")
 
     def test_all_view_buttons_connected(self):
-        """Vérifie que tous les boutons d'action déclarés dans les vues UI possèdent un signal .clicked.connect()"""
+        """Check that every action button declared in the UI views has a .clicked.connect() signal."""
         project_root = self._get_project_root()
         views_dir = os.path.join(project_root, "ui", "views")
         unconnected_buttons = []
@@ -263,14 +257,14 @@ class TestStaticStructure(unittest.TestCase):
                             )
                         ]
                         if unconn:
-                            unconnected_buttons.append(f"{rel}: boutons non connectés -> {unconn}")
+                            unconnected_buttons.append(f"{rel}: unconnected buttons -> {unconn}")
                     except Exception as e:
-                        unconnected_buttons.append(f"{rel}: erreur de parsing AST -> {e}")
+                        unconnected_buttons.append(f"{rel}: AST parsing error -> {e}")
 
-        self.assertEqual(len(unconnected_buttons), 0, f"Boutons non connectés détectés : {unconnected_buttons}")
+        self.assertEqual(len(unconnected_buttons), 0, f"Unconnected buttons detected: {unconnected_buttons}")
 
     def test_all_qt_classes_imported(self):
-        """Vérifie que toutes les classes Qt utilisées dans les fichiers Python sont dûment importées."""
+        """Check that every Qt class used in the Python files is properly imported."""
         project_root = self._get_project_root()
         missing_qt_classes = []
 
@@ -296,20 +290,20 @@ class TestStaticStructure(unittest.TestCase):
                         except SyntaxError:
                             pass
 
-        self.assertEqual(len(missing_qt_classes), 0, f"Classes Qt non importées détectées : {missing_qt_classes}")
+        self.assertEqual(len(missing_qt_classes), 0, f"Qt classes that are not imported: {missing_qt_classes}")
 
     def test_asbl_metadata_helper_integrity(self):
-        """Vérifie que get_asbl_metadata() et generer_prochaine_vcs_asbel() sont présents et opérationnels."""
-        from core.utils.helpers import generer_prochaine_vcs_asbel, get_asbl_metadata
+        """Check that get_asbl_metadata() and generate_next_vcs() are present and working."""
+        from core.utils.helpers import generate_next_vcs, get_asbl_metadata
 
         meta = get_asbl_metadata()
         self.assertIn("nom", meta)
         self.assertIn("iban", meta)
-        vcs = generer_prochaine_vcs_asbel(2026)
+        vcs = generate_next_vcs(2026)
         self.assertTrue(vcs.startswith("+++") and vcs.endswith("+++"))
 
     def test_no_hardcoded_dummy_entities_in_ui(self):
-        """Vérifie qu'aucune dénomination ou IBAN fictif d'exemple n'est codé en dur dans les dialogues et vues UI."""
+        """Check that no sample name or fake IBAN is hardcoded in the dialogs and views of the UI."""
         project_root = self._get_project_root()
         forbidden_patterns = ["École et Culture", "0909.337.513", "BE68 0012 3456 7803"]
         violations = []
@@ -330,12 +324,12 @@ class TestStaticStructure(unittest.TestCase):
                                     continue
                                 for p in forbidden_patterns:
                                     if p in line:
-                                        violations.append(f"{rel}:{idx} -> contôle de dénomination en dur '{p}' : {line.strip()}")
+                                        violations.append(f"{rel}:{idx} -> hardcoded name check '{p}': {line.strip()}")
 
-        self.assertEqual(len(violations), 0, f"Dénominations/IBAN fictifs en dur détectés dans le code : {violations}")
+        self.assertEqual(len(violations), 0, f"Hardcoded sample names or IBANs detected in the code: {violations}")
 
     def test_all_called_global_functions_are_imported_or_defined(self):
-        """Vérifie par analyse AST que toute fonction globale appelée dans ui/ ou core/ est déclarée ou importée."""
+        """Check by AST analysis that every global function called in ui/ or core/ is defined or imported."""
         project_root = self._get_project_root()
         missing_fn_calls = []
 
@@ -405,29 +399,29 @@ class TestStaticStructure(unittest.TestCase):
                                             if fn_name not in globals_defined and fn_name not in callbacks:
                                                 missing_fn_calls.append(f"{rel}:{node.lineno} -> {fn_name}")
                                 except Exception as e:
-                                    missing_fn_calls.append(f"{rel} -> Erreur de parsing AST: {e}")
+                                    missing_fn_calls.append(f"{rel} -> AST parsing error: {e}")
 
-        self.assertEqual(len(missing_fn_calls), 0, f"Appels de fonctions globales non importées détectés : {missing_fn_calls}")
+        self.assertEqual(len(missing_fn_calls), 0, f"Calls to global functions that are not imported: {missing_fn_calls}")
 
     def test_lucide_svg_assets_integrity(self):
-        """Vérifie que la bibliothèque d'icônes vectorielles Lucide SVG est présente et fonctionnelle."""
+        """Check that the Lucide SVG vector icon library is present and working."""
         from ui.utils.assets import get_base_dir, get_lucide_icon
 
         base = get_base_dir()
         lucide_dir = base / "assets" / "icons" / "lucide"
-        self.assertTrue(lucide_dir.exists(), "Le dossier assets/icons/lucide/ doit exister")
+        self.assertTrue(lucide_dir.exists(), "The assets/icons/lucide/ folder must exist")
 
         svg_files = list(lucide_dir.glob("*.svg"))
-        self.assertGreaterEqual(len(svg_files), 30, "Le dossier assets/icons/lucide/ doit contenir au moins 30 icônes SVG")
+        self.assertGreaterEqual(len(svg_files), 30, "The assets/icons/lucide/ folder must contain at least 30 SVG icons")
 
         for sf in svg_files:
-            self.assertGreater(sf.stat().st_size, 0, f"Le fichier SVG '{sf.name}' ne doit pas être vide")
+            self.assertGreater(sf.stat().st_size, 0, f"The SVG file '{sf.name}' must not be empty")
             with open(sf, encoding="utf-8") as f_in:
                 c = f_in.read()
-            self.assertIn("<svg", c, f"Le fichier '{sf.name}' doit contenir un élément <svg")
+            self.assertIn("<svg", c, f"The file '{sf.name}' must contain an <svg element")
 
         ic = get_lucide_icon("search", color_hex="#059669")
-        self.assertIsNotNone(ic, "get_lucide_icon('search') doit retourner un QIcon non nul")
+        self.assertIsNotNone(ic, "get_lucide_icon('search') must return a non-null QIcon")
 
 
 if __name__ == "__main__":

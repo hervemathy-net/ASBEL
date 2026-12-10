@@ -1,5 +1,5 @@
 """
-DialogManager — Gestionnaire Centralisé des Fenêtres Modales et Sélecteur de Fichiers
+DialogManager — Centralized manager of the modal windows and of the file picker
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -26,19 +26,20 @@ from ui.qt_compat import (
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans dialog.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in dialog.py: {err}")
 
 
 class DialogManager:
     """
-    Gestionnaire centralisé pour instancier, thématiser et configurer
-    toutes les fenêtres modales et boîtes de dialogue de l'application.
+    Centralized manager to create, theme and configure
+    all the modal windows and dialogs of the application.
     """
 
     @staticmethod
     def _get_valid_parent(parent):
+        """Return the widget to use as the parent of a dialog (the parent itself or its window), or None."""
         if not QT_AVAILABLE or parent is None:
             return None
         try:
@@ -56,6 +57,15 @@ class DialogManager:
 
     @classmethod
     def create_dialog(cls, parent, title: str, min_width: int = 400, min_height: int | None = None) -> QDialog:
+        """
+        Create a themed dialog titled "ASB€L — <title>", with the application icon.
+
+        Args:
+            parent: Parent widget (or any object exposing ``window()``).
+            title: Title of the dialog.
+            min_width: Minimum width in pixels.
+            min_height: Minimum height in pixels (no constraint when None).
+        """
         parent_widget = cls._get_valid_parent(parent)
         dlg = QDialog(parent_widget)
         dlg.setWindowTitle(f"ASB€L — {title}")
@@ -67,9 +77,9 @@ class DialogManager:
             dlg.setAttribute(Qt.WA_StyledBackground, True)
 
         try:
-            from ui.utils.assets import appliquer_icone
+            from ui.utils.assets import apply_window_icon
 
-            appliquer_icone(dlg)
+            apply_window_icon(dlg)
         except Exception as err:
             _log_ignored(err)
 
@@ -112,6 +122,12 @@ class DialogManager:
 
     @classmethod
     def setup_header(cls, dlg: QDialog, title: str, icon_key: str | None = None, subtext: str | None = None) -> QVBoxLayout:
+        """
+        Install the main layout of a dialog with its header (optional icon, title, optional subtext).
+
+        Returns:
+            The main vertical layout, ready to receive the content of the dialog.
+        """
         lay = QVBoxLayout(dlg)
         lay.setContentsMargins(18, 18, 18, 18)
         lay.setSpacing(12)
@@ -156,6 +172,11 @@ class DialogManager:
         accept_icon: str = "check",
         cancel_icon: str = "close",
     ) -> QHBoxLayout:
+        """
+        Build the row of buttons (validate / cancel) of a dialog.
+
+        The callbacks default to ``dlg.accept`` and ``dlg.reject``.
+        """
         b_lay = QHBoxLayout()
         b_lay.setSpacing(10)
 
@@ -168,6 +189,7 @@ class DialogManager:
 
     @classmethod
     def configure_file_dialog(cls, dlg: QFileDialog):
+        """Translate into French and theme a non-native ``QFileDialog`` (labels, icons, navigation buttons)."""
         if not QT_AVAILABLE:
             return
 

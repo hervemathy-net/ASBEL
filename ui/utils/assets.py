@@ -1,5 +1,5 @@
 """
-UI Assets — Chargement des icônes Lucide SVG, polices et ressources d'interface.
+UI Assets — Loading of the Lucide SVG icons, fonts and interface resources.
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -13,51 +13,51 @@ from pathlib import Path
 
 from core.storage.session import SessionManager
 
-# Polices embarquées : Andika (interface) et Hack (texte à chasse fixe : empreintes, code).
+# Embedded fonts: Andika (interface) and Hack (monospaced text: fingerprints, code).
 FONTS_CONFIG = {"main": "Andika", "monospace": "Hack"}
 
-# Familles réellement enregistrées auprès de Qt lors du dernier chargement.
+# Families actually registered with Qt during the last loading.
 FONTS_LOADED: list[str] = []
 
-# Noms de familles effectivement utilisables (résolus depuis FONTS_LOADED) : rôle -> famille Qt.
+# Family names that can really be used (resolved from FONTS_LOADED): role -> Qt family.
 FONTS_RESOLVED: dict[str, str] = {}
 
 _FONT_EXTENSIONS = {".ttf", ".otf"}
 
-# Taille de police selon l'échelle choisie : en points (QFont) et en pixels (feuille de style QSS).
+# Font size for each scale: in points (QFont) and in pixels (QSS style sheet).
 FONT_SCALE_PT = {"normal": 10.0, "large": 11.5, "xlarge": 13.0}
 FONT_SCALE_PX = {"normal": 13, "large": 15, "xlarge": 17}
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans assets.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in assets.py: {err}")
 
 
 def _log_font_problem(message: str):
-    """Signale un problème de chargement de police (stderr + journal), de façon visible."""
+    """Report a font loading problem (stderr and log), in a visible way."""
     with contextlib.suppress(Exception):
-        print(f"[ASBEL polices] {message}", file=sys.stderr, flush=True)
+        print(f"[ASBEL fonts] {message}", file=sys.stderr, flush=True)
     with contextlib.suppress(Exception):
         SessionManager.get_logger().warning(message)
 
 
 def _log_font_info(message: str):
-    """Affiche une information de diagnostic sur les polices (sortie standard)."""
+    """Print a diagnostic information about the fonts (standard output)."""
     with contextlib.suppress(Exception):
-        print(f"[ASBEL polices] {message}", flush=True)
+        print(f"[ASBEL fonts] {message}", flush=True)
 
 
-def _normaliser_famille(nom: str) -> str:
-    """Retire le suffixe de fonderie que Qt ajoute parfois : « Hack [Source] » devient « Hack »."""
-    return re.sub(r"\s*\[[^\]]*\]\s*$", "", str(nom or "")).strip()
+def _normalize_family(name: str) -> str:
+    """Remove the foundry suffix that Qt sometimes adds: "Hack [Source]" becomes "Hack"."""
+    return re.sub(r"\s*\[[^\]]*\]\s*$", "", str(name or "")).strip()
 
 
 def _qtgui_module(name: str):
     """
-    Retourne le module Qt (ui.qt_compat, sinon PySide6.QtGui / PyQt6.QtGui) qui expose
-    la classe `name`, ou None. Les appels se font ensuite par attribut : module.QFont(...).
+    Return the Qt module (ui.qt_compat, otherwise PySide6.QtGui / PyQt6.QtGui) exposing
+    the class `name`, or None. Calls are then made by attribute: module.QFont(...).
     """
     try:
         from ui import qt_compat
@@ -77,35 +77,35 @@ def _qtgui_module(name: str):
     return None
 
 
-def _famille_effective(famille: str) -> str | None:
-    """Famille que Qt utilise réellement quand on demande `famille` (None si indéterminable)."""
+def _effective_family(family: str) -> str | None:
+    """Family that Qt really uses when `family` is requested (None when it cannot be determined)."""
     mod = _qtgui_module("QFontInfo")
     if mod is None or getattr(mod, "QFont", None) is None:
         return None
     try:
-        return mod.QFontInfo(mod.QFont(famille)).family()
+        return mod.QFontInfo(mod.QFont(family)).family()
     except Exception as err:
         _log_ignored(err)
         return None
 
 
 def get_qss_font_px(font_scale: str = "normal") -> int:
-    """Taille de police (en pixels) à passer à ThemeManager.get_theme_qss selon l'échelle choisie."""
+    """Font size (in pixels) to pass to ThemeManager.get_theme_qss for the chosen scale."""
     return FONT_SCALE_PX.get(font_scale, FONT_SCALE_PX["normal"])
 
 
 def get_qss_font_family(role: str = "main") -> str:
     """
-    Nom de famille réel (tel que connu de Qt) de la police d'un rôle ('main' ou 'monospace').
-    Avant tout chargement, retourne le nom attendu par défaut.
+    Real family name (as known by Qt) of the font of a role ('main' or 'monospace').
+    Before any loading, return the expected default name.
     """
     return FONTS_RESOLVED.get(role) or FONTS_CONFIG.get(role, FONTS_CONFIG["main"])
 
 
 def _resolve_family(wanted: str) -> str | None:
     """
-    Trouve parmi les familles chargées celle qui correspond au nom souhaité
-    (exacte, puis préfixe, puis inclusion, sans tenir compte de la casse).
+    Find among the loaded families the one matching the wanted name
+    (exact match, then prefix, then inclusion, case-insensitive).
     """
     loaded = sorted(set(FONTS_LOADED))
     wl = wanted.lower()
@@ -122,27 +122,28 @@ def _resolve_family(wanted: str) -> str | None:
 
 
 def get_base_dir() -> Path:
-    """Retourne le dossier racine absolu d'ASB€L (compatibilité développement et exécutable PyInstaller)."""
+    """Return the absolute root folder of ASB€L (works in development and in a PyInstaller executable)."""
     if hasattr(sys, "_MEIPASS") and sys._MEIPASS:
         return Path(sys._MEIPASS).resolve()
     return Path(__file__).resolve().parent.parent.parent
 
 
 def get_hd_action_icon(action_name: str):
-    """Icône vectorielle Lucide HD d'une action (import différé : évite un import circulaire avec ui.managers)."""
+    """HD vector Lucide icon of an action (deferred import: avoids a circular import with ui.managers)."""
     from ui.managers.icons import get_hd_action_icon as _fn
 
     return _fn(action_name)
 
 
 def get_lucide_icon(name: str, color_hex: str | None = None, size: int = 24):
-    """Icône vectorielle Lucide par nom (import différé : évite un import circulaire avec ui.managers)."""
+    """Vector Lucide icon by name (deferred import: avoids a circular import with ui.managers)."""
     from ui.managers.icons import get_lucide_icon as _fn
 
     return _fn(name, color_hex=color_hex, size=size)
 
 
 def get_icon_paths():
+    """Return the paths ``(png, ico)`` of the application icon, each one being None when not found."""
     base_dir = get_base_dir()
     pkg_dir = Path(__file__).resolve().parent
     cwd = Path.cwd()
@@ -167,11 +168,13 @@ def get_icon_paths():
 
 
 def get_icon_path():
+    """Return the path of the application icon (PNG first, then ICO), or an empty string."""
     png_p, ico_p = get_icon_paths()
     return png_p or ico_p or ""
 
 
 def get_qicon():
+    """Return the application icon as a ``QIcon``, or None when it cannot be loaded."""
     png_p, ico_p = get_icon_paths()
     icon_file = ico_p if (sys.platform == "win32" and ico_p) else (png_p or ico_p)
     if icon_file and os.path.exists(icon_file):
@@ -192,7 +195,8 @@ def get_qicon():
     return None
 
 
-def appliquer_icone(dialog):
+def apply_window_icon(dialog):
+    """Set the application icon on a window or dialog (does nothing when the icon is not available)."""
     icon = get_qicon()
     if icon and hasattr(dialog, "setWindowIcon"):
         try:
@@ -201,8 +205,8 @@ def appliquer_icone(dialog):
             _log_ignored(err)
 
 
-def appliquer_echelle_police(app, font_scale: str = "normal"):
-    """Applique la famille principale (Andika) et la taille choisie à la police par défaut de l'application."""
+def apply_font_scale(app, font_scale: str = "normal"):
+    """Apply the main family (Andika) and the chosen size to the default font of the application."""
     if not app:
         return
     try:
@@ -218,14 +222,14 @@ def appliquer_echelle_police(app, font_scale: str = "normal"):
             font.setPointSize(int(pt_size))
         app.setFont(font)
     except Exception as err:
-        _log_font_problem(f"Impossible d'appliquer l'échelle de police '{font_scale}' : {err}")
+        _log_font_problem(f"Unable to apply the font scale '{font_scale}': {err}")
 
 
-def reappliquer_police_application():
+def reapply_application_font():
     """
-    Réaffirme la famille principale sur la police par défaut de QApplication (taille inchangée).
-    Appelée à chaque génération de thème : protège contre tout setFont() ultérieur qui aurait
-    remplacé la police embarquée par celle du système.
+    Reassert the main family on the default font of QApplication (size unchanged).
+    Called at each theme generation: protects against any later setFont() that would have
+    replaced the embedded font with the system one.
     """
     if not FONTS_RESOLVED.get("main"):
         return
@@ -245,7 +249,7 @@ def reappliquer_police_application():
 
 
 def _get_font_database():
-    """Retourne la classe QFontDatabase (via qt_compat, sinon directement PySide6 / PyQt6)."""
+    """Return the QFontDatabase class (through qt_compat, otherwise directly PySide6 / PyQt6)."""
     try:
         from ui.qt_compat import QFontDatabase
 
@@ -261,68 +265,68 @@ def _get_font_database():
     return None
 
 
-def _verifier_polices(db, app=None):
+def _verify_fonts(db, app=None):
     """
-    Diagnostic : pour chaque rôle, indique la famille retenue et ce que Qt utilise réellement.
-    Le test s'appuie sur QFontInfo (police effective) et ignore les suffixes de fonderie
-    que QFontDatabase.families() peut ajouter (« Hack [Source] »).
+    Diagnostic: for each role, report the selected family and what Qt really uses.
+    The test relies on QFontInfo (effective font) and ignores the foundry suffixes
+    that QFontDatabase.families() may add ("Hack [Source]").
     """
     try:
-        installees = {_normaliser_famille(f).casefold() for f in db.families()}
+        installed = {_normalize_family(f).casefold() for f in db.families()}
     except Exception as err:
         _log_ignored(err)
-        installees = set()
+        installed = set()
 
     for role in ("main", "monospace"):
-        famille = FONTS_RESOLVED.get(role)
-        if not famille:
-            _log_font_problem(f"{role} : aucune famille résolue (attendue : {FONTS_CONFIG[role]}).")
+        family = FONTS_RESOLVED.get(role)
+        if not family:
+            _log_font_problem(f"{role}: no family resolved (expected: {FONTS_CONFIG[role]}).")
             continue
 
-        effective = _famille_effective(famille)
-        listee = famille.casefold() in installees
-        effective_ok = bool(effective) and _normaliser_famille(effective).casefold() == famille.casefold()
+        effective = _effective_family(family)
+        listed = family.casefold() in installed
+        effective_ok = bool(effective) and _normalize_family(effective).casefold() == family.casefold()
 
         if effective_ok:
-            _log_font_info(f"{role} : {famille} (OK, Qt utilise bien cette famille)")
+            _log_font_info(f"{role}: {family} (OK, Qt really uses this family)")
         elif effective:
-            _log_font_problem(f"{role} : {famille} demandée, mais Qt utilise « {effective} » à la place (police de remplacement).")
-        elif listee:
-            _log_font_info(f"{role} : {famille} (présente dans QFontDatabase, police effective indéterminable)")
+            _log_font_problem(f"{role}: {family} requested, but Qt uses '{effective}' instead (fallback font).")
+        elif listed:
+            _log_font_info(f"{role}: {family} (present in QFontDatabase, effective font cannot be determined)")
         else:
-            _log_font_problem(f"{role} : {famille} est ABSENTE de QFontDatabase après chargement.")
+            _log_font_problem(f"{role}: {family} is MISSING from QFontDatabase after loading.")
 
     if app is not None:
         with contextlib.suppress(Exception):
-            _log_font_info(f"police active de l'application : {app.font().family()}")
+            _log_font_info(f"active font of the application: {app.font().family()}")
 
 
-def diagnostiquer_police_widget(widget, libelle: str = "widget"):
+def diagnose_widget_font(widget, label: str = "widget"):
     """
-    Affiche la famille demandée et la famille réellement utilisée par Qt pour un widget affiché.
-    Permet de savoir si la feuille de style (ou un setFont) a bien appliqué la police embarquée.
+    Print the requested family and the family really used by Qt for a displayed widget.
+    Tells whether the style sheet (or a setFont) did apply the embedded font.
     """
     if widget is None:
         return
     try:
         mod = _qtgui_module("QFontInfo")
-        police = widget.font()
-        demandee = police.family()
-        effective = mod.QFontInfo(police).family() if mod is not None else "indéterminable"
-        _log_font_info(f"widget « {libelle} » : demandée = {demandee}, effective Qt = {effective}")
+        font = widget.font()
+        requested = font.family()
+        effective = mod.QFontInfo(font).family() if mod is not None else "undeterminable"
+        _log_font_info(f"widget '{label}': requested = {requested}, effective Qt = {effective}")
     except Exception as err:
         _log_ignored(err)
 
 
-def charger_polices_custom(app, font_scale: str = "normal"):
+def load_custom_fonts(app, font_scale: str = "normal"):
     """
-    Enregistre les polices embarquées (assets/fonts : .ttf et .otf, sous-dossiers inclus)
-    auprès de Qt, résout les noms de familles réellement disponibles, puis applique l'échelle
-    de police. Tout problème est signalé explicitement. Les polices emoji sont ignorées.
+    Register the embedded fonts (assets/fonts: .ttf and .otf, subfolders included)
+    with Qt, resolve the family names that are really available, then apply the font
+    scale. Any problem is reported explicitly. Emoji fonts are ignored.
     """
-    _log_font_info("chargement des polices embarquées...")
+    _log_font_info("loading the embedded fonts...")
     if not app:
-        _log_font_problem("aucune QApplication fournie : polices non chargées.")
+        _log_font_problem("no QApplication provided: fonts not loaded.")
         return FONTS_CONFIG
 
     FONTS_LOADED.clear()
@@ -330,29 +334,27 @@ def charger_polices_custom(app, font_scale: str = "normal"):
 
     db = _get_font_database()
     if db is None:
-        _log_font_problem("QFontDatabase est indisponible : les polices personnalisées ne peuvent pas être chargées.")
+        _log_font_problem("QFontDatabase is not available: custom fonts cannot be loaded.")
         return FONTS_CONFIG
 
-    dossier_fonts = get_base_dir() / "assets" / "fonts"
-    if not dossier_fonts.is_dir():
-        _log_font_problem(f"Dossier de polices introuvable : {dossier_fonts}")
+    fonts_dir = get_base_dir() / "assets" / "fonts"
+    if not fonts_dir.is_dir():
+        _log_font_problem(f"Fonts folder not found: {fonts_dir}")
         return FONTS_CONFIG
 
-    font_files = sorted(
-        p for p in dossier_fonts.rglob("*") if p.is_file() and p.suffix.lower() in _FONT_EXTENSIONS and "emoji" not in p.name.lower()
-    )
+    font_files = sorted(p for p in fonts_dir.rglob("*") if p.is_file() and p.suffix.lower() in _FONT_EXTENSIONS and "emoji" not in p.name.lower())
     if not font_files:
-        _log_font_problem(f"Aucun fichier .ttf / .otf trouvé dans {dossier_fonts}")
+        _log_font_problem(f"No .ttf / .otf file found in {fonts_dir}")
 
     for font_file in font_files:
         try:
             font_id = db.addApplicationFont(str(font_file.resolve()))
         except Exception as err:
-            _log_font_problem(f"Erreur lors du chargement de la police {font_file.name} : {err}")
+            _log_font_problem(f"Error while loading the font {font_file.name}: {err}")
             continue
 
         if font_id < 0:
-            _log_font_problem(f"Qt a refusé la police {font_file.name} (fichier invalide ou corrompu).")
+            _log_font_problem(f"Qt rejected the font {font_file.name} (invalid or corrupted file).")
             continue
 
         try:
@@ -360,21 +362,22 @@ def charger_polices_custom(app, font_scale: str = "normal"):
         except Exception as err:
             _log_ignored(err)
 
-    # Résolution des noms réels : le nom déclaré dans le fichier peut différer du nom attendu.
+    # Resolution of the real names: the name declared in the file may differ from the expected one.
     for role in ("main", "monospace"):
         wanted = FONTS_CONFIG[role]
         resolved = _resolve_family(wanted)
         if resolved:
             FONTS_RESOLVED[role] = resolved
         elif font_files:
-            _log_font_problem(f"La famille '{wanted}' n'a pas été trouvée. Familles chargées : {sorted(set(FONTS_LOADED)) or 'aucune'}")
+            _log_font_problem(f"The family '{wanted}' was not found. Loaded families: {sorted(set(FONTS_LOADED)) or 'none'}")
 
-    appliquer_echelle_police(app, font_scale)
-    _verifier_polices(db, app)
+    apply_font_scale(app, font_scale)
+    _verify_fonts(db, app)
     return FONTS_CONFIG
 
 
 def get_asbel_file_icon_provider():
+    """Return a ``QFileIconProvider`` drawing the Lucide icons of the active theme in file pickers, or None."""
     try:
         from ui.managers import IconKey, ThemeManager, get_icon
         from ui.qt_compat import QFileIconProvider
@@ -395,7 +398,7 @@ def get_asbel_file_icon_provider():
         }
 
         class AsbelFileIconProvider(QFileIconProvider):
-            # Correspondance : nom de l'énumération Qt -> clé d'icône
+            # Mapping: name of the Qt enumeration -> icon key
             _TYPE_KEYS = (
                 ("Folder", "folder"),
                 ("File", "file"),
@@ -448,7 +451,8 @@ def get_asbel_file_icon_provider():
         return None
 
 
-def installer_fichier_desktop_linux():
+def install_linux_desktop_file():
+    """Create the ``asbel.desktop`` launcher in ``~/.local/share/applications`` (Linux only)."""
     if not sys.platform.startswith("linux"):
         return
     try:
@@ -482,7 +486,7 @@ Categories=Office;Finance;
 
 
 def get_asset_path(filename: str) -> str:
-    """Cherche un fichier de ressource (ex. modele_1.png, icon.png) dans la racine, assets/ ou assets/models/."""
+    """Look for a resource file (e.g. layout_1.png, icon.png) in the root, assets/ or assets/models/."""
     base = get_base_dir()
     candidates = [
         base / filename,
@@ -497,3 +501,13 @@ def get_asset_path(filename: str) -> str:
         if c.exists():
             return str(c)
     return ""
+
+
+# Temporary aliases: former French names, kept until every caller uses the English ones.
+# To be removed at the end of the renaming.
+appliquer_icone = apply_window_icon
+appliquer_echelle_police = apply_font_scale
+reappliquer_police_application = reapply_application_font
+diagnostiquer_police_widget = diagnose_widget_font
+charger_polices_custom = load_custom_fonts
+installer_fichier_desktop_linux = install_linux_desktop_file
