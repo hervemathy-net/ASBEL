@@ -304,7 +304,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 9)** : migration `core.storage` vers `core.managers` terminée dans `core/managers/i18n.py`, `main.py` (imports directs depuis `ui.utils.assets`, plus de passage par `core.utils.helpers`), `ui/managers/` (`icons`, `sidebar`, `theme`, `dialog`, `notification`, `print`), `ui/components/` (`material_table`, `responsive_grid`), `ui/utils/assets.py` et les tests `test_container`, `test_members_dues`, `test_config`, `test_icons`, `test_legal_calendar`, `test_campaigns`. `test_final_managers.py` : seuls l'import de `SessionManager` et les docstrings sont traités ; son corps attend les modèles `counter`, `member`, `journal_entry`, `fixed_asset` et les managers `counter` et `member`.
 
-**Imports cassés connus** : aucun.
+**Imports cassés connus** : la façade `install_linux_desktop_file` de `core/utils/helpers.py` importe un nom qui n'existe plus (`install_desktop_entry` dans `ui/utils/assets.py`). Elle disparaît avec `helpers.py` à l'étape 4.
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
 
