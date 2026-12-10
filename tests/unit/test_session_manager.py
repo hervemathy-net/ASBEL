@@ -7,7 +7,7 @@ import os
 import tempfile
 import unittest
 
-from core.managers import SessionManager
+from core.managers.session import SessionManager
 
 
 class TestSessionManager(unittest.TestCase):
