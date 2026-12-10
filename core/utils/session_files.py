@@ -7,6 +7,7 @@ The file names come from ``core.utils.filenames``.
 
 import contextlib
 import json
+from pathlib import Path
 from typing import Any
 
 from core.managers.session import SessionManager
@@ -16,6 +17,28 @@ def _log_failure(action: str, filename: str, err: Exception) -> None:
     """Log a failed file operation at debug level without ever raising."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Could not {action} {filename}: {err}")
+
+
+def read_json_file(path: str | Path, default: Any = None) -> Any:
+    """
+    Read a JSON file from any path.
+
+    Args:
+        path: Path of the file.
+        default: Value returned when the file is missing or unreadable.
+
+    Returns:
+        The decoded content, or ``default``.
+    """
+    path = Path(path)
+    if not path.exists():
+        return default
+    try:
+        with open(path, encoding="utf-8") as file:
+            return json.load(file)
+    except Exception as err:
+        _log_failure("read", path.name, err)
+        return default
 
 
 def read_session_json(filename: str, default: Any = None) -> Any:
@@ -29,15 +52,7 @@ def read_session_json(filename: str, default: Any = None) -> Any:
     Returns:
         The decoded content, or ``default``.
     """
-    path = SessionManager.get_path(filename)
-    if not path.exists():
-        return default
-    try:
-        with open(path, encoding="utf-8") as file:
-            return json.load(file)
-    except Exception as err:
-        _log_failure("read", filename, err)
-        return default
+    return read_json_file(SessionManager.get_path(filename), default)
 
 
 def write_session_json(filename: str, data: Any) -> bool:

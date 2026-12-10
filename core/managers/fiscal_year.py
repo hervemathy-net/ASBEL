@@ -6,20 +6,16 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import json
 import logging
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 from core.utils.filenames import JOURNAL_FILE, META_FILE
+from core.utils.money import to_money
 
 logger = logging.getLogger("ASBEL.FiscalYearManager")
 
 _CASH_ACCOUNT_MARKERS = ("Espèces", "Caisse", "Cash")
-
-
-def _to_money(value: Any) -> Decimal:
-    """Convert a value to ``Decimal`` quantized to 2 decimals (0.00 when empty)."""
-    return Decimal(str(value or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 class FiscalYearManager:
@@ -53,8 +49,8 @@ class FiscalYearManager:
         cash_ops = Decimal("0.00")
 
         for item in journal_data:
-            income = _to_money(item.get("income"))
-            expense = _to_money(item.get("expense"))
+            income = to_money(item.get("income"))
+            expense = to_money(item.get("expense"))
             total_income += income
             total_expense += expense
 
@@ -108,8 +104,8 @@ class FiscalYearManager:
             except Exception as err:
                 logger.warning(f"Cannot read {JOURNAL_FILE}: {err}")
 
-        initial_bank = _to_money(meta_data.get("initial_bank_balance"))
-        initial_cash = _to_money(meta_data.get("initial_cash_balance"))
+        initial_bank = to_money(meta_data.get("initial_bank_balance"))
+        initial_cash = to_money(meta_data.get("initial_cash_balance"))
         totals = cls.calculate_totals_and_carryover(journal_data, initial_bank, initial_cash)
 
         return {

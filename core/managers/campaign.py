@@ -6,18 +6,15 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import logging
 import re
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from typing import Any
+
+from core.utils.money import to_money
 
 logger = logging.getLogger("ASBEL.CampaignManager")
 
 # Structured communication (VCS): +++123/4567/89012+++
 _VCS_PATTERN = re.compile(r"\+{3}\s*\d{3}/\d{4}/\d{5}\s*\+{3}")
-
-
-def _to_money(value: Any) -> Decimal:
-    """Convert a value to ``Decimal`` quantized to 2 decimals (0.00 when empty)."""
-    return Decimal(str(value or 0.0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 class CampaignManager:
@@ -48,7 +45,7 @@ class CampaignManager:
         sales_by_product: dict[str, Decimal] = {}
 
         for order in orders_list:
-            amount = _to_money(order.get("amount", order.get("total", 0.0)))
+            amount = to_money(order.get("amount", order.get("total", 0.0)))
             total_amount += amount
 
             status = str(order.get("status", "")).lower()
@@ -92,7 +89,7 @@ class CampaignManager:
         paid_by_vcs: dict[str, Decimal] = {}
 
         for entry in journal_data:
-            income = _to_money(entry.get("income"))
+            income = to_money(entry.get("income"))
             if income <= Decimal("0.00"):
                 continue
 
@@ -108,7 +105,7 @@ class CampaignManager:
 
             if vcs_ref in paid_by_vcs:
                 paid_amount = paid_by_vcs[vcs_ref]
-                order_amount = _to_money(order_copy.get("amount"))
+                order_amount = to_money(order_copy.get("amount"))
 
                 if paid_amount >= order_amount and "payé" not in str(order_copy.get("status", "")).lower():
                     order_copy["status"] = "Payé"

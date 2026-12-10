@@ -9,7 +9,6 @@ import os
 import shutil
 import tempfile
 import zipfile
-from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from core.managers.container import AsbelContainerManager
@@ -27,6 +26,8 @@ from core.utils.filenames import (
     META_FILE,
     REASONS_CATEGORIES_FILE,
 )
+from core.utils.money import to_money
+from core.utils.session_files import read_json_file
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers import DialogManager, create_button
 from ui.managers.icons import get_hd_action_icon
@@ -415,7 +416,7 @@ def new_fiscal_year_wizard(parent_widget):
 
     def carry_over_from_source(source_dir: Path, target_dir: Path, meta_data: dict, checked_annexes: list):
         """Carry the data of the source fiscal year (already extracted in ``source_dir``) over to the new one."""
-        source_meta = _read_json(source_dir / META_FILE, {})
+        source_meta = read_json_file(source_dir / META_FILE, {})
 
         if chk_meta.isChecked():
             for key in ("org_name", "cbe_number", "iban", "description"):
@@ -435,10 +436,10 @@ def new_fiscal_year_wizard(parent_widget):
             _copy_if_exists(SessionManager.get_path(REASONS_CATEGORIES_FILE), target_dir / REASONS_CATEGORIES_FILE)
 
         if chk_balance.isChecked():
-            journal = _read_json(source_dir / JOURNAL_FILE, [])
+            journal = read_json_file(source_dir / JOURNAL_FILE, [])
             try:
                 totals = FiscalYearManager.calculate_totals_and_carryover(
-                    journal, _to_money(source_meta.get("initial_bank_balance")), _to_money(source_meta.get("initial_cash_balance"))
+                    journal, to_money(source_meta.get("initial_bank_balance")), to_money(source_meta.get("initial_cash_balance"))
                 )
                 meta_data["initial_bank_balance"] = float(totals["final_bank"])
                 meta_data["initial_cash_balance"] = float(totals["final_cash"])

@@ -336,6 +336,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 20)** : `ui/dialogs/member_dialogs.py` ajoute l'échéance de départ d'un membre par `LegalCalendarManager.load_deadlines` / `save_deadlines` et `LegalDeadline` (l'ancien code importait `DEFAULT_DEADLINES` et écrivait les clés `ech`, `titre`, `dest`, `statut`, illisibles par le manager). `RegulatoryManager` supprimé de `core/calculators/regulatory.py`.
 
+**Terminé (suite 21)** : regroupement des doublons. `to_money` est dans `core/utils/money.py` (copies supprimées de `campaign.py`, `fiscal_year.py` et `fiscal_year_wizard.py`). `read_json_file(path, default)` est dans `core/utils/session_files.py`, et `read_session_json` s'appuie dessus. Reste à faire à la fin : mise à jour de `PLAN_NETTOYAGE.md`, `CONVENTIONS.md` et `ARCHITECTURE.md`.
+
 **Tests et appelants encore à finir** : aucun. Pytest complet à relancer pour confirmer 127 réussis.
 
 **Imports cassés connus** : aucun.
