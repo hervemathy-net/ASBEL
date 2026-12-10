@@ -19,7 +19,7 @@ Ce document recense l'intégralité des anomalies, risques de blocage d'interfac
 - **Piste de correction** : Prise en compte de `widget.value()` si le widget est un `QSpinBox` / `QDoubleSpinBox`, ou nettoyage des caractères non numériques via regex `re.sub(r"[^\d.-]", "", val)`.
 
 ### 1.3 Risque de gel d'interface (UI Thread) lors des opérations lourdes
-- **Fichiers concernés** : `core/managers/pdf_report.py` (`generate_journal_pdf`, `generate_annexe_8_pdf`), `core/managers/container.py` (`pack_asbel`, `unpack_asbel`), `ui/dialogs/documents_dialogs.py` (calcul d'empreinte SHA-256).
+- **Fichiers concernés** : `core/managers/pdf_report.py` (`generate_journal_pdf`, `generate_annex_8_pdf`), `core/managers/container.py` (`pack_asbel`, `unpack_asbel`), `ui/dialogs/documents_dialogs.py` (calcul d'empreinte SHA-256).
 - **Symptôme** : L'interface freeze durant 1 à 3 secondes lors de l'impression de gros rapports PDF ou du hachage de gros fichiers.
 - **Piste de correction** : Isoler la compilation ReportLab et le hachage SHA-256 dans un `QThread` ou `QRunnable` avec signal de progression pour maintenir la réactivité GUI.
 
