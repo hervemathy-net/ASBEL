@@ -324,7 +324,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 14)** : `test_sepa.py` (`generate_sepa_qr`, clé `amount_text`, textes en anglais) et `test_core_managers.py` (calculateurs importés depuis `core.calculators.regulatory`, `check_threshold`, clé `compliant`). Noms supposés des classes : `VATCalculator`, `HeritageTaxCalculator`, `VolunteerExpenseCalculator`, `DepreciationCalculator` (à vérifier avec `git grep -n "^class " core/calculators`).
 
-**Pytest complet (suite 15)** : 119 réussis, 8 échecs sur 127. Les classes des calculateurs sont vérifiées (`VATCalculator`, `HeritageTaxCalculator`, `VolunteerExpenseCalculator`, `DepreciationCalculator`). `RegulatoryManager` existe encore dans `core/calculators/regulatory.py` : à supprimer quand `git grep` ne trouve plus d'appelant.
+**Pytest complet (suite 15)** : 119 réussis, 8 échecs sur 127. Les classes des calculateurs sont vérifiées (`VATCalculator`, `HeritageTaxCalculator`, `VolunteerExpenseCalculator`, `DepreciationCalculator`). `RegulatoryManager` a été supprimé en suite 20.
 
 **Terminé (suite 16)** : `test_bank_parser.py` (`normalize_date`, `col_counterparty`), `test_legal_calendar.py` (`load_deadlines`, `add_deadline`, `toggle_deadline_status`, attributs `title` et `status`), `ui/managers/form.py` (imports `validate_*` au niveau du module, `validate_cbe_field`, textes en anglais, bug 1.2 de `PLAN_NETTOYAGE.md` corrigé : lecture de `widget.value()` pour les spin boxes).
 
