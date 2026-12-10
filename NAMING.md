@@ -308,7 +308,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : `satellites_view` (renommée en `regulatory_tools_view`), `documents_archive_view`, `reports_view` (utilise encore `check_exercise_or_prompt`). Corriger aussi `ui/dialogs/member_dialogs.py` (clés des membres et `MembreASBL`, urgent car il casse l'ajout de membre).
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
-5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers`, `test_shortcut_manager` (méthodes `enregistrer_exercice` et `ouvrir_exercice` de `DummyWindow`), `tests/integration/test_container.py` (clés `annee`, `solde_initial_banque`, `solde_initial_caisse`).
+5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers` (aussi `MembreASBL` et les clés des membres), `tests/integration/test_container.py` (clés `annee`, `solde_initial_banque`, `solde_initial_caisse`).
 6. Fin du chantier : pytest complet, alias temporaires, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :
