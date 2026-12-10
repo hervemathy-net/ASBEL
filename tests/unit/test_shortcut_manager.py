@@ -1,5 +1,5 @@
 """
-Tests unitaires pour le ShortcutManager (ui/managers/shortcut.py).
+Unit tests of the ShortcutManager (ui/managers/shortcut.py).
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -37,13 +37,13 @@ class TestShortcutManager(unittest.TestCase):
                 self.saved = False
                 self.opened = False
 
-            def enregistrer_exercice(self):
+            def save_fiscal_year(self):
                 self.saved = True
 
-            def ouvrir_exercice(self):
+            def open_fiscal_year(self):
                 self.opened = True
 
-            def creer_nouvel_exercice(self):
+            def new_fiscal_year(self):
                 pass
 
             def switch_view(self, idx):

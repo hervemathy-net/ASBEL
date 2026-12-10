@@ -265,6 +265,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | `ui/views/campaigns_view.py` (`_on_cell_double_clicked`) | Le test `"" in cur` était toujours vrai (un emoji a disparu) : le double clic ne ramenait jamais le statut à « En attente ». Corrigé en testant `"En attente" in current`. | Moyenne (corrigé) |
 | `ui/views/campaigns_view.py` | La clé `classe` des commandes n'est pas dans la décision de `NAMING.md` : elle est conservée telle quelle. À aligner avec `campaign_dialogs.py` (à vérifier avec `git grep -n "classe"`). | Basse |
 | `ui/views/campaigns_view.py` (`refresh_data`) | Repli sur `campaign_sales.json` quand `campaigns.json` est absent, mais la sauvegarde écrit toujours dans `campaigns.json` : à clarifier (un seul fichier). | Basse |
+| `ui/views/settings_view.py` | `ConfigManager.set(...)` est appelé alors que le résumé de `ConfigManager` ne montre que `load`, `save` et `get`. À vérifier dans `core/managers/config.py` ; sinon passer par `load` puis `save`. | Moyenne |
+| `ui/views/settings_view.py` | Les libellés des listes (thèmes, langues, tailles de police) sont en français brut et la taille « 10 pt » n'est pas liée à `get_qss_font_px`. À traiter avec le chantier I18n. | Basse |
+| `ui/managers/responsive.py` | L'import local de `ResponsiveGrid` dans `handle_window_resize` est conservé pour éviter un import circulaire possible avec `ui.managers`. À vérifier lors de la migration de `ui/managers/*`. | Basse |
 
 ## 10. État d'avancement (à mettre à jour à chaque lot)
 
@@ -282,7 +285,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 6)** : `ui/views/members_dues_view.py`, `ui/views/campaigns_view.py`. Les signatures `edit_member(parent, members, item=, on_updated=)`, `delete_member(parent, members, item, on_updated=)` et `edit_order(parent, order, all_campaigns=, on_updated=)` sont supposées d'après ce document : à vérifier avec `git grep -nE "def (edit_member|delete_member|edit_order|launch_campaign)"`. `show_entry_details(..., sheet_type="sale")` est utilisé pour les commandes.
 
-**Imports cassés connus** : aucun pour l'instant (le dernier, dans `governance_view.py`, est corrigé).
+**Terminé (suite 7)** : `ui/views/settings_view.py`, `ui/managers/responsive.py` (import `core.managers.session`, appel à `update_fiscal_year_display`), `tests/unit/test_shortcut_manager.py` (`DummyWindow` avec `save_fiscal_year`, `open_fiscal_year`, `new_fiscal_year`).
+
+**Imports cassés connus** : `ui/dialogs/member_dialogs.py` (anciennes clés et `MembreASBL`), `ui/views/reports_view.py` (`check_exercise_or_prompt`).
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
 
@@ -291,7 +296,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | `ui/views/campaigns_view.py` | attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | gardent leur nom (la vue est traitée, mais les dialogues les lisent) |
 | `ui/views/documents_archive_view.py` | `assign_category_dialog`, `manage_categories_dialog`, `on_updated_cb` | `assign_category`, `manage_categories`, `on_updated` (import depuis `ui.dialogs.document_dialogs`) |
 | tout appelant de `show_entry_details` | `sheet_type="satellites"` | `sheet_type="regulatory_tools"` |
-| `ui/views/responsive.py`, `ui/views/settings_view.py`, `tests/unit/test_shortcut_manager.py` | `update_exercise_display`, `creer_nouvel_exercice` (`DummyWindow`) | `update_fiscal_year_display`, `new_fiscal_year` (à corriger : fichiers à ajouter au chat) |
+| `ui/dialogs/member_dialogs.py` (lignes 94 à 137) | clés `cotisation_montant`, `statut_cotisation` et classe `MembreASBL` (constructeur avec `nom`, `qualite`, `cotisation_montant`, `statut_cotisation`) | `dues_amount`, `dues_status`, `Member(name=, member_type=, dues_amount=, dues_status=)` : le formulaire est cassé tant que ce fichier n'est pas corrigé (à ajouter au chat) |
+| `ui/views/reports_view.py` | `check_exercise_or_prompt` (5 appels) | `require_fiscal_year` (import depuis `ui.dialogs.fiscal_year_wizard`) |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
 **Dépendances en attente** : `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`) ; `ask_text` utilise le paramètre `default_value` (vérifié) ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en lui passant les références en paramètre. Attention à l'alignement des lignes : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
@@ -299,7 +305,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 **Reste à faire, dans cet ordre** :
 
 1. Dialogues : terminés. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/dialogs`. Si `ui/dialogs/__init__.py` importe encore `assign_category_dialog` ou `manage_categories_dialog`, l'ajouter au chat pour le corriger.
-2. Vues : `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`. Corriger aussi `ui/managers/responsive.py`, `ui/views/settings_view.py` et `tests/unit/test_shortcut_manager.py` (ancien nom `update_exercise_display` / `creer_nouvel_exercice`).
+2. Vues : `satellites_view` (renommée en `regulatory_tools_view`), `documents_archive_view`, `reports_view` (utilise encore `check_exercise_or_prompt`). Corriger aussi `ui/dialogs/member_dialogs.py` (clés des membres et `MembreASBL`, urgent car il casse l'ajout de membre).
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
 5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers`, `test_shortcut_manager` (méthodes `enregistrer_exercice` et `ouvrir_exercice` de `DummyWindow`), `tests/integration/test_container.py` (clés `annee`, `solde_initial_banque`, `solde_initial_caisse`).

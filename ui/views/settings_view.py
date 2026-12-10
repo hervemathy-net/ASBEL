@@ -1,12 +1,15 @@
 """
 Settings View — ASB€L v0.7.72
+User preferences: theme, language, display options and keyboard shortcuts help.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from core.storage.config import ConfigManager
+from core.managers.config import ConfigManager
+from core.managers.i18n import I18nManager
 from ui.components.responsive_scroll import BaseResponsiveView
-from ui.dialogs.messages import afficher_message_asbel
-from ui.managers import I18nManager, ShortcutManager, ThemeManager, create_button
+from ui.dialogs.messages import show_message
+from ui.managers import ShortcutManager, ThemeManager, create_button
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QApplication,
     QCheckBox,
@@ -17,10 +20,23 @@ from ui.qt_compat import (
     QLabel,
     QPushButton,
 )
-from ui.utils.assets import appliquer_echelle_police, get_hd_action_icon, get_qss_font_px
+from ui.utils.assets import apply_font_scale, get_qss_font_px
+
+# Configuration values, in the order of the entries of the matching combo box.
+_THEME_CODES = ["light", "dark", "contrast"]
+_LANGUAGE_CODES = ["fr", "nl", "de", "en"]
+_FONT_CODES = ["normal", "large", "xlarge"]
+_DENSITY_CODES = ["comfortable", "compact"]
+
+
+def _index_of(codes: list[str], value: str) -> int:
+    """Return the position of a configuration value in its list, or 0 when it is unknown."""
+    return codes.index(value) if value in codes else 0
 
 
 class SettingsView(BaseResponsiveView):
+    """Preferences screen, saved in the user configuration."""
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._build_contents()
@@ -32,234 +48,211 @@ class SettingsView(BaseResponsiveView):
         self.lbl_t.setObjectName("viewTitle")
         self.content_layout.addWidget(self.lbl_t)
 
-        cfg = ConfigManager.load()
+        config = ConfigManager.load()
 
-        # 1. Groupe Thème Visuel
-        grp_theme = QGroupBox("Thème Visuel de l'Application")
-        t_lay = QFormLayout(grp_theme)
-        t_lay.setVerticalSpacing(12)
-        t_lay.setHorizontalSpacing(16)
+        # 1. Visual theme group
+        theme_group = QGroupBox("Thème Visuel de l'Application")
+        theme_form = QFormLayout(theme_group)
+        theme_form.setVerticalSpacing(12)
+        theme_form.setHorizontalSpacing(16)
 
         self.combo_theme = QComboBox()
         self.combo_theme.addItems(["Clair (Slate Material)", "Sombre (Dark Mode)", "Haute Lisibilité (Contrast)"])
-        theme_val = cfg.get("theme", "light")
-        theme_idx = 1 if theme_val == "dark" else (2 if theme_val == "contrast" else 0)
-        self.combo_theme.setCurrentIndex(theme_idx)
+        self.combo_theme.setCurrentIndex(_index_of(_THEME_CODES, config.get("theme", "light")))
 
-        t_lay.addRow("Style d'interface :", self.combo_theme)
+        theme_form.addRow("Style d'interface :", self.combo_theme)
 
         self.btn_apply = QPushButton("Appliquer")
         self.btn_apply.setObjectName("secondaryBtn")
-        icon_btn_apply = get_hd_action_icon("save")
-        if icon_btn_apply:
-            self.btn_apply.setIcon(icon_btn_apply)
+        icon = get_hd_action_icon("save")
+        if icon:
+            self.btn_apply.setIcon(icon)
 
-        b_lay1 = QHBoxLayout()
-        b_lay1.addWidget(self.btn_apply)
-        b_lay1.addStretch()
-        t_lay.addRow("", b_lay1)
+        apply_layout = QHBoxLayout()
+        apply_layout.addWidget(self.btn_apply)
+        apply_layout.addStretch()
+        theme_form.addRow("", apply_layout)
 
         def apply_theme():
-            t_str = "dark" if self.combo_theme.currentIndex() == 1 else ("contrast" if self.combo_theme.currentIndex() == 2 else "light")
-            ConfigManager.set("theme", t_str)
-            main_win = self.window()
-            if main_win and hasattr(main_win, "apply_theme_update"):
-                main_win.apply_theme_update(t_str)
+            theme_code = _THEME_CODES[self.combo_theme.currentIndex()]
+            ConfigManager.set("theme", theme_code)
+            main_window = self.window()
+            if main_window and hasattr(main_window, "apply_theme_update"):
+                main_window.apply_theme_update(theme_code)
             else:
-                c_data = ConfigManager.load()
+                saved = ConfigManager.load()
                 qss = ThemeManager.get_theme_qss(
-                    t_str,
-                    font_size=get_qss_font_px(c_data.get("font_scale", "normal")),
-                    density=c_data.get("density", "comfortable"),
+                    theme_code,
+                    font_size=get_qss_font_px(saved.get("font_scale", "normal")),
+                    density=saved.get("density", "comfortable"),
                 )
                 app = QApplication.instance()
                 if app:
                     app.setStyleSheet(qss)
             self.update_button_styles()
-            afficher_message_asbel(self, "Thème Visuel", f"Thème <b>'{self.combo_theme.currentText()}'</b> enregistré et appliqué avec succès !", "success")
+            show_message(self, "Thème Visuel", f"Thème <b>'{self.combo_theme.currentText()}'</b> enregistré et appliqué avec succès !", "success")
 
         self.btn_apply.clicked.connect(apply_theme)
 
-        self.content_layout.addWidget(grp_theme)
+        self.content_layout.addWidget(theme_group)
 
-        # 2. Groupe Langue et Localisation
-        grp_lang = QGroupBox("Langue de l'Interface et Localisation (FR / NL / DE / EN)")
-        f_lang = QFormLayout(grp_lang)
-        f_lang.setVerticalSpacing(12)
-        f_lang.setHorizontalSpacing(16)
+        # 2. Language and localization group
+        language_group = QGroupBox("Langue de l'Interface et Localisation (FR / NL / DE / EN)")
+        language_form = QFormLayout(language_group)
+        language_form.setVerticalSpacing(12)
+        language_form.setHorizontalSpacing(16)
 
         self.combo_lang = QComboBox()
         self.combo_lang.addItems(["Français (Belgique — ASBL)", "Nederlands (België — VZW)", "Deutsch (Belgien — WBO)", "English (International — NPO)"])
-        lang_val = cfg.get("language", "fr")
-        lang_idx = 1 if lang_val == "nl" else (2 if lang_val == "de" else (3 if lang_val == "en" else 0))
-        self.combo_lang.setCurrentIndex(lang_idx)
+        self.combo_lang.setCurrentIndex(_index_of(_LANGUAGE_CODES, config.get("language", "fr")))
 
-        f_lang.addRow("Langue choisie :", self.combo_lang)
+        language_form.addRow("Langue choisie :", self.combo_lang)
 
         self.btn_save_lang = QPushButton("Enregistrer la Langue")
         self.btn_save_lang.setObjectName("secondaryBtn")
-        icon_btn_save_lang = get_hd_action_icon("save")
-        if icon_btn_save_lang:
-            self.btn_save_lang.setIcon(icon_btn_save_lang)
+        icon = get_hd_action_icon("save")
+        if icon:
+            self.btn_save_lang.setIcon(icon)
 
-        b_lay_lang = QHBoxLayout()
-        b_lay_lang.addWidget(self.btn_save_lang)
-        b_lay_lang.addStretch()
-        f_lang.addRow("", b_lay_lang)
+        language_layout = QHBoxLayout()
+        language_layout.addWidget(self.btn_save_lang)
+        language_layout.addStretch()
+        language_form.addRow("", language_layout)
 
-        def save_lang_prefs():
-            lang_codes = {0: "fr", 1: "nl", 2: "de", 3: "en"}
-            sel_lang = lang_codes.get(self.combo_lang.currentIndex(), "fr")
-            I18nManager.set_language(sel_lang)
+        def save_language():
+            language_code = _LANGUAGE_CODES[self.combo_lang.currentIndex()]
+            I18nManager.set_language(language_code)
 
-            main_win = self.window()
-            if main_win and hasattr(main_win, "apply_language_update"):
-                main_win.apply_language_update(sel_lang)
+            main_window = self.window()
+            if main_window and hasattr(main_window, "apply_language_update"):
+                main_window.apply_language_update(language_code)
             else:
-                I18nManager.apply_qt_translator(QApplication.instance(), sel_lang)
+                I18nManager.apply_qt_translator(QApplication.instance(), language_code)
 
-            acronym = I18nManager.get_entity_acronym(sel_lang)
-            afficher_message_asbel(
+            acronym = I18nManager.get_entity_acronym(language_code)
+            show_message(
                 self,
                 I18nManager.tr("language_saved"),
                 f"<b>{I18nManager.tr('language')} : {self.combo_lang.currentText()}</b><br>"
-                f"Dénomination légale : <b>{acronym}</b> ({I18nManager.get_entity_full_name(sel_lang)})",
+                f"Dénomination légale : <b>{acronym}</b> ({I18nManager.get_entity_full_name(language_code)})",
                 "success",
             )
 
-        self.btn_save_lang.clicked.connect(save_lang_prefs)
-        self.content_layout.addWidget(grp_lang)
+        self.btn_save_lang.clicked.connect(save_language)
+        self.content_layout.addWidget(language_group)
 
-        # 3. Groupe Options d'Affichage et Ergonomie Globales
-        grp_disp = QGroupBox("Options d'Affichage et Personnalisation Globales")
-        f_disp = QFormLayout(grp_disp)
-        f_disp.setVerticalSpacing(12)
-        f_disp.setHorizontalSpacing(16)
+        # 3. Global display options group
+        display_group = QGroupBox("Options d'Affichage et Personnalisation Globales")
+        display_form = QFormLayout(display_group)
+        display_form.setVerticalSpacing(12)
+        display_form.setHorizontalSpacing(16)
 
         self.combo_font = QComboBox()
         self.combo_font.addItems(["Taille Normale (10 pt)", "Grande Taille (11.5 pt)", "Très Grande (13 pt)"])
-        font_val = cfg.get("font_scale", "normal")
-        font_idx = 1 if font_val == "large" else (2 if font_val == "xlarge" else 0)
-        self.combo_font.setCurrentIndex(font_idx)
+        self.combo_font.setCurrentIndex(_index_of(_FONT_CODES, config.get("font_scale", "normal")))
 
         self.combo_density = QComboBox()
         self.combo_density.addItems(["Confortable (Espacement standard)", "Compacte (Gain de place vertical)"])
-        density_val = cfg.get("density", "comfortable")
-        density_idx = 1 if density_val == "compact" else 0
-        self.combo_density.setCurrentIndex(density_idx)
+        self.combo_density.setCurrentIndex(_index_of(_DENSITY_CODES, config.get("density", "comfortable")))
 
         self.chk_alerts = QCheckBox("Afficher un rappel des échéances")
-        self.chk_alerts.setChecked(cfg.get("show_legal_reminders", True))
+        self.chk_alerts.setChecked(config.get("show_legal_reminders", True))
 
-        f_disp.addRow("Echelle des polices :", self.combo_font)
-        f_disp.addRow("Densité d'affichage :", self.combo_density)
-        f_disp.addRow("Rappels d'échéance :", self.chk_alerts)
+        display_form.addRow("Echelle des polices :", self.combo_font)
+        display_form.addRow("Densité d'affichage :", self.combo_density)
+        display_form.addRow("Rappels d'échéance :", self.chk_alerts)
 
         self.btn_save_disp = QPushButton("Enregistrer")
         self.btn_save_disp.setObjectName("secondaryBtn")
-        icon_btn_save_disp = get_hd_action_icon("save")
-        if icon_btn_save_disp:
-            self.btn_save_disp.setIcon(icon_btn_save_disp)
+        icon = get_hd_action_icon("save")
+        if icon:
+            self.btn_save_disp.setIcon(icon)
 
-        b_lay2 = QHBoxLayout()
-        b_lay2.addWidget(self.btn_save_disp)
-        b_lay2.addStretch()
-        f_disp.addRow("", b_lay2)
+        display_layout = QHBoxLayout()
+        display_layout.addWidget(self.btn_save_disp)
+        display_layout.addStretch()
+        display_form.addRow("", display_layout)
 
-        def save_display_prefs():
-            font_map = {0: "normal", 1: "large", 2: "xlarge"}
-            density_map = {0: "comfortable", 1: "compact"}
+        def save_display():
+            font_scale = _FONT_CODES[self.combo_font.currentIndex()]
+            density = _DENSITY_CODES[self.combo_density.currentIndex()]
 
-            f_scale = font_map.get(self.combo_font.currentIndex(), "normal")
-            dens = density_map.get(self.combo_density.currentIndex(), "comfortable")
-            alerts = self.chk_alerts.isChecked()
-
-            c_data = ConfigManager.load()
-            c_data["font_scale"] = f_scale
-            c_data["density"] = dens
-            c_data["show_legal_reminders"] = alerts
-            ConfigManager.save(c_data)
+            saved = ConfigManager.load()
+            saved["font_scale"] = font_scale
+            saved["density"] = density
+            saved["show_legal_reminders"] = self.chk_alerts.isChecked()
+            ConfigManager.save(saved)
 
             app = QApplication.instance()
             if app:
-                appliquer_echelle_police(app, f_scale)
-                qss = ThemeManager.get_theme_qss(c_data.get("theme", "light"), font_size=get_qss_font_px(f_scale), density=dens)
+                apply_font_scale(app, font_scale)
+                qss = ThemeManager.get_theme_qss(saved.get("theme", "light"), font_size=get_qss_font_px(font_scale), density=density)
                 app.setStyleSheet(qss)
 
             self.update_button_styles()
 
-            main_win = self.window()
-            if main_win and hasattr(main_win, "switch_view") and hasattr(main_win, "current_index"):
-                main_win.switch_view(main_win.current_index)
-                main_win.update_exercise_display()
+            main_window = self.window()
+            if main_window and hasattr(main_window, "switch_view") and hasattr(main_window, "current_index"):
+                main_window.switch_view(main_window.current_index)
+                main_window.update_fiscal_year_display()
 
-            afficher_message_asbel(
+            show_message(
                 self, "Préférences d'Affichage", "<b>Vos préférences d'affichage et d'ergonomie ont été enregistrées sur le disque !</b>", "success"
             )
 
-        self.btn_save_disp.clicked.connect(save_display_prefs)
+        self.btn_save_disp.clicked.connect(save_display)
 
-        self.content_layout.addWidget(grp_disp)
+        self.content_layout.addWidget(display_group)
 
-        # 4. Groupe Aide et Raccourcis Clavier
-        grp_shortcuts = QGroupBox("Aide et Raccourcis Clavier (Navigation Rapide)")
-        f_sc = QFormLayout(grp_shortcuts)
-        f_sc.setVerticalSpacing(12)
-        f_sc.setHorizontalSpacing(16)
+        # 4. Help and keyboard shortcuts group
+        shortcuts_group = QGroupBox("Aide et Raccourcis Clavier (Navigation Rapide)")
+        shortcuts_form = QFormLayout(shortcuts_group)
+        shortcuts_form.setVerticalSpacing(12)
+        shortcuts_form.setHorizontalSpacing(16)
 
-        lbl_sc_info = QLabel(
+        shortcuts_info = QLabel(
             "<b>Aide mémoire des raccourcis clavier :</b><br>Accédez à tout moment au récapitulatif des raccourcis clavier (F1 ou Ctrl+H) pour accélérer la saisie."
         )
-        lbl_sc_info.setWordWrap(True)
-        f_sc.addRow("", lbl_sc_info)
+        shortcuts_info.setWordWrap(True)
+        shortcuts_form.addRow("", shortcuts_info)
 
         self.btn_show_sc = create_button(
             "Afficher les Raccourcis Clavier (F1)", role="primary", icon="eye", on_click=lambda: ShortcutManager.show_shortcuts_dialog(self)
         )
 
-        b_lay3 = QHBoxLayout()
-        b_lay3.addWidget(self.btn_show_sc)
-        b_lay3.addStretch()
-        f_sc.addRow("", b_lay3)
+        shortcuts_layout = QHBoxLayout()
+        shortcuts_layout.addWidget(self.btn_show_sc)
+        shortcuts_layout.addStretch()
+        shortcuts_form.addRow("", shortcuts_layout)
 
-        self.content_layout.addWidget(grp_shortcuts)
+        self.content_layout.addWidget(shortcuts_group)
 
         self.content_layout.addStretch()
         self.update_button_styles()
 
     def update_button_styles(self):
-        if hasattr(self, "btn_apply") and self.btn_apply:
-            self.btn_apply.setObjectName("secondaryBtn")
-            icon_btn_apply = get_hd_action_icon("save")
-            if icon_btn_apply:
-                self.btn_apply.setIcon(icon_btn_apply)
-        if hasattr(self, "btn_save_lang") and self.btn_save_lang:
-            self.btn_save_lang.setObjectName("secondaryBtn")
-            icon_btn_save_lang = get_hd_action_icon("save")
-            if icon_btn_save_lang:
-                self.btn_save_lang.setIcon(icon_btn_save_lang)
-        if hasattr(self, "btn_save_disp") and self.btn_save_disp:
-            self.btn_save_disp.setObjectName("secondaryBtn")
-            icon_btn_save_disp = get_hd_action_icon("save")
-            if icon_btn_save_disp:
-                self.btn_save_disp.setIcon(icon_btn_save_disp)
+        """Re-apply the style and the icon of the save buttons (needed after a theme change)."""
+        for name in ("btn_apply", "btn_save_lang", "btn_save_disp"):
+            button = getattr(self, name, None)
+            if button:
+                button.setObjectName("secondaryBtn")
+                icon = get_hd_action_icon("save")
+                if icon:
+                    button.setIcon(icon)
 
     def refresh_data(self):
-        cfg = ConfigManager.load()
+        """Reload the saved preferences into the form fields."""
+        config = ConfigManager.load()
         if hasattr(self, "lbl_t"):
             self.lbl_t.setText(I18nManager.tr("settings"))
         if hasattr(self, "combo_theme"):
-            t_val = cfg.get("theme", "light")
-            self.combo_theme.setCurrentIndex(1 if t_val == "dark" else (2 if t_val == "contrast" else 0))
+            self.combo_theme.setCurrentIndex(_index_of(_THEME_CODES, config.get("theme", "light")))
         if hasattr(self, "combo_lang"):
-            l_val = cfg.get("language", "fr")
-            self.combo_lang.setCurrentIndex(1 if l_val == "nl" else (2 if l_val == "de" else (3 if l_val == "en" else 0)))
+            self.combo_lang.setCurrentIndex(_index_of(_LANGUAGE_CODES, config.get("language", "fr")))
         if hasattr(self, "combo_font"):
-            f_val = cfg.get("font_scale", "normal")
-            self.combo_font.setCurrentIndex(1 if f_val == "large" else (2 if f_val == "xlarge" else 0))
+            self.combo_font.setCurrentIndex(_index_of(_FONT_CODES, config.get("font_scale", "normal")))
         if hasattr(self, "combo_density"):
-            d_val = cfg.get("density", "comfortable")
-            self.combo_density.setCurrentIndex(1 if d_val == "compact" else 0)
+            self.combo_density.setCurrentIndex(_index_of(_DENSITY_CODES, config.get("density", "comfortable")))
         if hasattr(self, "chk_alerts"):
-            self.chk_alerts.setChecked(cfg.get("show_legal_reminders", True))
+            self.chk_alerts.setChecked(config.get("show_legal_reminders", True))
         self.update_button_styles()

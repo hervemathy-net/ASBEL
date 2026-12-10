@@ -24,6 +24,7 @@ from ui.qt_compat import QFrame, QLabel, QMessageBox, QPushButton, QVBoxLayout
 
 class MembersDuesView(BaseResponsiveView):
     """Register of the members and of their yearly dues."""
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.members_data = []
