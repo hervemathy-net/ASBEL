@@ -47,7 +47,7 @@ def _resolve_categories(meta: dict, categories_list) -> list:
     return categories
 
 
-def assign_category_dialog(parent_widget, file_path, categories_list: list, is_new: bool = False, on_updated_cb=None):
+def assign_category(parent_widget, file_path, categories_list: list, is_new: bool = False, on_updated=None):
     """
     Show the dialog filing a document in a category, with an optional note.
 
@@ -58,7 +58,7 @@ def assign_category_dialog(parent_widget, file_path, categories_list: list, is_n
         file_path: Path (``str`` or ``Path``) of the document to file.
         categories_list: Categories offered when the view has none yet.
         is_new: True for a newly archived document: a confirmation message is then shown.
-        on_updated_cb: Optional function called after the filing has been saved.
+        on_updated: Optional function called after the filing has been saved.
     """
     file_name = file_path.name if isinstance(file_path, Path) else os.path.basename(str(file_path))
     meta = _get_meta(parent_widget)
@@ -100,8 +100,8 @@ def assign_category_dialog(parent_widget, file_path, categories_list: list, is_n
         filing_date = file_info.get("date", datetime.date.today().strftime("%Y-%m-%d"))
         files_dict[file_name] = {"category": combo_category.currentText(), "date": filing_date, "note": txt_note.text().strip()}
         meta["files"] = files_dict
-        if on_updated_cb:
-            on_updated_cb()
+        if on_updated:
+            on_updated()
         if is_new:
             show_message(dlg, "Document Archivé", f"<b>Fichier {file_name} archivé dans la catégorie '{combo_category.currentText()}' !</b>", "success")
         dlg.accept()
@@ -128,7 +128,7 @@ def assign_category_dialog(parent_widget, file_path, categories_list: list, is_n
     dlg.exec()
 
 
-def manage_categories_dialog(parent_widget, categories_list: list, on_updated_cb=None):
+def manage_categories(parent_widget, categories_list: list, on_updated=None):
     """
     Show the dialog listing the document categories and allowing a new one to be added.
 
@@ -137,7 +137,7 @@ def manage_categories_dialog(parent_widget, categories_list: list, on_updated_cb
     Args:
         parent_widget: The calling view (exposing a ``meta_data`` dictionary).
         categories_list: Categories offered when the view has none yet.
-        on_updated_cb: Optional function called after a category has been added.
+        on_updated: Optional function called after a category has been added.
     """
     meta = _get_meta(parent_widget)
     categories = _resolve_categories(meta, categories_list)

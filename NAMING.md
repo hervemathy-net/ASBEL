@@ -137,6 +137,15 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | clé `is_valid` de `validate_allowance` | supprimée, on garde `compliant` |
 | `_d` / `_q` (`regulatory.py`) | `_to_decimal` / `_quantize` |
 | `saisie_ecriture_dialog` | `edit_journal_entry` (paramètre `on_updated`) |
+| `ouvrir_comptoir_dialog` / `encaissement_direct_dialog` | `open_counter` / `collect_payment` (paramètre `on_updated`) |
+| `arrete_caisse_dialog` / `supprimer_comptoir_dialog` | `close_counter` (sans callback) / `delete_counter` (paramètre `on_updated`) |
+| `exporter_caisse_nomade_dialog` / `fusionner_caisse_nomade_dialog` | `export_counter` / `merge_counter` (paramètre `on_updated`) |
+| `assign_category_dialog` / `manage_categories_dialog` | `assign_category` / `manage_categories` (paramètre `on_updated`) |
+| clés des tickets de `counter_data` : `ticket`, `date`, `description`, `mode`, `montant`, `statut`, `vcs` | `ticket_id`, `timestamp`, `detail`, `mode`, `total`, `status`, `structured_reference` (comme `SaleTicket`) |
+| clés de `session_config` : `evenement`, `formule`, `fond_initial`, `statut` ; valeurs `produits`, `active`, `fermee` | `event_name`, `formula`, `initial_float`, `status` ; valeurs `products`, `open`, `closed` (comme `CounterSession`, qui n'a pas encore de champ `formula`) |
+| clés du fichier d'export du comptoir : `config`, `items` | `session`, `tickets` |
+| type de fiche `satellites` de `show_entry_details` | `regulatory_tools` |
+| méthode `_sauvegarder_caisse` de `CounterView` | `_save_counter` |
 | `PCMNManager.detect_pcmn_code(is_recipe=...)` (appel erroné) | `is_income=...` |
 | champ `number` de `JournalEntry` | ajouté (numéro d'ordre assigné par la vue du journal) |
 | `lancer_campagne_csv_dialog` / `editer_commande_rendu_dialog` | `launch_campaign` / `edit_order` (paramètre unique `on_updated`, `on_success_cb` supprimé) |
@@ -212,6 +221,8 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 
 **Terminé** : `core/utils/filenames.py`, `core/managers/order_form.py`, `core/sepa/qr_generator.py`, `core/managers/bank_parser.py`, `core/models/journal_entry.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/messages.py`, `ui/dialogs/search_dialogs.py`, `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/journal_dialogs.py`, `ui/dialogs/reasons_dialog.py`, `ui/dialogs/campaign_dialogs.py`, `ui/dialogs/__init__.py`. Les autres modules de `core/models` ont déjà leurs nouveaux noms de fichiers (noms des classes à vérifier avec `git grep -n "^class " core/models`).
 
+**Terminé (suite)** : `ui/dialogs/counter_dialogs.py`, `ui/dialogs/detail_dialogs.py`, `ui/dialogs/document_dialogs.py` ; `core/models/counter.py` était déjà conforme.
+
 **Imports cassés connus** (causent l'échec de pytest, car `ui/dialogs/__init__.py` charge tous les dialogues) :
 
 | Fichier | Ancien import | Nouvel import |
@@ -232,6 +243,9 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 | `ui/views/campaigns_view.py` | appels à `lancer_campagne_csv_dialog`, `editer_commande_rendu_dialog`, `rapprocher_paiements_vcs_dialog`, `synthese_fournisseur_dialog`, `cloturer_operation_dialog`, `supprimer_campagne_ou_bon_dialog`, `exporter_nomade_dialog`, `fusionner_nomade_dialog`, avec `on_success_cb` ou `on_updated_cb` | `launch_campaign`, `edit_order`, `match_payments`, `show_supplier_summary`, `close_campaign`, `delete_campaign_or_order`, `export_campaign`, `merge_campaign`, avec `on_updated` (import depuis `ui.dialogs.campaign_dialogs`) |
 | `ui/views/campaigns_view.py` | clés des commandes (voir chapitre 5) ; attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | nouvelles clés ; les attributs gardent leur nom tant que la vue n'est pas traitée |
 | `ui/views/journal_view.py` | `saisie_ecriture_dialog(..., on_updated_cb=...)` | `edit_journal_entry(..., on_updated=...)` (import depuis `ui.dialogs.journal_dialogs`) |
+| `ui/views/counter_view.py` | `ouvrir_comptoir_dialog`, `encaissement_direct_dialog`, `arrete_caisse_dialog` (avec `on_updated_cb`), `supprimer_comptoir_dialog`, `exporter_caisse_nomade_dialog`, `fusionner_caisse_nomade_dialog`, méthode `_sauvegarder_caisse`, clés de `counter_data` et de `session_config` | `open_counter`, `collect_payment`, `close_counter` (sans callback), `delete_counter`, `export_counter`, `merge_counter` (import depuis `ui.dialogs.counter_dialogs`, paramètre `on_updated`), `_save_counter`, clés du chapitre 5. La vue choisit entre `COUNTER_TICKETS_FILE` et `COUNTER_SESSION_FILE` pour remplacer `caisse_sessions.json` |
+| `ui/views/documents_archive_view.py` | `assign_category_dialog`, `manage_categories_dialog`, `on_updated_cb` | `assign_category`, `manage_categories`, `on_updated` (import depuis `ui.dialogs.document_dialogs`) |
+| tout appelant de `show_entry_details` | `sheet_type="satellites"` | `sheet_type="regulatory_tools"` |
 | `ui/views/journal_view.py` | clés de `journal.json` : `numero`, `tiers`, `motif`, `categorie`, `recette`, `depense`, `compte`, `pj`, `id_op` | `number`, `counterparty`, `reason`, `category`, `income`, `expense`, `account`, `supporting_doc`, `entry_id` |
 | `ui/views/journal_view.py`, `ui/dialogs/search_dialogs.py` | méthode `_saisie_manuelle_action` | à renommer dans le lot des vues (par exemple `_edit_entry_action`) |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
@@ -240,7 +254,7 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 
 **Reste à faire, dans cet ordre** :
 
-1. Dialogues : `counter_dialogs`, `detail_dialogs`, `document_dialogs` et les autres. Ajouter au chat `core/models/counter.py` pour `counter_dialogs`.
+1. Dialogues : terminés. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/dialogs`. Si `ui/dialogs/__init__.py` importe encore `assign_category_dialog` ou `manage_categories_dialog`, l'ajouter au chat pour le corriger.
 2. Vues : `journal_view`, `dashboard_view` (elles appellent encore `afficher_message_asbel`, `demander_fichier_asbel`, `check_exercise_or_prompt` et `core.utils.helpers`), `governance_view`, `main_window`, `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`.
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).

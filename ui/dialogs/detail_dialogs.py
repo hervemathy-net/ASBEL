@@ -6,9 +6,8 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 from pathlib import Path
 
 from core.managers.i18n import I18nManager
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR
-from core.utils.helpers import open_with_system
 from ui.dialogs.messages import show_message
 from ui.managers import DialogManager, create_button
 from ui.qt_compat import (
@@ -26,6 +25,7 @@ from ui.qt_compat import (
     QWidget,
 )
 from ui.utils.assets import apply_window_icon, get_hd_action_icon
+from ui.utils.system import open_with_system
 
 # Values meaning "no supporting document" in the data.
 _NO_DOC_VALUES = ["—", "-", "None", "null"]
@@ -36,7 +36,7 @@ _SHEET_TITLES = {
     "member": "Fiche Membre et Cotisation",
     "sale": "Fiche Bon de Commande / Vente",
     "governance": "Fiche Procès-Verbal et Publication",
-    "satellites": "Fiche Simulation Réglementaire",
+    "regulatory_tools": "Fiche Simulation Réglementaire",
 }
 
 # Displayed (French) label of the data keys; any other key is shown title-cased.
@@ -181,7 +181,7 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
     Args:
         parent_widget: Parent widget of the dialog.
         item_data: The record (dictionary) to display.
-        sheet_type: ``entry``, ``member``, ``sale``, ``governance`` or ``satellites`` (selects the title).
+        sheet_type: ``entry``, ``member``, ``sale``, ``governance`` or ``regulatory_tools`` (selects the title).
         on_delete: Optional function called with the record when the user confirms its deletion;
             the delete button is shown only when it is given.
     """
