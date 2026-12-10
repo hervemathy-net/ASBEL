@@ -198,3 +198,28 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 | `show_supporting_document`, `show_entry_details` | `ui.dialogs.detail_dialogs` |
 | `get_qicon`, `load_custom_fonts`, `install_desktop_entry` | `ui.utils.assets` |
 | `get_hd_action_icon`, `get_lucide_icon`, `get_icon` | `ui.managers.icons` |
+
+## 9. État d'avancement (à mettre à jour à chaque lot)
+
+**Terminé** : `core/utils/filenames.py`, `core/managers/order_form.py`, `core/sepa/qr_generator.py`, `core/managers/bank_parser.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/messages.py`. Les modules de `core/models` ont déjà leurs nouveaux noms de fichiers (noms des classes à vérifier avec `git grep -n "^class " core/models`).
+
+**Imports cassés connus** (causent l'échec de pytest, car `ui/dialogs/__init__.py` charge tous les dialogues) :
+
+| Fichier | Ancien import | Nouvel import |
+|---|---|---|
+| `ui/dialogs/journal_dialogs.py` | `core.models.ecriture.EcritureComptable` | `core.models.journal_entry.JournalEntry` |
+| `ui/dialogs/legal_dialogs.py` | `core.models.echeance.EcheanceLegale` | `core.models.deadline.LegalDeadline` |
+| `ui/dialogs/member_dialogs.py` | `core.models.membre.MembreASBL` | `core.models.member.Member` |
+| `ui/views/governance_view.py` | `core.models.gouvernance.AssembleeGenerale, ResolutionAG` | `core.models.governance.GeneralAssembly, AssemblyResolution` |
+
+**Reste à faire, dans cet ordre** :
+
+1. Dialogues chargés par `ui/dialogs/__init__.py` : `legal_dialogs`, `member_dialogs`, `journal_dialogs`, `search_dialog` (à renommer en `search_dialogs` avec `git mv`), puis `campaign_dialogs`, `counter_dialogs`, `detail_dialogs`, `motifs_dialog` et les autres.
+2. Vues : `journal_view`, `dashboard_view` (elles appellent encore `afficher_message_asbel`, `demander_fichier_asbel`, `check_exercise_or_prompt` et `core.utils.helpers`), `governance_view`, `main_window`, `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`.
+3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
+4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
+5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report`, `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers`, `tests/integration/test_container.py`.
+6. Fin du chantier : pytest complet, alias temporaires, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
+
+**Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :
+`git grep -lE "EcheanceLegale|EcritureComptable|MembreASBL|SessionComptoir|TicketVente|AssembleeGenerale|ResolutionAG|ExerciseManager|core\.storage|core\.modules|afficher_message_asbel|demander_fichier_asbel|check_exercise_or_prompt" -- '*.py'`
