@@ -5,7 +5,6 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
-from pathlib import Path
 from typing import ClassVar
 
 from core.managers.session import SessionManager
@@ -166,11 +165,6 @@ ALT_MAP = {
 }
 
 
-def get_base_dir() -> Path:
-    """Return the root folder of the application."""
-    return Path(__file__).resolve().parent.parent.parent
-
-
 class IconManager:
     """
     Singleton-like manager with an in-memory cache and automatic contrast adaptation
@@ -232,6 +226,7 @@ class IconManager:
 
         try:
             from ui.qt_compat import QIcon, QPainter, QPixmap, QSvgRenderer, Qt
+            from ui.utils.assets import get_base_dir
 
             base_dir = get_base_dir()
             svg_file = base_dir / "assets" / "icons" / "lucide" / f"{target_name}.svg"

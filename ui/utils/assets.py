@@ -128,20 +128,6 @@ def get_base_dir() -> Path:
     return Path(__file__).resolve().parent.parent.parent
 
 
-def get_hd_action_icon(action_name: str):
-    """HD vector Lucide icon of an action (deferred import: avoids a circular import with ui.managers)."""
-    from ui.managers.icons import get_hd_action_icon as _fn
-
-    return _fn(action_name)
-
-
-def get_lucide_icon(name: str, color_hex: str | None = None, size: int = 24):
-    """Vector Lucide icon by name (deferred import: avoids a circular import with ui.managers)."""
-    from ui.managers.icons import get_lucide_icon as _fn
-
-    return _fn(name, color_hex=color_hex, size=size)
-
-
 def get_icon_paths():
     """Return the paths ``(png, ico)`` of the application icon, each one being None when not found."""
     base_dir = get_base_dir()

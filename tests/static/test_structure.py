@@ -152,7 +152,7 @@ class TestStaticStructure(unittest.TestCase):
 
     def test_detail_dialogs_use_hd_icons(self):
         """Check that the HD vector Lucide SVG action icons are loaded and available."""
-        from ui.utils.assets import get_hd_action_icon
+        from ui.managers.icons import get_hd_action_icon
 
         required_actions = ["view", "delete", "close", "add", "edit", "save", "search"]
         for action in required_actions:
@@ -408,7 +408,8 @@ class TestStaticStructure(unittest.TestCase):
 
     def test_lucide_svg_assets_integrity(self):
         """Check that the Lucide SVG vector icon library is present and working."""
-        from ui.utils.assets import get_base_dir, get_lucide_icon
+        from ui.managers.icons import get_lucide_icon
+        from ui.utils.assets import get_base_dir
 
         base = get_base_dir()
         lucide_dir = base / "assets" / "icons" / "lucide"
