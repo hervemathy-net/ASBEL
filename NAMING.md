@@ -208,13 +208,24 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 | Fichier | Ancien import | Nouvel import |
 |---|---|---|
 | `ui/dialogs/journal_dialogs.py` | `core.models.ecriture.EcritureComptable` | `core.models.journal_entry.JournalEntry` |
-| `ui/dialogs/legal_dialogs.py` | `core.models.echeance.EcheanceLegale` | `core.models.deadline.LegalDeadline` |
-| `ui/dialogs/member_dialogs.py` | `core.models.membre.MembreASBL` | `core.models.member.Member` |
 | `ui/views/governance_view.py` | `core.models.gouvernance.AssembleeGenerale, ResolutionAG` | `core.models.governance.GeneralAssembly, AssemblyResolution` |
+
+**Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
+
+| Fichier | Ancien appel | Nouvel appel |
+|---|---|---|
+| `ui/views/journal_view.py` | `recherche_filtres_journal_dialog(..., on_journal_updated_cb=...)` | `search_journal(..., on_updated=...)` (import depuis `ui.dialogs.search_dialogs`) |
+| `ui/views/members_dues_view.py` | `editer_membre_dialog`, `supprimer_membre_item`, `on_updated_cb` | `edit_member`, `delete_member`, `on_updated` |
+| `ui/views/members_dues_view.py`, `ui/managers/shortcut.py` | méthode `_editer_membre_dialog` | `_edit_member_dialog` |
+| `ui/views/main_window.py` | `editer_coordonnees_asbel_qt`, `afficher_calendrier_echeances_qt`, `verifier_et_afficher_rappel_echeances_qt` | `edit_organization_details`, `show_deadlines_calendar`, `show_overdue_reminder` |
+| `ui/views/dashboard_view.py`, `ui/views/governance_view.py` | `afficher_calendrier_echeances_qt` | `show_deadlines_calendar` |
+| `ui/views/main_window.py` | méthode `update_exercise_display` | `update_fiscal_year_display` |
+
+**Dépendances en attente** : `ui/dialogs/reasons_dialog.py` doit exposer `load_reasons_categories` ; `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; les clés de `JournalEntry.to_dict` (`number`, `reason`, `income`, `expense`) sont à vérifier.
 
 **Reste à faire, dans cet ordre** :
 
-1. Dialogues chargés par `ui/dialogs/__init__.py` : `legal_dialogs`, `member_dialogs`, `journal_dialogs`, `search_dialog` (à renommer en `search_dialogs` avec `git mv`), puis `campaign_dialogs`, `counter_dialogs`, `detail_dialogs`, `motifs_dialog` et les autres.
+1. Dialogues chargés par `ui/dialogs/__init__.py` : `journal_dialogs`, `motifs_dialog` (à renommer en `reasons_dialog` avec `git mv`), puis `campaign_dialogs`, `counter_dialogs`, `detail_dialogs` et les autres. Vérifier d'abord `core/models/journal_entry.py` (clés de `to_dict`).
 2. Vues : `journal_view`, `dashboard_view` (elles appellent encore `afficher_message_asbel`, `demander_fichier_asbel`, `check_exercise_or_prompt` et `core.utils.helpers`), `governance_view`, `main_window`, `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`.
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
