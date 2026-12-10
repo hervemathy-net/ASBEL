@@ -201,7 +201,7 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 
 ## 9. État d'avancement (à mettre à jour à chaque lot)
 
-**Terminé** : `core/utils/filenames.py`, `core/managers/order_form.py`, `core/sepa/qr_generator.py`, `core/managers/bank_parser.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/messages.py`. Les modules de `core/models` ont déjà leurs nouveaux noms de fichiers (noms des classes à vérifier avec `git grep -n "^class " core/models`).
+**Terminé** : `core/utils/filenames.py`, `core/managers/order_form.py`, `core/sepa/qr_generator.py`, `core/managers/bank_parser.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/messages.py`, `ui/dialogs/search_dialogs.py`, `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/__init__.py`. Les modules de `core/models` ont déjà leurs nouveaux noms de fichiers (noms des classes à vérifier avec `git grep -n "^class " core/models`).
 
 **Imports cassés connus** (causent l'échec de pytest, car `ui/dialogs/__init__.py` charge tous les dialogues) :
 
