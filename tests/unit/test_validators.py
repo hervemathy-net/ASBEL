@@ -1,13 +1,13 @@
 """
-Tests unitaires pour les validateurs de données belges.
+Unit tests for the Belgian data validators (core/utils/validators.py).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
 
 from core.utils.validators import (
-    validate_bce_number,
     validate_belgian_iban,
+    validate_cbe_number,
     validate_email,
     validate_nrn,
     validate_postal_code,
@@ -16,9 +16,9 @@ from core.utils.validators import (
 
 
 class TestValidators(unittest.TestCase):
-    def test_bce_validation(self):
-        self.assertTrue(validate_bce_number("0909337513"))
-        self.assertFalse(validate_bce_number("1234567890"))
+    def test_cbe_validation(self):
+        self.assertTrue(validate_cbe_number("0909337513"))
+        self.assertFalse(validate_cbe_number("1234567890"))
 
     def test_iban_validation(self):
         self.assertTrue(validate_belgian_iban("BE68 0012 3456 7803"))

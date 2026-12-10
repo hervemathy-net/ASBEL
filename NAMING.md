@@ -10,7 +10,7 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 - 1 à 3 mots, 25 caractères au maximum pour une fonction ou une méthode.
 - Aucun mot redondant avec son contexte : `_vat_dialog` plutôt que `_vat_calculator_dialog`.
 - Une fonction se nomme verbe + complément (`load_members`). Un booléen commence par `is_` ou `has_`.
-- Pas d'abréviation obscure ni de jargon interne. Seuls les sigles standard sont conservés (VAT, IBAN, PCMN, UBO, CBE).
+- Pas d'abréviation obscure ni de jargon interne. Seuls les sigles standard sont conservés (VAT, IBAN, PCMN, UBO, CBE, VCS).
 - **Un seul mot anglais par concept dans tout le code**, selon le glossaire du chapitre 4.
 
 ## 2. Fichiers et dossiers
@@ -59,6 +59,7 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 | tableau | `table` |
 | vue / dialogue | `view` / `dialog` |
 | année de l'exercice | `year` |
+| numéro d'entreprise (BCE) | `cbe_number` |
 
 Le mot « model » désigne uniquement les classes de données de `core/models`. Un modèle d'importation bancaire est un `preset`.
 
@@ -82,7 +83,9 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `afficher_message_asbel` | `show_message` |
 | `generer_prochaine_vcs_asbel` / `generate_next_vcs` | `next_structured_reference` |
 | `get_asbl_metadata` | `get_organization_metadata` |
+| `_read_meta` | `load_metadata` |
 | `filtrer_doublons_importation` | `filter_import_duplicates` |
+| `validate_bce_number` | `validate_cbe_number` |
 | `EcritureComptable` | `JournalEntry` |
 | `MembreASBL` | `Member` |
 | `EcheanceLegale` | `LegalDeadline` |
@@ -109,9 +112,10 @@ Les fonctions préfixées `me_` de `order_form.py` seront renommées à la lectu
 - Les lots comptent de 3 à 5 fichiers complets. Ordre : `core`, puis `ui`, puis `tests`.
 - Pour un fichier à déplacer : `git mv` d'abord, puis `/add` du nouveau chemin, puis correction du contenu.
 - Après chaque lot : `git log --oneline -3` pour confirmer le commit, et `python -m compileall -q core ui tests` pour détecter les erreurs de syntaxe.
+- Ne jamais faire de `/drop` d'un fichier avant d'avoir confirmé son commit avec `git log`.
 - Les façades et doublons ne sont supprimés qu'à la fin, quand `grep` ne trouve plus aucun importeur.
-- Pytest est lancé à la fin du chantier, quand tous les renommages sont terminés.
-- À la fin : suppression des alias temporaires de `ui/utils/assets.py`, regroupement des doublons (`_to_money`, `_read_json`), mise à jour de `PLAN_NETTOYAGE.md`, `CONVENTIONS.md` et `ARCHITECTURE.md`.
+- Pytest est lancé à la fin du chantier, quand tous les renommages sont terminés. L'exécution automatique des tests par aider (`auto-test`) est désactivée pendant le chantier.
+- À la fin : suppression des alias temporaires de `ui/utils/assets.py` et de `core/utils/helpers.py`, regroupement des doublons (`_to_money`, `_read_json`), mise à jour de `PLAN_NETTOYAGE.md`, `CONVENTIONS.md` et `ARCHITECTURE.md`.
 
 ## 8. Règles de couche et carte des modules
 
@@ -137,13 +141,13 @@ Les fonctions préfixées `me_` de `order_form.py` seront renommées à la lectu
 | `ui/dialogs/import_model_dialog.py` | `ui/dialogs/import_preset_dialogs.py` |
 | `ui/dialogs/search_dialog.py` | `ui/dialogs/search_dialogs.py` |
 
-**Éclatement de `core/utils/helpers.py`**
+**Éclatement de `core/utils/helpers.py`** (fichier provisoire, supprimé à la fin)
 
 | Fonction réelle | Nouveau module |
 |---|---|
-| `get_organization_metadata` | `core/utils/organization.py` |
+| `get_organization_metadata`, `load_metadata` | `core/utils/organization.py` |
 | `generate_next_vcs` → `next_structured_reference` | `core/utils/structured_reference.py` |
-| `open_with_system` | `core/utils/system.py` |
+| `open_with_system` | `ui/utils/system.py` (elle utilise Qt, donc elle ne peut pas rester dans `core`) |
 
 Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles sont supprimées, et chaque appelant importe depuis le module d'origine :
 
