@@ -10,7 +10,7 @@ import unittest
 from decimal import Decimal
 
 from core.managers.bank_parser import BankParserManager
-from core.models.ecriture import EcritureComptable
+from core.models.journal_entry import JournalEntry
 
 
 class TestBankParserManager(unittest.TestCase):
@@ -58,19 +58,19 @@ class TestBankParserManager(unittest.TestCase):
             self.assertEqual(len(ops), 2)
 
             op1 = ops[0]
-            self.assertIsInstance(op1, EcritureComptable)
+            self.assertIsInstance(op1, JournalEntry)
             self.assertEqual(op1.date, "2026-03-10")
-            self.assertEqual(op1.tiers, "Famille Martin")
-            self.assertTrue(op1.est_recette)
-            self.assertEqual(op1.recette, Decimal("150.00"))
+            self.assertEqual(op1.counterparty, "Famille Martin")
+            self.assertTrue(op1.is_income)
+            self.assertEqual(op1.income, Decimal("150.00"))
             self.assertEqual(op1.pcmn_code, "700000")
 
             op2 = ops[1]
-            self.assertIsInstance(op2, EcritureComptable)
+            self.assertIsInstance(op2, JournalEntry)
             self.assertEqual(op2.date, "2026-03-12")
-            self.assertEqual(op2.tiers, "Proximus")
-            self.assertFalse(op2.est_recette)
-            self.assertEqual(op2.depense, Decimal("45.50"))
+            self.assertEqual(op2.counterparty, "Proximus")
+            self.assertFalse(op2.is_income)
+            self.assertEqual(op2.expense, Decimal("45.50"))
             self.assertEqual(op2.pcmn_code, "614000")
         finally:
             if os.path.exists(f_path):
