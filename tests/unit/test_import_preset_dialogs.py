@@ -53,7 +53,7 @@ class TestImportPresets(unittest.TestCase):
             if os.path.exists(f_path):
                 os.unlink(f_path)
 
-    def test_auto_detect_csv_config(self):
+    def test_auto_detect_config(self):
         with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as f:
             f.write("Date;Montant;Tiers;Communication\n")
             f.write("2026-03-01;12.50;Proximus;Abonnement\n")
