@@ -317,7 +317,14 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 14)** : `test_sepa.py` (`generate_sepa_qr`, clé `amount_text`, textes en anglais) et `test_core_managers.py` (calculateurs importés depuis `core.calculators.regulatory`, `check_threshold`, clé `compliant`). Noms supposés des classes : `VATCalculator`, `HeritageTaxCalculator`, `VolunteerExpenseCalculator`, `DepreciationCalculator` (à vérifier avec `git grep -n "^class " core/calculators`).
 
-**Tests encore à finir** : `test_legal_calendar.py` (méthodes `*_echeance*` de `LegalCalendarManager` et attributs `titre` et `statut` de `LegalDeadline`, noms à décider).
+**Pytest complet (suite 15)** : 119 réussis, 8 échecs sur 127. Les classes des calculateurs sont vérifiées (`VATCalculator`, `HeritageTaxCalculator`, `VolunteerExpenseCalculator`, `DepreciationCalculator`). `RegulatoryManager` existe encore dans `core/calculators/regulatory.py` : à supprimer quand `git grep` ne trouve plus d'appelant.
+
+**Tests encore à finir** :
+- `test_bank_parser.py` : clé `col_tiers` devenue `col_counterparty`, `normaliser_date` devenue `normalize_date`.
+- `test_legal_calendar.py` : méthodes `*_echeance*` de `LegalCalendarManager` et attributs `titre` et `statut` de `LegalDeadline` (noms à décider avec `legal_calendar.py` sous les yeux).
+- `tests/static/test_structure.py` : les paramètres de callback `on_updated` sont signalés comme fonctions globales non importées (19 appels), et `generate` dans `reports_view.py:103` est à examiner.
+- `ui/managers/form.py` : importe `valider_iban_belge`, `valider_bce`, `valider_email` et `valider_code_postal`, absents de `core/utils/validators.py` (bug réel, à traiter avec `validate_cbe_field`).
+- `test_campaigns.py` : `get_organization_metadata()` renvoie « Votre ASBL » au lieu du nom écrit dans `meta.json` (clé du nom à harmoniser), et `modele_1.png` est introuvable dans les ressources.
 
 **Imports cassés connus** : aucun.
 
@@ -336,7 +343,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
-5. Tests restants à aligner : voir « Tests encore à finir » (suite 11), et `test_legal_calendar` (méthodes `*_echeance*`, en attente).
+5. Tests restants à aligner : voir « Tests encore à finir » (suite 15).
 6. Fin du chantier : pytest complet, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :
