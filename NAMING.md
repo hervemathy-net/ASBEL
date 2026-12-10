@@ -139,6 +139,11 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `saisie_ecriture_dialog` | `edit_journal_entry` (paramètre `on_updated`) |
 | `PCMNManager.detect_pcmn_code(is_recipe=...)` (appel erroné) | `is_income=...` |
 | champ `number` de `JournalEntry` | ajouté (numéro d'ordre assigné par la vue du journal) |
+| `lancer_campagne_csv_dialog` / `editer_commande_rendu_dialog` | `launch_campaign` / `edit_order` (paramètre unique `on_updated`, `on_success_cb` supprimé) |
+| `rapprocher_paiements_vcs_dialog` / `synthese_fournisseur_dialog` | `match_payments` / `show_supplier_summary` |
+| `cloturer_operation_dialog` / `supprimer_campagne_ou_bon_dialog` | `close_campaign` / `delete_campaign_or_order` |
+| `exporter_nomade_dialog` / `fusionner_nomade_dialog` | `export_campaign` / `merge_campaign` |
+| clés des commandes de `campaigns.json` : `reference` ou `ref`, `nom` ou `client`, `motif` ou `campagne`, `sous_categorie`, `montant`, `statut`, `vcs`, `bon_rendu`, `articles`, `produits_detailles` (`qte`, `prix`), `cloturee`, `statut_campagne`, `date_paiement` | `ref`, `name`, `campaign`, `category`, `amount`, `status`, `structured_reference`, `form_status`, `items`, `products` (`quantity`, `price`), `closed`, `campaign_status`, `payment_date` (`ref`, `name`, `amount` et `status` comme `CampaignOrder`) |
 
 ## 6. Textes
 
@@ -205,7 +210,7 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 
 ## 9. État d'avancement (à mettre à jour à chaque lot)
 
-**Terminé** : `core/utils/filenames.py`, `core/managers/order_form.py`, `core/sepa/qr_generator.py`, `core/managers/bank_parser.py`, `core/models/journal_entry.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/messages.py`, `ui/dialogs/search_dialogs.py`, `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/journal_dialogs.py`, `ui/dialogs/reasons_dialog.py`, `ui/dialogs/__init__.py`. Les autres modules de `core/models` ont déjà leurs nouveaux noms de fichiers (noms des classes à vérifier avec `git grep -n "^class " core/models`).
+**Terminé** : `core/utils/filenames.py`, `core/managers/order_form.py`, `core/sepa/qr_generator.py`, `core/managers/bank_parser.py`, `core/models/journal_entry.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/messages.py`, `ui/dialogs/search_dialogs.py`, `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/journal_dialogs.py`, `ui/dialogs/reasons_dialog.py`, `ui/dialogs/campaign_dialogs.py`, `ui/dialogs/__init__.py`. Les autres modules de `core/models` ont déjà leurs nouveaux noms de fichiers (noms des classes à vérifier avec `git grep -n "^class " core/models`).
 
 **Imports cassés connus** (causent l'échec de pytest, car `ui/dialogs/__init__.py` charge tous les dialogues) :
 
@@ -223,16 +228,19 @@ Toutes les autres fonctions de `helpers.py` sont des façades vers `ui`. Elles s
 | `ui/views/main_window.py` | `editer_coordonnees_asbel_qt`, `afficher_calendrier_echeances_qt`, `verifier_et_afficher_rappel_echeances_qt` | `edit_organization_details`, `show_deadlines_calendar`, `show_overdue_reminder` |
 | `ui/views/dashboard_view.py`, `ui/views/governance_view.py` | `afficher_calendrier_echeances_qt` | `show_deadlines_calendar` |
 | `ui/views/main_window.py` | méthode `update_exercise_display` | `update_fiscal_year_display` |
+| `ui/views/main_window.py` | attribut `annee_active` (lu par `campaign_dialogs.py`) | `active_year` |
+| `ui/views/campaigns_view.py` | appels à `lancer_campagne_csv_dialog`, `editer_commande_rendu_dialog`, `rapprocher_paiements_vcs_dialog`, `synthese_fournisseur_dialog`, `cloturer_operation_dialog`, `supprimer_campagne_ou_bon_dialog`, `exporter_nomade_dialog`, `fusionner_nomade_dialog`, avec `on_success_cb` ou `on_updated_cb` | `launch_campaign`, `edit_order`, `match_payments`, `show_supplier_summary`, `close_campaign`, `delete_campaign_or_order`, `export_campaign`, `merge_campaign`, avec `on_updated` (import depuis `ui.dialogs.campaign_dialogs`) |
+| `ui/views/campaigns_view.py` | clés des commandes (voir chapitre 5) ; attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | nouvelles clés ; les attributs gardent leur nom tant que la vue n'est pas traitée |
 | `ui/views/journal_view.py` | `saisie_ecriture_dialog(..., on_updated_cb=...)` | `edit_journal_entry(..., on_updated=...)` (import depuis `ui.dialogs.journal_dialogs`) |
 | `ui/views/journal_view.py` | clés de `journal.json` : `numero`, `tiers`, `motif`, `categorie`, `recette`, `depense`, `compte`, `pj`, `id_op` | `number`, `counterparty`, `reason`, `category`, `income`, `expense`, `account`, `supporting_doc`, `entry_id` |
 | `ui/views/journal_view.py`, `ui/dialogs/search_dialogs.py` | méthode `_saisie_manuelle_action` | à renommer dans le lot des vues (par exemple `_edit_entry_action`) |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
-**Dépendances en attente** : `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`).
+**Dépendances en attente** : `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name`, `ask_text` doit accepter `default_text`, et `show_layout_preview_dialog(layout, parent)` doit garder l'ordre de ses arguments (à vérifier dans `messages.py`) ; `CAMPAIGNS_FILE` et `CAMPAIGN_EXPORT_FILE` doivent exister dans `filenames.py` ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en les passant en paramètre.
 
 **Reste à faire, dans cet ordre** :
 
-1. Dialogues : `campaign_dialogs` (a besoin de `core/models/campaign.py` pour les clés, de la signature de `OrderFormPdfExporter.export_order_forms` et de `core/utils/structured_reference.py`), puis `counter_dialogs`, `detail_dialogs`, `document_dialogs` et les autres.
+1. Dialogues : `counter_dialogs`, `detail_dialogs`, `document_dialogs` et les autres. Ajouter au chat `core/models/counter.py` pour `counter_dialogs`.
 2. Vues : `journal_view`, `dashboard_view` (elles appellent encore `afficher_message_asbel`, `demander_fichier_asbel`, `check_exercise_or_prompt` et `core.utils.helpers`), `governance_view`, `main_window`, `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`.
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).

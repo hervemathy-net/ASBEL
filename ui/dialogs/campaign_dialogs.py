@@ -1,5 +1,5 @@
 """
-Campaign Dialogs — Dialogues pour la Gestion des Campagnes et Bons de Commande
+Campaign dialogs — management of the sales campaigns and of their order forms.
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -13,21 +13,21 @@ import shutil
 from pathlib import Path
 
 from core.managers.i18n import I18nManager
-from core.modules.bon_commande import BonCommandePdfExporter
-from core.utils.helpers import (
-    SessionManager,
-    generer_prochaine_vcs_asbel,
-    get_asbl_metadata,
-)
-from ui.dialogs.exercise_wizard import check_exercise_or_prompt
+from core.managers.order_form import OrderFormPdfExporter
+from core.managers.session import SessionManager
+from core.utils.filenames import CAMPAIGN_EXPORT_FILE, CAMPAIGNS_FILE
+from core.utils.organization import get_organization_metadata
+from core.utils.structured_reference import next_structured_reference
+from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import (
-    afficher_message_asbel,
-    afficher_visuel_modele_dialog,
-    demander_confirmation_asbel,
-    demander_fichier_asbel,
-    saisir_texte_asbel,
+    ask_confirmation,
+    ask_file_path,
+    ask_text,
+    show_layout_preview_dialog,
+    show_message,
 )
 from ui.managers import DialogManager, create_button
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QApplication,
     QComboBox,
@@ -49,26 +49,29 @@ from ui.qt_compat import (
     QVBoxLayout,
     QWidget,
 )
-from ui.utils.assets import appliquer_icone, get_hd_action_icon
-
-# Même fichier que celui lu par CampaignsView.refresh_data()
-_CAMPAIGNS_FILE = "campagnes.json"
+from ui.utils.assets import apply_window_icon
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident without ever raising."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans campaign_dialogs.py: {err}")
 
 
+def _active_year(parent_widget) -> int:
+    """Return the year of the active fiscal year, read from the main window (2026 when unavailable)."""
+    return getattr(parent_widget.window(), "active_year", 2026) or 2026
+
+
 # ---------------------------------------------------------------------------
-# Accès aux données de campagnes (partagé avec la vue appelante)
+# Access to the campaign data (shared with the calling view)
 # ---------------------------------------------------------------------------
-def _charger_campagnes_fichier() -> list:
-    p = SessionManager.get_path(_CAMPAIGNS_FILE)
-    if p.exists():
+def _load_campaigns() -> list:
+    """Read the campaign orders of the active fiscal year (empty list when unavailable)."""
+    path = SessionManager.get_path(CAMPAIGNS_FILE)
+    if path.exists():
         try:
-            with open(p, encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 data = json.load(f)
             if isinstance(data, list):
                 return data
@@ -79,37 +82,49 @@ def _charger_campagnes_fichier() -> list:
 
 def _get_campaigns_data(parent_widget) -> list:
     """
-    Retourne la liste (mutable) des commandes de campagne.
-    Utilise la liste de la vue appelante quand elle existe, sinon le fichier de l'exercice.
+    Return the (mutable) list of the campaign orders.
+
+    The list of the calling view is used when it exists, otherwise the file of the fiscal year is read.
     """
     data = getattr(parent_widget, "campaigns_data", None)
     if isinstance(data, list):
         return data
-    return _charger_campagnes_fichier()
+    return _load_campaigns()
 
 
-def _sauvegarder_campagnes(campaigns_data: list):
+def _save_campaigns(campaigns_data: list):
+    """Write the campaign orders in the active fiscal year."""
     try:
-        with open(SessionManager.get_path(_CAMPAIGNS_FILE), "w", encoding="utf-8") as f:
+        with open(SessionManager.get_path(CAMPAIGNS_FILE), "w", encoding="utf-8") as f:
             json.dump(campaigns_data, f, indent=2, ensure_ascii=False)
     except Exception as err:
         _log_ignored(err)
 
 
-def _fmt_eur(value) -> str:
+def _format_euro(value) -> str:
+    """Format an amount in euros."""
     return f"{float(value or 0):,.2f} €".replace(",", " ").replace(".", ",")
 
 
-def _motifs_campagnes(campaigns_data: list, actives_seulement: bool = False, defaut: str = "Événement") -> list:
-    motifs = {str(x.get("motif", defaut)) for x in campaigns_data if x.get("motif") and not (actives_seulement and x.get("cloturee"))}
-    return sorted(motifs)
+def _campaign_names(campaigns_data: list, active_only: bool = False, default: str = "Événement") -> list:
+    """Return the sorted names of the campaigns found in the orders (the open ones only when ``active_only``)."""
+    names = {str(order.get("campaign", default)) for order in campaigns_data if order.get("campaign") and not (active_only and order.get("closed"))}
+    return sorted(names)
 
 
 # ---------------------------------------------------------------------------
-# Édition d'une commande
+# Editing of an order
 # ---------------------------------------------------------------------------
-def editer_commande_rendu_dialog(parent_widget, item: dict, all_campaigns: list | None = None, on_updated_cb=None):
-    """Dialogue d'édition détaillée d'une commande."""
+def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_updated=None):
+    """
+    Edit the details of an order.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
+        item: the order dictionary, modified in place.
+        all_campaigns: campaigns the order can be attached to (a selector is shown when given).
+        on_updated: callback called once the order has been saved.
+    """
     dlg = DialogManager.create_dialog(parent_widget, "Modification de Commande", min_width=500, min_height=450)
 
     lay = QVBoxLayout(dlg)
@@ -122,87 +137,93 @@ def editer_commande_rendu_dialog(parent_widget, item: dict, all_campaigns: list 
 
     f_lay = QFormLayout()
     txt_ref = QLineEdit(str(item.get("ref", "")))
-    txt_nom = QLineEdit(str(item.get("nom", "")))
+    txt_name = QLineEdit(str(item.get("name", "")))
 
-    combo_camp = QComboBox()
+    combo_campaign = QComboBox()
     if all_campaigns:
-        for c in all_campaigns:
-            combo_camp.addItem(str(c.get("nom", "")))
-        cur_c = str(item.get("campagne", ""))
-        if cur_c in [combo_camp.itemText(i) for i in range(combo_camp.count())]:
-            combo_camp.setCurrentText(cur_c)
+        for campaign in all_campaigns:
+            combo_campaign.addItem(str(campaign.get("name", "")))
+        current_campaign = str(item.get("campaign", ""))
+        if current_campaign in [combo_campaign.itemText(i) for i in range(combo_campaign.count())]:
+            combo_campaign.setCurrentText(current_campaign)
 
-    spn_montant = QDoubleSpinBox()
-    spn_montant.setRange(0.0, 100000.0)
-    spn_montant.setValue(float(item.get("montant", 0.0)))
-    spn_montant.setSuffix(" €")
+    spn_amount = QDoubleSpinBox()
+    spn_amount.setRange(0.0, 100000.0)
+    spn_amount.setValue(float(item.get("amount", 0.0)))
+    spn_amount.setSuffix(" €")
 
-    combo_statut = QComboBox()
-    combo_statut.addItems(["En attente", "Livré", "Payé", "Livré et Payé", "Annulé"])
-    combo_statut.setCurrentText(str(item.get("statut", "En attente")))
+    combo_status = QComboBox()
+    combo_status.addItems(["En attente", "Livré", "Payé", "Livré et Payé", "Annulé"])
+    combo_status.setCurrentText(str(item.get("status", "En attente")))
 
     txt_note = QLineEdit(str(item.get("note", "")))
 
     f_lay.addRow("Référence VCS :", txt_ref)
-    f_lay.addRow("Nom / Client :", txt_nom)
+    f_lay.addRow("Nom / Client :", txt_name)
     if all_campaigns:
-        f_lay.addRow("Campagne rattachée :", combo_camp)
-    f_lay.addRow("Montant Total (€) :", spn_montant)
-    f_lay.addRow("Statut Commande :", combo_statut)
+        f_lay.addRow("Campagne rattachée :", combo_campaign)
+    f_lay.addRow("Montant Total (€) :", spn_amount)
+    f_lay.addRow("Statut Commande :", combo_status)
     f_lay.addRow("Note / Remarque :", txt_note)
 
     lay.addLayout(f_lay)
 
-    lbl_res = QLabel()
-    lay.addWidget(lbl_res)
+    lbl_total = QLabel()
+    lay.addWidget(lbl_total)
 
-    def recalculer_total():
-        prods = item.get("produits_detailles", [])
-        if prods:
-            tot = sum(float(p.get("qte", 0)) * float(p.get("prix", 0)) for p in prods)
-            lbl_res.setText(f"<b>Calcul automatique : {_fmt_eur(tot)}</b> ({len(prods)} article(s))")
+    def update_total():
+        products = item.get("products", [])
+        if products:
+            total = sum(float(p.get("quantity", 0)) * float(p.get("price", 0)) for p in products)
+            lbl_total.setText(f"<b>Calcul automatique : {_format_euro(total)}</b> ({len(products)} article(s))")
 
-    recalculer_total()
+    update_total()
 
-    def on_save():
+    def save_order():
         item["ref"] = txt_ref.text().strip()
-        item["nom"] = txt_nom.text().strip()
+        item["name"] = txt_name.text().strip()
         if all_campaigns:
-            item["campagne"] = combo_camp.currentText()
-        item["montant"] = float(spn_montant.value())
-        item["statut"] = combo_statut.currentText()
+            item["campaign"] = combo_campaign.currentText()
+        item["amount"] = float(spn_amount.value())
+        item["status"] = combo_status.currentText()
         item["note"] = txt_note.text().strip()
 
-        if on_updated_cb:
-            on_updated_cb()
-        afficher_message_asbel(dlg, "Enregistrement", "Fiche de commande mise à jour avec succès !", "success")
+        if on_updated:
+            on_updated()
+        show_message(dlg, "Enregistrement", "Fiche de commande mise à jour avec succès !", "success")
         dlg.accept()
 
-    b_lay = QHBoxLayout()
-    btn_save = create_button(I18nManager.tr("save"), role="primary", icon="save", on_click=on_save)
+    btn_lay = QHBoxLayout()
+    btn_save = create_button(I18nManager.tr("save"), role="primary", icon="save", on_click=save_order)
     btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.reject)
-    b_lay.addWidget(btn_save, 2)
-    b_lay.addWidget(btn_close, 1)
-    lay.addLayout(b_lay)
+    btn_lay.addWidget(btn_save, 2)
+    btn_lay.addWidget(btn_close, 1)
+    lay.addLayout(btn_lay)
 
     dlg.exec()
 
 
 # ---------------------------------------------------------------------------
-# Lancement d'une campagne (assistant)
+# Launch of a campaign (wizard)
 # ---------------------------------------------------------------------------
-def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=None):
-    if not check_exercise_or_prompt(parent_widget, "Lancement d'une Campagne de Précommandes"):
-        return
+def launch_campaign(parent_widget, on_updated=None):
+    """
+    Open the wizard that creates the order forms of a campaign from a CSV list of participants.
 
-    # Les deux noms de paramètre de rappel sont acceptés (compatibilité avec la vue).
-    on_updated_cb = on_updated_cb or on_success_cb
+    The wizard registers one order per participant, then generates the double-sided PDF of the order forms.
+
+    Args:
+        parent_widget: widget the dialog is attached to (its ``campaigns_data`` list is updated when it exists).
+        on_updated: callback called once the orders have been created.
+    """
+    if not require_fiscal_year(parent_widget, "Lancement d'une Campagne de Précommandes"):
+        return
 
     dlg = DialogManager.create_dialog(parent_widget, "Assistant de Création de Bons de Commande")
     dlg.setWindowTitle("ASB€L — Assistant de Création de Bons de Commande")
     dlg.resize(720, 580)
     dlg.setMinimumHeight(440)
-    appliquer_icone(dlg)
+    apply_window_icon(dlg)
 
     main_layout = QVBoxLayout(dlg)
     main_layout.setContentsMargins(18, 16, 18, 16)
@@ -250,12 +271,12 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
     if icon_s:
         btn_browse_csv.setIcon(icon_s)
 
-    def on_browse_csv():
-        f_path = demander_fichier_asbel(dlg, "Sélectionner le fichier CSV des participants", "Fichiers CSV (*.csv *.txt);;Tous les fichiers (*.*)", mode="open")
-        if f_path:
-            txt_csv_path.setText(f_path)
+    def browse_csv():
+        selected = ask_file_path(dlg, "Sélectionner le fichier CSV des participants", "Fichiers CSV (*.csv *.txt);;Tous les fichiers (*.*)", mode="open")
+        if selected:
+            txt_csv_path.setText(selected)
 
-    btn_browse_csv.clicked.connect(on_browse_csv)
+    btn_browse_csv.clicked.connect(browse_csv)
     lay_csv.addWidget(txt_csv_path, 1)
     lay_csv.addWidget(btn_browse_csv)
     form_lay.addRow("2. Fichier CSV des participants :", lay_csv)
@@ -300,43 +321,41 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
 
     def update_catalog_table():
         tbl_catalog.setRowCount(len(catalog_items))
-        for row, p_info in enumerate(catalog_items):
-            p_n = p_info["name"]
-            p_p = p_info["price"]
-            tbl_catalog.setItem(row, 0, QTableWidgetItem(p_n))
-            tbl_catalog.setItem(row, 1, QTableWidgetItem(_fmt_eur(p_p)))
+        for row, product in enumerate(catalog_items):
+            tbl_catalog.setItem(row, 0, QTableWidgetItem(product["name"]))
+            tbl_catalog.setItem(row, 1, QTableWidgetItem(_format_euro(product["price"])))
 
-            btn_del = QPushButton("Supprimer")
-            btn_del.setObjectName("dangerBtn")
+            btn_delete = QPushButton("Supprimer")
+            btn_delete.setObjectName("dangerBtn")
 
-            def make_del(r_idx):
-                return lambda: remove_catalog_item(r_idx)
+            def make_delete(row_index):
+                return lambda: remove_catalog_item(row_index)
 
-            btn_del.clicked.connect(make_del(row))
-            tbl_catalog.setCellWidget(row, 2, btn_del)
+            btn_delete.clicked.connect(make_delete(row))
+            tbl_catalog.setCellWidget(row, 2, btn_delete)
 
-    def remove_catalog_item(row_idx):
-        if 0 <= row_idx < len(catalog_items):
-            catalog_items.pop(row_idx)
+    def remove_catalog_item(row_index):
+        if 0 <= row_index < len(catalog_items):
+            catalog_items.pop(row_index)
             update_catalog_table()
 
     def add_catalog_item():
-        p_n = txt_prod_name.text().strip()
-        if not p_n:
-            afficher_message_asbel(dlg, "Produit Invalide", "Veuillez entrer le nom du produit (ex: Pain saucisse).", "warning")
+        product_name = txt_prod_name.text().strip()
+        if not product_name:
+            show_message(dlg, "Produit Invalide", "Veuillez entrer le nom du produit (ex: Pain saucisse).", "warning")
             return
-        p_price = float(spin_prod_price.value())
+        product_price = float(spin_prod_price.value())
 
-        # Mise à jour du prix si le produit existe déjà
-        for ci in catalog_items:
-            if ci["name"].lower() == p_n.lower():
-                ci["price"] = p_price
+        # Update the price when the product already exists
+        for product in catalog_items:
+            if product["name"].lower() == product_name.lower():
+                product["price"] = product_price
                 update_catalog_table()
                 txt_prod_name.clear()
                 txt_prod_name.setFocus()
                 return
 
-        catalog_items.append({"name": p_n, "price": p_price})
+        catalog_items.append({"name": product_name, "price": product_price})
         update_catalog_table()
         txt_prod_name.clear()
         txt_prod_name.setFocus()
@@ -361,7 +380,7 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
     icon_v1 = get_hd_action_icon("view")
     if icon_v1:
         btn_view_m1.setIcon(icon_v1)
-    btn_view_m1.clicked.connect(lambda: afficher_visuel_modele_dialog(1, dlg))
+    btn_view_m1.clicked.connect(lambda: show_layout_preview_dialog(1, dlg))
     lay_m1_hdr.addWidget(radio_m1, 1)
     lay_m1_hdr.addWidget(btn_view_m1)
 
@@ -382,7 +401,7 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
     icon_v2 = get_hd_action_icon("view")
     if icon_v2:
         btn_view_m2.setIcon(icon_v2)
-    btn_view_m2.clicked.connect(lambda: afficher_visuel_modele_dialog(2, dlg))
+    btn_view_m2.clicked.connect(lambda: show_layout_preview_dialog(2, dlg))
     lay_m2_hdr.addWidget(radio_m2, 1)
     lay_m2_hdr.addWidget(btn_view_m2)
 
@@ -414,25 +433,25 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
     lbl_pdf_warn = QLabel("")
     lbl_pdf_warn.setWordWrap(True)
 
-    def on_browse_pdf():
-        f_path = demander_fichier_asbel(
+    def browse_pdf():
+        selected = ask_file_path(
             dlg,
             "Sélectionner le fichier PDF modèle de fond",
             "Fichiers PDF et Images (*.pdf *.png *.jpg *.jpeg);;Fichiers PDF (*.pdf);;Tous les fichiers (*.*)",
             mode="open",
         )
-        if f_path:
-            txt_pdf_path.setText(f_path)
+        if selected:
+            txt_pdf_path.setText(selected)
             try:
-                sz_kb = os.path.getsize(f_path) / 1024.0
-                if sz_kb > 500:
-                    lbl_pdf_warn.setText(f"<b>Fichier PDF modèle volumineux ({sz_kb:.0f} Ko).</b> Recommandation : moins de 500 Ko.")
+                size_kb = os.path.getsize(selected) / 1024.0
+                if size_kb > 500:
+                    lbl_pdf_warn.setText(f"<b>Fichier PDF modèle volumineux ({size_kb:.0f} Ko).</b> Recommandation : moins de 500 Ko.")
                 else:
-                    lbl_pdf_warn.setText(f"<b>Modèle valide ({sz_kb:.0f} Ko)</b>")
+                    lbl_pdf_warn.setText(f"<b>Modèle valide ({size_kb:.0f} Ko)</b>")
             except Exception:
                 lbl_pdf_warn.setText("")
 
-    btn_browse_pdf.clicked.connect(on_browse_pdf)
+    btn_browse_pdf.clicked.connect(browse_pdf)
     lay_pdf.addWidget(txt_pdf_path, 1)
     lay_pdf.addWidget(btn_browse_pdf)
     form_pdf.addRow("5. Modèle PDF de fond (Créé par vos soins) :", lay_pdf)
@@ -461,17 +480,17 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
     lay_action_btns.addWidget(btn_close, 1)
     main_layout.addLayout(lay_action_btns)
 
-    def _lire_destinataires(csv_file: str) -> list:
-        destinataires = []
+    def _read_recipients(csv_file: str) -> list:
+        recipients = []
         try:
             raw_rows = []
-            for enc in ["utf-8-sig", "utf-8", "latin1", "cp1252"]:
+            for encoding in ["utf-8-sig", "utf-8", "latin1", "cp1252"]:
                 try:
-                    with open(csv_file, encoding=enc) as f:
+                    with open(csv_file, encoding=encoding) as f:
                         sample = f.read(4096)
                         f.seek(0)
-                        delim = ";" if sample.count(";") > sample.count(",") else ("," if "," in sample else "\t")
-                        reader = list(csv.reader(f, delimiter=delim))
+                        delimiter = ";" if sample.count(";") > sample.count(",") else ("," if "," in sample else "\t")
+                        reader = list(csv.reader(f, delimiter=delimiter))
                         if reader:
                             raw_rows = reader
                             break
@@ -482,161 +501,163 @@ def lancer_campagne_csv_dialog(parent_widget, on_success_cb=None, on_updated_cb=
                 combined = "".join(str(c).lower() for c in row_cells)
                 return any(kw in combined for kw in ["nom", "prénom", "prenom", "client", "contact", "email", "adresse", "rue", "famille", "id", "name"])
 
-            for idx_r, row_r in enumerate(raw_rows):
-                if not row_r:
+            for row_index, row in enumerate(raw_rows):
+                if not row:
                     continue
-                cleaned_cells = [str(c).strip() for c in row_r if str(c).strip()]
-                if not cleaned_cells:
+                cells = [str(c).strip() for c in row if str(c).strip()]
+                if not cells:
                     continue
-                if idx_r == 0 and _is_csv_header(cleaned_cells):
+                if row_index == 0 and _is_csv_header(cells):
                     continue
-                destinataires.append(" ".join(cleaned_cells))
+                recipients.append(" ".join(cells))
         except Exception as err:
             _log_ignored(err)
-        return destinataires
+        return recipients
 
-    def on_generate():
-        op_name = txt_op_name.text().strip()
+    def generate_orders():
+        operation_name = txt_op_name.text().strip()
         csv_file = txt_csv_path.text().strip()
         pdf_file = txt_pdf_path.text().strip()
-        cat_name = txt_cat.text().strip() or "Ventes"
+        category = txt_cat.text().strip() or "Ventes"
 
-        if not op_name:
-            afficher_message_asbel(dlg, "Information Requise", "Veuillez indiquer le nom de l'événement / motif.", "warning")
+        if not operation_name:
+            show_message(dlg, "Information Requise", "Veuillez indiquer le nom de l'événement / motif.", "warning")
             return
 
         if not csv_file or not os.path.exists(csv_file):
-            afficher_message_asbel(dlg, "Fichier Requis", "Veuillez sélectionner un fichier CSV valide des participants.", "warning")
+            show_message(dlg, "Fichier Requis", "Veuillez sélectionner un fichier CSV valide des participants.", "warning")
             return
 
         if not pdf_file or not os.path.exists(pdf_file):
-            afficher_message_asbel(dlg, "Modèle Requis", "Veuillez sélectionner un fichier PDF modèle de fond.", "warning")
+            show_message(dlg, "Modèle Requis", "Veuillez sélectionner un fichier PDF modèle de fond.", "warning")
             return
 
         if not catalog_items:
-            # Produit par défaut si l'utilisateur n'a pas construit de catalogue
+            # Default product when the user has not built a catalog
             catalog_items.append({"name": "Souscription Événement", "price": 5.0})
 
-        catalog_dict = {item["name"]: float(item["price"]) for item in catalog_items}
+        catalog = {product["name"]: float(product["price"]) for product in catalog_items}
 
-        ev_slug = "".join(c if c.isalnum() else "_" for c in op_name).strip("_") or "Campagne"
-        nom_defaut = f"bons_commande_{ev_slug}.pdf"
-        out_save = demander_fichier_asbel(dlg, "Sauvegarder le fichier PDF de Bons de Commande", "Fichiers PDF (*.pdf)", mode="save", default_name=nom_defaut)
+        slug = "".join(c if c.isalnum() else "_" for c in operation_name).strip("_") or "Campagne"
+        default_name = f"bons_commande_{slug}.pdf"
+        output_path = ask_file_path(dlg, "Sauvegarder le fichier PDF de Bons de Commande", "Fichiers PDF (*.pdf)", mode="save", default_name=default_name)
 
-        if not (out_save and out_save.strip()):
+        if not (output_path and output_path.strip()):
             return
 
-        if not out_save.lower().endswith(".pdf"):
-            out_save += ".pdf"
+        if not output_path.lower().endswith(".pdf"):
+            output_path += ".pdf"
 
-        destinataires = _lire_destinataires(csv_file) or ["Participant 1"]
+        recipients = _read_recipients(csv_file) or ["Participant 1"]
 
-        now_str = datetime.date.today().strftime("%Y-%m-%d")
-        main_win = parent_widget.window()
-        annee = getattr(main_win, "annee_active", 2026) or 2026
+        today = datetime.date.today().strftime("%Y-%m-%d")
+        year = _active_year(parent_widget)
 
-        nouvelles_ventes = []
-        for idx_v, name in enumerate(destinataires, 1):
-            vcs_str = generer_prochaine_vcs_asbel(annee)
-            ref_str = f"BC-{annee}-{idx_v:03d}"
-
-            nouvelles_ventes.append(
+        new_orders = []
+        for number, name in enumerate(recipients, 1):
+            new_orders.append(
                 {
-                    "reference": ref_str,
-                    "date": now_str,
-                    "client": name,
-                    "motif": op_name,
-                    "sous_categorie": cat_name,
-                    "montant": 0.0,
-                    "vcs": vcs_str,
-                    "bon_rendu": "En attente",
-                    "statut": "En attente",
-                    "articles": {},
-                    "catalog": catalog_dict,
+                    "ref": f"BC-{year}-{number:03d}",
+                    "date": today,
+                    "name": name,
+                    "campaign": operation_name,
+                    "category": category,
+                    "amount": 0.0,
+                    "structured_reference": next_structured_reference(),
+                    "form_status": "En attente",
+                    "status": "En attente",
+                    "items": {},
+                    "catalog": catalog,
                 }
             )
 
         campaigns_data = _get_campaigns_data(parent_widget)
-        campaigns_data.extend(nouvelles_ventes)
-        _sauvegarder_campagnes(campaigns_data)
+        campaigns_data.extend(new_orders)
+        _save_campaigns(campaigns_data)
 
-        prog_dlg = QDialog(dlg)
-        prog_dlg.setWindowTitle("ASB€L — Génération en cours...")
-        prog_dlg.setFixedSize(460, 160)
-        prog_dlg.setWindowModality(Qt.ApplicationModal)
-        appliquer_icone(prog_dlg)
+        progress_dlg = QDialog(dlg)
+        progress_dlg.setWindowTitle("ASB€L — Génération en cours...")
+        progress_dlg.setFixedSize(460, 160)
+        progress_dlg.setWindowModality(Qt.ApplicationModal)
+        apply_window_icon(progress_dlg)
 
-        p_lay = QVBoxLayout(prog_dlg)
-        p_lay.setContentsMargins(18, 16, 18, 16)
-        p_lay.setSpacing(10)
+        progress_lay = QVBoxLayout(progress_dlg)
+        progress_lay.setContentsMargins(18, 16, 18, 16)
+        progress_lay.setSpacing(10)
 
-        lbl_p_title = QLabel("<b>Génération des bons de commande en cours...</b>")
-        lbl_p_title.setObjectName("viewTitle")
-        lbl_p_title.setAlignment(Qt.AlignCenter)
-        p_lay.addWidget(lbl_p_title)
+        lbl_progress_title = QLabel("<b>Génération des bons de commande en cours...</b>")
+        lbl_progress_title.setObjectName("viewTitle")
+        lbl_progress_title.setAlignment(Qt.AlignCenter)
+        progress_lay.addWidget(lbl_progress_title)
 
-        lbl_p_status = QLabel("Préparation des données et création des QR codes SEPA...")
-        lbl_p_status.setObjectName("subText")
-        lbl_p_status.setAlignment(Qt.AlignCenter)
-        p_lay.addWidget(lbl_p_status)
+        lbl_progress_status = QLabel("Préparation des données et création des QR codes SEPA...")
+        lbl_progress_status.setObjectName("subText")
+        lbl_progress_status.setAlignment(Qt.AlignCenter)
+        progress_lay.addWidget(lbl_progress_status)
 
-        p_bar = QProgressBar()
-        p_bar.setRange(0, 100)
-        p_bar.setValue(0)
-        p_lay.addWidget(p_bar)
-        prog_dlg.show()
+        progress_bar = QProgressBar()
+        progress_bar.setRange(0, 100)
+        progress_bar.setValue(0)
+        progress_lay.addWidget(progress_bar)
+        progress_dlg.show()
         QApplication.processEvents()
 
         def update_progress(current, total):
-            p_bar.setMaximum(total)
-            p_bar.setValue(current)
-            lbl_p_status.setText(f"Impression du bulletin {current} / {total} participant(s)...")
+            progress_bar.setMaximum(total)
+            progress_bar.setValue(current)
+            lbl_progress_status.setText(f"Impression du bulletin {current} / {total} participant(s)...")
             QApplication.processEvents()
 
-        meta = get_asbl_metadata()
-        nom_asbel = meta["nom"]
-        iban_asbel = meta["iban"]
+        organization = get_organization_metadata()
+        layout_mode = 1 if radio_m1.isChecked() else 2
 
-        m_layout = 1 if radio_m1.isChecked() else 2
-
-        ok, msg = BonCommandePdfExporter.exporter_bons_commande(
+        ok, message = OrderFormPdfExporter.export_order_forms(
             csv_path=csv_file,
             template_pdf_path=pdf_file,
-            output_pdf_path=out_save,
-            nom_operation=op_name,
-            nom_asbl=nom_asbel,
-            iban_asbl=iban_asbel,
-            mode_layout=m_layout,
+            output_pdf_path=output_path,
+            operation_name=operation_name,
+            org_name=organization["name"],
+            org_iban=organization["iban"],
+            layout_mode=layout_mode,
             progress_callback=update_progress,
         )
 
-        prog_dlg.accept()
+        progress_dlg.accept()
 
         if ok:
             try:
-                doc_dir = SessionManager.get_path("documents")
-                doc_dir.mkdir(parents=True, exist_ok=True)
-                shutil.copy(out_save, doc_dir / Path(out_save).name)
+                documents_dir = SessionManager.get_path("documents")
+                documents_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copy(output_path, documents_dir / Path(output_path).name)
             except Exception as err:
                 _log_ignored(err)
 
-            if on_updated_cb:
-                on_updated_cb()
-            afficher_message_asbel(dlg, "Bons de Commande PDF Générés", f"{msg}<br><br><b>Fichier PDF enregistré :</b> {Path(out_save).name}", "success")
+            if on_updated:
+                on_updated()
+            show_message(dlg, "Bons de Commande PDF Générés", f"{message}<br><br><b>Fichier PDF enregistré :</b> {Path(output_path).name}", "success")
             dlg.accept()
         else:
-            afficher_message_asbel(dlg, "Erreur", msg, "error")
+            show_message(dlg, "Erreur", message, "error")
 
-    btn_gen.clicked.connect(on_generate)
+    btn_gen.clicked.connect(generate_orders)
 
     dlg.exec()
 
 
 # ---------------------------------------------------------------------------
-# Rapprochement, synthèse, clôture
+# Payment matching, summary, closing
 # ---------------------------------------------------------------------------
-def rapprocher_paiements_vcs_dialog(parent_widget, on_updated_cb=None):
-    if not check_exercise_or_prompt(parent_widget, "Rapprochement Automatique des Paiements"):
+def match_payments(parent_widget, on_updated=None):
+    """
+    Match the unpaid orders with the income entries of the journal.
+
+    An order is matched on its structured reference, or else on the customer name and the amount.
+
+    Args:
+        parent_widget: widget the dialogs are attached to.
+        on_updated: callback called when at least one payment has been matched.
+    """
+    if not require_fiscal_year(parent_widget, "Rapprochement Automatique des Paiements"):
         return
 
     campaigns_data = _get_campaigns_data(parent_widget)
@@ -651,96 +672,108 @@ def rapprocher_paiements_vcs_dialog(parent_widget, on_updated_cb=None):
             _log_ignored(err)
 
     matches = 0
-    for sale in campaigns_data:
-        if "Payé" in sale.get("statut", ""):
+    for order in campaigns_data:
+        if "Payé" in order.get("status", ""):
             continue
 
-        vcs = sale.get("vcs", "")
-        client = str(sale.get("client", "")).lower()
-        montant = float(sale.get("montant", 0.0))
+        reference = order.get("structured_reference", "")
+        customer = str(order.get("name", "")).lower()
+        amount = float(order.get("amount", 0.0))
 
-        for tx in journal_data:
-            tx_text = f"{tx.get('libelle', '')} {tx.get('note', '')} {tx.get('tiers', '')}".lower()
-            tx_rec = float(tx.get("recette", 0.0))
+        for entry in journal_data:
+            text = f"{entry.get('reason', '')} {entry.get('note', '')} {entry.get('counterparty', '')}".lower()
+            income = float(entry.get("income", 0.0))
 
-            # Correspondance VCS, ou à défaut Nom + Montant
-            vcs_match = bool(vcs) and vcs.replace("+", "").replace("/", "") in tx_text.replace("+", "").replace("/", "")
-            name_match = bool(client) and client in tx_text and abs(tx_rec - montant) < 0.01 and montant > 0
-            if vcs_match or name_match:
-                sale["statut"] = "Payé (Virement)"
-                sale["date_paiement"] = tx.get("date", "")
+            # Match on the structured reference, or else on the name and the amount
+            reference_match = bool(reference) and reference.replace("+", "").replace("/", "") in text.replace("+", "").replace("/", "")
+            name_match = bool(customer) and customer in text and abs(income - amount) < 0.01 and amount > 0
+            if reference_match or name_match:
+                order["status"] = "Payé (Virement)"
+                order["payment_date"] = entry.get("date", "")
                 matches += 1
                 break
 
     if matches > 0:
-        _sauvegarder_campagnes(campaigns_data)
-        if on_updated_cb:
-            on_updated_cb()
-        afficher_message_asbel(parent_widget, "Rapprochement VCS", f"<b>{matches} paiement(s) rapproché(s) automatiquement !</b>", "success")
+        _save_campaigns(campaigns_data)
+        if on_updated:
+            on_updated()
+        show_message(parent_widget, "Rapprochement VCS", f"<b>{matches} paiement(s) rapproché(s) automatiquement !</b>", "success")
     else:
-        afficher_message_asbel(
+        show_message(
             parent_widget, "Rapprochement VCS", "Aucun nouveau paiement correspondant n'a été détecté dans les extraits bancaires importés.", "info"
         )
 
 
-def synthese_fournisseur_dialog(parent_widget):
+def show_supplier_summary(parent_widget):
+    """
+    Show the summary of a campaign to hand over to the supplier (number of orders, total, recipients).
+
+    Args:
+        parent_widget: widget the dialogs are attached to.
+    """
     campaigns_data = _get_campaigns_data(parent_widget)
     if not campaigns_data:
-        afficher_message_asbel(parent_widget, "Synthèse Fournisseur", "Aucune commande enregistrée pour générer la synthèse fournisseur.", "info")
+        show_message(parent_widget, "Synthèse Fournisseur", "Aucune commande enregistrée pour générer la synthèse fournisseur.", "info")
         return
 
-    motifs = _motifs_campagnes(campaigns_data) or ["Campagne"]
+    names = _campaign_names(campaigns_data) or ["Campagne"]
 
-    ev_name, ok = saisir_texte_asbel(parent_widget, "Synthèse Fournisseur", f"Entrez la campagne à synthétiser ({', '.join(motifs)}) :", default_text=motifs[0])
-    if not ok or not ev_name:
+    campaign_name, ok = ask_text(parent_widget, "Synthèse Fournisseur", f"Entrez la campagne à synthétiser ({', '.join(names)}) :", default_text=names[0])
+    if not ok or not campaign_name:
         return
 
-    items_for_ev = [x for x in campaigns_data if str(x.get("motif", "")).lower() == ev_name.lower()]
-    tot_commandes = len(items_for_ev)
-    tot_montant = sum(float(x.get("montant", 0.0)) for x in items_for_ev)
+    orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
+    total_amount = sum(float(x.get("amount", 0.0)) for x in orders)
 
-    summary_txt = f"<b>Synthèse Fournisseur / Bon Global — {ev_name}</b><br><br>"
-    summary_txt += f"• <b>Nombre total de commandes reçues :</b> {tot_commandes}<br>"
-    summary_txt += f"• <b>Montant total estimé des ventes :</b> {_fmt_eur(tot_montant)}<br><br>"
-    summary_txt += "<b>Détail des destinataires et souscriptions :</b><br>"
+    summary = f"<b>Synthèse Fournisseur / Bon Global — {campaign_name}</b><br><br>"
+    summary += f"• <b>Nombre total de commandes reçues :</b> {len(orders)}<br>"
+    summary += f"• <b>Montant total estimé des ventes :</b> {_format_euro(total_amount)}<br><br>"
+    summary += "<b>Détail des destinataires et souscriptions :</b><br>"
 
-    for item in items_for_ev[:10]:
-        summary_txt += f"- {item.get('client', '—')} : {_fmt_eur(item.get('montant', 0))} ({item.get('bon_rendu', '—')})<br>"
-    if len(items_for_ev) > 10:
-        summary_txt += f"<i>... et {len(items_for_ev) - 10} autre(s) commande(s).</i>"
+    for order in orders[:10]:
+        summary += f"- {order.get('name', '—')} : {_format_euro(order.get('amount', 0))} ({order.get('form_status', '—')})<br>"
+    if len(orders) > 10:
+        summary += f"<i>... et {len(orders) - 10} autre(s) commande(s).</i>"
 
-    afficher_message_asbel(parent_widget, "Synthèse Fournisseur", summary_txt, "info")
+    show_message(parent_widget, "Synthèse Fournisseur", summary, "info")
 
 
-def cloturer_operation_dialog(parent_widget, on_updated_cb=None):
-    if not check_exercise_or_prompt(parent_widget, "Clôture de la Campagne"):
+def close_campaign(parent_widget, on_updated=None):
+    """
+    Close a campaign definitively and attach a closing report to the matching journal entries.
+
+    Args:
+        parent_widget: widget the dialogs are attached to.
+        on_updated: callback called once the campaign has been closed.
+    """
+    if not require_fiscal_year(parent_widget, "Clôture de la Campagne"):
         return
 
     campaigns_data = _get_campaigns_data(parent_widget)
 
-    motifs = _motifs_campagnes(campaigns_data, actives_seulement=True) or _motifs_campagnes(campaigns_data)
-    if not motifs:
-        afficher_message_asbel(parent_widget, "Clôture de Campagne", "Aucune campagne active enregistrée à clôturer.", "info")
+    names = _campaign_names(campaigns_data, active_only=True) or _campaign_names(campaigns_data)
+    if not names:
+        show_message(parent_widget, "Clôture de Campagne", "Aucune campagne active enregistrée à clôturer.", "info")
         return
 
-    ev_name, ok = saisir_texte_asbel(
-        parent_widget, "Clôture de Campagne", f"Nom de la campagne à clôturer définitivement ({', '.join(motifs)}) :", default_text=motifs[0]
+    campaign_name, ok = ask_text(
+        parent_widget, "Clôture de Campagne", f"Nom de la campagne à clôturer définitivement ({', '.join(names)}) :", default_text=names[0]
     )
-    if not ok or not ev_name:
+    if not ok or not campaign_name:
         return
 
-    items_ev = [x for x in campaigns_data if str(x.get("motif", "")).lower() == ev_name.lower()]
-    for item in items_ev:
-        item["cloturee"] = True
-        item["statut_campagne"] = "Clôturée"
-    _sauvegarder_campagnes(campaigns_data)
+    orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
+    for order in orders:
+        order["closed"] = True
+        order["campaign_status"] = "Clôturée"
+    _save_campaigns(campaigns_data)
 
-    now_str = datetime.date.today().strftime("%d/%m/%Y")
-    clean_ev_slug = ev_name.replace(" ", "_").replace("'", "_")
-    pj_filename = f"2026-PJ_Bilan_{clean_ev_slug}.pdf"
+    today = datetime.date.today().strftime("%d/%m/%Y")
+    slug = campaign_name.replace(" ", "_").replace("'", "_")
+    report_name = f"{_active_year(parent_widget)}-PJ_Bilan_{slug}.pdf"
 
-    target_path = demander_fichier_asbel(
-        parent_widget, "Sélectionner l'emplacement de sauvegarde du Bilan de Clôture PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=pj_filename
+    target_path = ask_file_path(
+        parent_widget, "Sélectionner l'emplacement de sauvegarde du Bilan de Clôture PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=report_name
     )
     if not target_path:
         return
@@ -748,91 +781,98 @@ def cloturer_operation_dialog(parent_widget, on_updated_cb=None):
     if not target_path.lower().endswith(".pdf"):
         target_path += ".pdf"
 
-    doc_dir = SessionManager.get_path("documents")
-    doc_dir.mkdir(parents=True, exist_ok=True)
+    documents_dir = SessionManager.get_path("documents")
+    documents_dir.mkdir(parents=True, exist_ok=True)
     pdf_path = Path(target_path)
 
-    tot_encaisse = sum(float(x.get("montant", 0) or 0) for x in items_ev)
+    total_collected = sum(float(x.get("amount", 0) or 0) for x in orders)
 
-    pdf_content = (
+    report = (
         "======================================================================\n"
         "ASB€L — BILAN DE SYNTHÈSE NUMÉRIQUE DE CLÔTURE DE CAMPAGNE\n"
         "======================================================================\n\n"
-        f"Campagne / Motif : {ev_name}\n"
-        f"Date de Clôture : {now_str}\n"
+        f"Campagne / Motif : {campaign_name}\n"
+        f"Date de Clôture : {today}\n"
         "Statut : CLÔTURÉE ET CERTIFIÉE NUMÉRIQUEMENT\n\n"
         "1. RÉSULTATS FINANCIERS :\n"
         "----------------------------------------------------------------------\n"
-        f"Nombre de commandes traitées : {len(items_ev)}\n"
-        f"Montant total encaissé : {_fmt_eur(tot_encaisse)}\n\n"
+        f"Nombre de commandes traitées : {len(orders)}\n"
+        f"Montant total encaissé : {_format_euro(total_collected)}\n\n"
         "2. ATTESTATION DE CONFORMITÉ NUMÉRIQUE :\n"
         "----------------------------------------------------------------------\n"
         "Le présent bilan récapitule l'ensemble des souscriptions et encaissements\n"
-        f"réalisés pour la campagne '{ev_name}'. Il est archivé en toute sécurité\n"
+        f"réalisés pour la campagne '{campaign_name}'. Il est archivé en toute sécurité\n"
         "dans le conteneur d'exercice .asbel et fait office de pièce justificative\n"
         "numérique certifiée pour la comptabilité simplifiée (AR CSA).\n\n"
         "[Document généré automatiquement par ASB€L — Sans signature physique]\n"
     )
 
     with open(pdf_path, "w", encoding="utf-8") as f:
-        f.write(pdf_content)
+        f.write(report)
 
     journal_path = SessionManager.get_path("journal.json")
     if journal_path.exists():
         try:
             with open(journal_path, encoding="utf-8") as f:
-                j_data = json.load(f)
+                journal_data = json.load(f)
             updated = False
-            for tx in j_data:
-                if str(tx.get("motif", "")).lower() == ev_name.lower():
-                    tx["pj"] = pj_filename
+            for entry in journal_data:
+                if str(entry.get("reason", "")).lower() == campaign_name.lower():
+                    entry["supporting_doc"] = report_name
                     updated = True
             if updated:
                 with open(journal_path, "w", encoding="utf-8") as f:
-                    json.dump(j_data, f, indent=2, ensure_ascii=False)
+                    json.dump(journal_data, f, indent=2, ensure_ascii=False)
         except Exception as err:
             _log_ignored(err)
 
-    if on_updated_cb:
-        on_updated_cb()
+    if on_updated:
+        on_updated()
 
-    afficher_message_asbel(
+    show_message(
         parent_widget,
         "Campagne Clôturée",
-        f"<b>La campagne '{ev_name}' a été clôturée avec succès !</b><br><br>"
-        f"<b>Bilan de synthèse numérique généré :</b> {pj_filename}<br>"
+        f"<b>La campagne '{campaign_name}' a été clôturée avec succès !</b><br><br>"
+        f"<b>Bilan de synthèse numérique généré :</b> {report_name}<br>"
         f"Ce document a été automatiquement rattaché comme pièce justificative aux écritures comptables liées.",
         "success",
     )
 
 
 # ---------------------------------------------------------------------------
-# Suppression
+# Deletion
 # ---------------------------------------------------------------------------
-def supprimer_campagne_ou_bon_dialog(parent_widget, on_updated_cb=None):
+def delete_campaign_or_order(parent_widget, on_updated=None):
+    """
+    Delete the order selected in the table of the view, or a whole campaign.
+
+    Args:
+        parent_widget: widget the dialogs are attached to (the view exposing the orders table).
+        on_updated: callback called once something has been deleted.
+    """
     campaigns_data = _get_campaigns_data(parent_widget)
     if not campaigns_data:
-        afficher_message_asbel(parent_widget, "Suppression", "Aucune commande enregistrée à supprimer.", "info")
+        show_message(parent_widget, "Suppression", "Aucune commande enregistrée à supprimer.", "info")
         return
 
-    # Le tableau de la vue peut être filtré : l'index de ligne se rapporte à la liste affichée.
-    affichees = getattr(parent_widget, "filtered_campaigns_data", None)
-    if not isinstance(affichees, list):
-        affichees = campaigns_data
+    # The table of the view may be filtered: the row index refers to the displayed list.
+    displayed = getattr(parent_widget, "filtered_campaigns_data", None)
+    if not isinstance(displayed, list):
+        displayed = campaigns_data
 
     selected_item = None
-    mat_tbl = getattr(parent_widget, "mat_tbl", None)
+    orders_table = getattr(parent_widget, "mat_tbl", None)
     container = getattr(parent_widget, "container", None)
-    if mat_tbl is not None:
-        tbl_w = mat_tbl.get_widget(container)
-        cur_row = tbl_w.currentRow() if tbl_w else -1
-        if 0 <= cur_row < len(affichees):
-            selected_item = affichees[cur_row]
+    if orders_table is not None:
+        table_widget = orders_table.get_widget(container)
+        current_row = table_widget.currentRow() if table_widget else -1
+        if 0 <= current_row < len(displayed):
+            selected_item = displayed[current_row]
 
     dlg = DialogManager.create_dialog(parent_widget, "Supprimer Campagne ou Bon de Commande")
     dlg.setWindowTitle("ASB€L — Supprimer Campagne ou Bon de Commande")
     dlg.resize(500, 260)
-    appliquer_icone(dlg)
+    apply_window_icon(dlg)
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(18, 16, 18, 16)
@@ -852,9 +892,9 @@ def supprimer_campagne_ou_bon_dialog(parent_widget, on_updated_cb=None):
 
     btn_del_line = QPushButton("Supprimer uniquement la commande sélectionnée")
     if selected_item:
-        ref = selected_item.get("reference", "Ligne")
-        cli = selected_item.get("client", "Client")
-        btn_del_line.setText(f"Supprimer la commande {ref} ({cli})")
+        ref = selected_item.get("ref", "Ligne")
+        customer = selected_item.get("name", "Client")
+        btn_del_line.setText(f"Supprimer la commande {ref} ({customer})")
         btn_del_line.setObjectName("dangerBtn")
     else:
         btn_del_line.setEnabled(False)
@@ -898,52 +938,60 @@ def supprimer_campagne_ou_bon_dialog(parent_widget, on_updated_cb=None):
         return
 
     if choice[0] == "line" and selected_item:
-        if demander_confirmation_asbel(
+        if ask_confirmation(
             parent_widget,
             "Confirmation de Suppression",
-            f"<b>Voulez-vous vraiment supprimer la commande {selected_item.get('reference')} ({selected_item.get('client')}) ?</b>",
+            f"<b>Voulez-vous vraiment supprimer la commande {selected_item.get('ref')} ({selected_item.get('name')}) ?</b>",
         ):
             campaigns_data.remove(selected_item)
-            _sauvegarder_campagnes(campaigns_data)
-            if on_updated_cb:
-                on_updated_cb()
-            afficher_message_asbel(parent_widget, "Suppression", "La commande a été supprimée.", "success")
+            _save_campaigns(campaigns_data)
+            if on_updated:
+                on_updated()
+            show_message(parent_widget, "Suppression", "La commande a été supprimée.", "success")
 
     elif choice[0] == "camp":
-        motifs = _motifs_campagnes(campaigns_data, defaut="Campagne") or ["Campagne"]
+        names = _campaign_names(campaigns_data, default="Campagne") or ["Campagne"]
 
-        ev_name, ok = saisir_texte_asbel(
-            parent_widget, "Supprimer une Campagne Entière", f"Nom de la campagne à supprimer intégralement ({', '.join(motifs)}) :", default_text=motifs[0]
+        campaign_name, ok = ask_text(
+            parent_widget, "Supprimer une Campagne Entière", f"Nom de la campagne à supprimer intégralement ({', '.join(names)}) :", default_text=names[0]
         )
         if (
             ok
-            and ev_name
-            and demander_confirmation_asbel(
+            and campaign_name
+            and ask_confirmation(
                 parent_widget,
                 "Confirmation de Suppression d'une Campagne",
-                f"<b>Voulez-vous vraiment supprimer TOUTES les commandes de la campagne '{ev_name}' ?</b>",
+                f"<b>Voulez-vous vraiment supprimer TOUTES les commandes de la campagne '{campaign_name}' ?</b>",
             )
         ):
-            # Modification en place : la liste est partagée avec la vue appelante
-            campaigns_data[:] = [x for x in campaigns_data if str(x.get("motif", "")).lower() != ev_name.lower()]
-            _sauvegarder_campagnes(campaigns_data)
-            if on_updated_cb:
-                on_updated_cb()
-            afficher_message_asbel(parent_widget, "Suppression de Campagne", f"La campagne '{ev_name}' et ses commandes ont été supprimées.", "success")
+            # In-place modification: the list is shared with the calling view
+            campaigns_data[:] = [x for x in campaigns_data if str(x.get("campaign", "")).lower() != campaign_name.lower()]
+            _save_campaigns(campaigns_data)
+            if on_updated:
+                on_updated()
+            show_message(parent_widget, "Suppression de Campagne", f"La campagne '{campaign_name}' et ses commandes ont été supprimées.", "success")
 
 
 # ---------------------------------------------------------------------------
-# Export / fusion nomade
+# Mobile export / merge
 # ---------------------------------------------------------------------------
-def exporter_nomade_dialog(parent_widget):
+def export_campaign(parent_widget):
+    """
+    Export the campaign orders to a JSON file, to carry them to another device.
+
+    A copy of the export is also kept in the active fiscal year.
+
+    Args:
+        parent_widget: widget the dialogs are attached to.
+    """
     campaigns_data = _get_campaigns_data(parent_widget)
 
-    target_path = demander_fichier_asbel(
+    target_path = ask_file_path(
         parent_widget,
         "Sélectionner l'emplacement d'export de la Campagne Nomade",
         "Fichiers JSON Nomades (*.json)",
         mode="save",
-        default_name="campagne_nomade_export.json",
+        default_name=CAMPAIGN_EXPORT_FILE,
     )
     if not target_path:
         return
@@ -955,30 +1003,36 @@ def exporter_nomade_dialog(parent_widget):
         with open(target_path, "w", encoding="utf-8") as f:
             json.dump(campaigns_data, f, indent=2, ensure_ascii=False)
 
-        s_file = SessionManager.get_path("campagne_nomade_export.json")
-        shutil.copy(target_path, s_file)
+        shutil.copy(target_path, SessionManager.get_path(CAMPAIGN_EXPORT_FILE))
 
-        afficher_message_asbel(
+        show_message(
             parent_widget, "Export Campagne Nomade", f"<b>Campagne nomade exportée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}", "success"
         )
-    except Exception as e:
-        afficher_message_asbel(parent_widget, "Erreur", f"Erreur lors de l'export nomade : {e}", "error")
+    except Exception as err:
+        show_message(parent_widget, "Erreur", f"Erreur lors de l'export nomade : {err}", "error")
 
 
-def fusionner_nomade_dialog(parent_widget, on_updated_cb=None):
-    sel = demander_fichier_asbel(parent_widget, "Fusionner Campagne Nomade", "Fichiers JSON Nomades (*.json)", mode="open")
-    if sel and os.path.exists(sel):
+def merge_campaign(parent_widget, on_updated=None):
+    """
+    Merge the orders of a campaign export (JSON file) into the orders of the active fiscal year.
+
+    Args:
+        parent_widget: widget the dialogs are attached to.
+        on_updated: callback called once the orders have been merged.
+    """
+    selected = ask_file_path(parent_widget, "Fusionner Campagne Nomade", "Fichiers JSON Nomades (*.json)", mode="open")
+    if selected and os.path.exists(selected):
         try:
-            with open(sel, encoding="utf-8") as f:
-                nomade_data = json.load(f)
-            if isinstance(nomade_data, list):
+            with open(selected, encoding="utf-8") as f:
+                imported_orders = json.load(f)
+            if isinstance(imported_orders, list):
                 campaigns_data = _get_campaigns_data(parent_widget)
-                campaigns_data.extend(nomade_data)
-                _sauvegarder_campagnes(campaigns_data)
-                if on_updated_cb:
-                    on_updated_cb()
-                afficher_message_asbel(
-                    parent_widget, "Fusion Campagne Nomade", f"<b>{len(nomade_data)} commande(s) de campagne fusionnée(s) avec succès !</b>", "success"
+                campaigns_data.extend(imported_orders)
+                _save_campaigns(campaigns_data)
+                if on_updated:
+                    on_updated()
+                show_message(
+                    parent_widget, "Fusion Campagne Nomade", f"<b>{len(imported_orders)} commande(s) de campagne fusionnée(s) avec succès !</b>", "success"
                 )
-        except Exception as e:
-            afficher_message_asbel(parent_widget, "Erreur", f"Erreur lors de la fusion : {e}", "error")
+        except Exception as err:
+            show_message(parent_widget, "Erreur", f"Erreur lors de la fusion : {err}", "error")

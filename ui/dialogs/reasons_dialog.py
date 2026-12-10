@@ -24,6 +24,7 @@ from ui.qt_compat import (
     QPushButton,
     QVBoxLayout,
 )
+
 # Provisional: this constant belongs in core/utils/filenames.py (REASONS_FILE).
 REASONS_FILE = "reasons.json"
 
