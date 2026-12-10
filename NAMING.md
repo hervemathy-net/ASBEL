@@ -313,7 +313,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 12)** : `test_new_managers.py` scindé en `test_fiscal_year_manager.py`, `test_campaign_manager.py` et `test_export_manager.py` (clés alignées sur les retours réels des managers). `CampaignManager` ne lit plus que la clé `structured_reference`. `SearchFilterManager` lit les clés anglaises. `PLAN_NETTOYAGE.md` : `generate_annex_8_pdf`.
 
-**Tests encore à finir** : `test_final_managers` (clés de `MemberManager.calculate_stats` : `total_members`, `effective_count`, `associate_count`, `director_count`, `dues_collected`, `dues_pending` ; données de `SearchFilterManager`), `test_governance_manager` (clés `associates`, `gazette_required`, `ubo_required`, `form`). `test_pdf_report` est terminé. Le nom vague `test_final_managers.py` sera scindé par module testé (`test_counter_manager.py`, `test_member_manager.py`, `test_filter.py`, `test_models.py`).
+**Terminé (suite 13)** : `test_final_managers.py` scindé en `test_counter_manager.py`, `test_member_manager.py`, `test_filter.py` et `test_models.py` (clés de `calculate_stats` en anglais, données de `SearchFilterManager` en anglais). `test_governance_manager` : clés `associates`, `gazette_required`, `form`.
+
+**Tests encore à finir** : `test_core_managers.py` (import `core.managers.regulatory` devenu `core.calculators.regulatory`) et `test_sepa.py` (`generer_sepa_qr` devenu `generate_sepa_qr`, clés de retour `name`, `amount`, `amount_text`, `reference`), qui bloquent la collecte de pytest. `test_pdf_report` est terminé.
 
 **Imports cassés connus** : aucun.
 

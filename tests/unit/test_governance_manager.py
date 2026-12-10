@@ -29,7 +29,7 @@ class TestGovernanceManager(unittest.TestCase):
         stats = GovernanceManager.calculate_member_stats(members)
         self.assertEqual(stats["total"], 3)
         self.assertEqual(stats["effective"], 2)
-        self.assertEqual(stats["adherents"], 1)
+        self.assertEqual(stats["associates"], 1)
 
     def test_quorum_verification(self):
         # Ordinary general assembly (50% required)
@@ -50,13 +50,13 @@ class TestGovernanceManager(unittest.TestCase):
     def test_publication_requirements_detection(self):
         res1 = AssemblyResolution(title="Nomination administrateur", description="Election de Jean Dupont comme trésorier.")
         pub1 = GovernanceManager.check_publication_requirements("AGO", [res1])
-        self.assertTrue(pub1["moniteur_required"])
+        self.assertTrue(pub1["gazette_required"])
         self.assertTrue(pub1["ubo_required"])
-        self.assertIn("Formulaire II", pub1["formulaire"])
+        self.assertIn("Formulaire II", pub1["form"])
 
         pub2 = GovernanceManager.check_publication_requirements("AGE", [])
-        self.assertTrue(pub2["moniteur_required"])
-        self.assertIn("Formulaire I", pub2["formulaire"])
+        self.assertTrue(pub2["gazette_required"])
+        self.assertIn("Formulaire I", pub2["form"])
 
     def test_generate_pv_pdf(self):
         assembly = GeneralAssembly(assembly_type="AGO", meeting_date="2026-06-15", members_present=5, members_represented=2)
