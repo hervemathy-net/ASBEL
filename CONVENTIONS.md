@@ -141,3 +141,4 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 - **Un objet, un chemin d'import** : pas de façade ni de réexportation qui double un autre chemin. Chaque objet s'importe depuis le module qui le définit.
 - Les managers du `core` se trouvent dans `core/managers/`, les calculateurs réglementaires dans `core/calculators/` (chaque calculateur est importé directement), les managers graphiques dans `ui/managers/`.
 - Les utilitaires partagés entre couches (`filenames`, `money`, `session_files`, `organization`, `structured_reference`, `validators`, `formatters`) se trouvent dans `core/utils/`. Un utilitaire qui utilise Qt va dans `ui/utils/`.
+- Côté interface, `get_base_dir` se trouve uniquement dans `ui/utils/assets.py`, et les icônes (`get_icon`, `get_hd_action_icon`, `get_lucide_icon`) uniquement dans `ui/managers/icons.py`. Aucune de ces fonctions n'est définie dans les deux modules.
