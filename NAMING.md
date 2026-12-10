@@ -10,7 +10,7 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 - 1 à 3 mots, 25 caractères au maximum pour une fonction ou une méthode.
 - Aucun mot redondant avec son contexte : `_vat_dialog` plutôt que `_vat_calculator_dialog`.
 - Une fonction se nomme verbe + complément (`load_members`). Un booléen commence par `is_` ou `has_`.
-- Pas d'abréviation obscure ni de jargon interne, et pas de nom d'une lettre (`_d`, `_q`). Seuls les sigles standard sont conservés (VAT, IBAN, PCMN, UBO, CBE, VCS).
+- Pas d'abréviation obscure ni de jargon interne, et pas de nom d'une lettre (`_d`, `_q`). Seuls les sigles standard sont conservés (VAT, IBAN, PCMN, UBO, CBE, VCS). Les notations d'un algorithme normalisé (QR Code) sont tolérées.
 - **Un seul mot anglais par concept dans tout le code**, selon le glossaire du chapitre 4.
 - **Un seul nom par fonction et une seule clé par information** : pas de second nom en alias, pas de clé de dictionnaire dupliquée.
 
@@ -78,6 +78,7 @@ Fichiers hors conteneur, laissés tels quels : `config.json` (préférences de l
 | vue / dialogue | `view` / `dialog` |
 | année de l'exercice | `year` |
 | numéro d'entreprise (BCE) | `cbe_number` |
+| bénéficiaire / nom de l'association | `beneficiary_name` / `org_name` |
 
 Le mot « model » désigne uniquement les classes de données de `core/models`. Un modèle d'importation bancaire est un `preset`.
 
@@ -92,6 +93,12 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `installer_fichier_desktop_linux` | `install_desktop_entry` |
 | `diagnostiquer_police_widget` | `diagnose_widget_font` |
 | `supprimer_accents_qr` | `strip_accents_qr` |
+| `generer_sepa_qr` | `generate_sepa_qr` (paramètres `iban`, `beneficiary_name`, `amount`, `reference`) |
+| clés du résultat de `generate_sepa_qr` | `iban`, `name`, `amount`, `amount_text`, `reference`, `payload`, `matrix` (anciennes : `nom`, `montant_num`, `montant`, `communication`) |
+| `BonCommandePdfExporter` | `OrderFormPdfExporter` |
+| `exporter_bons_commande` | `OrderFormPdfExporter.export_order_forms` (paramètres `org_name`, `org_iban`, `layout_mode`, `operation_name` ; `**kwargs` et `nom_asbel` supprimés) |
+| `me_nettoyer_valeur` / `me_preparer_col_str` | `clean_value` / `build_label` |
+| `me_supprimer_accents` | supprimée (doublon), on utilise `strip_accents_qr` |
 | `annee_active` | `active_year` |
 | `exercice_gele` | `fiscal_year_frozen` |
 | `ouvrir_exercice` | `open_fiscal_year` |
@@ -100,7 +107,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `check_exercise_or_prompt` | `require_fiscal_year` |
 | `afficher_message_asbel` | `show_message` |
 | `generer_prochaine_vcs_asbel` / `generate_next_vcs` | `next_structured_reference` |
-| `get_asbl_metadata` | `get_organization_metadata` |
+| `get_asbl_metadata` | `get_organization_metadata` (clés du résultat : `name`, `cbe_number`, `iban`, `year`, `raw`) |
 | `_read_meta` | `load_metadata` |
 | `filtrer_doublons_importation` | `filter_import_duplicates` |
 | `validate_bce_number` | `validate_cbe_number` |
@@ -110,7 +117,6 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `SessionComptoir` / `TicketVente` | `CounterSession` / `SaleTicket` |
 | `AssembleeGenerale` / `ResolutionAG` | `GeneralAssembly` / `AssemblyResolution` |
 | `ExerciseManager` | `FiscalYearManager` |
-| `BonCommandePdfExporter` | `OrderFormPdfExporter` |
 | `_load_fiscal_year_figures` | `_load_figures` |
 | `_vat_calculator_dialog` | `_vat_dialog` |
 | `_heritage_tax_calculator_dialog` | `_heritage_tax_dialog` |
@@ -119,8 +125,6 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `VATFranchiseCalculator` | supprimé (alias) |
 | clé `is_valid` de `validate_allowance` | supprimée, on garde `compliant` |
 | `_d` / `_q` (`regulatory.py`) | `_to_decimal` / `_quantize` |
-
-Les fonctions préfixées `me_` de `order_form.py` seront renommées à la lecture du fichier.
 
 ## 6. Textes
 
@@ -137,6 +141,7 @@ Les fonctions préfixées `me_` de `order_form.py` seront renommées à la lectu
 - Si, après une réponse, `git status --short` ne montre aucune modification sur les fichiers annoncés, le lot n'a pas été écrit : vérifier avec `/ls` que les fichiers sont dans le chat, puis redemander le lot.
 - Ne jamais faire de `/drop` d'un fichier avant d'avoir confirmé son commit avec `git log`.
 - Les façades et doublons ne sont supprimés qu'à la fin, quand `grep` ne trouve plus aucun importeur.
+- Quand un renommage change une signature ou une clé de retour, les appelants non encore traités restent cassés jusqu'à leur lot : c'est attendu, la liste en est donnée dans la réponse du lot.
 - Pytest est lancé à la fin du chantier, quand tous les renommages sont terminés. L'exécution automatique des tests par aider (`auto-test`) est désactivée pendant le chantier.
 - À la fin : suppression des alias temporaires de `ui/utils/assets.py` et de `core/utils/helpers.py`, regroupement des doublons (`_to_money`, `_read_json`), mise à jour de `PLAN_NETTOYAGE.md`, `CONVENTIONS.md` et `ARCHITECTURE.md`.
 
@@ -153,7 +158,7 @@ Les fonctions préfixées `me_` de `order_form.py` seront renommées à la lectu
 | `core.storage.container` | `core.managers.container` |
 | `core.managers.regulatory` | `core.calculators.regulatory` (le code y est déplacé, `core.managers` ne le réexporte plus) |
 | `core.modules.business` | supprimé (façade) |
-| `core.modules.order_form` | `core.managers.order_form` |
+| `core.modules.order_form` | `core.managers.order_form` (fait) |
 | `ui.components.dialog_manager` | `ui.managers.dialog` |
 | `ui.components.sidebar` | `ui.managers.sidebar` |
 | `ui.components.table_manager` | `ui.managers.table` |
