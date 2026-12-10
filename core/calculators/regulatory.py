@@ -100,12 +100,3 @@ class DepreciationCalculator:
         if duration_years <= 0:
             return 0.0
         return float(_quantize(_to_decimal(asset_value) / _to_decimal(duration_years)))
-
-
-class RegulatoryManager:
-    """Groups all the regulatory calculators for non-profit associations."""
-
-    vat = VATCalculator
-    heritage_tax = HeritageTaxCalculator
-    volunteer = VolunteerExpenseCalculator
-    depreciation = DepreciationCalculator

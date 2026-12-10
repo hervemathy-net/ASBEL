@@ -146,6 +146,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `_depreciation_calculator_dialog` | `_depreciation_dialog` |
 | `VATCalculator.check_exemption_status` | `VATCalculator.check_threshold` (l'autre nom est supprimé) |
 | `VATFranchiseCalculator` | supprimé (alias) |
+| `RegulatoryManager` (`core/calculators/regulatory.py`) | supprimé (second chemin d'accès aux calculateurs : on importe chaque calculateur directement) |
 | clé `is_valid` de `validate_allowance` | supprimée, on garde `compliant` |
 | `_d` / `_q` (`regulatory.py`) | `_to_decimal` / `_quantize` |
 | `saisie_ecriture_dialog` | `edit_journal_entry` (paramètre `on_updated`) |
@@ -333,9 +334,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 19)** : `tests/integration/test_container.py` écrit les clés `org_name` et `cbe_number` dans `meta.json`. Pytest complet : 126 réussis, 1 échec sur 127.
 
-**Tests et appelants encore à finir** :
-- `ui/dialogs/member_dialogs.py` (lignes 214 à 216) importe `DEFAULT_DEADLINES` depuis `ui.dialogs.legal_dialogs`, constante supprimée (suite 18). À remplacer par `LegalCalendarManager.get_default_deadlines()`. C'est le seul échec de pytest (`test_internal_module_imports_exist`).
-- `RegulatoryManager` (`core/calculators/regulatory.py`) : à supprimer quand `git grep -n "RegulatoryManager" -- '*.py'` ne trouve plus d'appelant.
+**Terminé (suite 20)** : `ui/dialogs/member_dialogs.py` ajoute l'échéance de départ d'un membre par `LegalCalendarManager.load_deadlines` / `save_deadlines` et `LegalDeadline` (l'ancien code importait `DEFAULT_DEADLINES` et écrivait les clés `ech`, `titre`, `dest`, `statut`, illisibles par le manager). `RegulatoryManager` supprimé de `core/calculators/regulatory.py`.
+
+**Tests et appelants encore à finir** : aucun. Pytest complet à relancer pour confirmer 127 réussis.
 
 **Imports cassés connus** : aucun.
 
@@ -354,7 +355,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
-5. Tests restants à aligner : voir « Tests et appelants encore à finir » (suite 19).
+5. Tests restants à aligner : aucun (suite 20).
 6. Fin du chantier : pytest complet, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :

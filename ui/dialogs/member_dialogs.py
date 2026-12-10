@@ -8,9 +8,10 @@ import datetime
 from decimal import ROUND_HALF_UP, Decimal
 
 from core.managers.i18n import I18nManager
+from core.managers.legal_calendar import LegalCalendarManager
+from core.models.deadline import LegalDeadline
 from core.models.member import Member
-from core.utils.filenames import DEADLINES_FILE
-from core.utils.session_files import read_session_json, write_session_json
+from core.utils.organization import get_organization_metadata
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
 from ui.managers import DialogManager, FormManager
@@ -209,26 +210,22 @@ def offer_departure_deadline(parent_widget, member_name, member_role):
         QMessageBox.Yes,
     )
     if answer == QMessageBox.Yes:
-        deadlines = read_session_json(DEADLINES_FILE, [])
-        if not deadlines:
-            from ui.dialogs.legal_dialogs import DEFAULT_DEADLINES
-
-            deadlines = list(DEFAULT_DEADLINES)
+        deadlines = LegalCalendarManager.load_deadlines(get_organization_metadata()["year"])
 
         due_date = datetime.date.today() + datetime.timedelta(days=30)
         month_names = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
         deadline_date = f"{due_date.day} {month_names[due_date.month - 1]}"
 
         deadlines.append(
-            {
-                "ech": deadline_date,
-                "titre": f"Mise à jour Moniteur Belge et Registre UBO (Départ de {member_name})",
-                "dest": "Greffe / Moniteur Belge et Registre UBO",
-                "statut": "À réaliser (Prioritaire)",
-            }
+            LegalDeadline(
+                due_date=deadline_date,
+                title=f"Mise à jour Moniteur Belge et Registre UBO (Départ de {member_name})",
+                recipient="Greffe / Moniteur Belge et Registre UBO",
+                status="À réaliser (Prioritaire)",
+            )
         )
 
-        if write_session_json(DEADLINES_FILE, deadlines):
+        if LegalCalendarManager.save_deadlines(deadlines):
             show_message(
                 parent_widget,
                 "Échéance Légale Ajoutée",

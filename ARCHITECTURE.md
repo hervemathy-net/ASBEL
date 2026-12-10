@@ -24,7 +24,7 @@ asbel/
 │   ├── i18n/                  # Traductions Qt (.qm) FR / NL / DE / EN
 │   └── models/                # Schémas explicatifs des modèles de bons de commande
 ├── core/                      # Moteur métier (Hors-GUI)
-│   ├── calculators/           # Façades des calculateurs légaux belges (TVA, IPM, Volontaires, Amortissements)
+│   ├── calculators/           # Calculateurs légaux belges (TVA, IPM, Volontaires, Amortissements)
 │   ├── managers/              # Managers métier (session, conteneur .asbel, configuration, PCMN, PDF, bons de commande, i18n, gouvernance...)
 │   ├── models/                # Modèles de données typés (dataclasses, Decimal)
 │   ├── regulatory/            # Nomenclature PCMN légale (JSON)
