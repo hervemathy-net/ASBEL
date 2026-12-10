@@ -342,6 +342,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 22)** : la constante des motifs est unique. `REASONS_CATEGORIES_FILE` (`filenames.py`) vaut `reasons.json`, et `ui/dialogs/reasons_dialog.py` l'importe au lieu de définir `REASONS_FILE`. Le dialogue et l'assistant d'exercice utilisent désormais le même fichier.
 
+**Pytest complet (suite 22)** : 127 réussis sur 127.
+
 **Tests et appelants encore à finir** : aucun.
 
 **Imports cassés connus** : aucun.
