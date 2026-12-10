@@ -7,17 +7,14 @@ import os
 import tempfile
 import unittest
 
+from core.managers.bank_parser import BankParserManager
 from core.utils.formatters import filter_import_duplicates
-from ui.dialogs.import_preset_dialogs import (
-    auto_detect_csv_config,
-    edit_import_preset,
-    load_import_presets,
-)
+from ui.dialogs.import_preset_dialogs import edit_import_preset
 
 
 class TestImportPresets(unittest.TestCase):
     def test_default_import_presets_exist(self):
-        presets = load_import_presets()
+        presets = BankParserManager.load_import_presets()
         self.assertIn("Beobank CSV", presets)
         self.assertIn("Belfius CSV", presets)
         self.assertIn("ING Belgique CSV", presets)
@@ -27,7 +24,7 @@ class TestImportPresets(unittest.TestCase):
         self.assertEqual(presets["Beobank CSV"]["delimiter"], ";")
 
     def test_beobank_csv_structure_and_detection(self):
-        presets = load_import_presets()
+        presets = BankParserManager.load_import_presets()
         beobank_cfg = presets["Beobank CSV"]
         self.assertEqual(beobank_cfg["delimiter"], ";")
         self.assertEqual(beobank_cfg["amount_mode"], "double")
@@ -44,7 +41,7 @@ class TestImportPresets(unittest.TestCase):
             f_path = f.name
 
         try:
-            cfg = auto_detect_csv_config(f_path)
+            cfg = BankParserManager.auto_detect_config(f_path)
             self.assertIsNotNone(cfg)
             self.assertEqual(cfg["col_date"], 1)
             self.assertEqual(cfg["col_debit"], 3)
@@ -63,7 +60,7 @@ class TestImportPresets(unittest.TestCase):
             f_path = f.name
 
         try:
-            cfg = auto_detect_csv_config(f_path)
+            cfg = BankParserManager.auto_detect_config(f_path)
             self.assertIsNotNone(cfg)
             self.assertEqual(cfg["delimiter"], ";")
             self.assertEqual(cfg["col_date"], 1)

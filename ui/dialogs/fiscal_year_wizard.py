@@ -21,15 +21,15 @@ from core.utils.filenames import (
     DEADLINES_FILE,
     DOCUMENTS_DIR,
     GOVERNANCE_FILE,
-    IMPORT_MODELS_FILE,
+    IMPORT_PRESETS_FILE,
     JOURNAL_FILE,
     MEMBERS_FILE,
     META_FILE,
     REASONS_CATEGORIES_FILE,
-    SATELLITES_FILE,
 )
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers import DialogManager, create_button
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QCheckBox,
     QDoubleSpinBox,
@@ -49,7 +49,6 @@ from ui.qt_compat import (
     QVBoxLayout,
     QWidget,
 )
-from ui.utils.assets import get_hd_action_icon
 
 _NO_FISCAL_YEAR = "Aucun exercice actuellement ouvert"
 
@@ -174,7 +173,7 @@ def new_fiscal_year_wizard(parent_widget):
 
     The user picks the year, then either starts from scratch (with the opening balances at 1 January)
     or resumes a previous fiscal year: identity, treasury carry-over, members, governance, import
-    models, reasons and the annex documents ticked one by one.
+    presets, reasons and the annex documents ticked one by one.
 
     Args:
         parent_widget: Parent widget; its window receives the new fiscal year (``active_asbel_file``,
@@ -273,10 +272,10 @@ def new_fiscal_year_wizard(parent_widget):
     chk_reasons = QCheckBox("Modèle de Motifs et Sous-catégories d'opérations")
     chk_reasons.setChecked(True)
 
-    chk_models = QCheckBox("Modèles d'importation bancaire personnalisés (CSV)")
-    chk_models.setChecked(True)
+    chk_presets = QCheckBox("Modèles d'importation bancaire personnalisés (CSV)")
+    chk_presets.setChecked(True)
 
-    for chk in [chk_meta, chk_balance, chk_members, chk_governance, chk_reasons, chk_models]:
+    for chk in [chk_meta, chk_balance, chk_members, chk_governance, chk_reasons, chk_presets]:
         opts_lay.addWidget(chk)
 
     s_lay.addWidget(grp_opts)
@@ -428,14 +427,12 @@ def new_fiscal_year_wizard(parent_widget):
         if chk_governance.isChecked():
             _copy_if_exists(source_dir / GOVERNANCE_FILE, target_dir / GOVERNANCE_FILE)
 
-        # Models: the source has priority, the active fiscal year is the fallback
-        if chk_models.isChecked() and not _copy_if_exists(source_dir / IMPORT_MODELS_FILE, target_dir / IMPORT_MODELS_FILE):
-            _copy_if_exists(SessionManager.get_path(IMPORT_MODELS_FILE), target_dir / IMPORT_MODELS_FILE)
+        # Import presets: the source has priority, the active fiscal year is the fallback
+        if chk_presets.isChecked() and not _copy_if_exists(source_dir / IMPORT_PRESETS_FILE, target_dir / IMPORT_PRESETS_FILE):
+            _copy_if_exists(SessionManager.get_path(IMPORT_PRESETS_FILE), target_dir / IMPORT_PRESETS_FILE)
 
         if chk_reasons.isChecked() and not _copy_if_exists(source_dir / REASONS_CATEGORIES_FILE, target_dir / REASONS_CATEGORIES_FILE):
             _copy_if_exists(SessionManager.get_path(REASONS_CATEGORIES_FILE), target_dir / REASONS_CATEGORIES_FILE)
-
-        _copy_if_exists(source_dir / SATELLITES_FILE, target_dir / SATELLITES_FILE)
 
         if chk_balance.isChecked():
             journal = _read_json(source_dir / JOURNAL_FILE, [])
@@ -493,8 +490,8 @@ def new_fiscal_year_wizard(parent_widget):
         if not is_import:
             meta_data["initial_bank_balance"] = spin_initial_bank.value()
             meta_data["initial_cash_balance"] = spin_initial_cash.value()
-            if chk_models.isChecked():
-                _copy_if_exists(SessionManager.get_path(IMPORT_MODELS_FILE), tmp_path / IMPORT_MODELS_FILE)
+            if chk_presets.isChecked():
+                _copy_if_exists(SessionManager.get_path(IMPORT_PRESETS_FILE), tmp_path / IMPORT_PRESETS_FILE)
             if chk_reasons.isChecked():
                 _copy_if_exists(SessionManager.get_path(REASONS_CATEGORIES_FILE), tmp_path / REASONS_CATEGORIES_FILE)
         elif source_file and os.path.exists(source_file):

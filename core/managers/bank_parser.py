@@ -15,7 +15,7 @@ from typing import Any, ClassVar
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import JournalEntry
-from core.utils.filenames import IMPORT_MODELS_FILE
+from core.utils.filenames import IMPORT_PRESETS_FILE
 
 logger = logging.getLogger("ASBEL.BankParserManager")
 
@@ -23,6 +23,9 @@ _CENT = Decimal("0.01")
 
 # Date format labels (stored in the presets and shown in the UI) that write the day first.
 _DAY_FIRST_DATE_FORMATS = ("JJ/MM/AAAA", "JJ-MM-AAAA")
+
+# Name of the generic preset: displayed to the user (hence in French) and kept as saved when the presets are loaded.
+CUSTOM_PRESET_NAME = "Modèle Personnalisé"
 
 
 class BankParserManager:
@@ -37,7 +40,7 @@ class BankParserManager:
     (0 = column not used).
     """
 
-    DEFAULT_IMPORT_MODELS: ClassVar[dict[str, dict[str, Any]]] = {
+    DEFAULT_IMPORT_PRESETS: ClassVar[dict[str, dict[str, Any]]] = {
         "Beobank CSV": {
             "delimiter": ";",
             "start_line": 2,
@@ -122,7 +125,7 @@ class BankParserManager:
             "col_credit": 0,
             "col_balance": 0,
         },
-        "Modèle Personnalisé": {
+        CUSTOM_PRESET_NAME: {
             "delimiter": ";",
             "start_line": 2,
             "date_format": "JJ/MM/AAAA",
@@ -140,31 +143,38 @@ class BankParserManager:
 
     @classmethod
     def load_import_presets(cls) -> dict[str, dict[str, Any]]:
-        """Return the presets saved in the active container, completed with the built-in ones."""
-        path = SessionManager.get_path(IMPORT_MODELS_FILE)
+        """
+        Return the presets saved in the active container, completed with the built-in ones.
+
+        The built-in bank presets always override the saved ones so that they stay up to date;
+        the custom preset and the presets created by the user are kept as saved.
+        """
+        path = SessionManager.get_path(IMPORT_PRESETS_FILE)
         if path.exists():
             try:
                 with open(path, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
                         merged = dict(data)
-                        for name, preset in cls.DEFAULT_IMPORT_MODELS.items():
-                            if name not in merged:
+                        for name, preset in cls.DEFAULT_IMPORT_PRESETS.items():
+                            if name == CUSTOM_PRESET_NAME:
+                                merged.setdefault(name, preset)
+                            else:
                                 merged[name] = preset
                         return merged
             except Exception as err:
-                logger.warning(f"Cannot read {IMPORT_MODELS_FILE}: {err}")
-        return dict(cls.DEFAULT_IMPORT_MODELS)
+                logger.warning(f"Cannot read {IMPORT_PRESETS_FILE}: {err}")
+        return dict(cls.DEFAULT_IMPORT_PRESETS)
 
     @classmethod
     def save_import_presets(cls, presets: dict[str, dict[str, Any]]):
-        """Write the presets to the active container."""
-        path = SessionManager.get_path(IMPORT_MODELS_FILE)
+        """Write the presets to the active container (failures are logged, never raised)."""
+        path = SessionManager.get_path(IMPORT_PRESETS_FILE)
         try:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(presets, f, indent=2, ensure_ascii=False)
         except Exception as err:
-            logger.error(f"Cannot save {IMPORT_MODELS_FILE}: {err}")
+            logger.error(f"Cannot save {IMPORT_PRESETS_FILE}: {err}")
 
     @classmethod
     def normalize_date(cls, date_str: str, date_format: str = "JJ/MM/AAAA") -> str:
@@ -219,7 +229,7 @@ class BankParserManager:
     @classmethod
     def _preset_config(cls, name: str, encoding: str, **overrides: Any) -> dict[str, Any]:
         """Build a detected configuration from a built-in preset, with the detected encoding."""
-        config = {"preset": name, **cls.DEFAULT_IMPORT_MODELS[name]}
+        config = {"preset": name, **cls.DEFAULT_IMPORT_PRESETS[name]}
         config["encoding"] = encoding
         config.update(overrides)
         return config
@@ -326,7 +336,7 @@ class BankParserManager:
                     col_balance = index
 
         return {
-            "preset": "Modèle Personnalisé",
+            "preset": CUSTOM_PRESET_NAME,
             "delimiter": best_delimiter,
             "start_line": start_line,
             "encoding": best_encoding,
@@ -341,7 +351,7 @@ class BankParserManager:
         }
 
     @classmethod
-    def parse_file(cls, filepath: str, model_config: dict[str, Any] | None = None) -> list[JournalEntry]:
+    def parse_file(cls, filepath: str, preset: dict[str, Any] | None = None) -> list[JournalEntry]:
         """
         Parse a bank statement CSV into journal entries.
 
@@ -350,7 +360,7 @@ class BankParserManager:
 
         Args:
             filepath: Path of the CSV file.
-            model_config: Column mapping to use. When omitted, it is detected with ``auto_detect_config``.
+            preset: Column mapping to use. When omitted, it is detected with ``auto_detect_config``.
 
         Returns:
             The entries found (empty when the file is missing, unreadable or its layout is unknown).
@@ -359,7 +369,7 @@ class BankParserManager:
             logger.error(f"Bank statement not found: {filepath}")
             return []
 
-        config = model_config or cls.auto_detect_config(filepath)
+        config = preset or cls.auto_detect_config(filepath)
         if not config:
             logger.warning(f"Cannot determine the layout of {filepath}")
             return []

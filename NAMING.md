@@ -38,9 +38,9 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 | `campagne_nomade_export.json` | `CAMPAIGN_EXPORT_FILE` | `campaign_export.json` |
 | `caisse_nomade_export.json` | `COUNTER_EXPORT_FILE` | `counter_export.json` |
 | `documents_meta.json` | `DOCUMENTS_META_FILE` | inchangé |
-| `import_models.json` | `IMPORT_PRESETS_FILE` (fait dans `filenames.py` et `import_preset_dialogs.py`) | `import_presets.json` (l'assistant d'exercice doit encore utiliser la constante à son lot) |
+| `import_models.json` | `IMPORT_PRESETS_FILE` (fait partout) | `import_presets.json` |
 | `caisse_sessions.json` | à décider (`COUNTER_SESSION_FILE` existe déjà) | à décider à la lecture de `counter_view.py` et `counter.py` |
-| `satellites.json` | `SATELLITES_FILE` (temporaire) | supprimé : aucun code ne l'écrit |
+| `satellites.json` | `SATELLITES_FILE` (supprimée de `filenames.py` et de l'assistant d'exercice) | supprimé : aucun code ne l'écrit |
 
 Fichiers hors conteneur, laissés tels quels : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée).
 
@@ -112,9 +112,11 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `filtrer_doublons_importation` | `filter_import_duplicates` |
 | `demander_fichier_asbel` | `ask_file_path` (déjà en place dans `messages.py`) |
 | `editer_modele_importation_dialog` | `edit_import_preset` (l'alias `editer_configuration_avancee_dialog` est supprimé) |
-| `charger_modeles_importation` / `sauvegarder_modeles_importation` | `load_import_presets` / `save_import_presets` |
-| `normaliser_date_str` | `normalize_date_str` |
-| `DEFAULT_IMPORT_MODELS` | `DEFAULT_IMPORT_PRESETS` (le nom « Modèle Personnalisé » est regroupé dans `CUSTOM_PRESET_NAME`) |
+| `charger_modeles_importation` / `sauvegarder_modeles_importation` | `BankParserManager.load_import_presets` / `BankParserManager.save_import_presets` (pas de copie dans le module de dialogues) |
+| `normaliser_date_str` | supprimée : doublon de `BankParserManager.normalize_date` |
+| `auto_detect_csv_config` | supprimée : on appelle `BankParserManager.auto_detect_config` |
+| `BankParserManager.parse_file(model_config=...)` | `BankParserManager.parse_file(preset=...)` |
+| `DEFAULT_IMPORT_MODELS` | `BankParserManager.DEFAULT_IMPORT_PRESETS` (le nom « Modèle Personnalisé » est la constante `CUSTOM_PRESET_NAME` de `bank_parser.py`) |
 | `IMPORT_MODELS_FILE` | `IMPORT_PRESETS_FILE` |
 | clés d'un preset d'import : `col_tiers`, `col_motif`, `col_solde` | `col_counterparty`, `col_reason`, `col_balance` (comme dans `BankParserManager`) |
 | clés des écritures extraites : `tiers`, `motif`, `recette`, `depense`, `solde` | `counterparty`, `reason`, `income`, `expense`, `balance` |

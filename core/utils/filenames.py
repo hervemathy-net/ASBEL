@@ -23,6 +23,5 @@ GOVERNANCE_FILE = "governance.json"  # General assembly / board minutes register
 IMPORT_PRESETS_FILE = "import_presets.json"  # Bank statement import presets (CSV column mappings)
 REASONS_CATEGORIES_FILE = "reasons_categories.json"  # Reasons and their sub-categories
 DOCUMENTS_META_FILE = "documents_meta.json"  # Categories and notes of the supporting documents
-SATELLITES_FILE = "satellites.json"  # TEMPORARY, nothing writes it: to be removed with fiscal_year_wizard.py
 DOCUMENTS_DIR = "documents"  # Directory holding the supporting documents
 SESSION_LOG_FILE = "asbel_session.log"  # Log file of the active session

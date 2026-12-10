@@ -3,15 +3,10 @@ Bank statement import preset editor (CSV column mapping editor) — ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
-import json
 import os
-import re
 
-from core.managers.bank_parser import BankParserManager
+from core.managers.bank_parser import CUSTOM_PRESET_NAME, BankParserManager
 from core.managers.i18n import I18nManager
-from core.managers.session import SessionManager
-from core.utils.filenames import IMPORT_PRESETS_FILE
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers import DialogManager, TableManager, ThemeManager, create_button
 from ui.managers.icons import get_hd_action_icon
@@ -30,174 +25,6 @@ from ui.qt_compat import (
     QVBoxLayout,
 )
 
-# Name of the generic preset: displayed to the user (hence in French) and used as the default key.
-CUSTOM_PRESET_NAME = "Modèle Personnalisé"
-
-DEFAULT_IMPORT_PRESETS = {
-    "Beobank CSV": {
-        "delimiter": ";",
-        "start_line": 2,
-        "date_format": "JJ/MM/AAAA",
-        "encoding": "ISO-8859-1",
-        "amount_mode": "double",
-        "col_date": 1,
-        "col_debit": 3,
-        "col_credit": 4,
-        "col_counterparty": 5,
-        "col_balance": 6,
-        "col_reason": 7,
-        "col_amount": 0,
-    },
-    "Belfius CSV": {
-        "delimiter": ";",
-        "start_line": 2,
-        "date_format": "JJ/MM/AAAA",
-        "encoding": "ISO-8859-1",
-        "amount_mode": "single",
-        "col_date": 2,
-        "col_counterparty": 5,
-        "col_amount": 11,
-        "col_reason": 15,
-        "col_debit": 0,
-        "col_credit": 0,
-        "col_balance": 0,
-    },
-    "BNP Paribas Fortis CSV": {
-        "delimiter": ";",
-        "start_line": 2,
-        "date_format": "JJ/MM/AAAA",
-        "encoding": "ISO-8859-1",
-        "amount_mode": "single",
-        "col_date": 2,
-        "col_amount": 4,
-        "col_counterparty": 9,
-        "col_reason": 10,
-        "col_debit": 0,
-        "col_credit": 0,
-        "col_balance": 0,
-    },
-    "KBC / CBC CSV": {
-        "delimiter": ";",
-        "start_line": 2,
-        "date_format": "JJ/MM/AAAA",
-        "encoding": "ISO-8859-1",
-        "amount_mode": "double",
-        "col_date": 6,
-        "col_balance": 10,
-        "col_credit": 11,
-        "col_debit": 12,
-        "col_counterparty": 15,
-        "col_reason": 18,
-        "col_amount": 0,
-    },
-    "ING Belgique CSV": {
-        "delimiter": ";",
-        "start_line": 2,
-        "date_format": "JJ/MM/AAAA",
-        "encoding": "ISO-8859-1",
-        "amount_mode": "single",
-        "col_date": 5,
-        "col_amount": 7,
-        "col_counterparty": 9,
-        "col_reason": 11,
-        "col_debit": 0,
-        "col_credit": 0,
-        "col_balance": 0,
-    },
-    "Argenta CSV": {
-        "delimiter": ";",
-        "start_line": 2,
-        "date_format": "JJ/MM/AAAA",
-        "encoding": "ISO-8859-1",
-        "amount_mode": "single",
-        "col_date": 2,
-        "col_amount": 6,
-        "col_counterparty": 10,
-        "col_reason": 11,
-        "col_debit": 0,
-        "col_credit": 0,
-        "col_balance": 0,
-    },
-    CUSTOM_PRESET_NAME: {
-        "delimiter": ";",
-        "start_line": 2,
-        "date_format": "JJ/MM/AAAA",
-        "encoding": "UTF-8",
-        "amount_mode": "single",
-        "col_date": 1,
-        "col_counterparty": 2,
-        "col_reason": 3,
-        "col_amount": 4,
-        "col_debit": 0,
-        "col_credit": 0,
-        "col_balance": 0,
-    },
-}
-
-
-def _log_ignored(err):
-    """Log an ignored incident at debug level, without ever raising."""
-    with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Ignored incident in import_preset_dialogs.py: {err}")
-
-
-def load_import_presets() -> dict:
-    """
-    Load the import presets saved in the session.
-
-    The built-in bank presets always override the saved ones, so that they stay up to date;
-    the user-defined presets (including the custom one) are kept as saved.
-
-    Returns:
-        A dictionary ``{preset name: column mapping}``.
-    """
-    path = SessionManager.get_path(IMPORT_PRESETS_FILE)
-    if path.exists():
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-                if isinstance(data, dict):
-                    for name, preset in DEFAULT_IMPORT_PRESETS.items():
-                        if name not in data or name != CUSTOM_PRESET_NAME:
-                            data[name] = preset
-                    return data
-        except Exception as err:
-            _log_ignored(err)
-
-    return dict(DEFAULT_IMPORT_PRESETS)
-
-
-def save_import_presets(presets: dict):
-    """Write the import presets in the session directory (failures are logged, never raised)."""
-    path = SessionManager.get_path(IMPORT_PRESETS_FILE)
-    try:
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(presets, f, indent=2, ensure_ascii=False)
-    except Exception as err:
-        _log_ignored(err)
-
-
-def normalize_date_str(date_str: str, date_format: str = "JJ/MM/AAAA") -> str:
-    """Convert a date written in a common bank format to ``AAAA-MM-JJ`` (returned unchanged when not recognised)."""
-    value = str(date_str or "").strip()
-    if not value:
-        return ""
-    if re.match(r"^\d{4}-\d{2}-\d{2}$", value):
-        return value
-    parts = re.split(r"[/.\\-]", value)
-    if len(parts) == 3:
-        first, second, third = parts[0].zfill(2), parts[1].zfill(2), parts[2]
-        if len(third) == 4 and date_format in ["JJ/MM/AAAA", "JJ-MM-AAAA"]:
-            return f"{third}-{second}-{first}"
-        elif len(first) == 4:
-            return f"{first}-{second}-{third.zfill(2)}"
-    return value
-
-
-def auto_detect_csv_config(filepath: str) -> dict:
-    """Detect the CSV layout of a bank statement (see ``BankParserManager.auto_detect_config``)."""
-    return BankParserManager.auto_detect_config(filepath)
-
 
 def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], bool]:
     """
@@ -215,7 +42,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     """
     from ui.components.material_table import MaterialTable
 
-    presets = load_import_presets()
+    presets = BankParserManager.load_import_presets()
     extracted_entries = []
 
     dlg = DialogManager.create_dialog(parent_widget, "Modèle et Importation d'Extrait Bancaire (CSV)")
@@ -454,7 +281,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
             lbl_prev_status.setText(f"<font color='{ThemeManager.get_color_hex('danger')}'>Erreur de lecture : {err}</font>")
 
     def load_preset_into_form(preset_name):
-        cfg = presets.get(preset_name, DEFAULT_IMPORT_PRESETS.get(CUSTOM_PRESET_NAME))
+        cfg = presets.get(preset_name, BankParserManager.DEFAULT_IMPORT_PRESETS.get(CUSTOM_PRESET_NAME))
         if not cfg:
             return
 
@@ -521,7 +348,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         if selected_path and os.path.exists(selected_path):
             current_file[0] = selected_path
             txt_file_path.setText(selected_path)
-            auto_cfg = auto_detect_csv_config(selected_path)
+            auto_cfg = BankParserManager.auto_detect_config(selected_path)
             if auto_cfg:
                 delimiter = auto_cfg.get("delimiter", ";")
                 combo_delim.setCurrentIndex(0 if delimiter == ";" else (1 if delimiter == "," else 2))
@@ -619,7 +446,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         elif "argenta" in fn_lower:
             combo_preset.setCurrentText("Argenta CSV")
         else:
-            auto_cfg = auto_detect_csv_config(file_to_import)
+            auto_cfg = BankParserManager.auto_detect_config(file_to_import)
             if auto_cfg and auto_cfg.get("preset") in presets:
                 combo_preset.setCurrentText(auto_cfg.get("preset"))
 

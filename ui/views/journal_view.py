@@ -21,7 +21,7 @@ from core.utils.helpers import (
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
-from ui.dialogs.import_model_dialog import editer_modele_importation_dialog
+from ui.dialogs.import_preset_dialogs import edit_import_preset
 from ui.dialogs.journal_dialogs import saisie_ecriture_dialog
 from ui.dialogs.messages import (
     afficher_message_asbel,
@@ -200,7 +200,7 @@ class JournalView(BaseResponsiveView):
     def _editer_modeles_action(self):
         if not check_exercise_or_prompt(self, "Édition des modèles d'importation"):
             return
-        ops, ok = editer_modele_importation_dialog(self)
+        ops, ok = edit_import_preset(self)
         if ok and ops:
             valid_ops = traiter_importation_avec_doublons(self, self.journal_data, ops)
             if valid_ops:
@@ -235,7 +235,7 @@ class JournalView(BaseResponsiveView):
         sel = demander_fichier_asbel(self, "Importer Extrait Bancaire (CSV/OFX)", "Fichiers Extrait (*.csv *.ofx *.txt)", mode="open")
         if sel and os.path.exists(sel):
             if sel.lower().endswith(".csv") or sel.lower().endswith(".txt"):
-                ops, ok = editer_modele_importation_dialog(self, file_to_import=sel)
+                ops, ok = edit_import_preset(self, file_to_import=sel)
                 if ok and ops:
                     valid_ops = traiter_importation_avec_doublons(self, self.journal_data, ops)
                     if valid_ops:

@@ -22,7 +22,7 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.components.stat_card import StatCard
-from ui.dialogs.import_model_dialog import editer_modele_importation_dialog
+from ui.dialogs.import_preset_dialogs import edit_import_preset
 from ui.dialogs.messages import (
     afficher_message_asbel,
     demander_fichier_asbel,
@@ -213,7 +213,7 @@ class DashboardView(BaseResponsiveView):
         fname = demander_fichier_asbel(self, "Importer Extrait Bancaire (CSV/OFX)", "Extraits Bancaires (*.csv *.ofx *.qfx *.txt)", mode="open")
         if fname and os.path.exists(fname):
             if fname.lower().endswith(".csv") or fname.lower().endswith(".txt"):
-                ops, ok = editer_modele_importation_dialog(self, file_to_import=fname)
+                ops, ok = edit_import_preset(self, file_to_import=fname)
                 if ok and ops:
                     j_path = SessionManager.get_path("journal.json")
                     j_data = []
