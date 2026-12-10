@@ -1,5 +1,5 @@
 """
-I18nManager — Gestionnaire Centralisé de Traduction et Internationalisation (FR / NL / DE / EN)
+I18nManager — Centralized translation and internationalization manager (FR / NL / DE / EN)
 ASB€L v0.7.73
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -7,7 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import contextlib
 from pathlib import Path
 
-from core.storage.config import ConfigManager
+from core.managers.config import ConfigManager
 
 SUPPORTED_LANGUAGES: dict[str, str] = {
     "fr": "Français (Belgique)",
@@ -281,7 +281,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "active_exercise": {"fr": "Exercice Actif", "nl": "Actief Boekjaar", "de": "Aktives Geschäftsjahr", "en": "Active Fiscal Year"},
     "frozen_exercise": {"fr": "Exercice Gelé", "nl": "Bevroren Boekjaar", "de": "Eingefrorenes Geschäftsjahr", "en": "Frozen Fiscal Year"},
-    # Centre d'Aide (HelpManager) — libellés de l'interface
+    # Help center (HelpManager) — interface labels
     "help_dialog_title": {
         "fr": "Guide Réglementaire et Aide Contextuelle ASB€L",
         "nl": "Regelgevingsgids en Contextuele Hulp ASB€L",
@@ -307,7 +307,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Kontexthilfe aufrufen",
         "en": "Open contextual help",
     },
-    # Centre d'Aide — Guide Général
+    # Help center — General guide
     "help_title_guide_general": {
         "fr": "Guide Général de Gestion des Nano-ASBL",
         "nl": "Algemene Beheergids voor Nano-VZW's",
@@ -384,7 +384,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p><i><b>Tip:</b> all your data is stored locally in secure <b>.asbel</b> containers. No data ever leaves your computer.</i></p>
 """,
     },
-    # Centre d'Aide — Raccourcis
+    # Help center — Shortcuts
     "help_title_raccourcis": {
         "fr": "Raccourcis Clavier et Navigation Rapide",
         "nl": "Sneltoetsen en Snelle Navigatie",
@@ -449,7 +449,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p><i><b>Tip:</b> click the "View All Shortcuts" button below to open the full grid of registered shortcuts.</i></p>
 """,
     },
-    # Centre d'Aide — TVA
+    # Help center — VAT
     "help_title_tva": {
         "fr": "Régime de Franchise TVA (Art. 56bis)",
         "nl": "Btw-Vrijstellingsregeling (Art. 56bis)",
@@ -506,7 +506,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p><i><b>Warning:</b> if the 25,000 € threshold is exceeded, the NPO must immediately contact its VAT office to switch to the normal scheme.</i></p>
 """,
     },
-    # Centre d'Aide — IPM
+    # Help center — IPM (legal entities tax)
     "help_title_ipm": {
         "fr": "Taxe sur le Patrimoine des ASBL (IPM)",
         "nl": "Taks op het Vermogen van VZW's (RPB)",
@@ -583,7 +583,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 </ul>
 """,
     },
-    # Centre d'Aide — UBO / Moniteur Belge
+    # Help center — UBO / Belgian Official Gazette
     "help_title_ubo": {
         "fr": "Registre UBO et Publication au Moniteur Belge",
         "nl": "UBO-register en Publicatie in het Belgisch Staatsblad",
@@ -652,7 +652,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 </ul>
 """,
     },
-    # Centre d'Aide — Volontaires
+    # Help center — Volunteers
     "help_title_volontaires": {
         "fr": "Défraiements et Indemnités des Volontaires",
         "nl": "Onkostenvergoedingen van Vrijwilligers",
@@ -709,7 +709,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p><i><b>Warning:</b> any excess subjects the ENTIRE allowances to ONSS social security contributions and income tax!</i></p>
 """,
     },
-    # Centre d'Aide — Exercices .asbel
+    # Help center — .asbel fiscal years
     "help_title_exercices": {
         "fr": "Gestion des Exercices Comptables (.asbel)",
         "nl": "Beheer van de Boekjaren (.asbel)",
@@ -762,7 +762,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 </ul>
 """,
     },
-    # Raccourcis Clavier (ShortcutManager) — dialogue
+    # Keyboard shortcuts (ShortcutManager) — dialog
     "sc_dialog_title": {"fr": "Raccourcis Clavier d'ASB€L", "nl": "Sneltoetsen van ASB€L", "de": "Tastaturkürzel von ASB€L", "en": "ASB€L Keyboard Shortcuts"},
     "sc_header": {
         "fr": "Raccourcis Clavier Officiels d'ASB€L",
@@ -785,13 +785,13 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Derzeit sind keine Tastaturkürzel registriert.",
         "en": "No shortcuts currently registered.",
     },
-    # Raccourcis Clavier — catégories
+    # Keyboard shortcuts — categories
     "sc_cat_exercise": {"fr": "Exercice Comptable", "nl": "Boekjaar", "de": "Geschäftsjahr", "en": "Fiscal Year"},
     "sc_cat_navigation": {"fr": "Navigation Modules", "nl": "Modulenavigatie", "de": "Modulnavigation", "en": "Module Navigation"},
     "sc_cat_quick": {"fr": "Actions Rapides", "nl": "Snelle Acties", "de": "Schnellaktionen", "en": "Quick Actions"},
     "sc_cat_help": {"fr": "Aide", "nl": "Hulp", "de": "Hilfe", "en": "Help"},
     "sc_cat_general": {"fr": "Général", "nl": "Algemeen", "de": "Allgemein", "en": "General"},
-    # Raccourcis Clavier — descriptions
+    # Keyboard shortcuts — descriptions
     "sc_desc_new_exercise": {
         "fr": "Créer un nouvel exercice comptable (.asbel)",
         "nl": "Een nieuw boekjaar aanmaken (.asbel)",
@@ -839,19 +839,19 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 
 class I18nManager:
     """
-    Gestionnaire centralisé d'internationalisation et de localisation (FR / NL / DE / EN).
+    Centralized manager of internationalization and localization (FR / NL / DE / EN).
     """
 
     _active_translator = None
 
     @classmethod
     def get_supported_languages(cls) -> dict[str, str]:
-        """Retourne le dictionnaire des langues supportées et leurs libellés."""
+        """Return the supported languages with their labels."""
         return dict(SUPPORTED_LANGUAGES)
 
     @classmethod
     def get_current_language(cls) -> str:
-        """Récupère la langue actuellement configurée dans l'application."""
+        """Return the language currently configured in the application."""
         lang = ConfigManager.get("language", "fr")
         if lang not in SUPPORTED_LANGUAGES:
             return "fr"
@@ -859,7 +859,7 @@ class I18nManager:
 
     @classmethod
     def set_language(cls, lang_code: str) -> str:
-        """Définit la langue de l'application et l'enregistre dans la configuration."""
+        """Set the application language and store it in the configuration."""
         clean_code = str(lang_code or "fr").lower().strip()
         if clean_code not in SUPPORTED_LANGUAGES:
             clean_code = "fr"
@@ -869,8 +869,8 @@ class I18nManager:
     @classmethod
     def tr(cls, key: str, lang: str | None = None) -> str:
         """
-        Traduit une clé selon la langue spécifiée ou la langue configurée.
-        Repli sur le français puis la clé d'origine si non trouvée.
+        Translate a key into the given language, or into the configured one.
+        Falls back on French, then on the key itself when not found.
         """
         target_lang = lang or cls.get_current_language()
         if key in TRANSLATIONS:
@@ -883,21 +883,27 @@ class I18nManager:
 
     @classmethod
     def get_entity_acronym(cls, lang: str | None = None) -> str:
-        """Retourne l'acronyme officiel de l'association (ASBL, VZW, WBO, NPO)."""
+        """Return the official acronym of the association (ASBL, VZW, WBO, NPO)."""
         target_lang = lang or cls.get_current_language()
         return ENTITY_ACRONYMS.get(target_lang, "ASBL")
 
     @classmethod
     def get_entity_full_name(cls, lang: str | None = None) -> str:
-        """Retourne la dénomination légale complète de l'association."""
+        """Return the full legal designation of the association."""
         target_lang = lang or cls.get_current_language()
         return ENTITY_FULL_NAMES.get(target_lang, "Association sans but lucratif")
 
     @classmethod
-    def apply_qt_translator(cls, app=None, lang_code: str = None) -> bool:
+    def apply_qt_translator(cls, app=None, lang_code: str | None = None) -> bool:
         """
-        Recharge et applique dynamiquement le fichier QTranslator (.qm) pour la langue spécifiée.
-        Mise à jour directe dans la boucle Qt.
+        Reload and apply the QTranslator file (.qm) of the given language on the fly.
+
+        Args:
+            app: The QApplication (defaults to the running instance).
+            lang_code: Language code (defaults to the configured language).
+
+        Returns:
+            True when a translation file was loaded and installed.
         """
         try:
             from ui.qt_compat import QApplication, QLocale, QTranslator

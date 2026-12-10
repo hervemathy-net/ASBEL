@@ -112,6 +112,9 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `_read_meta` | `load_metadata` |
 | `filtrer_doublons_importation` | `filter_import_duplicates` |
 | `demander_fichier_asbel` | `ask_file_path` (déjà en place dans `messages.py`) |
+| paramètre `val_defaut` de `NotificationManager.ask_number` | `default_value` (comme `ask_text`) |
+| `_securiser_sorties_console` (`main.py`) | `_secure_console_output` |
+| `reapply_application_font` / `install_linux_desktop_file` (`assets.py`) | `reapply_app_font` / `install_desktop_entry` (alias français conservés jusqu'à la fin) |
 | `editer_modele_importation_dialog` | `edit_import_preset` (l'alias `editer_configuration_avancee_dialog` est supprimé) |
 | `charger_modeles_importation` / `sauvegarder_modeles_importation` | `BankParserManager.load_import_presets` / `BankParserManager.save_import_presets` (pas de copie dans le module de dialogues) |
 | `normaliser_date_str` | supprimée : doublon de `BankParserManager.normalize_date` |
@@ -299,6 +302,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 8)** : `ui/dialogs/member_dialogs.py` (clés des membres et `Member(...)`, échéances via `session_files`), `ui/views/reports_view.py`, `ui/views/documents_archive_view.py`, `ui/views/regulatory_tools_view.py` (ex `satellites_view.py`), `ui/views/main_window.py` (`RegulatoryToolsView`), `ui/dialogs/detail_dialogs.py` (libellés `ceiling`, `description`, `amount`, `ref`, `campaign`, `form_status`). Toutes les vues sont traitées. Noms supposés : `PdfReportManager` dans `core.managers.pdf_report`, `get_organization_metadata` dans `core.utils.organization`, `DOCUMENTS_META_FILE` dans `filenames.py`.
 
+**Terminé (suite 9)** : migration `core.storage` vers `core.managers` terminée dans `core/managers/i18n.py`, `main.py` (imports directs depuis `ui.utils.assets`, plus de passage par `core.utils.helpers`), `ui/managers/` (`icons`, `sidebar`, `theme`, `dialog`, `notification`, `print`), `ui/components/` (`material_table`, `responsive_grid`), `ui/utils/assets.py` et les tests `test_container`, `test_members_dues`, `test_config`, `test_icons`, `test_legal_calendar`, `test_campaigns`. `test_final_managers.py` : seuls l'import de `SessionManager` et les docstrings sont traités ; son corps attend les modèles `counter`, `member`, `journal_entry`, `fixed_asset` et les managers `counter` et `member`.
+
 **Imports cassés connus** : aucun.
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
@@ -314,9 +319,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 1. Dialogues : terminés. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/dialogs`. Si `ui/dialogs/__init__.py` importe encore `assign_category_dialog` ou `manage_categories_dialog`, l'ajouter au chat pour le corriger.
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
-3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
+3. Migration `core.storage` vers `core.managers` : terminée dans tous les fichiers. Reste la suppression de `core/storage/` et de `core/modules/` (`git rm`) quand `git grep` ne trouve plus que ces deux dossiers eux-mêmes.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
-5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers` (aussi `MembreASBL` et les clés des membres), `tests/integration/test_container.py` (clés `annee`, `solde_initial_banque`, `solde_initial_caisse`).
+5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar` (méthodes `*_echeance*`, en attente), `test_final_managers` (corps : classes `Member`, `JournalEntry`, `CounterSession`, `SaleTicket`, `FixedAsset` et leurs attributs).
 6. Fin du chantier : pytest complet, alias temporaires, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :

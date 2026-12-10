@@ -1,5 +1,5 @@
 """
-Tests unitaires pour le module Membres et Cotisations (Édition, Colonnes, Suppression et Échéance UBO).
+Unit tests for the Members and Dues module (editing, columns, deletion and UBO deadline).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -7,7 +7,8 @@ import json
 import tempfile
 import unittest
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
+from core.utils.filenames import MEMBERS_FILE
 
 
 class TestMembersDues(unittest.TestCase):
@@ -19,17 +20,17 @@ class TestMembersDues(unittest.TestCase):
         SessionManager.cleanup()
 
     def test_members_json_structure(self):
-        m_path = SessionManager.get_path("membres.json")
+        m_path = SessionManager.get_path(MEMBERS_FILE)
         sample_members = [
             {
-                "nom": "Dupont Marc",
-                "qualite": "Administrateur",
+                "name": "Dupont Marc",
+                "member_type": "Administrateur",
                 "email": "marc.dupont@email.be",
-                "telephone": "0470 12 34 56",
-                "adresse": "Rue de la Station 15, 1000 Bruxelles",
-                "date_admission": "2026-01-15",
-                "cotisation_montant": 25.0,
-                "statut_cotisation": "🟢 Payé",
+                "phone": "0470 12 34 56",
+                "address": "Rue de la Station 15, 1000 Bruxelles",
+                "admission_date": "2026-01-15",
+                "dues_amount": 25.0,
+                "dues_status": "Payé",
             }
         ]
         with open(m_path, "w", encoding="utf-8") as f:
@@ -40,9 +41,9 @@ class TestMembersDues(unittest.TestCase):
             data = json.load(f)
 
         self.assertEqual(len(data), 1)
-        self.assertEqual(data[0]["nom"], "Dupont Marc")
+        self.assertEqual(data[0]["name"], "Dupont Marc")
         self.assertEqual(data[0]["email"], "marc.dupont@email.be")
-        self.assertEqual(data[0]["adresse"], "Rue de la Station 15, 1000 Bruxelles")
+        self.assertEqual(data[0]["address"], "Rue de la Station 15, 1000 Bruxelles")
 
 
 if __name__ == "__main__":

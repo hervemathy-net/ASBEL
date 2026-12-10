@@ -1,5 +1,5 @@
 """
-ThemeManager — Gestionnaire Centralisé des Thèmes Visuels et Jetons de Couleurs
+ThemeManager — Centralized manager of the visual themes and color tokens
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -8,13 +8,13 @@ import contextlib
 from pathlib import Path
 from typing import ClassVar
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans theme.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in theme.py: {err}")
 
 
 class ThemeManager:
@@ -109,8 +109,8 @@ class ThemeManager:
     @classmethod
     def get_font_family(cls) -> str:
         """
-        Nom de famille réel de la police principale (celle enregistrée par Qt depuis assets/fonts).
-        Import différé pour éviter tout import circulaire avec ui.utils.assets.
+        Real family name of the main font (the one registered by Qt from assets/fonts).
+        The import is deferred to avoid a circular import with ui.utils.assets.
         """
         try:
             from ui.utils.assets import get_qss_font_family
@@ -122,7 +122,7 @@ class ThemeManager:
 
     @classmethod
     def get_mono_font_family(cls) -> str:
-        """Nom de famille réel de la police à chasse fixe (Hack) : empreintes, code, texte brut."""
+        """Real family name of the monospaced font (Hack): fingerprints, code, plain text."""
         try:
             from ui.utils.assets import get_qss_font_family
 
@@ -133,6 +133,7 @@ class ThemeManager:
 
     @classmethod
     def ensure_icon_assets(cls) -> Path:
+        """Create the SVG icons used by the style sheet (checkboxes, radios, arrows) when missing."""
         base_dir = Path(__file__).resolve().parent.parent.parent
         icons_dir = base_dir / "assets" / "icons"
         icons_dir.mkdir(parents=True, exist_ok=True)
@@ -143,7 +144,7 @@ class ThemeManager:
                 with open(fpath, "w", encoding="utf-8") as f:
                     f.write(content.strip())
 
-        # Checkboxes et Radio SVG
+        # Checkbox and radio button SVGs
         chk_off_l = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#ffffff" stroke="#334155" stroke-width="2"/></svg>'
         chk_hov_l = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#ffffff" stroke="#059669" stroke-width="2"/></svg>'
         chk_on_l = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#059669" stroke="#059669" stroke-width="2"/><path d="m4.5 10 4 4 7-8.5" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -229,20 +230,20 @@ class ThemeManager:
         except Exception as err:
             _log_ignored(err)
 
-        # Réaffirme la police embarquée sur QApplication : protège contre un setFont() ultérieur
-        # qui l'aurait remplacée (appel sans effet si aucune QApplication n'existe, ex. tests).
+        # Reassert the embedded font on QApplication: protects against a later setFont()
+        # that would have replaced it (no effect when no QApplication exists, e.g. in tests).
         try:
-            from ui.utils.assets import reappliquer_police_application
+            from ui.utils.assets import reapply_app_font
 
-            reappliquer_police_application()
+            reapply_app_font()
         except Exception as err:
             _log_ignored(err)
 
         icons_dir = cls.ensure_icon_assets()
         palette = cls.get_theme_colors(theme_name)
 
-        # Noms de familles réels des polices embarquées (un seul nom, sans liste de repli :
-        # une liste « 'Andika', sans-serif » est lue par Qt comme un nom de famille unique inexistant).
+        # Real family names of the embedded fonts (a single name, no fallback list:
+        # a list such as "'Andika', sans-serif" is read by Qt as one nonexistent family name).
         font_family = cls.get_font_family()
         mono_font_family = cls.get_mono_font_family()
 
@@ -278,13 +279,13 @@ class ThemeManager:
             color: {palette["text"]};
         }}
 
-        /* Widgets à popup ou sous-contrôles : famille réaffirmée explicitement */
+        /* Widgets with a popup or sub-controls: family explicitly reasserted */
         QToolTip, QMenu, QHeaderView, QTableWidget, QListWidget,
         QComboBox QAbstractItemView, QMessageBox, QInputDialog, QFileDialog {{
             font-family: "{font_family}";
         }}
 
-        /* Police à chasse fixe (Hack) : empreintes SHA-256, code, texte brut */
+        /* Monospaced font (Hack): SHA-256 fingerprints, code, plain text */
         QLabel#monoLabel, QLineEdit#monoField, QTextEdit#monoText, QPlainTextEdit#monoText {{
             font-family: "{mono_font_family}";
         }}
@@ -325,7 +326,7 @@ class ThemeManager:
             border: none;
         }}
 
-        /* En-tête de bannière supérieure vert émeraude */
+        /* Top banner header, emerald green */
         QFrame#headerFrame {{
             background-color: {palette["header_bg"]} !important;
             border-radius: 8px;
@@ -347,7 +348,7 @@ class ThemeManager:
             background-color: transparent !important;
         }}
 
-        /* Barre de gestion de l'exercice comptable */
+        /* Fiscal year management bar */
         QFrame#exerciseBar {{
             background-color: {palette["card_bg"]};
             border: 1.5px solid {palette["border"]};
@@ -355,7 +356,7 @@ class ThemeManager:
             padding: 4px 8px;
         }}
 
-        /* Titre de vue / En-tête */
+        /* View title / header */
         QLabel#viewTitle {{
             font-size: 18px;
             font-weight: bold;
@@ -363,7 +364,7 @@ class ThemeManager:
             margin-bottom: 6px;
         }}
 
-        /* Cadres génériques de cartes */
+        /* Generic card frames */
         QFrame[class~="card-frame"] {{
             background-color: {palette["card_bg"]};
             border: 1.5px solid {palette["border"]};

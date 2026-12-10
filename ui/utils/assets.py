@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 
 # Embedded fonts: Andika (interface) and Hack (monospaced text: fingerprints, code).
 FONTS_CONFIG = {"main": "Andika", "monospace": "Hack"}
@@ -225,7 +225,7 @@ def apply_font_scale(app, font_scale: str = "normal"):
         _log_font_problem(f"Unable to apply the font scale '{font_scale}': {err}")
 
 
-def reapply_application_font():
+def reapply_app_font():
     """
     Reassert the main family on the default font of QApplication (size unchanged).
     Called at each theme generation: protects against any later setFont() that would have
@@ -451,7 +451,7 @@ def get_asbel_file_icon_provider():
         return None
 
 
-def install_linux_desktop_file():
+def install_desktop_entry():
     """Create the ``asbel.desktop`` launcher in ``~/.local/share/applications`` (Linux only)."""
     if not sys.platform.startswith("linux"):
         return
@@ -507,7 +507,7 @@ def get_asset_path(filename: str) -> str:
 # To be removed at the end of the renaming.
 appliquer_icone = apply_window_icon
 appliquer_echelle_police = apply_font_scale
-reappliquer_police_application = reapply_application_font
+reappliquer_police_application = reapply_app_font
 diagnostiquer_police_widget = diagnose_widget_font
 charger_polices_custom = load_custom_fonts
-installer_fichier_desktop_linux = install_linux_desktop_file
+installer_fichier_desktop_linux = install_desktop_entry

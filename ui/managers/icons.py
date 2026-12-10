@@ -1,5 +1,5 @@
 """
-IconManager — Moteur Centralisé de Gestion des Icônes Vectorielles (Lucide SVG)
+IconManager — Centralized engine for the vector icons (Lucide SVG)
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -8,17 +8,17 @@ import contextlib
 from pathlib import Path
 from typing import ClassVar
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans icons.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in icons.py: {err}")
 
 
 class IconKey:
-    """Clés d'icônes typées et normalisées pour l'ensemble de l'interface ASB€L."""
+    """Typed and normalized icon keys for the whole ASB€L interface."""
 
     VIEW = "eye"
     DELETE = "trash-2"
@@ -167,23 +167,36 @@ ALT_MAP = {
 
 
 def get_base_dir() -> Path:
+    """Return the root folder of the application."""
     return Path(__file__).resolve().parent.parent.parent
 
 
 class IconManager:
     """
-    Gestionnaire singleton avec cache mémoire et adaptation automatique de contraste
-    au thème actif (Clair / Sombre / Haute Lisibilité).
+    Singleton-like manager with an in-memory cache and automatic contrast adaptation
+    to the active theme (light / dark / high contrast).
     """
 
     _cache: ClassVar[dict] = {}
 
     @classmethod
     def clear_cache(cls):
+        """Empty the icon cache (to call when the theme changes)."""
         cls._cache.clear()
 
     @classmethod
     def get_icon(cls, name_or_key: str, color_hex: str | None = None, size: int = 24):
+        """
+        Build the Lucide icon matching a name or an ``IconKey``.
+
+        Args:
+            name_or_key: Action name or Lucide file name (without extension).
+            color_hex: Stroke color; defaults to the color of the action for the active theme.
+            size: Side of the icon, in pixels.
+
+        Returns:
+            A ``QIcon``, or None when the icon cannot be built.
+        """
         cur_theme = "light"
         try:
             from ui.managers.theme import ThemeManager
@@ -261,12 +274,15 @@ class IconManager:
 
 
 def get_icon(name_or_key: str, color_hex: str | None = None, size: int = 24):
+    """Shortcut for ``IconManager.get_icon``."""
     return IconManager.get_icon(name_or_key, color_hex=color_hex, size=size)
 
 
 def get_hd_action_icon(action_name: str):
+    """HD vector Lucide icon of an action, with the color of the active theme."""
     return IconManager.get_icon(action_name)
 
 
 def get_lucide_icon(name: str, color_hex: str | None = None, size: int = 24):
+    """Vector Lucide icon by name."""
     return IconManager.get_icon(name, color_hex=color_hex, size=size)

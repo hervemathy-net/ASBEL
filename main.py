@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-ASB€L v0.7.73 — Point d'entrée principal
-Comptabilité et Gestion simplifiée pour Nano-ASBL Belges.
+ASB€L v0.7.73 — Main entry point
+Simplified accounting and management for Belgian nano non-profit associations.
 
-Conception, relecture et tests : Hervé Mathy.
-Licence GNU General Public License v3.0 (GPLv3).
+Design, review and tests: Hervé Mathy.
+GNU General Public License v3.0 (GPLv3).
 """
 
 import os
@@ -16,20 +16,21 @@ sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 APP_VERSION = "0.7.73"
 
 
-def _securiser_sorties_console():
+def _secure_console_output():
     """
-    Évite qu'un caractère non encodable (consoles Windows cp1252, sorties redirigées)
-    ne provoque un UnicodeEncodeError lors d'un simple print().
+    Prevent a character that cannot be encoded (Windows cp1252 consoles, redirected output)
+    from raising a UnicodeEncodeError in a plain print().
     """
-    for flux in (sys.stdout, sys.stderr):
+    for stream in (sys.stdout, sys.stderr):
         try:
-            if flux is not None and hasattr(flux, "reconfigure"):
-                flux.reconfigure(errors="replace")
+            if stream is not None and hasattr(stream, "reconfigure"):
+                stream.reconfigure(errors="replace")
         except Exception:
             pass
 
 
 def run_headless_tests():
+    """Run the automated test suite without any GUI. Returns True when all the tests pass."""
     import unittest
 
     print("=" * 70)
@@ -43,7 +44,8 @@ def run_headless_tests():
 
 
 def main():
-    _securiser_sorties_console()
+    """Start the application (or the test suite with ``--test`` or when Qt is missing)."""
+    _secure_console_output()
     print(f"Lancement de ASB€L v{APP_VERSION}...")
     if "--test" in sys.argv:
         success = run_headless_tests()
@@ -56,9 +58,9 @@ def main():
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("HerveMathy.ASBEL.Comptabilite.0.2")
         except Exception as err:
             try:
-                from core.storage.session import SessionManager
+                from core.managers.session import SessionManager
 
-                SessionManager.get_logger().debug(f"Incident ignoré dans main.py: {err}")
+                SessionManager.get_logger().debug(f"Ignored incident in main.py: {err}")
             except Exception:
                 pass
 
@@ -73,16 +75,17 @@ def main():
         sys.exit(0 if run_headless_tests() else 1)
 
     try:
+        from core.managers.config import ConfigManager
         from core.managers.i18n import I18nManager
-        from core.storage.config import ConfigManager
-        from core.utils.helpers import (
-            charger_polices_custom,
-            get_qicon,
-            installer_fichier_desktop_linux,
-        )
         from ui.managers import ThemeManager
         from ui.qt_compat import QApplication
-        from ui.utils.assets import diagnostiquer_police_widget, get_qss_font_px
+        from ui.utils.assets import (
+            diagnose_widget_font,
+            get_qicon,
+            get_qss_font_px,
+            install_desktop_entry,
+            load_custom_fonts,
+        )
         from ui.views.main_window import MainWindow
 
         app = QApplication(sys.argv)
@@ -98,7 +101,7 @@ def main():
         density = cfg.get("density", "comfortable")
         lang_code = cfg.get("language", "fr")
 
-        # Localisation et traductions Qt (FR / NL / DE / EN)
+        # Localization and Qt translations (FR / NL / DE / EN)
         I18nManager.apply_qt_translator(app, lang_code)
 
         if hasattr(QApplication, "setDesktopFileName"):
@@ -108,21 +111,21 @@ def main():
         if icon:
             app.setWindowIcon(icon)
 
-        installer_fichier_desktop_linux()
+        install_desktop_entry()
 
-        # Les polices doivent être enregistrées AVANT d'appliquer la feuille de style qui les référence.
-        charger_polices_custom(app, font_scale=font_scale)
+        # The fonts must be registered BEFORE applying the style sheet that references them.
+        load_custom_fonts(app, font_scale=font_scale)
         app.setStyleSheet(ThemeManager.get_theme_qss(theme_name, font_size=get_qss_font_px(font_scale), density=density))
 
         window = MainWindow()
         window.show()
 
-        # Diagnostic : police réellement utilisée par Qt sur des widgets affichés.
+        # Diagnostic: font actually used by Qt on displayed widgets.
         try:
             app.processEvents()
-            diagnostiquer_police_widget(window, "fenêtre principale")
-            diagnostiquer_police_widget(getattr(window, "btn_new_ex", None), "bouton Nouveau")
-            diagnostiquer_police_widget(getattr(window, "lbl_ex_info", None), "information d'exercice")
+            diagnose_widget_font(window, "fenêtre principale")
+            diagnose_widget_font(getattr(window, "btn_new_ex", None), "bouton Nouveau")
+            diagnose_widget_font(getattr(window, "lbl_ex_info", None), "information d'exercice")
         except Exception as err:
             print(f"Diagnostic des polices impossible : {err}", file=sys.stderr)
 
@@ -130,7 +133,7 @@ def main():
         sys.exit(app.exec())
 
     except Exception:
-        # Ne pas masquer l'erreur réelle en lançant les tests à sa place.
+        # Do not hide the real error by running the tests in its place.
         print("Erreur fatale au démarrage de ASB€L :", file=sys.stderr)
         traceback.print_exc()
         sys.exit(1)

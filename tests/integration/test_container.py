@@ -1,5 +1,5 @@
 """
-Tests d'intégration pour le gestionnaire d'archives conteneurs (.asbel).
+Integration tests for the manager of the container archives (.asbel).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -9,8 +9,9 @@ import shutil
 import tempfile
 import unittest
 
-from core.modules.business import ArchiveManager
-from core.utils.helpers import SessionManager
+from core.managers.container import ArchiveManager
+from core.managers.session import SessionManager
+from core.utils.filenames import MEMBERS_FILE
 
 
 class TestContainerIntegration(unittest.TestCase):
@@ -28,7 +29,7 @@ class TestContainerIntegration(unittest.TestCase):
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
     def test_meta_json_coordinates_update(self):
-        """Vérifie la lecture, modification et enregistrement des coordonnées officielles dans meta.json."""
+        """Check that the official details can be read, modified and saved in meta.json."""
         tmp_dir = tempfile.mkdtemp(prefix="asbel_test_meta_")
         try:
             SessionManager.set_session_dir(tmp_dir)
@@ -49,41 +50,41 @@ class TestContainerIntegration(unittest.TestCase):
             SessionManager.cleanup()
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    def test_new_exercise_wizard_carryover(self):
-        """Vérifie le calcul du report à nouveau stocké dans meta.json et l'importer des données sans polluer le livre-journal."""
+    def test_new_fiscal_year_carryover(self):
+        """Check the carryover stored in meta.json and the import of the data without polluting the journal."""
         tmp_src = tempfile.mkdtemp(prefix="asbel_test_src_")
         tmp_dst = tempfile.mkdtemp(prefix="asbel_test_dst_")
         try:
-            meta_src = {"application": "ASB€L", "annee": 2026, "asbl_name": "ASBL Modèle", "solde_initial_banque": 500.0, "solde_initial_caisse": 100.0}
+            meta_src = {"application": "ASB€L", "year": 2026, "asbl_name": "ASBL Modèle", "initial_bank_balance": 500.0, "initial_cash_balance": 100.0}
             with open(os.path.join(tmp_src, "meta.json"), "w", encoding="utf-8") as f:
                 json.dump(meta_src, f)
 
             journal_src = [
-                {"numero": "001", "recette": 1000.0, "depense": 200.0, "mode": "Banque"},
-                {"numero": "002", "recette": 500.0, "depense": 100.0, "mode": "Banque"},
+                {"number": "001", "income": 1000.0, "expense": 200.0, "mode": "Banque"},
+                {"number": "002", "income": 500.0, "expense": 100.0, "mode": "Banque"},
             ]
             with open(os.path.join(tmp_src, "journal.json"), "w", encoding="utf-8") as f:
                 json.dump(journal_src, f)
 
-            membres_src = [{"nom": "Mathy", "prenom": "Hervé"}]
-            with open(os.path.join(tmp_src, "membres.json"), "w", encoding="utf-8") as f:
-                json.dump(membres_src, f)
+            members_src = [{"name": "Mathy Hervé"}]
+            with open(os.path.join(tmp_src, MEMBERS_FILE), "w", encoding="utf-8") as f:
+                json.dump(members_src, f)
 
-            asbel_src = os.path.join(tmp_src, "exercice_2026.asbel")
+            asbel_src = os.path.join(tmp_src, "fiscal_year_2026.asbel")
             ArchiveManager.create_asbel_archive(tmp_src, asbel_src)
 
-            tot_rec = sum(float(x["recette"]) for x in journal_src)
-            tot_dep = sum(float(x["depense"]) for x in journal_src)
-            report_net = tot_rec - tot_dep
-            self.assertEqual(report_net, 1200.0)
+            total_income = sum(float(x["income"]) for x in journal_src)
+            total_expense = sum(float(x["expense"]) for x in journal_src)
+            net_carryover = total_income - total_expense
+            self.assertEqual(net_carryover, 1200.0)
 
             # Verification metadata transfer into 2027
             new_meta = {
                 "application": "ASB€L",
-                "annee": 2027,
+                "year": 2027,
                 "asbl_name": "ASBL Modèle",
-                "solde_initial_banque": 500.0 + report_net,
-                "solde_initial_caisse": 100.0,
+                "initial_bank_balance": 500.0 + net_carryover,
+                "initial_cash_balance": 100.0,
             }
             with open(os.path.join(tmp_dst, "meta.json"), "w", encoding="utf-8") as f:
                 json.dump(new_meta, f)
@@ -91,34 +92,34 @@ class TestContainerIntegration(unittest.TestCase):
             with open(os.path.join(tmp_dst, "journal.json"), "w", encoding="utf-8") as f:
                 json.dump([], f)  # Journal stays clean!
 
-            shutil.copy(os.path.join(tmp_src, "membres.json"), os.path.join(tmp_dst, "membres.json"))
+            shutil.copy(os.path.join(tmp_src, MEMBERS_FILE), os.path.join(tmp_dst, MEMBERS_FILE))
 
-            asbel_dst = os.path.join(tmp_dst, "exercice_2027.asbel")
+            asbel_dst = os.path.join(tmp_dst, "fiscal_year_2027.asbel")
             ArchiveManager.create_asbel_archive(tmp_dst, asbel_dst)
 
             self.assertTrue(os.path.exists(asbel_dst))
-            self.assertEqual(new_meta["solde_initial_banque"], 1700.0)
+            self.assertEqual(new_meta["initial_bank_balance"], 1700.0)
         finally:
             shutil.rmtree(tmp_src, ignore_errors=True)
             shutil.rmtree(tmp_dst, ignore_errors=True)
 
-    def test_blank_exercise_initial_balances(self):
-        """Vérifie l'enregistrement des soldes initiaux de banque et caisse dans meta.json pour un exercice vierge."""
+    def test_blank_fiscal_year_initial_balances(self):
+        """Check that the initial bank and cash balances of a blank fiscal year are saved in meta.json."""
         tmp_dir = tempfile.mkdtemp(prefix="asbel_test_blank_")
         try:
-            meta_data = {"application": "ASB€L", "annee": 2026, "solde_initial_banque": 2500.0, "solde_initial_caisse": 150.0}
+            meta_data = {"application": "ASB€L", "year": 2026, "initial_bank_balance": 2500.0, "initial_cash_balance": 150.0}
             with open(os.path.join(tmp_dir, "meta.json"), "w", encoding="utf-8") as f:
                 json.dump(meta_data, f)
 
             with open(os.path.join(tmp_dir, "journal.json"), "w", encoding="utf-8") as f:
                 json.dump([], f)
 
-            asbel_file = os.path.join(tmp_dir, "exercice_2026_vierge.asbel")
+            asbel_file = os.path.join(tmp_dir, "fiscal_year_2026_blank.asbel")
             ArchiveManager.create_asbel_archive(tmp_dir, asbel_file)
 
             self.assertTrue(os.path.exists(asbel_file))
-            self.assertEqual(meta_data["solde_initial_banque"], 2500.0)
-            self.assertEqual(meta_data["solde_initial_caisse"], 150.0)
+            self.assertEqual(meta_data["initial_bank_balance"], 2500.0)
+            self.assertEqual(meta_data["initial_cash_balance"], 150.0)
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
 

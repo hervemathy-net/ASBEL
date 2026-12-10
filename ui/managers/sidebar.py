@@ -1,10 +1,13 @@
 """
-SidebarManager — Gestionnaire de la Barre Latérale de Navigation
+SidebarManager — Manager of the navigation sidebar
 ASB€L v0.7.73
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
+
 from core.managers.i18n import I18nManager
+from core.managers.session import SessionManager
 from ui.managers.icons import get_icon
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
@@ -18,10 +21,16 @@ from ui.qt_compat import (
 )
 
 
+def _log_ignored(err):
+    """Log an ignored incident at debug level, without ever raising."""
+    with contextlib.suppress(Exception):
+        SessionManager.get_logger().debug(f"Ignored incident in sidebar.py: {err}")
+
+
 class SidebarManager(QWidget):
     """
-    Gestionnaire autonome encapsulant la barre latérale réductible,
-    les onglets pilules et la synchronisation avec la navigation.
+    Standalone widget wrapping the collapsible sidebar, its pill-shaped
+    buttons and the synchronization with the navigation.
     """
 
     def __init__(self, main_win=None, modules: list | None = None, on_select_cb=None, parent=None):
@@ -123,12 +132,7 @@ class SidebarManager(QWidget):
                 self.btn_toggle.setIcon(ic)
             self.btn_toggle.setText("")
         except Exception as err:
-            try:
-                from core.storage.session import SessionManager
-
-                SessionManager.get_logger().debug(f"Incident ignoré dans sidebar.py: {err}")
-            except Exception:
-                pass
+            _log_ignored(err)
 
     def set_collapsed(self, collapsed: bool):
         self.collapsed = bool(collapsed)
@@ -162,12 +166,7 @@ class SidebarManager(QWidget):
                 try:
                     self.on_select_cb(index)
                 except Exception as err:
-                    try:
-                        from core.storage.session import SessionManager
-
-                        SessionManager.get_logger().debug(f"Incident ignoré dans sidebar.py: {err}")
-                    except Exception:
-                        pass
+                    _log_ignored(err)
 
             cur_theme = getattr(ThemeManager, "current_theme", "light")
             colors = ThemeManager.get_theme_colors(cur_theme)

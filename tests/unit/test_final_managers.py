@@ -1,5 +1,5 @@
 """
-Tests unitaires pour CounterManager, MemberManager et SearchFilterManager
+Unit tests for CounterManager, MemberManager and SearchFilterManager
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -11,11 +11,11 @@ from decimal import Decimal
 
 from core.managers.counter import CounterManager
 from core.managers.member import MemberManager
+from core.managers.session import SessionManager
 from core.models.comptoir import SessionComptoir, TicketVente
 from core.models.ecriture import EcritureComptable
 from core.models.immobilisation import BienImmobilise
 from core.models.membre import MembreASBL
-from core.storage.session import SessionManager
 from ui.managers.filter import SearchFilterManager
 
 
@@ -28,7 +28,7 @@ class TestFinalManagers(unittest.TestCase):
         SessionManager.cleanup()
 
     def test_property_setters_no_error(self):
-        """Vérifie qu'aucun objet ne lève d'AttributeError 'object has no setter' lors de l'assignation de propriétés."""
+        """Check that no object raises an AttributeError ('object has no setter') when a property is assigned."""
         ecr = EcritureComptable()
         ecr.est_recette = True
         ecr.montant_net = Decimal("100.00")
