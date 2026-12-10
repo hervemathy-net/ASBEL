@@ -18,5 +18,6 @@ COUNTER_SESSION_FILE = "counter_session.json"  # Configuration and state of the 
 GOVERNANCE_FILE = "governance.json"  # General assembly / board minutes register
 IMPORT_MODELS_FILE = "import_models.json"  # Bank statement import presets
 REASONS_CATEGORIES_FILE = "reasons_categories.json"  # Reasons and their sub-categories
+SATELLITES_FILE = "satellites.json"  # Satellite activities (campaigns, events) attached to the fiscal year
 DOCUMENTS_DIR = "documents"  # Directory holding the supporting documents
 SESSION_LOG_FILE = "asbel_session.log"  # Log file of the active session
