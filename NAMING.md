@@ -10,8 +10,9 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 - 1 à 3 mots, 25 caractères au maximum pour une fonction ou une méthode.
 - Aucun mot redondant avec son contexte : `_vat_dialog` plutôt que `_vat_calculator_dialog`.
 - Une fonction se nomme verbe + complément (`load_members`). Un booléen commence par `is_` ou `has_`.
-- Pas d'abréviation obscure ni de jargon interne. Seuls les sigles standard sont conservés (VAT, IBAN, PCMN, UBO, CBE, VCS).
+- Pas d'abréviation obscure ni de jargon interne, et pas de nom d'une lettre (`_d`, `_q`). Seuls les sigles standard sont conservés (VAT, IBAN, PCMN, UBO, CBE, VCS).
 - **Un seul mot anglais par concept dans tout le code**, selon le glossaire du chapitre 4.
+- **Un seul nom par fonction et une seule clé par information** : pas de second nom en alias, pas de clé de dictionnaire dupliquée.
 
 ## 2. Fichiers et dossiers
 
@@ -25,6 +26,23 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 
 - Clés JSON et noms de fichiers de données en anglais, centralisés dans `core/utils/filenames.py`. Aucun nom de fichier de données n'est écrit en dur ailleurs.
 - Aucun alias de compatibilité et aucune lecture de repli : les anciens conteneurs `.asbel` ne sont plus pris en charge.
+
+**Fichiers de données du conteneur**
+
+| Ancien nom en dur | Constante | Nouveau nom |
+|---|---|---|
+| `echeances.json` | `DEADLINES_FILE` | `deadlines.json` |
+| `membres.json` | `MEMBERS_FILE` | `members.json` |
+| `campagnes.json` | `CAMPAIGNS_FILE` | `campaigns.json` |
+| `ventes.json` | `CAMPAIGN_SALES_FILE` | `campaign_sales.json` |
+| `campagne_nomade_export.json` | `CAMPAIGN_EXPORT_FILE` | `campaign_export.json` |
+| `caisse_nomade_export.json` | `COUNTER_EXPORT_FILE` | `counter_export.json` |
+| `documents_meta.json` | `DOCUMENTS_META_FILE` | inchangé |
+| `import_models.json` | `IMPORT_MODELS_FILE` puis `IMPORT_PRESETS_FILE` | `import_presets.json` (avec l'assistant d'exercice et `import_preset_dialogs.py`) |
+| `caisse_sessions.json` | à décider (`COUNTER_SESSION_FILE` existe déjà) | à décider à la lecture de `counter_view.py` et `counter.py` |
+| `satellites.json` | `SATELLITES_FILE` (temporaire) | supprimé : aucun code ne l'écrit |
+
+Fichiers hors conteneur, laissés tels quels : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée).
 
 ## 4. Glossaire (un concept, un mot)
 
@@ -97,6 +115,10 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `_vat_calculator_dialog` | `_vat_dialog` |
 | `_heritage_tax_calculator_dialog` | `_heritage_tax_dialog` |
 | `_depreciation_calculator_dialog` | `_depreciation_dialog` |
+| `VATCalculator.check_exemption_status` | `VATCalculator.check_threshold` (l'autre nom est supprimé) |
+| `VATFranchiseCalculator` | supprimé (alias) |
+| clé `is_valid` de `validate_allowance` | supprimée, on garde `compliant` |
+| `_d` / `_q` (`regulatory.py`) | `_to_decimal` / `_quantize` |
 
 Les fonctions préfixées `me_` de `order_form.py` seront renommées à la lecture du fichier.
 
@@ -112,6 +134,7 @@ Les fonctions préfixées `me_` de `order_form.py` seront renommées à la lectu
 - Les lots comptent de 3 à 5 fichiers complets. Ordre : `core`, puis `ui`, puis `tests`.
 - Pour un fichier à déplacer : `git mv` d'abord, puis `/add` du nouveau chemin, puis correction du contenu.
 - Après chaque lot : `git log --oneline -3` pour confirmer le commit, et `python -m compileall -q core ui tests` pour détecter les erreurs de syntaxe.
+- Si, après une réponse, `git status --short` ne montre aucune modification sur les fichiers annoncés, le lot n'a pas été écrit : vérifier avec `/ls` que les fichiers sont dans le chat, puis redemander le lot.
 - Ne jamais faire de `/drop` d'un fichier avant d'avoir confirmé son commit avec `git log`.
 - Les façades et doublons ne sont supprimés qu'à la fin, quand `grep` ne trouve plus aucun importeur.
 - Pytest est lancé à la fin du chantier, quand tous les renommages sont terminés. L'exécution automatique des tests par aider (`auto-test`) est désactivée pendant le chantier.
@@ -128,7 +151,7 @@ Les fonctions préfixées `me_` de `order_form.py` seront renommées à la lectu
 | `core.storage.session` | `core.managers.session` |
 | `core.storage.config` | `core.managers.config` |
 | `core.storage.container` | `core.managers.container` |
-| `core.managers.regulatory` | `core.calculators.regulatory` (le code y est déplacé) |
+| `core.managers.regulatory` | `core.calculators.regulatory` (le code y est déplacé, `core.managers` ne le réexporte plus) |
 | `core.modules.business` | supprimé (façade) |
 | `core.modules.order_form` | `core.managers.order_form` |
 | `ui.components.dialog_manager` | `ui.managers.dialog` |

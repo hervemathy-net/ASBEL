@@ -15,7 +15,6 @@ from core.managers.legal_calendar import LegalCalendarManager
 from core.managers.member import MemberManager
 from core.managers.pcmn import PCMNManager
 from core.managers.pdf_report import PdfReportManager
-from core.managers.regulatory import RegulatoryManager
 from core.managers.session import SessionManager
 
 __all__ = [
@@ -32,6 +31,5 @@ __all__ = [
     "MemberManager",
     "PCMNManager",
     "PdfReportManager",
-    "RegulatoryManager",
     "SessionManager",
 ]

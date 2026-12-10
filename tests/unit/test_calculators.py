@@ -1,11 +1,11 @@
 """
-Tests unitaires pour les calculateurs métiers (TVA, IPM, Indemnités Volontaires, Amortissements).
+Unit tests for the regulatory calculators (VAT franchise, heritage tax, volunteer allowances, depreciation).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
 
-from core.modules.business import (
+from core.calculators.regulatory import (
     DepreciationCalculator,
     HeritageTaxCalculator,
     VATCalculator,
