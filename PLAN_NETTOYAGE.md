@@ -83,10 +83,10 @@ Liste complète et à jour dans `NAMING.md`, chapitre 9. Les plus graves :
 - **Symptôme** : Le journal affiche « traité avec succès » pour un fichier OFX sans importer la moindre écriture.
 - **Piste de correction** : Implémenter l'analyse OFX dans `BankParserManager`, ou retirer ces extensions du sélecteur.
 
-### 5.4 Registre UBO affichant une conformité non vérifiée
-- **Fichiers concernés** : `ui/views/governance_view.py`.
-- **Symptôme** : Le dialogue affiche « Conformité vérifiée pour l'exercice en cours » sans aucun contrôle.
-- **Piste de correction** : Retirer l'affirmation, ou la fonder sur une confirmation enregistrée par l'utilisateur.
+### 5.4 Export PDF de la recherche du journal illisible
+- **Fichiers concernés** : `ui/dialogs/search_dialogs.py` (`export_pdf`).
+- **Symptôme** : Le fichier `.pdf` produit contient du texte brut et ne s'ouvre pas dans un lecteur PDF.
+- **Piste de correction** : Utiliser `PdfReportManager.generate_journal_pdf` avec les écritures filtrées.
 
 ### 5.5 Calculs monétaires en `float` et formatage des montants
 - **Fichiers concernés** : `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.

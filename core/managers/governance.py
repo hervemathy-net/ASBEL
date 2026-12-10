@@ -143,7 +143,7 @@ class GovernanceManager:
             assembly: The meeting.
             resolutions: Resolutions adopted during the meeting.
             org_info: Identity of the organization (``name`` and ``cbe_number`` keys, see
-                ``core.utils.helpers.get_organization_metadata``).
+                ``core.utils.organization.get_organization_metadata``).
             output_path: Target file. By default the PDF is written to the ``documents`` folder of the
                 active container, named ``<year>-PV_<type>_<date>.pdf``.
 

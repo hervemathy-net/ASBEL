@@ -1,28 +1,26 @@
 """
-ShortcutManager — Gestionnaire Centralisé des Raccourcis Clavier
+ShortcutManager — Central registry of the keyboard shortcuts
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import contextlib
 from collections.abc import Callable
 from typing import Any, ClassVar
 
 from core.managers.i18n import I18nManager
+from core.managers.session import SessionManager
 from ui.qt_compat import QT_AVAILABLE, QKeySequence, QShortcut, Qt
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
-    try:
-        from core.storage.session import SessionManager
-
-        SessionManager.get_logger().debug(f"Incident ignoré dans shortcut.py: {err}")
-    except Exception:
-        pass
+    """Log an ignored incident at debug level, without ever raising."""
+    with contextlib.suppress(Exception):
+        SessionManager.get_logger().debug(f"Ignored incident in shortcut.py: {err}")
 
 
 def _translate(key: str | None, params: dict[str, Any] | None, fallback: str) -> str:
-    """Traduit une clé i18n (avec paramètres optionnels) ; repli sur le texte d'origine."""
+    """Translate an i18n key (with optional parameters); fall back to the given text."""
     if not key:
         return fallback
     txt = I18nManager.tr(key)
@@ -38,15 +36,14 @@ def _translate(key: str | None, params: dict[str, Any] | None, fallback: str) ->
 
 class ShortcutManager:
     """
-    Gestionnaire centralisé pour enregistrer, répertorier et exécuter
-    les raccourcis clavier globaux et contextuels de l'application ASB€L.
+    Registers, lists and runs the global and contextual keyboard shortcuts of the application.
     """
 
     _registry: ClassVar[list[dict[str, Any]]] = []
 
     @classmethod
     def clear_registry(cls):
-        """Réinitialise la liste des raccourcis enregistrés (utile pour les rechargements/tests)."""
+        """Empty the list of registered shortcuts (useful for reloads and tests)."""
         cls._registry.clear()
 
     @classmethod
@@ -62,11 +59,21 @@ class ShortcutManager:
         description_params: dict[str, Any] | None = None,
     ) -> Any:
         """
-        Enregistre un raccourci clavier sur un widget parent (ex. MainWindow).
-        Retourne l'objet QShortcut sous-jacent.
+        Register a keyboard shortcut on a parent widget (e.g. the main window).
 
-        description_key / category_key : clés I18nManager permettant de retraduire
-        la description et la catégorie à l'affichage (changement de langue à chaud).
+        Args:
+            parent_widget: Widget that owns the shortcut.
+            key_sequence: Key combination (e.g. "Ctrl+S").
+            callback: Function called when the shortcut is activated.
+            description: Text shown in the shortcut list.
+            category: Category shown in the shortcut list.
+            description_key: ``I18nManager`` key used to translate the description when displayed
+                (language switch without restart).
+            category_key: ``I18nManager`` key used to translate the category when displayed.
+            description_params: Parameters substituted in the translated description.
+
+        Returns:
+            The underlying ``QShortcut`` object (None when Qt is unavailable).
         """
         shortcut_obj = None
         if QT_AVAILABLE and parent_widget:
@@ -94,8 +101,8 @@ class ShortcutManager:
     @classmethod
     def get_registered_shortcuts(cls) -> list[dict[str, Any]]:
         """
-        Retourne la liste structurée de tous les raccourcis actuellement enregistrés,
-        avec description et catégorie traduites dans la langue active.
+        Return all the registered shortcuts, with description and category translated
+        into the active language.
         """
         result = []
         for entry in cls._registry:
@@ -109,7 +116,7 @@ class ShortcutManager:
     def _register_i18n(
         cls, parent_widget, key_sequence: str, callback: Callable, description_key: str, category_key: str, description_params: dict[str, Any] | None = None
     ) -> Any:
-        """Enregistre un raccourci dont la description et la catégorie sont traduites."""
+        """Register a shortcut whose description and category are translated."""
         return cls.register_shortcut(
             parent_widget,
             key_sequence,
@@ -124,7 +131,14 @@ class ShortcutManager:
     @classmethod
     def setup_window_shortcuts(cls, main_window) -> list[Any]:
         """
-        Configure l'ensemble des raccourcis clavier standards de la fenêtre principale ASB€L.
+        Set up the standard keyboard shortcuts of the main window.
+
+        Args:
+            main_window: The main window; it may expose ``new_fiscal_year``, ``open_fiscal_year``,
+                ``save_fiscal_year``, ``switch_view`` and ``stacked_widget``.
+
+        Returns:
+            The list of the created ``QShortcut`` objects.
         """
         cls.clear_registry()
         created = []
@@ -132,19 +146,19 @@ class ShortcutManager:
         if not main_window:
             return created
 
-        # 1. Gestion de l'exercice comptable
-        if hasattr(main_window, "creer_nouvel_exercice"):
-            created.append(cls._register_i18n(main_window, "Ctrl+Shift+N", main_window.creer_nouvel_exercice, "sc_desc_new_exercise", "sc_cat_exercise"))
+        # 1. Fiscal year management
+        if hasattr(main_window, "new_fiscal_year"):
+            created.append(cls._register_i18n(main_window, "Ctrl+Shift+N", main_window.new_fiscal_year, "sc_desc_new_exercise", "sc_cat_exercise"))
 
-        if hasattr(main_window, "ouvrir_exercice"):
-            created.append(cls._register_i18n(main_window, "Ctrl+O", main_window.ouvrir_exercice, "sc_desc_open_exercise", "sc_cat_exercise"))
+        if hasattr(main_window, "open_fiscal_year"):
+            created.append(cls._register_i18n(main_window, "Ctrl+O", main_window.open_fiscal_year, "sc_desc_open_exercise", "sc_cat_exercise"))
 
-        if hasattr(main_window, "enregistrer_exercice"):
-            created.append(cls._register_i18n(main_window, "Ctrl+S", main_window.enregistrer_exercice, "sc_desc_save_exercise", "sc_cat_exercise"))
+        if hasattr(main_window, "save_fiscal_year"):
+            created.append(cls._register_i18n(main_window, "Ctrl+S", main_window.save_fiscal_year, "sc_desc_save_exercise", "sc_cat_exercise"))
 
-        # 2. Navigation entre les modules (Ctrl+1 à Ctrl+0)
-        def make_switch_fn(idx):
-            return lambda: main_window.switch_view(idx) if hasattr(main_window, "switch_view") else None
+        # 2. Navigation between the modules (Ctrl+1 to Ctrl+0)
+        def make_switch_fn(index):
+            return lambda: main_window.switch_view(index) if hasattr(main_window, "switch_view") else None
 
         module_name_keys = [
             "nav_dashboard",
@@ -172,31 +186,29 @@ class ShortcutManager:
                 )
             )
 
-        # 3. Actions rapides contextuelles
+        # 3. Contextual quick actions: the first method exposed by the current view is called
         def on_action_new():
-            cur_widget = main_window.stacked_widget.currentWidget() if hasattr(main_window, "stacked_widget") else None
-            if cur_widget and hasattr(cur_widget, "_saisie_manuelle_action"):
-                cur_widget._saisie_manuelle_action()
-            elif cur_widget and hasattr(cur_widget, "_editer_membre_dialog"):
-                cur_widget._editer_membre_dialog()
-            elif cur_widget and hasattr(cur_widget, "_lancer_campagne_csv"):
-                cur_widget._lancer_campagne_csv()
-            elif cur_widget and hasattr(cur_widget, "_ouvrir_comptoir"):
-                cur_widget._ouvrir_comptoir()
+            current = main_window.stacked_widget.currentWidget() if hasattr(main_window, "stacked_widget") else None
+            if current is None:
+                return
+            for method_name in ("_edit_entry_action", "_edit_member_dialog", "_launch_campaign_action", "_open_counter_action"):
+                if hasattr(current, method_name):
+                    getattr(current, method_name)()
+                    return
 
         created.append(cls._register_i18n(main_window, "Ctrl+N", on_action_new, "sc_desc_new_item", "sc_cat_quick"))
 
         def on_action_search():
-            cur_widget = main_window.stacked_widget.currentWidget() if hasattr(main_window, "stacked_widget") else None
-            if cur_widget and hasattr(cur_widget, "_rechercher_filtres_action"):
-                cur_widget._rechercher_filtres_action()
+            current = main_window.stacked_widget.currentWidget() if hasattr(main_window, "stacked_widget") else None
+            if current and hasattr(current, "_search_action"):
+                current._search_action()
             elif hasattr(main_window, "switch_view"):
-                main_window.switch_view(1)  # Bascule sur le Livre-Journal
+                main_window.switch_view(1)  # Switch to the journal
 
         created.append(cls._register_i18n(main_window, "Ctrl+F", on_action_search, "sc_desc_search", "sc_cat_quick"))
 
-        # 4. Aide contextuelle : F1 et Ctrl+H ouvrent le guide d'aide,
-        #    qui propose lui-même un bouton vers la liste des raccourcis.
+        # 4. Contextual help: F1 and Ctrl+H open the help guide,
+        #    which itself offers a button towards the shortcut list.
         def open_help():
             from ui.managers.help import HelpManager
 
@@ -210,7 +222,10 @@ class ShortcutManager:
     @classmethod
     def show_shortcuts_dialog(cls, parent_widget):
         """
-        Affiche une fenêtre modale récapitulant tous les raccourcis clavier actifs.
+        Show a modal window listing all the active keyboard shortcuts.
+
+        Args:
+            parent_widget: Widget the dialog is attached to.
         """
         from ui.managers.dialog import DialogManager
         from ui.managers.factory import create_button
@@ -219,40 +234,39 @@ class ShortcutManager:
 
         dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("sc_dialog_title"), min_width=640, min_height=480)
 
-        lay = QVBoxLayout(dlg)
-        lay.setContentsMargins(18, 18, 18, 18)
-        lay.setSpacing(12)
+        layout = QVBoxLayout(dlg)
+        layout.setContentsMargins(18, 18, 18, 18)
+        layout.setSpacing(12)
 
-        hdr = QLabel(f"<b>{I18nManager.tr('sc_header')}</b>")
-        hdr.setObjectName("viewTitle")
-        lay.addWidget(hdr)
+        header = QLabel(f"<b>{I18nManager.tr('sc_header')}</b>")
+        header.setObjectName("viewTitle")
+        layout.addWidget(header)
 
-        sub = QLabel(f"<i>{I18nManager.tr('sc_subtitle')}</i>")
-        sub.setObjectName("subText")
-        sub.setWordWrap(True)
-        lay.addWidget(sub)
+        subtitle = QLabel(f"<i>{I18nManager.tr('sc_subtitle')}</i>")
+        subtitle.setObjectName("subText")
+        subtitle.setWordWrap(True)
+        layout.addWidget(subtitle)
 
-        # Tableau des raccourcis
+        # Shortcut table
         headers = [I18nManager.tr("sc_col_keys"), I18nManager.tr("sc_col_action"), I18nManager.tr("sc_col_category")]
-        tbl_shortcuts = TableManager.create_table(headers=headers, parent=dlg)
+        table = TableManager.create_table(headers=headers, parent=dlg)
 
         shortcuts = cls.get_registered_shortcuts()
-        rows = []
         if shortcuts:
-            for item in shortcuts:
-                k_item = TableManager.format_cell_item(item.get("key", "—"), align="center")
-                d_item = TableManager.format_cell_item(item.get("description", "—"))
-                c_item = TableManager.format_cell_item(item.get("category", I18nManager.tr("sc_cat_general")), align="center")
-                rows.append([k_item, d_item, c_item])
-            TableManager.populate_table(tbl_shortcuts, rows)
+            rows = []
+            for shortcut in shortcuts:
+                key_item = TableManager.format_cell_item(shortcut.get("key", "—"), align="center")
+                description_item = TableManager.format_cell_item(shortcut.get("description", "—"))
+                category_item = TableManager.format_cell_item(shortcut.get("category", I18nManager.tr("sc_cat_general")), align="center")
+                rows.append([key_item, description_item, category_item])
+            TableManager.populate_table(table, rows)
         else:
-            TableManager.populate_table(tbl_shortcuts, [], empty_message=I18nManager.tr("sc_empty"))
+            TableManager.populate_table(table, [], empty_message=I18nManager.tr("sc_empty"))
 
-        w = TableManager.get_widget(tbl_shortcuts, parent=dlg)
-        if w:
-            lay.addWidget(w, 1)
+        table_widget = TableManager.get_widget(table, parent=dlg)
+        if table_widget:
+            layout.addWidget(table_widget, 1)
 
-        btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
-        lay.addWidget(btn_close, 0, Qt.AlignCenter)
+        layout.addWidget(create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept), 0, Qt.AlignCenter)
 
         dlg.exec()

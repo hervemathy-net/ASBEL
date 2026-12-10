@@ -92,8 +92,14 @@ class GovernanceView(BaseResponsiveView):
         form = QFormLayout()
         form.setVerticalSpacing(10)
 
-        combo_nature = QComboBox()
-        combo_nature.addItems(["AG Ordinaire Annuelle", "AG Extraordinaire", "Conseil d'Administration", "Conseil de Gestion / Bureau"])
+        combo_kind = QComboBox()
+        for label, code in (
+            ("AG Ordinaire Annuelle", "AGO"),
+            ("AG Extraordinaire", "AGE"),
+            ("Conseil d'Administration", "CA"),
+            ("Conseil de Gestion / Bureau", "BUREAU"),
+        ):
+            combo_kind.addItem(label, code)
 
         txt_date = QLineEdit(datetime.date.today().strftime("%Y-%m-%d"))
 
@@ -102,7 +108,7 @@ class GovernanceView(BaseResponsiveView):
         # Default attendance: number of full members registered in the session
         members = read_session_json(MEMBERS_FILE, [])
         member_stats = GovernanceManager.calculate_member_stats(members if isinstance(members, list) else [])
-        default_present = max(1, member_stats["effectifs"])
+        default_present = max(1, member_stats["effective"])
 
         txt_present = QLineEdit(str(default_present))
         txt_represented = QLineEdit("0")
@@ -116,7 +122,7 @@ class GovernanceView(BaseResponsiveView):
         combo_status = QComboBox()
         combo_status.addItems(["Signé et Approuvé", "En attente de signature", "À publier au Moniteur Belge"])
 
-        form.addRow("Nature de la séance :", combo_nature)
+        form.addRow("Nature de la séance :", combo_kind)
         form.addRow("Date de la réunion :", txt_date)
         form.addRow("Organe / Participants :", txt_organ)
         form.addRow("Membres présents :", txt_present)
@@ -127,7 +133,7 @@ class GovernanceView(BaseResponsiveView):
         layout.addLayout(form)
 
         def save_minutes():
-            nature = combo_nature.currentText()
+            kind = combo_kind.currentText()
             date_text = txt_date.text().strip()
 
             try:
@@ -137,7 +143,7 @@ class GovernanceView(BaseResponsiveView):
                 present, represented = 1, 0
 
             assembly = GeneralAssembly(
-                assembly_type=nature,
+                assembly_type=str(combo_kind.currentData()),
                 meeting_date=date_text,
                 location="Siège Social",
                 members_present=present,
@@ -157,11 +163,11 @@ class GovernanceView(BaseResponsiveView):
             pdf_name = Path(pdf_path).name
 
             act = {
-                "nature": nature,
+                "kind": kind,
                 "date": date_text,
-                "organe": txt_organ.text().strip(),
-                "fichier": pdf_name,
-                "statut": combo_status.currentText(),
+                "body": txt_organ.text().strip(),
+                "file_name": pdf_name,
+                "status": combo_status.currentText(),
                 "resolutions": txt_resolutions.toPlainText().strip(),
             }
 
@@ -226,7 +232,7 @@ class GovernanceView(BaseResponsiveView):
             "Toute ASBL belge doit confirmer ou mettre à jour annuellement la liste de ses bénéficiaires effectifs "
             "(administrateurs et personnes chargées de la gestion journalière) sur le portail MyMinfin du SPF Finances.<br><br>"
             "• <b>Échéance :</b> Annuelle (avant le 31 décembre)<br>"
-            "• <b>Statut actuel :</b> Conformité vérifiée pour l'exercice en cours."
+            "• <b>Statut :</b> à confirmer par l'association sur MyMinfin (ASB€L ne vérifie pas cette conformité)."
         )
         ubo_label.setWordWrap(True)
         layout.addWidget(ubo_label)
@@ -258,7 +264,7 @@ class GovernanceView(BaseResponsiveView):
             if ask_confirmation(
                 self,
                 "Confirmation de Suppression",
-                f"<b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>• {act.get('nature', '—')} ({act.get('date', '—')}) ?",
+                f"<b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>• {act.get('kind', '—')} ({act.get('date', '—')}) ?",
             ):
                 self.governance_data.pop(current_row)
                 self._save_acts()
@@ -275,12 +281,12 @@ class GovernanceView(BaseResponsiveView):
         if self.governance_data:
             rows = []
             for act in self.governance_data:
-                nature_item = TableManager.format_cell_item(act.get("nature", "—"))
+                kind_item = TableManager.format_cell_item(act.get("kind", "—"))
                 date_item = TableManager.format_cell_item(act.get("date", "—"), align="center")
-                organ_item = TableManager.format_cell_item(act.get("organe", "—"))
-                file_item = TableManager.format_cell_item(act.get("fichier", "PV_AG.pdf"), align="center")
-                status_item = TableManager.format_status_item(act.get("statut", "—"), align="center")
-                rows.append([nature_item, date_item, organ_item, file_item, status_item])
+                body_item = TableManager.format_cell_item(act.get("body", "—"))
+                file_item = TableManager.format_cell_item(act.get("file_name", "PV_AG.pdf"), align="center")
+                status_item = TableManager.format_status_item(act.get("status", "—"), align="center")
+                rows.append([kind_item, date_item, body_item, file_item, status_item])
             TableManager.populate_table(self.mat_tbl, rows)
         else:
             TableManager.populate_table(self.mat_tbl, [], empty_message="Aucun acte de gouvernance ou PV enregistré.")

@@ -3,13 +3,13 @@ Search dialogs — global search and advanced filters in the journal.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
 import datetime
-import json
 
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
+from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE
 from core.utils.organization import get_organization_metadata
+from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.dialogs.messages import ask_confirmation, show_message
 from ui.dialogs.reasons_dialog import load_reasons_categories
@@ -28,12 +28,6 @@ from ui.qt_compat import (
 from ui.utils.assets import apply_window_icon
 
 
-def _log_ignored(err):
-    """Log an ignored incident without ever raising."""
-    with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans search_dialogs.py: {err}")
-
-
 def search_journal(parent_widget, on_updated=None):
     """
     Open the dialog to browse and search the journal.
@@ -45,14 +39,9 @@ def search_journal(parent_widget, on_updated=None):
         parent_widget: widget the dialog is attached to (it may expose the entry form).
         on_updated: callback called after an entry has been deleted.
     """
-    journal_path = SessionManager.get_path("journal.json")
-    journal_data = []
-    if journal_path.exists():
-        try:
-            with open(journal_path, encoding="utf-8") as f:
-                journal_data = json.load(f)
-        except Exception as err:
-            _log_ignored(err)
+    journal_data = read_session_json(JOURNAL_FILE, [])
+    if not isinstance(journal_data, list):
+        journal_data = []
 
     reasons = load_reasons_categories()
 
@@ -383,16 +372,12 @@ def search_journal(parent_widget, on_updated=None):
         if 0 <= row < len(filtered):
             entry = filtered[row]
             # Edit through the parent widget when it exposes the entry form
-            if hasattr(parent_widget, "_saisie_manuelle_action"):
-                parent_widget._saisie_manuelle_action(item_to_edit=entry)
-                # Reload journal.json
-                if journal_path.exists():
-                    try:
-                        with open(journal_path, encoding="utf-8") as f:
-                            journal_data.clear()
-                            journal_data.extend(json.load(f))
-                    except Exception as err:
-                        _log_ignored(err)
+            if hasattr(parent_widget, "_edit_entry_action"):
+                parent_widget._edit_entry_action(item_to_edit=entry)
+                # Reload the journal after the edit
+                reloaded = read_session_json(JOURNAL_FILE, [])
+                journal_data.clear()
+                journal_data.extend(reloaded if isinstance(reloaded, list) else [])
 
                 run_search()
 
@@ -403,8 +388,7 @@ def search_journal(parent_widget, on_updated=None):
             if ask_confirmation(dlg, "Suppression", f"Voulez-vous supprimer l'écriture N° {entry.get('number', '')} ?"):
                 if entry in journal_data:
                     journal_data.remove(entry)
-                    with open(journal_path, "w", encoding="utf-8") as f:
-                        json.dump(journal_data, f, indent=2, ensure_ascii=False)
+                    write_session_json(JOURNAL_FILE, journal_data)
                     if callable(on_updated):
                         on_updated()
                     run_search()
@@ -414,7 +398,7 @@ def search_journal(parent_widget, on_updated=None):
             show_message(dlg, "Export PDF", "Aucune écriture dans les résultats actuels à exporter.", "info")
             return
 
-        documents_dir = SessionManager.get_path("documents")
+        documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
         documents_dir.mkdir(parents=True, exist_ok=True)
         pdf_path = documents_dir / f"Rapport_Recherche_Journal_{datetime.date.today().strftime('%Y%m%d')}.pdf"
 
@@ -422,7 +406,7 @@ def search_journal(parent_widget, on_updated=None):
         report += "ASB€L — RAPPORT DE RECHERCHE ET FILTRES DANS LE LIVRE-JOURNAL\n"
         report += "======================================================================\n\n"
         report += (
-            f"Critère mot-clé : '{txt_keyword.text().strip() or 'Tous'}'| "
+            f"Critère mot-clé : '{txt_keyword.text().strip() or 'Tous'}' | "
             f"Période : {txt_date_from.text() or 'Début'} au {txt_date_to.text() or 'Fin'}\n"
         )
         report += f"Nombre d'opérations extraites : {len(filtered)}\n\n"
@@ -439,7 +423,7 @@ def search_journal(parent_widget, on_updated=None):
         with open(pdf_path, "w", encoding="utf-8") as f:
             f.write(report)
 
-        show_message(dlg, "Rapport PDF Généré", f"<b>Rapport PDF enregistré avec succès !</b><br><br><b>Fichier :</b>{pdf_path.name}", "success")
+        show_message(dlg, "Rapport PDF Généré", f"<b>Rapport PDF enregistré avec succès !</b><br><br><b>Fichier :</b> {pdf_path.name}", "success")
 
     btn_edit.clicked.connect(edit_selection)
     btn_delete.clicked.connect(delete_selection)

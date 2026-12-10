@@ -164,6 +164,11 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `ResolutionAG` (`titre`, `description`, `statut`) | `AssemblyResolution` (`title`, `description`, `status`) |
 | méthodes de `GovernanceView` : `_rediger_pv_dialog`, `_publier_moniteur_dialog`, `_registre_ubo_dialog`, `_supprimer_acte_item`, `_supprimer_acte_action`, `_sauvegarder_gouvernance` ; attribut `gov_data` | `_draft_minutes_dialog`, `_publish_gazette_dialog`, `_ubo_register_dialog`, `_delete_act`, `_delete_selected_action`, `_save_acts` ; `governance_data` |
 | clés de `meta.json` lues par les vues : `annee`, `solde_initial_banque`, `solde_initial_caisse` | `year`, `initial_bank_balance`, `initial_cash_balance` (celles que l'assistant d'exercice écrit) |
+| `creer_nouvel_exercice` (`MainWindow`, appelé par `ShortcutManager`) | `new_fiscal_year` |
+| `_lancer_campagne_csv` (`CampaignsView`, appelé par `ShortcutManager`) | `_launch_campaign_action` |
+| clés de `governance.json` : `nature`, `date`, `organe`, `fichier`, `statut`, `resolutions` | `kind`, `date`, `body`, `file_name`, `status`, `resolutions` (celles que documente `GovernanceManager.load_governance_acts`) |
+| clé `effectifs` lue par `GovernanceView` dans le résultat de `calculate_member_stats` | `effective` (clé réelle du manager) |
+| `GeneralAssembly.assembly_type` reçu comme libellé affiché | codes `AGO`, `AGE`, `CA`, `BUREAU` (la vue passe le code, pas le libellé) |
 
 ## 6. Textes
 
@@ -244,11 +249,11 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | `ui/views/dashboard_view.py` | La séparation banque / caisse repose sur la présence de « Espèces » ou « Cash » dans le champ `mode` : fragile. | Basse |
 | `ui/views/*.py` | Les attributs `lbl_t` et `mat_tbl` (noms obscurs) sont conservés car les dialogues déjà traités les lisent. À renommer dans une passe dédiée, avec les dialogues. | Basse |
 | clés de `meta.json` | Les vues lisaient des clés françaises alors que l'assistant d'exercice écrit des clés anglaises : soldes et année toujours à 0 et 2026. Corrigé dans les vues journal et tableau de bord. Les autres lecteurs de `meta.json` (managers, `main_window`, calendrier légal) sont à contrôler avec `git grep`. | Haute |
-| `ui/views/governance_view.py` (`_ubo_register_dialog`) | Le registre UBO affiche « Conformité vérifiée pour l'exercice en cours » sans aucune vérification : affirmation potentiellement fausse. | Haute |
-| `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Le résultat de `get_organization_metadata` (clés `name`, `cbe_number`, `iban`, `year`, `raw`) est passé à `GovernanceManager.generate_pv_pdf` : vérifier que le manager lit ces clés et non les anciennes. | Haute |
-| `ui/views/governance_view.py` (`_draft_minutes_dialog`) | « Organe / Participants » est saisi mais jamais transmis au PDF. Toutes les résolutions sont « Approuvée » avec le titre « Décision AG ». La date est un texte libre non validé. Une saisie non numérique des effectifs est remplacée en silence par 1 et 0. `assembly_type` reçoit le libellé complet (« AG Ordinaire Annuelle ») alors que le modèle prévoit `AGO` ou `AGE`. | Moyenne |
+| `ui/views/governance_view.py` (`_draft_minutes_dialog`) | « Organe / Participants » est saisi mais jamais transmis au PDF. Toutes les résolutions sont « Approuvée » avec le titre « Décision AG ». La date est un texte libre non validé. Une saisie non numérique des effectifs est remplacée en silence par 1 et 0. | Moyenne |
 | `ui/views/governance_view.py` (`_delete_selected_action`) | La suppression d'un acte ne supprime pas le PDF archivé et ne vérifie pas que l'exercice est gelé. | Moyenne |
-| clés de `governance.json` (`nature`, `date`, `organe`, `fichier`, `statut`, `resolutions`) | Encore en français : décision à prendre avec `core/managers/governance.py` et `show_entry_details` (type de fiche `gouvernance`). | À décider |
+| clés de `governance.json` | Passées en anglais dans la vue (`kind`, `body`, `file_name`, `status`), comme le documente le manager. Le type de fiche `gouvernance` de `show_entry_details` (`detail_dialogs.py`) lit sans doute encore les anciennes clés, et son nom devrait peut-être passer en anglais : à vérifier. | Haute |
+| `ui/dialogs/search_dialogs.py` (`export_pdf`) | « Exporter la Sélection en PDF » écrit du texte brut dans un fichier `.pdf` : le fichier est illisible. À remplacer par `PdfReportManager.generate_journal_pdf`, après vérification des clés d'identité que lit `_org_fields`. | Haute |
+| `ui/dialogs/search_dialogs.py` (`edit_selection`) | La liste des résultats est une copie du journal de la vue. Si le dialogue d'écriture modifie le dictionnaire sur place, la vue sauvegarde sa propre liste, qui ne contient pas la modification. À vérifier avec `journal_dialogs.py`. | Haute |
 
 ## 10. État d'avancement (à mettre à jour à chaque lot)
 
@@ -260,6 +265,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 3)** : `ui/views/governance_view.py`. Au passage, `journal_view.py` et `dashboard_view.py` lisent les clés anglaises de `meta.json` (`year`, `initial_bank_balance`, `initial_cash_balance`). Les autres lecteurs de ces clés restent à vérifier avec `git grep -nE "\"(annee|solde_initial_banque|solde_initial_caisse)\"" -- '*.py'`.
 
+**Terminé (suite 4)** : `ui/dialogs/search_dialogs.py` (reprise : noms de fichiers en dur), `ui/managers/shortcut.py`, `ui/views/governance_view.py` (clés alignées sur `GovernanceManager`, codes d'assemblée, affirmation UBO retirée), `core/managers/governance.py` (docstring). `ShortcutManager` appelle déjà `new_fiscal_year`, `open_fiscal_year`, `save_fiscal_year`, `_launch_campaign_action` et `_edit_member_dialog` : ces méthodes doivent exister dans `main_window`, `campaigns_view` et `members_dues_view`.
+
 **Imports cassés connus** : aucun pour l'instant (le dernier, dans `governance_view.py`, est corrigé).
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
@@ -267,7 +274,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | Fichier | Ancien appel | Nouvel appel |
 |---|---|---|
 | `ui/views/members_dues_view.py` | `editer_membre_dialog`, `supprimer_membre_item`, `on_updated_cb` | `edit_member`, `delete_member`, `on_updated` |
-| `ui/views/members_dues_view.py`, `ui/managers/shortcut.py` | méthode `_editer_membre_dialog` | `_edit_member_dialog` |
+| `ui/views/members_dues_view.py` | méthode `_editer_membre_dialog` | `_edit_member_dialog` (déjà appelée sous ce nom par `shortcut.py`) |
 | `ui/views/main_window.py` | `editer_coordonnees_asbel_qt`, `afficher_calendrier_echeances_qt`, `verifier_et_afficher_rappel_echeances_qt` | `edit_organization_details`, `show_deadlines_calendar`, `show_overdue_reminder` |
 | `ui/views/main_window.py` | méthode `update_exercise_display` | `update_fiscal_year_display` |
 | `ui/views/main_window.py` | attribut `annee_active` (lu par `campaign_dialogs.py`) | `active_year` |
@@ -275,7 +282,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | `ui/views/campaigns_view.py` | clés des commandes (voir chapitre 5) ; attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | nouvelles clés ; les attributs gardent leur nom tant que la vue n'est pas traitée |
 | `ui/views/documents_archive_view.py` | `assign_category_dialog`, `manage_categories_dialog`, `on_updated_cb` | `assign_category`, `manage_categories`, `on_updated` (import depuis `ui.dialogs.document_dialogs`) |
 | tout appelant de `show_entry_details` | `sheet_type="satellites"` | `sheet_type="regulatory_tools"` |
-| `ui/dialogs/search_dialogs.py` (ligne 386), `ui/managers/shortcut.py` (ligne 178) | appel à la méthode `_saisie_manuelle_action` de la vue (renommée `_edit_entry_action` dans `journal_view.py`) | `_edit_entry_action` (confirmé par `git grep` : les deux fichiers appellent encore l'ancien nom) |
+| `ui/views/main_window.py` | méthodes `creer_nouvel_exercice`, `ouvrir_exercice`, `enregistrer_exercice` (appelées par `shortcut.py` sous leurs nouveaux noms) ; lecture de la clé `annee` de `meta.json` (ligne 370) | `new_fiscal_year`, `open_fiscal_year`, `save_fiscal_year` ; clé `year` |
+| `ui/views/campaigns_view.py` | méthode `_lancer_campagne_csv` | `_launch_campaign_action` |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
 **Dépendances en attente** : `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`) ; `ask_text` utilise le paramètre `default_value` (vérifié) ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en lui passant les références en paramètre. Attention à l'alignement des lignes : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
@@ -286,7 +294,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : `main_window`, `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`, `campaigns_view`, `members_dues_view`.
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
-5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report`, `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers`, `tests/integration/test_container.py`.
+5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers`, `test_shortcut_manager` (méthodes `enregistrer_exercice` et `ouvrir_exercice` de `DummyWindow`), `tests/integration/test_container.py` (clés `annee`, `solde_initial_banque`, `solde_initial_caisse`).
 6. Fin du chantier : pytest complet, alias temporaires, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :
