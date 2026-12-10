@@ -29,7 +29,7 @@ asbel/
 │   ├── models/                # Modèles de données typés (dataclasses, Decimal)
 │   ├── regulatory/            # Nomenclature PCMN légale (JSON)
 │   ├── sepa/                  # Générateur de payload et QR Code EPC-SEPA
-│   └── utils/                 # Validateurs (CBE, IBAN, Comm. structurée, NRN), noms des fichiers de données, métadonnées de l'organisation, références structurées
+│   └── utils/                 # Validateurs (CBE, IBAN, Comm. structurée, NRN), noms des fichiers de données, métadonnées de l'organisation, références structurées, conversion des montants en Decimal (money), lecture et écriture JSON (session_files)
 ├── ui/                        # Interface Utilisateur (PySide6 / PyQt6, via ui/qt_compat.py)
 │   ├── components/            # Composants réutilisables (MaterialTable, ResponsiveGrid, StatCard, StatusBadge)
 │   ├── dialogs/               # Boîtes de dialogue, assistant de reprise et pop-ups sur mesure

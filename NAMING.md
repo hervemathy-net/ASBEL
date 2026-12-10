@@ -338,7 +338,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 21)** : regroupement des doublons. `to_money` est dans `core/utils/money.py` (copies supprimées de `campaign.py`, `fiscal_year.py` et `fiscal_year_wizard.py`). `read_json_file(path, default)` est dans `core/utils/session_files.py`, et `read_session_json` s'appuie dessus. Reste à faire à la fin : mise à jour de `PLAN_NETTOYAGE.md`, `CONVENTIONS.md` et `ARCHITECTURE.md`.
 
-**Tests et appelants encore à finir** : aucun. Pytest complet à relancer pour confirmer 127 réussis.
+**Pytest complet (suite 21)** : 127 réussis sur 127.
+
+**Tests et appelants encore à finir** : aucun.
 
 **Imports cassés connus** : aucun.
 
