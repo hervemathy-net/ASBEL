@@ -172,8 +172,8 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
             if clean_category not in categories:
                 categories.append(clean_category)
                 meta["categories"] = categories
-                if on_updated_cb:
-                    on_updated_cb()
+                if on_updated:
+                    on_updated()
                 show_message(dlg, "Catégorie Ajoutée", f"Catégorie <b>'{clean_category}'</b> ajoutée avec succès !", "success")
                 dlg.accept()
 
