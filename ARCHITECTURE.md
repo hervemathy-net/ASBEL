@@ -25,13 +25,11 @@ asbel/
 │   └── models/                # Schémas explicatifs des modèles de bons de commande
 ├── core/                      # Moteur métier (Hors-GUI)
 │   ├── calculators/           # Façades des calculateurs légaux belges (TVA, IPM, Volontaires, Amortissements)
-│   ├── managers/              # Managers métier (session, conteneur, PCMN, PDF, i18n, config, gouvernance...)
+│   ├── managers/              # Managers métier (session, conteneur .asbel, configuration, PCMN, PDF, bons de commande, i18n, gouvernance...)
 │   ├── models/                # Modèles de données typés (dataclasses, Decimal)
-│   ├── modules/               # Modules métier spécialisés (ex. bons de commande PDF)
 │   ├── regulatory/            # Nomenclature PCMN légale (JSON)
 │   ├── sepa/                  # Générateur de payload et QR Code EPC-SEPA
-│   ├── storage/               # Façades vers les gestionnaires de session, configuration et conteneurs .asbel
-│   └── utils/                 # Validateurs (BCE, IBAN, Comm. structurée, NRN), formatters et helpers
+│   └── utils/                 # Validateurs (CBE, IBAN, Comm. structurée, NRN), noms des fichiers de données, métadonnées de l'organisation, références structurées
 ├── ui/                        # Interface Utilisateur (PySide6 / PyQt6, via ui/qt_compat.py)
 │   ├── components/            # Composants réutilisables (MaterialTable, ResponsiveGrid, StatCard, StatusBadge)
 │   ├── dialogs/               # Boîtes de dialogue, assistant de reprise et pop-ups sur mesure
@@ -78,5 +76,6 @@ Dans du HTML affiché par un `QLabel`, utiliser `ThemeManager.get_mono_font_fami
 
 ### Résolution de problèmes
 
-- Une ligne `[ASBEL polices] main : Andika (OK, présente dans QFontDatabase)` signifie que le chargement est correct.
+- Une ligne `[ASBEL fonts] main: Andika (OK, Qt really uses this family)` signifie que le chargement est correct.
+- Le diagnostic `diagnose_widget_font(widget, label)` affiche la famille demandée et la famille réellement utilisée par Qt pour un widget affiché.
 - Si l'interface garde malgré tout une autre police, chercher un `setStyleSheet(...)` ou un `setFont(...)` appelé plus tard sur la fenêtre principale ou sur des widgets (vue des paramètres, changement de thème ou d'échelle de police).
