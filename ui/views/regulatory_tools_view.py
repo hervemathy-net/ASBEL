@@ -21,13 +21,11 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_entry_details
-from ui.managers import (
-    DialogManager,
-    HelpManager,
-    TableManager,
-    ThemeManager,
-    create_button,
-)
+from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
+from ui.managers.help import HelpManager
+from ui.managers.table import TableManager
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QDoubleSpinBox,
     QFormLayout,

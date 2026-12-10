@@ -8,8 +8,10 @@ from core.managers.config import ConfigManager
 from core.managers.i18n import I18nManager
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.messages import show_message
-from ui.managers import ShortcutManager, ThemeManager, create_button
+from ui.managers.factory import create_button
 from ui.managers.icons import get_hd_action_icon
+from ui.managers.shortcut import ShortcutManager
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QApplication,
     QCheckBox,

@@ -23,8 +23,8 @@ from ui.dialogs.campaign_dialogs import (
 from ui.dialogs.detail_dialogs import show_entry_details
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
-from ui.managers import TableManager
 from ui.managers.icons import get_hd_action_icon
+from ui.managers.table import TableManager
 from ui.qt_compat import (
     QComboBox,
     QFrame,

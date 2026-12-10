@@ -26,7 +26,8 @@ from ui.dialogs.messages import (
     show_layout_preview_dialog,
     show_message,
 )
-from ui.managers import DialogManager, create_button
+from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
 from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QApplication,

@@ -14,7 +14,8 @@ from core.models.member import Member
 from core.utils.organization import get_organization_metadata
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
-from ui.managers import DialogManager, FormManager
+from ui.managers.dialog import DialogManager
+from ui.managers.form import FormManager
 from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QComboBox,

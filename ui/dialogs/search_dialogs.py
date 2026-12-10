@@ -13,8 +13,8 @@ from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.dialogs.messages import ask_confirmation, show_message
 from ui.dialogs.reasons_dialog import load_reasons_categories
-from ui.managers import TableManager
 from ui.managers.icons import get_hd_action_icon
+from ui.managers.table import TableManager
 from ui.qt_compat import (
     QComboBox,
     QDialog,

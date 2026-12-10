@@ -8,7 +8,8 @@ from core.managers.i18n import I18nManager
 from core.utils.filenames import REASONS_CATEGORIES_FILE
 from core.utils.session_files import read_session_json, write_session_json
 from ui.dialogs.messages import show_message
-from ui.managers import DialogManager, create_button
+from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
 from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QDialog,

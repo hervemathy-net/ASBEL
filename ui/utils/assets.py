@@ -365,7 +365,8 @@ def load_custom_fonts(app, font_scale: str = "normal"):
 def get_asbel_file_icon_provider():
     """Return a ``QFileIconProvider`` drawing the Lucide icons of the active theme in file pickers, or None."""
     try:
-        from ui.managers import IconKey, ThemeManager, get_icon
+        from ui.managers.icons import IconKey, get_icon
+        from ui.managers.theme import ThemeManager
         from ui.qt_compat import QFileIconProvider
 
         cur_theme = getattr(ThemeManager, "current_theme", "light")

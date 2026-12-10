@@ -10,7 +10,7 @@ from pathlib import Path
 
 from core.managers.i18n import I18nManager
 from ui.dialogs.messages import ask_text, show_message
-from ui.managers import DialogManager
+from ui.managers.dialog import DialogManager
 from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QComboBox,

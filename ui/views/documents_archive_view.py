@@ -22,8 +22,9 @@ from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.document_dialogs import assign_category, manage_categories
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
-from ui.managers import TableManager, ThemeManager
 from ui.managers.icons import get_hd_action_icon
+from ui.managers.table import TableManager
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QComboBox,
     QDialog,

@@ -17,11 +17,9 @@ from core.utils.filenames import COUNTER_EXPORT_FILE, DOCUMENTS_DIR
 from core.utils.organization import get_organization_metadata
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
-from ui.managers import (
-    DialogManager,
-    ThemeManager,
-)
+from ui.managers.dialog import DialogManager
 from ui.managers.icons import get_hd_action_icon
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QComboBox,
     QDialog,

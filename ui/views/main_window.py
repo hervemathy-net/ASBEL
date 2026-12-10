@@ -21,14 +21,12 @@ from ui.dialogs.legal_dialogs import (
     show_overdue_reminder,
 )
 from ui.dialogs.messages import ask_file_path, show_message
-from ui.managers import (
-    ResponsiveManager,
-    ShortcutManager,
-    SidebarManager,
-    ThemeManager,
-    create_button,
-)
+from ui.managers.factory import create_button
 from ui.managers.icons import get_hd_action_icon
+from ui.managers.responsive import ResponsiveManager
+from ui.managers.shortcut import ShortcutManager
+from ui.managers.sidebar import SidebarManager
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QApplication,
     QFrame,

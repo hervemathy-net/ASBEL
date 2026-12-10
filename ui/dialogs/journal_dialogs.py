@@ -16,7 +16,8 @@ from core.models.journal_entry import JournalEntry
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.dialogs.reasons_dialog import add_or_update_reason_category, load_reasons_categories
-from ui.managers import DialogManager, FormManager
+from ui.managers.dialog import DialogManager
+from ui.managers.form import FormManager
 from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QComboBox,

@@ -14,8 +14,12 @@ from core.utils.organization import get_organization_metadata
 from ui.components.material_table import MaterialTable
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_text, show_message
-from ui.managers import DialogManager, FormManager, HelpManager, TableManager, create_button
+from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
+from ui.managers.form import FormManager
+from ui.managers.help import HelpManager
 from ui.managers.icons import get_hd_action_icon
+from ui.managers.table import TableManager
 from ui.qt_compat import (
     QFormLayout,
     QHBoxLayout,
