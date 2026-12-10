@@ -157,7 +157,7 @@ class ReportsView(BaseResponsiveView):
             self.lbl_t.setText(I18nManager.tr("reports"))
 
         today = datetime.date.today().strftime("%Y-%m-%d")
-        # Placeholder rows: the amounts are fixed values, not computed from the journal (see NAMING.md, chapter 9).
+        # Placeholder rows: the amounts are fixed values, not computed from the journal (see PLAN_NETTOYAGE.md, item 5.7).
         reports = (
             [
                 {
