@@ -383,7 +383,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
             "col_amount": spn_amount.value(),
             "col_balance": spn_balance.value(),
         }
-        save_import_presets(presets)
+        BankParserManager.save_import_presets(presets)
         show_message(dlg, "Modèle Enregistré", f"Configuration sauvegardée pour <b>'{preset_name}'</b>!", "success")
 
     # 5. FIXED FOOTER
