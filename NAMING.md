@@ -38,7 +38,7 @@ Ce document fixe les règles du renommage en anglais de la base de code. Il sert
 | `campagne_nomade_export.json` | `CAMPAIGN_EXPORT_FILE` | `campaign_export.json` |
 | `caisse_nomade_export.json` | `COUNTER_EXPORT_FILE` | `counter_export.json` |
 | `documents_meta.json` | `DOCUMENTS_META_FILE` | inchangé |
-| `import_models.json` | `IMPORT_MODELS_FILE` puis `IMPORT_PRESETS_FILE` | `import_presets.json` (avec l'assistant d'exercice et `import_preset_dialogs.py`) |
+| `import_models.json` | `IMPORT_PRESETS_FILE` (fait dans `filenames.py` et `import_preset_dialogs.py`) | `import_presets.json` (l'assistant d'exercice doit encore utiliser la constante à son lot) |
 | `caisse_sessions.json` | à décider (`COUNTER_SESSION_FILE` existe déjà) | à décider à la lecture de `counter_view.py` et `counter.py` |
 | `satellites.json` | `SATELLITES_FILE` (temporaire) | supprimé : aucun code ne l'écrit |
 
@@ -110,6 +110,14 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `get_asbl_metadata` | `get_organization_metadata` (clés du résultat : `name`, `cbe_number`, `iban`, `year`, `raw`) |
 | `_read_meta` | `load_metadata` |
 | `filtrer_doublons_importation` | `filter_import_duplicates` |
+| `demander_fichier_asbel` | `ask_file_path` (déjà en place dans `messages.py`) |
+| `editer_modele_importation_dialog` | `edit_import_preset` (l'alias `editer_configuration_avancee_dialog` est supprimé) |
+| `charger_modeles_importation` / `sauvegarder_modeles_importation` | `load_import_presets` / `save_import_presets` |
+| `normaliser_date_str` | `normalize_date_str` |
+| `DEFAULT_IMPORT_MODELS` | `DEFAULT_IMPORT_PRESETS` (le nom « Modèle Personnalisé » est regroupé dans `CUSTOM_PRESET_NAME`) |
+| `IMPORT_MODELS_FILE` | `IMPORT_PRESETS_FILE` |
+| clés d'un preset d'import : `col_tiers`, `col_motif`, `col_solde` | `col_counterparty`, `col_reason`, `col_balance` (comme dans `BankParserManager`) |
+| clés des écritures extraites : `tiers`, `motif`, `recette`, `depense`, `solde` | `counterparty`, `reason`, `income`, `expense`, `balance` |
 | `validate_bce_number` | `validate_cbe_number` |
 | `EcritureComptable` | `JournalEntry` |
 | `MembreASBL` | `Member` |
@@ -137,6 +145,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 - **Une seule passe par fichier** : imports, identifiants, docstrings et commentaires sont traités ensemble.
 - Les lots comptent de 3 à 5 fichiers complets. Ordre : `core`, puis `ui`, puis `tests`.
 - Pour un fichier à déplacer : `git mv` d'abord, puis `/add` du nouveau chemin, puis correction du contenu.
+- À la fin de chaque lot, la réponse rappelle à l'utilisateur de faire un `/commit`.
 - Après chaque lot : `git log --oneline -3` pour confirmer le commit, et `python -m compileall -q core ui tests` pour détecter les erreurs de syntaxe.
 - Si, après une réponse, `git status --short` ne montre aucune modification sur les fichiers annoncés, le lot n'a pas été écrit : vérifier avec `/ls` que les fichiers sont dans le chat, puis redemander le lot.
 - Ne jamais faire de `/drop` d'un fichier avant d'avoir confirmé son commit avec `git log`.
@@ -166,7 +175,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `ui.utils.icons` | `ui.managers.icons` |
 | `ui.styles.theme` | `ui.managers.theme` |
 | `ui/views/satellites_view.py` | `ui/views/regulatory_tools_view.py` |
-| `ui/dialogs/import_model_dialog.py` | `ui/dialogs/import_preset_dialogs.py` |
+| `ui/dialogs/import_model_dialog.py` | `ui/dialogs/import_preset_dialogs.py` (fait) |
 | `ui/dialogs/search_dialog.py` | `ui/dialogs/search_dialogs.py` |
 
 **Éclatement de `core/utils/helpers.py`** (fichier provisoire, supprimé à la fin)
