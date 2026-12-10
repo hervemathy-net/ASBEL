@@ -1,47 +1,44 @@
 """
 Counter View — ASB€L v0.7.64
-Module Comptoir Caisse et Ventes Directes en Temps Réel.
-Supporte 2 formules de caisse :
- 1) Formule A : Caisse Tickets / Buvette (Mode Ultra-Rapide - Cash libre et QR Code SEPA)
- 2) Formule B : Caisse Produits / Marché (Catalogue d'articles et Ventes détaillées)
+Real-time cash counter and direct sales module.
+Supports 2 counter formulas:
+ 1) Formula A: tickets / refreshment bar (ultra-fast mode: free cash amount and SEPA QR code)
+ 2) Formula B: products / market (item catalogue and detailed sales)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
 import html
-import json
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from core.managers.i18n import I18nManager
-from core.utils.helpers import (
-    SessionManager,
-    afficher_fiche_detaillee_operation,
-    check_exercise_or_prompt,
-)
+from core.utils.filenames import COUNTER_SESSION_FILE, COUNTER_TICKETS_FILE
+from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.counter_dialogs import (
-    arrete_caisse_dialog,
-    encaissement_direct_dialog,
-    exporter_caisse_nomade_dialog,
-    fusionner_caisse_nomade_dialog,
-    ouvrir_comptoir_dialog,
-    supprimer_comptoir_dialog,
+    close_counter,
+    collect_payment,
+    delete_counter,
+    export_counter,
+    merge_counter,
+    open_counter,
 )
-from ui.dialogs.messages import afficher_message_asbel
+from ui.dialogs.detail_dialogs import show_entry_details
+from ui.dialogs.fiscal_year_wizard import require_fiscal_year
+from ui.dialogs.messages import show_message
 from ui.managers import TableManager, ThemeManager, create_button
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
 
 
-def _fmt_eur(value) -> str:
-    """Formate un montant en euros (Decimal, 2 décimales, ROUND_HALF_UP) : 1 234,50 €."""
+def _format_eur(value) -> str:
+    """Format an amount in euros (Decimal, 2 decimals, ROUND_HALF_UP): 1 234,50 €."""
     try:
-        dec = Decimal(str(value if value not in (None, "") else 0))
-        dec = dec.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        amount = Decimal(str(value if value not in (None, "") else 0))
+        amount = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except (InvalidOperation, ValueError):
-        dec = Decimal("0.00")
-    return f"{dec:,.2f} €".replace(",", " ").replace(".", ",")
+        amount = Decimal("0.00")
+    return f"{amount:,.2f} €".replace(",", " ").replace(".", ",")
 
 
 class CounterView(BaseResponsiveView):
@@ -49,10 +46,10 @@ class CounterView(BaseResponsiveView):
         super().__init__(parent)
         self.counter_data = []
         self.session_config = {
-            "evenement": "",
-            "formule": "tickets",  # 'tickets' ou 'produits'
-            "fond_initial": 100.0,
-            "statut": "fermee",
+            "event_name": "",
+            "formula": "tickets",  # 'tickets' or 'products'
+            "initial_float": 100.0,
+            "status": "closed",  # 'open' or 'closed'
         }
         self._build_contents()
 
@@ -69,15 +66,15 @@ class CounterView(BaseResponsiveView):
         self.lbl_session_info.setWordWrap(True)
         act_lay.addWidget(self.lbl_session_info)
 
-        b1 = create_button(I18nManager.tr("open_counter"), role="secondary", icon="counter", on_click=self._ouvrir_comptoir)
-        b2 = create_button(I18nManager.tr("direct_sale"), role="secondary", icon="cash", on_click=self._encaissement_direct)
-        b3 = create_button(I18nManager.tr("counter_close"), role="secondary", icon="refresh", on_click=self._arrete_caisse)
-        b4 = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._supprimer_comptoir)
-        b5 = create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._exporter_caisse_nomade)
-        b6 = create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._fusionner_caisse_nomade)
-
-        grid = ResponsiveGrid([b1, b2, b3, b4, b5, b6], act_frame)
-        act_lay.addWidget(grid)
+        buttons = [
+            create_button(I18nManager.tr("open_counter"), role="secondary", icon="counter", on_click=self._open_counter_action),
+            create_button(I18nManager.tr("direct_sale"), role="secondary", icon="cash", on_click=self._collect_payment_action),
+            create_button(I18nManager.tr("counter_close"), role="secondary", icon="refresh", on_click=self._close_counter_action),
+            create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_counter_action),
+            create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_counter_action),
+            create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_counter_action),
+        ]
+        act_lay.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
 
         self.mat_tbl = MaterialTable(["N° Ticket", "Date / Heure", "Description / Article", "Mode Encaissement", "Montant (€)", "Statut Caisse"])
@@ -89,102 +86,86 @@ class CounterView(BaseResponsiveView):
     def _on_cell_double_clicked(self, row, col):
         if not self.counter_data or row < 0 or row >= len(self.counter_data):
             return
-        item = self.counter_data[row]
-        afficher_fiche_detaillee_operation(self, item, type_fiche="vente", on_delete=self._supprimer_ticket)
+        ticket = self.counter_data[row]
+        show_entry_details(self, ticket, sheet_type="vente", on_delete=self._delete_ticket)
 
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             self.mat_tbl.clear_cell_focus()
 
-    def _supprimer_ticket(self, item):
-        if item in self.counter_data:
-            self.counter_data.remove(item)
-            self._sauvegarder_caisse()
+    def _delete_ticket(self, ticket):
+        if ticket in self.counter_data:
+            self.counter_data.remove(ticket)
+            self._save_counter()
             self.refresh_data()
-            afficher_message_asbel(self, "Suppression", "L'entrée de caisse a été supprimée avec succès.", "success")
+            show_message(self, "Suppression", "L'entrée de caisse a été supprimée avec succès.", "success")
 
-    def _sauvegarder_caisse(self):
-        c_path = SessionManager.get_path("caisse_sessions.json")
-        try:
-            with open(c_path, "w", encoding="utf-8") as f:
-                json.dump({"config": self.session_config, "items": self.counter_data}, f, indent=2, ensure_ascii=False)
-        except Exception as err:
-            with contextlib.suppress(Exception):
-                SessionManager.get_logger().debug(f"Incident ignoré dans counter_view.py: {err}")
+    def _save_counter(self):
+        write_session_json(COUNTER_SESSION_FILE, self.session_config)
+        write_session_json(COUNTER_TICKETS_FILE, self.counter_data)
 
     def refresh_data(self):
         if hasattr(self, "lbl_t") and self.lbl_t:
             self.lbl_t.setText(I18nManager.tr("counter"))
-        data = []
-        c_path = SessionManager.get_path("caisse_sessions.json")
-        if c_path.exists():
-            try:
-                with open(c_path, encoding="utf-8") as f:
-                    raw = json.load(f)
-                    if isinstance(raw, dict):
-                        self.session_config = raw.get("config", self.session_config)
-                        data = raw.get("items", [])
-                    elif isinstance(raw, list):
-                        data = raw
-            except Exception as err:
-                with contextlib.suppress(Exception):
-                    SessionManager.get_logger().debug(f"Incident ignoré dans counter_view.py: {err}")
 
-        if not isinstance(data, list):
-            data = []
-        self.counter_data = data
+        session = read_session_json(COUNTER_SESSION_FILE, None)
+        if isinstance(session, dict):
+            self.session_config = session
+        tickets = read_session_json(COUNTER_TICKETS_FILE, [])
+        self.counter_data = tickets if isinstance(tickets, list) else []
 
-        st = self.session_config.get("statut", "fermee")
-        ev_str = self.session_config.get("evenement", "")
+        status = self.session_config.get("status", "closed")
+        event_name = self.session_config.get("event_name", "")
 
-        if st == "fermee" or not ev_str:
+        if status == "closed" or not event_name:
             self.lbl_session_info.setText(
                 f"<b>Statut Comptoir :</b> <font color='{ThemeManager.get_color_hex('subtext')}'>"
                 f"<i>Aucun comptoir ouvert actuellement. Cliquez sur « {I18nManager.tr('open_counter')} » "
                 f"pour démarrer une session.</i></font>"
             )
         else:
-            formule_str = "Formule Tickets / Buvette" if self.session_config.get("formule") == "tickets" else "Formule Produits / Marché"
-            fond_str = _fmt_eur(self.session_config.get("fond_initial", 100.0))
+            formula_text = "Formule Tickets / Buvette" if self.session_config.get("formula") == "tickets" else "Formule Produits / Marché"
+            float_text = _format_eur(self.session_config.get("initial_float", 100.0))
             self.lbl_session_info.setText(
-                f"<b>Session Active :</b> <font color='{ThemeManager.get_color_hex('success')}'>{html.escape(str(ev_str))}</font>&nbsp;|&nbsp; "
-                f"<b>Formule :</b> {formule_str}&nbsp;|&nbsp; "
-                f"<b>Fond Initial :</b> <b>{fond_str}</b>"
+                f"<b>Session Active :</b> <font color='{ThemeManager.get_color_hex('success')}'>{html.escape(str(event_name))}</font>&nbsp;|&nbsp; "
+                f"<b>Formule :</b> {formula_text}&nbsp;|&nbsp; "
+                f"<b>Fond Initial :</b> <b>{float_text}</b>"
             )
 
-        if data:
+        if self.counter_data:
             rows = []
-            for row, item in enumerate(data):
-                tk_item = TableManager.format_cell_item(item.get("ticket", f"TK-{row + 1:03d}"), align="center")
-                dt_item = TableManager.format_cell_item(item.get("date", "—"), align="center")
-                desc_item = TableManager.format_cell_item(item.get("description", "Vente comptoir"))
-                mode_item = TableManager.format_cell_item(item.get("mode", "Cash / Espèces"), align="center")
-                amt_item = TableManager.format_amount_item(item.get("montant", 0))
-                st_item = TableManager.format_status_item(item.get("statut", "Encaissé"), align="center")
-                rows.append([tk_item, dt_item, desc_item, mode_item, amt_item, st_item])
+            for index, ticket in enumerate(self.counter_data):
+                ticket_item = TableManager.format_cell_item(ticket.get("ticket_id", f"TK-{index + 1:03d}"), align="center")
+                time_item = TableManager.format_cell_item(ticket.get("timestamp", "—"), align="center")
+                detail_item = TableManager.format_cell_item(ticket.get("detail", "Vente comptoir"))
+                mode_item = TableManager.format_cell_item(ticket.get("mode", "Cash / Espèces"), align="center")
+                total_item = TableManager.format_amount_item(ticket.get("total", 0))
+                status_item = TableManager.format_status_item(ticket.get("status", "Encaissé"), align="center")
+                rows.append([ticket_item, time_item, detail_item, mode_item, total_item, status_item])
             TableManager.populate_table(self.mat_tbl, rows)
         else:
             TableManager.populate_table(self.mat_tbl, [], empty_message="Aucune vente enregistrée dans ce comptoir.")
 
-    def _ouvrir_comptoir(self):
-        if not check_exercise_or_prompt(self, "Ouverture du comptoir caisse"):
+    def _open_counter_action(self):
+        if not require_fiscal_year(self, "Ouverture du comptoir caisse"):
             return
-        ouvrir_comptoir_dialog(self, on_updated_cb=self.refresh_data)
+        open_counter(self, on_updated=self.refresh_data)
 
-    def _encaissement_direct(self):
-        if not check_exercise_or_prompt(self, "Encaissement au comptoir caisse"):
+    def _collect_payment_action(self):
+        if not require_fiscal_year(self, "Encaissement au comptoir caisse"):
             return
-        encaissement_direct_dialog(self, on_updated_cb=self.refresh_data)
+        collect_payment(self, on_updated=self.refresh_data)
 
-    def _arrete_caisse(self):
-        if not check_exercise_or_prompt(self, "Arrêté et clôture de caisse"):
+    def _close_counter_action(self):
+        if not require_fiscal_year(self, "Arrêté et clôture de caisse"):
             return
-        arrete_caisse_dialog(self, on_updated_cb=self.refresh_data)
+        close_counter(self)
+        self.refresh_data()
 
-    def _supprimer_comptoir(self):
-        supprimer_comptoir_dialog(self, on_updated_cb=self.refresh_data)
+    def _delete_counter_action(self):
+        delete_counter(self, on_updated=self.refresh_data)
 
-    def _exporter_caisse_nomade(self):
-        exporter_caisse_nomade_dialog(self)
+    def _export_counter_action(self):
+        export_counter(self)
 
-    def _fusionner_caisse_nomade(self):
-        fusionner_caisse_nomade_dialog(self, on_updated_cb=self.refresh_data)
+    def _merge_counter_action(self):
+        merge_counter(self, on_updated=self.refresh_data)

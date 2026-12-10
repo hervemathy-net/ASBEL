@@ -1,35 +1,36 @@
-from ui.utils.assets import get_hd_action_icon
-
 """
 Dashboard View — ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
-import json
 import os
 
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
-from core.utils.helpers import (
-    SessionManager,
-    afficher_calendrier_echeances_qt,
-    afficher_fiche_detaillee_operation,
-    afficher_piece_justificative,
-    check_exercise_or_prompt,
-)
+from core.managers.session import SessionManager
+from core.utils.filenames import JOURNAL_FILE, META_FILE
+from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.components.stat_card import StatCard
+from ui.dialogs.detail_dialogs import show_entry_details, show_supporting_document
+from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.import_preset_dialogs import edit_import_preset
+from ui.dialogs.legal_dialogs import show_deadlines_calendar
 from ui.dialogs.messages import (
-    afficher_message_asbel,
-    demander_fichier_asbel,
-    traiter_importation_avec_doublons,
+    ask_file_path,
+    handle_import_duplicates,
+    show_message,
 )
-from ui.managers import TableManager
-from ui.qt_compat import QFrame, QLabel, QPushButton, QVBoxLayout
+from ui.managers import TableManager, create_button
+from ui.qt_compat import QFrame, QLabel, QVBoxLayout
+
+
+def _is_cash_entry(entry: dict) -> bool:
+    """Tell whether a journal entry was paid in cash rather than through the bank account."""
+    mode = str(entry.get("mode", ""))
+    return "Espèces" in mode or "Cash" in mode
 
 
 class DashboardView(BaseResponsiveView):
@@ -43,56 +44,33 @@ class DashboardView(BaseResponsiveView):
         self.lbl_t.setObjectName("viewTitle")
         self.content_layout.addWidget(self.lbl_t)
 
-        # KPI Row
-        self.card_bq = StatCard("Compte Bancaire (Banque)", "0,00 €", "Aucun extrait chargé", "building", "#059669")
-        self.card_cs = StatCard("Caisse Espèces", "0,00 €", "Comptage initial", "banknote", "#059669")
-        self.card_tot = StatCard("Trésorerie Totale", "0,00 €", "Solde d'exercice", "pie-chart", "#7c3aed")
-        self.card_ech = StatCard("Prochaine Échéance", "—", "Aucun exercice ouvert", "calendar", "#d97706")
+        # KPI row
+        self.card_bank = StatCard("Compte Bancaire (Banque)", "0,00 €", "Aucun extrait chargé", "building", "#059669")
+        self.card_cash = StatCard("Caisse Espèces", "0,00 €", "Comptage initial", "banknote", "#059669")
+        self.card_total = StatCard("Trésorerie Totale", "0,00 €", "Solde d'exercice", "pie-chart", "#7c3aed")
+        self.card_deadline = StatCard("Prochaine Échéance", "—", "Aucun exercice ouvert", "calendar", "#d97706")
 
-        self.kpi_grid = ResponsiveGrid([self.card_bq, self.card_cs, self.card_tot, self.card_ech], self.container)
+        self.kpi_grid = ResponsiveGrid([self.card_bank, self.card_cash, self.card_total, self.card_deadline], self.container)
         self.content_layout.addWidget(self.kpi_grid)
 
-        # Quick Actions Row
+        # Quick actions row
         act_frame = QFrame()
         act_frame.setProperty("class", "card-frame")
-        act_lay = QVBoxLayout(act_frame)
+        act_layout = QVBoxLayout(act_frame)
 
-        lbl_act = QLabel("<b>Actions Rapides :</b>")
-        act_lay.addWidget(lbl_act)
+        act_layout.addWidget(QLabel("<b>Actions Rapides :</b>"))
 
-        btn_enc = QPushButton(I18nManager.tr("import_statement"))
-        btn_enc.setObjectName("secondaryBtn")
-        icon_btn_enc = get_hd_action_icon("import")
-        if icon_btn_enc:
-            btn_enc.setIcon(icon_btn_enc)
-        btn_caisse = QPushButton(I18nManager.tr("counter"))
-        btn_caisse.setObjectName("secondaryBtn")
-        icon_btn_caisse = get_hd_action_icon("counter")
-        if icon_btn_caisse:
-            btn_caisse.setIcon(icon_btn_caisse)
-        btn_campagne = QPushButton(I18nManager.tr("campaigns"))
-        btn_campagne.setObjectName("secondaryBtn")
-        icon_btn_campagne = get_hd_action_icon("campaign")
-        if icon_btn_campagne:
-            btn_campagne.setIcon(icon_btn_campagne)
-        btn_ech = QPushButton(I18nManager.tr("calendar"))
-        btn_ech.setObjectName("secondaryBtn")
-        icon_btn_ech = get_hd_action_icon("calendar")
-        if icon_btn_ech:
-            btn_ech.setIcon(icon_btn_ech)
-
-        btn_enc.clicked.connect(self._on_import)
-        btn_caisse.clicked.connect(self._on_caisse)
-        btn_campagne.clicked.connect(self._on_campagnes)
-        btn_ech.clicked.connect(lambda: afficher_calendrier_echeances_qt(self))
-
-        btn_grid = ResponsiveGrid([btn_enc, btn_caisse, btn_campagne, btn_ech], act_frame)
-        act_lay.addWidget(btn_grid)
+        buttons = [
+            create_button(I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._on_import),
+            create_button(I18nManager.tr("counter"), role="secondary", icon="counter", on_click=self._on_counter),
+            create_button(I18nManager.tr("campaigns"), role="secondary", icon="campaign", on_click=self._on_campaigns),
+            create_button(I18nManager.tr("calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self)),
+        ]
+        act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
 
-        # Recent transactions table
-        lbl_rec = QLabel("<b>Dernières Écritures du Livre-Journal :</b>")
-        self.content_layout.addWidget(lbl_rec)
+        # Recent entries table
+        self.content_layout.addWidget(QLabel("<b>Dernières Écritures du Livre-Journal :</b>"))
 
         self.mat_tbl = MaterialTable(["Date", "Tiers / Contact", "Motif", "Sous-catégorie", "Montant (€)", "Note", "Statut PJ"])
         tbl_w = self.mat_tbl.get_widget(self.container)
@@ -103,12 +81,12 @@ class DashboardView(BaseResponsiveView):
     def _on_cell_double_clicked(self, row, col):
         if not self.journal_data or row < 0 or row >= len(self.journal_data):
             return
-        item = self.journal_data[row]
-        pj_name = item.get("pj")
-        if col == 6 and pj_name and str(pj_name) not in ["—", "-", "None", "null"]:
-            afficher_piece_justificative(self, str(pj_name))
+        entry = self.journal_data[row]
+        doc_name = entry.get("supporting_doc")
+        if col == 6 and doc_name and str(doc_name) not in ["—", "-", "None", "null"]:
+            show_supporting_document(self, str(doc_name))
         else:
-            afficher_fiche_detaillee_operation(self, item, type_fiche="operation")
+            show_entry_details(self, entry, sheet_type="operation")
 
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             self.mat_tbl.clear_cell_focus()
@@ -116,127 +94,96 @@ class DashboardView(BaseResponsiveView):
     def refresh_data(self):
         if hasattr(self, "lbl_t") and self.lbl_t:
             self.lbl_t.setText(I18nManager.tr("dashboard"))
-        journal_data = []
-        if SessionManager.get_path("journal.json").exists():
-            try:
-                with open(SessionManager.get_path("journal.json"), encoding="utf-8") as f:
-                    journal_data = json.load(f)
-            except Exception as err:
-                with contextlib.suppress(Exception):
-                    SessionManager.get_logger().debug(f"Incident ignoré dans dashboard_view.py: {err}")
+        journal = read_session_json(JOURNAL_FILE, [])
+        meta = read_session_json(META_FILE, {})
 
-        meta_data = {}
-        if SessionManager.get_path("meta.json").exists():
-            try:
-                with open(SessionManager.get_path("meta.json"), encoding="utf-8") as f:
-                    meta_data = json.load(f)
-            except Exception as err:
-                with contextlib.suppress(Exception):
-                    SessionManager.get_logger().debug(f"Incident ignoré dans dashboard_view.py: {err}")
+        has_fiscal_year = SessionManager.get_path(META_FILE).exists() or SessionManager.get_path(JOURNAL_FILE).exists()
+        self.journal_data = journal
 
-        has_ex = SessionManager.get_path("meta.json").exists() or SessionManager.get_path("journal.json").exists()
-        self.journal_data = journal_data
+        if has_fiscal_year:
+            opening_bank = float(meta.get("solde_initial_banque", 0.0))
+            opening_cash = float(meta.get("solde_initial_caisse", 0.0))
 
-        if has_ex:
-            init_bq = float(meta_data.get("solde_initial_banque", 0.0))
-            init_cs = float(meta_data.get("solde_initial_caisse", 0.0))
+            total_income = sum(float(entry.get("income", 0)) for entry in journal)
+            total_expense = sum(float(entry.get("expense", 0)) for entry in journal)
+            net_result = total_income - total_expense
 
-            tot_rec = sum(float(x.get("recette", 0)) for x in journal_data)
-            tot_dep = sum(float(x.get("depense", 0)) for x in journal_data)
-            res_net = tot_rec - tot_dep
+            bank_movements = sum(float(entry.get("income", 0)) - float(entry.get("expense", 0)) for entry in journal if not _is_cash_entry(entry))
+            cash_movements = sum(float(entry.get("income", 0)) - float(entry.get("expense", 0)) for entry in journal if _is_cash_entry(entry))
 
-            bank_ops = sum(
-                float(x.get("recette", 0)) - float(x.get("depense", 0))
-                for x in journal_data
-                if "Espèces" not in str(x.get("mode", "")) and "Cash" not in str(x.get("mode", ""))
-            )
-            cash_ops = sum(
-                float(x.get("recette", 0)) - float(x.get("depense", 0))
-                for x in journal_data
-                if "Espèces" in str(x.get("mode", "")) or "Cash" in str(x.get("mode", ""))
-            )
+            bank_balance = opening_bank + bank_movements
+            cash_balance = opening_cash + cash_movements
+            total_balance = bank_balance + cash_balance
 
-            bank_tot = init_bq + bank_ops
-            cash_tot = init_cs + cash_ops
-            tot_tres = bank_tot + cash_tot
+            bank_text = f"{bank_balance:,.2f} €".replace(",", "").replace(".", ",")
+            cash_text = f"{cash_balance:,.2f} €".replace(",", "").replace(".", ",")
+            total_text = f"{total_balance:,.2f} €".replace(",", "").replace(".", ",")
 
-            b_str = f"{bank_tot:,.2f} €".replace(",", "").replace(".", ",")
-            c_str = f"{cash_tot:,.2f} €".replace(",", "").replace(".", ",")
-            t_str = f"{tot_tres:,.2f} €".replace(",", "").replace(".", ",")
+            opening_bank_text = f"{opening_bank:,.2f} €".replace(",", "").replace(".", ",")
+            opening_cash_text = f"{opening_cash:,.2f} €".replace(",", "").replace(".", ",")
+            net_result_text = f"{net_result:+,.2f} €".replace(",", "").replace(".", ",")
 
-            init_bq_str = f"{init_bq:,.2f} €".replace(",", "").replace(".", ",")
-            init_cs_str = f"{init_cs:,.2f} €".replace(",", "").replace(".", ",")
-            res_net_str = f"{res_net:+,.2f} €".replace(",", "").replace(".", ",")
+            self.card_bank.update_card(bank_text, f"Initial: {opening_bank_text} | {len(journal)} ops")
+            self.card_cash.update_card(cash_text, f"Initial: {opening_cash_text} | Caisse arrêtée")
+            self.card_total.update_card(total_text, f"Résultat net exercice: {net_result_text}")
 
-            self.card_bq.update_card(b_str, f"Initial: {init_bq_str} | {len(journal_data)} ops")
-            self.card_cs.update_card(c_str, f"Initial: {init_cs_str} | Caisse arrêtée")
-            self.card_tot.update_card(t_str, f"Résultat net exercice: {res_net_str}")
-
-            annee_active = int(meta_data.get("annee", 2026))
-            summary_ech = LegalCalendarManager.get_summary(annee_active)
-            if summary_ech["has_overdue"]:
-                self.card_ech.update_card(summary_ech["next_date"], f"RETARD ({summary_ech['overdue_count']}): {summary_ech['next_title']}")
+            year = int(meta.get("annee", 2026))
+            deadlines = LegalCalendarManager.get_summary(year)
+            if deadlines["has_overdue"]:
+                self.card_deadline.update_card(deadlines["next_date"], f"RETARD ({deadlines['overdue_count']}): {deadlines['next_title']}")
             else:
-                self.card_ech.update_card(summary_ech["next_date"], summary_ech["next_title"])
+                self.card_deadline.update_card(deadlines["next_date"], deadlines["next_title"])
 
-            if journal_data:
+            if journal:
                 rows = []
-                for item in journal_data:
-                    d_item = TableManager.format_cell_item(item.get("date", "—"), align="center")
-                    t_item = TableManager.format_cell_item(item.get("tiers", item.get("libelle", "—")))
-                    m_item = TableManager.format_cell_item(item.get("motif", "—"))
-                    c_item = TableManager.format_cell_item(item.get("categorie", item.get("sous_categorie", "—")))
-                    rec = float(item.get("recette", 0) or 0)
-                    dep = float(item.get("depense", 0) or 0)
-                    amt_val = rec if rec > 0 else -dep
-                    amt_item = TableManager.format_amount_item(amt_val, show_sign=True)
-                    n_item = TableManager.format_cell_item(item.get("note", "—") if item.get("note") else "—")
-                    pj_str = f"{item.get('pj')}" if item.get("pj") and str(item.get("pj")) not in ["—", "-", "None", "null"] else "—"
-                    pj_item = TableManager.format_cell_item(pj_str, align="center")
-                    rows.append([d_item, t_item, m_item, c_item, amt_item, n_item, pj_item])
+                for entry in journal:
+                    date_item = TableManager.format_cell_item(entry.get("date", "—"), align="center")
+                    counterparty_item = TableManager.format_cell_item(entry.get("counterparty", "—"))
+                    reason_item = TableManager.format_cell_item(entry.get("reason", "—"))
+                    category_item = TableManager.format_cell_item(entry.get("category", "—"))
+                    income = float(entry.get("income", 0) or 0)
+                    expense = float(entry.get("expense", 0) or 0)
+                    amount = income if income > 0 else -expense
+                    amount_item = TableManager.format_amount_item(amount, show_sign=True)
+                    note_item = TableManager.format_cell_item(entry.get("note", "—") if entry.get("note") else "—")
+                    doc_name = entry.get("supporting_doc")
+                    doc_text = f"{doc_name}" if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
+                    doc_item = TableManager.format_cell_item(doc_text, align="center")
+                    rows.append([date_item, counterparty_item, reason_item, category_item, amount_item, note_item, doc_item])
                 TableManager.populate_table(self.mat_tbl, rows)
             else:
                 TableManager.populate_table(self.mat_tbl, [], empty_message="Exercice ouvert, aucune écriture enregistrée pour le moment.")
         else:
-            self.card_bq.update_card("0,00 €", "Aucun exercice chargé")
-            self.card_cs.update_card("0,00 €", "Comptage initial")
-            self.card_tot.update_card("0,00 €", "Solde d'exercice")
-            self.card_ech.update_card("—", "Aucun exercice ouvert")
+            self.card_bank.update_card("0,00 €", "Aucun exercice chargé")
+            self.card_cash.update_card("0,00 €", "Comptage initial")
+            self.card_total.update_card("0,00 €", "Solde d'exercice")
+            self.card_deadline.update_card("—", "Aucun exercice ouvert")
             TableManager.populate_table(
                 self.mat_tbl, [], empty_message="Aucune écriture enregistrée dans cet exercice. Ouvrez un exercice .asbel ou créez-en un nouveau."
             )
 
     def _on_import(self):
-        if not check_exercise_or_prompt(self, "Import d'extrait bancaire"):
+        if not require_fiscal_year(self, "Import d'extrait bancaire"):
             return
 
-        fname = demander_fichier_asbel(self, "Importer Extrait Bancaire (CSV/OFX)", "Extraits Bancaires (*.csv *.ofx *.qfx *.txt)", mode="open")
-        if fname and os.path.exists(fname):
-            if fname.lower().endswith(".csv") or fname.lower().endswith(".txt"):
-                ops, ok = edit_import_preset(self, file_to_import=fname)
-                if ok and ops:
-                    j_path = SessionManager.get_path("journal.json")
-                    j_data = []
-                    if j_path.exists():
-                        try:
-                            with open(j_path, encoding="utf-8") as f:
-                                j_data = json.load(f)
-                        except Exception as err:
-                            with contextlib.suppress(Exception):
-                                SessionManager.get_logger().debug(f"Incident ignoré dans dashboard_view.py: {err}")
-
-                    valid_ops = traiter_importation_avec_doublons(self, j_data, ops)
-                    if valid_ops:
-                        j_data.extend(valid_ops)
+        path = ask_file_path(self, "Importer Extrait Bancaire (CSV/OFX)", "Extraits Bancaires (*.csv *.ofx *.qfx *.txt)", mode="open")
+        if path and os.path.exists(path):
+            if path.lower().endswith((".csv", ".txt")):
+                entries, accepted = edit_import_preset(self, file_to_import=path)
+                if accepted and entries:
+                    journal = read_session_json(JOURNAL_FILE, [])
+                    new_entries = handle_import_duplicates(self, journal, entries)
+                    if new_entries:
+                        journal.extend(new_entries)
                         self.refresh_data()
-                        afficher_message_asbel(
-                            self, "Import Extrait CSV", f"<b>{len(valid_ops)} opération(s) importée(s)</b>dans le Livre-Journal !", "success"
+                        show_message(
+                            self, "Import Extrait CSV", f"<b>{len(new_entries)} opération(s) importée(s)</b> dans le Livre-Journal !", "success"
                         )
 
-    def _on_caisse(self):
+    def _on_counter(self):
         if hasattr(self.window(), "display_module"):
             self.window().display_module("counter")
 
-    def _on_campagnes(self):
+    def _on_campaigns(self):
         if hasattr(self.window(), "display_module"):
             self.window().display_module("campaigns")
