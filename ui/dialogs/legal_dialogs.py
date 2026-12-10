@@ -28,13 +28,10 @@ from ui.qt_compat import (
     QWidget,
 )
 
-DEFAULT_DEADLINES = [
-    {"ech": "31 Mars", "titre": "Déclaration Taxe sur le Patrimoine (IPM)", "dest": "SPF Finances", "statut": "À réaliser"},
-    {"ech": "31 Mars", "titre": "Listing Clients TVA (Franchise Art. 56bis)", "dest": "SPF Finances (TVA)", "statut": "À réaliser"},
-    {"ech": "30 Juin", "titre": "AG Ordinaire d'Approbation des Comptes", "dest": "Membres / AG", "statut": "À réaliser (Prioritaire)"},
-    {"ech": "31 Juillet", "titre": "Dépôt Comptes Annuels (Annexe 8 PDF)", "dest": "Greffe Tribunal Entreprise", "statut": "À réaliser"},
-    {"ech": "31 Décembre", "titre": "Confirmation Annuelle Registre UBO", "dest": "Registre UBO / Myminfin", "statut": "À réaliser"},
-]
+def _log_ignored(err):
+    """Log an ignored incident at debug level, without ever raising."""
+    with contextlib.suppress(Exception):
+        SessionManager.get_logger().debug(f"Ignored incident in legal_dialogs.py: {err}")
 
 
 def _active_year() -> int:
@@ -77,8 +74,7 @@ def edit_organization_details(parent_widget):
             with open(meta_path, encoding="utf-8") as f:
                 meta_data = json.load(f)
         except Exception as err:
-            with contextlib.suppress(Exception):
-                SessionManager.get_logger().debug(f"Incident ignoré dans legal_dialogs.py: {err}")
+            _log_ignored(err)
 
     dlg = DialogManager.create_dialog(parent_widget, "Coordonnées Officielles de l'ASBL")
 
@@ -123,7 +119,7 @@ def edit_organization_details(parent_widget):
     lbl_iban_feedback = QLabel()
     lbl_iban_feedback.setObjectName("subText")
 
-    FormManager.validate_bce_field(txt_cbe, lbl_cbe_feedback, required=False)
+    FormManager.validate_cbe_field(txt_cbe, lbl_cbe_feedback, required=False)
     FormManager.validate_iban_field(txt_iban, lbl_iban_feedback, required=False)
 
     f_lay.addRow("Nom de l'ASBL :", txt_name)
@@ -202,7 +198,7 @@ def show_deadlines_calendar(parent_widget):
         return
 
     active_year = _active_year()
-    deadlines = LegalCalendarManager.load_echeances(active_year)
+    deadlines = LegalCalendarManager.load_deadlines(active_year)
 
     dlg = DialogManager.create_dialog(parent_widget, "Calendrier et Échéancier Réglementaire Belge")
 
@@ -227,14 +223,14 @@ def show_deadlines_calendar(parent_widget):
 
     def refresh_table():
         nonlocal deadlines
-        deadlines = LegalCalendarManager.load_echeances(active_year)
+        deadlines = LegalCalendarManager.load_deadlines(active_year)
         if deadlines:
             rows = []
             for item in deadlines:
-                date_item = TableManager.format_cell_item(item.ech or "—", align="center")
-                title_item = TableManager.format_cell_item(item.titre or "—")
-                recipient_item = TableManager.format_cell_item(item.dest or "—")
-                status_item = TableManager.format_status_item(item.statut or "—", align="center")
+                date_item = TableManager.format_cell_item(item.due_date or "—", align="center")
+                title_item = TableManager.format_cell_item(item.title or "—")
+                recipient_item = TableManager.format_cell_item(item.recipient or "—")
+                status_item = TableManager.format_status_item(item.status or "—", align="center")
                 rows.append([date_item, title_item, recipient_item, status_item])
             TableManager.populate_table(tbl, rows)
         else:
@@ -244,7 +240,7 @@ def show_deadlines_calendar(parent_widget):
 
     def toggle_status(row, _col):
         if 0 <= row < len(deadlines):
-            LegalCalendarManager.toggle_echeance_status(row, active_year)
+            LegalCalendarManager.toggle_deadline_status(row, active_year)
             refresh_table()
             tbl.clear_cell_focus()
 
@@ -264,7 +260,7 @@ def show_deadlines_calendar(parent_widget):
         if not ok_recipient:
             recipient = "Administration"
 
-        LegalCalendarManager.add_echeance(title, due_date, recipient, active_year)
+        LegalCalendarManager.add_deadline(title, due_date, recipient, active_year)
         refresh_table()
 
     btn_add.clicked.connect(add_deadline)
@@ -291,7 +287,7 @@ def show_overdue_reminder(parent_widget):
         return
 
     active_year = _active_year()
-    overdue = LegalCalendarManager.get_overdue_echeances(active_year)
+    overdue = LegalCalendarManager.get_overdue_deadlines(active_year)
 
     if not overdue:
         return
@@ -319,10 +315,10 @@ def show_overdue_reminder(parent_widget):
 
     tbl_w.setRowCount(len(overdue))
     for row, item in enumerate(overdue):
-        tbl.set_cell_item(row, 0, str(item.ech or "—"))
-        tbl.set_cell_item(row, 1, str(item.titre or "—"))
-        tbl.set_cell_item(row, 2, str(item.dest or "—"))
-        tbl.set_cell_item(row, 3, str(item.statut or "À réaliser"))
+        tbl.set_cell_item(row, 0, str(item.due_date or "—"))
+        tbl.set_cell_item(row, 1, str(item.title or "—"))
+        tbl.set_cell_item(row, 2, str(item.recipient or "—"))
+        tbl.set_cell_item(row, 3, str(item.status or "À réaliser"))
 
     btn_lay = QHBoxLayout()
     btn_open_full = create_button("Ouvrir le Calendrier Complet", role="primary", icon="view")

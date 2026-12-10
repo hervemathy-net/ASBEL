@@ -329,9 +329,11 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 17)** : `ui/views/reports_view.py` appelle `generate_annex_8_pdf` et `generate_annex_7_pdf` (les anciens noms levaient une `AttributeError`). `tests/static/test_structure.py` : `on_updated` et `generate` ajoutés aux callbacks connus. `test_campaigns.py` : clé `org_name` dans `meta.json`, ressources `layout_1.png` et `layout_2.png`.
 
+**Terminé (suite 18)** : `ui/dialogs/legal_dialogs.py` (appels `load_deadlines`, `add_deadline`, `toggle_deadline_status`, `get_overdue_deadlines`, attributs `due_date`, `title`, `recipient`, `status`, `validate_cbe_field`, constante `DEFAULT_DEADLINES` supprimée car doublon de `DEFAULT_LEGAL_DEADLINES`, helper `_log_ignored`) et `tests/unit/test_form_manager.py`. `test_campaigns.py` et `test_structure.py` passent (21 réussis).
+
 **Tests et appelants encore à finir** :
-- `tests/unit/test_form_manager.py` (ligne 19) et `ui/dialogs/legal_dialogs.py` (ligne 126) appellent encore `FormManager.validate_bce_field`, devenue `validate_cbe_field`. Le dialogue des coordonnées de l'association lève une `AttributeError` à l'ouverture.
-- Les autres références à `modele_1.png`, `modele_2.png` et à la clé `asbl_name` sont à chercher avec `git grep -nE "modele_[12]|asbl_name" -- '*.py'`.
+- `tests/integration/test_container.py` (lignes 37, 46, 58 et 85) écrit encore la clé `asbl_name` dans `meta.json` (et `bce` pour le numéro d'entreprise) : à passer à `org_name` et `cbe_number`.
+- Pytest complet à relancer pour confirmer qu'il ne reste aucun échec.
 
 **Imports cassés connus** : aucun.
 
@@ -342,7 +344,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | `ui/views/campaigns_view.py` | attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | gardent leur nom (la vue est traitée, mais les dialogues les lisent) |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
-**Dépendances en attente** : les appelants de `FormManager.validate_bce_field` (renommée `validate_cbe_field`) sont à chercher avec `git grep -n "validate_bce_field"` ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`) ; `ask_text` utilise le paramètre `default_value` (vérifié) ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en lui passant les références en paramètre. Attention à l'alignement des lignes : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
+**Dépendances en attente** : `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`) ; `ask_text` utilise le paramètre `default_value` (vérifié) ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en lui passant les références en paramètre. Attention à l'alignement des lignes : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
 
 **Reste à faire, dans cet ordre** :
 
@@ -350,7 +352,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
-5. Tests restants à aligner : voir « Tests et appelants encore à finir » (suite 17).
+5. Tests restants à aligner : voir « Tests et appelants encore à finir » (suite 18).
 6. Fin du chantier : pytest complet, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :

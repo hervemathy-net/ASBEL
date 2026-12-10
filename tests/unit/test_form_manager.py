@@ -1,5 +1,5 @@
 """
-Tests unitaires pour le sous-système FormManager (ui/managers/form.py).
+Unit tests for the FormManager subsystem (ui/managers/form.py).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -16,7 +16,7 @@ class TestFormManager(unittest.TestCase):
 
     def test_validation_functions_exist(self):
         self.assertTrue(hasattr(FormManager, "validate_iban_field"))
-        self.assertTrue(hasattr(FormManager, "validate_bce_field"))
+        self.assertTrue(hasattr(FormManager, "validate_cbe_field"))
         self.assertTrue(hasattr(FormManager, "validate_email_field"))
         self.assertTrue(hasattr(FormManager, "validate_date_field"))
         self.assertTrue(hasattr(FormManager, "validate_postal_code_field"))
