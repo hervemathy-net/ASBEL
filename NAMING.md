@@ -327,7 +327,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
-5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar` (méthodes `*_echeance*`, en attente), `test_final_managers` (corps : classes `Member`, `JournalEntry`, `CounterSession`, `SaleTicket`, `FixedAsset` et leurs attributs).
+5. Tests restants à aligner : voir « Tests encore à finir » (suite 11), et `test_legal_calendar` (méthodes `*_echeance*`, en attente).
 6. Fin du chantier : pytest complet, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :
