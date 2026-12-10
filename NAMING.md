@@ -331,9 +331,11 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 18)** : `ui/dialogs/legal_dialogs.py` (appels `load_deadlines`, `add_deadline`, `toggle_deadline_status`, `get_overdue_deadlines`, attributs `due_date`, `title`, `recipient`, `status`, `validate_cbe_field`, constante `DEFAULT_DEADLINES` supprimée car doublon de `DEFAULT_LEGAL_DEADLINES`, helper `_log_ignored`) et `tests/unit/test_form_manager.py`. `test_campaigns.py` et `test_structure.py` passent (21 réussis).
 
+**Terminé (suite 19)** : `tests/integration/test_container.py` écrit les clés `org_name` et `cbe_number` dans `meta.json`. Pytest complet : 126 réussis, 1 échec sur 127.
+
 **Tests et appelants encore à finir** :
-- `tests/integration/test_container.py` (lignes 37, 46, 58 et 85) écrit encore la clé `asbl_name` dans `meta.json` (et `bce` pour le numéro d'entreprise) : à passer à `org_name` et `cbe_number`.
-- Pytest complet à relancer pour confirmer qu'il ne reste aucun échec.
+- `ui/dialogs/member_dialogs.py` (lignes 214 à 216) importe `DEFAULT_DEADLINES` depuis `ui.dialogs.legal_dialogs`, constante supprimée (suite 18). À remplacer par `LegalCalendarManager.get_default_deadlines()`. C'est le seul échec de pytest (`test_internal_module_imports_exist`).
+- `RegulatoryManager` (`core/calculators/regulatory.py`) : à supprimer quand `git grep -n "RegulatoryManager" -- '*.py'` ne trouve plus d'appelant.
 
 **Imports cassés connus** : aucun.
 
@@ -352,7 +354,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
-5. Tests restants à aligner : voir « Tests et appelants encore à finir » (suite 18).
+5. Tests restants à aligner : voir « Tests et appelants encore à finir » (suite 19).
 6. Fin du chantier : pytest complet, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :

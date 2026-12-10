@@ -34,7 +34,7 @@ class TestContainerIntegration(unittest.TestCase):
         try:
             SessionManager.set_session_dir(tmp_dir)
             meta_path = SessionManager.get_path("meta.json")
-            meta_data = {"asbl_name": "ASBL Test Unit", "bce": "0909337513", "iban": "BE68 0012 3456 7803", "description": "Test de sauvegarde des coordonnées"}
+            meta_data = {"org_name": "ASBL Test Unit", "cbe_number": "0909337513", "iban": "BE68 0012 3456 7803", "description": "Test de sauvegarde des coordonnées"}
             with open(meta_path, "w", encoding="utf-8") as f:
                 json.dump(meta_data, f, indent=2, ensure_ascii=False)
 
@@ -43,8 +43,8 @@ class TestContainerIntegration(unittest.TestCase):
             with open(meta_path, encoding="utf-8") as f:
                 read_back = json.load(f)
 
-            self.assertEqual(read_back["asbl_name"], "ASBL Test Unit")
-            self.assertEqual(read_back["bce"], "0909337513")
+            self.assertEqual(read_back["org_name"], "ASBL Test Unit")
+            self.assertEqual(read_back["cbe_number"], "0909337513")
             self.assertEqual(read_back["iban"], "BE68 0012 3456 7803")
         finally:
             SessionManager.cleanup()
@@ -55,7 +55,7 @@ class TestContainerIntegration(unittest.TestCase):
         tmp_src = tempfile.mkdtemp(prefix="asbel_test_src_")
         tmp_dst = tempfile.mkdtemp(prefix="asbel_test_dst_")
         try:
-            meta_src = {"application": "ASB€L", "year": 2026, "asbl_name": "ASBL Modèle", "initial_bank_balance": 500.0, "initial_cash_balance": 100.0}
+            meta_src = {"application": "ASB€L", "year": 2026, "org_name": "ASBL Modèle", "initial_bank_balance": 500.0, "initial_cash_balance": 100.0}
             with open(os.path.join(tmp_src, "meta.json"), "w", encoding="utf-8") as f:
                 json.dump(meta_src, f)
 
@@ -82,7 +82,7 @@ class TestContainerIntegration(unittest.TestCase):
             new_meta = {
                 "application": "ASB€L",
                 "year": 2027,
-                "asbl_name": "ASBL Modèle",
+                "org_name": "ASBL Modèle",
                 "initial_bank_balance": 500.0 + net_carryover,
                 "initial_cash_balance": 100.0,
             }
