@@ -718,7 +718,7 @@ def show_supplier_summary(parent_widget):
 
     names = _campaign_names(campaigns_data) or ["Campagne"]
 
-    campaign_name, ok = ask_text(parent_widget, "Synthèse Fournisseur", f"Entrez la campagne à synthétiser ({', '.join(names)}) :", default_text=names[0])
+    campaign_name, ok = ask_text(parent_widget, "Synthèse Fournisseur", f"Entrez la campagne à synthétiser ({', '.join(names)}) :", default_value=names[0])
     if not ok or not campaign_name:
         return
 
@@ -757,7 +757,7 @@ def close_campaign(parent_widget, on_updated=None):
         return
 
     campaign_name, ok = ask_text(
-        parent_widget, "Clôture de Campagne", f"Nom de la campagne à clôturer définitivement ({', '.join(names)}) :", default_text=names[0]
+        parent_widget, "Clôture de Campagne", f"Nom de la campagne à clôturer définitivement ({', '.join(names)}) :", default_value=names[0]
     )
     if not ok or not campaign_name:
         return
@@ -953,7 +953,7 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
         names = _campaign_names(campaigns_data, default="Campagne") or ["Campagne"]
 
         campaign_name, ok = ask_text(
-            parent_widget, "Supprimer une Campagne Entière", f"Nom de la campagne à supprimer intégralement ({', '.join(names)}) :", default_text=names[0]
+            parent_widget, "Supprimer une Campagne Entière", f"Nom de la campagne à supprimer intégralement ({', '.join(names)}) :", default_value=names[0]
         )
         if (
             ok
