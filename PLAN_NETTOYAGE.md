@@ -17,6 +17,7 @@ Ce document recense l'intégralité des anomalies, risques de blocage d'interfac
 - **Symptôme** : Message "Montant numérique invalide" permanent dans le dialogue d'encodage/modification d'écriture, empêchant l'enregistrement.
 - **Analyse de la cause** : `FormValidator` lit `widget.text()` qui renvoie `"12,50 €"`. La conversion `float("12,50 €".replace(",", "."))` échoue avec `ValueError`.
 - **Piste de correction** : Prise en compte de `widget.value()` si le widget est un `QSpinBox` / `QDoubleSpinBox`, ou nettoyage des caractères non numériques via regex `re.sub(r"[^\d.-]", "", val)`.
+- **Statut** : corrigé dans `FormValidator.add_field`, qui lit `widget.value()` avant `widget.text()`.
 
 ### 1.3 Risque de gel d'interface (UI Thread) lors des opérations lourdes
 - **Fichiers concernés** : `core/managers/pdf_report.py` (`generate_journal_pdf`, `generate_annex_8_pdf`), `core/managers/container.py` (`pack_asbel`, `unpack_asbel`), `ui/dialogs/documents_dialogs.py` (calcul d'empreinte SHA-256).

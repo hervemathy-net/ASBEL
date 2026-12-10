@@ -1,5 +1,5 @@
 """
-Tests unitaires pour BankParserManager (core/managers/bank_parser.py)
+Unit tests for BankParserManager (core/managers/bank_parser.py)
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -23,10 +23,10 @@ class TestBankParserManager(unittest.TestCase):
         self.assertIn("KBC / CBC CSV", presets)
 
     def test_date_normalization(self):
-        d1 = BankParserManager.normaliser_date("15/04/2026")
+        d1 = BankParserManager.normalize_date("15/04/2026")
         self.assertEqual(d1, "2026-04-15")
 
-        d2 = BankParserManager.normaliser_date("2026-04-15")
+        d2 = BankParserManager.normalize_date("2026-04-15")
         self.assertEqual(d2, "2026-04-15")
 
     def test_auto_detect_config(self):
@@ -41,7 +41,7 @@ class TestBankParserManager(unittest.TestCase):
             self.assertEqual(cfg["col_date"], 1)
             self.assertEqual(cfg["col_debit"], 3)
             self.assertEqual(cfg["col_credit"], 4)
-            self.assertEqual(cfg["col_tiers"], 5)
+            self.assertEqual(cfg["col_counterparty"], 5)
         finally:
             if os.path.exists(f_path):
                 os.unlink(f_path)

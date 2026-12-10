@@ -19,21 +19,21 @@ class TestLegalCalendarManager(unittest.TestCase):
         SessionManager.cleanup()
 
     def test_default_deadlines_loading(self):
-        deadlines = LegalCalendarManager.load_echeances(2026)
+        deadlines = LegalCalendarManager.load_deadlines(2026)
         self.assertGreaterEqual(len(deadlines), 5)
-        titles = [d.titre for d in deadlines]
+        titles = [d.title for d in deadlines]
         self.assertIn("AG Ordinaire d'Approbation des Comptes", titles)
         self.assertIn("Confirmation Annuelle Registre UBO", titles)
 
-    def test_add_and_toggle_echeance(self):
-        echeances = LegalCalendarManager.add_echeance("Frais de publication Moniteur", "15 Mai", "Moniteur Belge", 2026)
-        titles = [e.titre for e in echeances]
+    def test_add_and_toggle_deadline(self):
+        deadlines = LegalCalendarManager.add_deadline("Frais de publication Moniteur", "15 Mai", "Moniteur Belge", 2026)
+        titles = [d.title for d in deadlines]
         self.assertIn("Frais de publication Moniteur", titles)
 
         # Toggle status of newly added item
-        idx = len(echeances) - 1
-        updated = LegalCalendarManager.toggle_echeance_status(idx, 2026)
-        self.assertIn("Effectuée", updated[idx].statut)
+        idx = len(deadlines) - 1
+        updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
+        self.assertIn("Effectuée", updated[idx].status)
 
     def test_overdue_and_summary(self):
         summary = LegalCalendarManager.get_summary(2026)

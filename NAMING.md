@@ -128,6 +128,10 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | clés d'un preset d'import : `col_tiers`, `col_motif`, `col_solde` | `col_counterparty`, `col_reason`, `col_balance` (comme dans `BankParserManager`) |
 | clés des écritures extraites : `tiers`, `motif`, `recette`, `depense`, `solde` | `counterparty`, `reason`, `income`, `expense`, `balance` |
 | `validate_bce_number` | `validate_cbe_number` |
+| `valider_iban_belge` / `valider_bce` / `valider_email` / `valider_code_postal` (appels de `form.py`) | `validate_belgian_iban` / `validate_cbe_number` / `validate_email` / `validate_postal_code` (déjà en place dans `validators.py`) |
+| `FormManager.validate_bce_field` | `validate_cbe_field` |
+| `LegalCalendarManager.load_echeances` / `add_echeance` / `toggle_echeance_status` | `load_deadlines` / `add_deadline` / `toggle_deadline_status` (déjà en place dans `legal_calendar.py`) |
+| attributs de `LegalDeadline` : `ech`, `titre`, `dest`, `statut` | `due_date`, `title`, `recipient`, `status` (déjà en place) |
 | `EcritureComptable` | `JournalEntry` |
 | `MembreASBL` | `Member` |
 | `EcheanceLegale` | `LegalDeadline` |
@@ -319,12 +323,11 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Pytest complet (suite 15)** : 119 réussis, 8 échecs sur 127. Les classes des calculateurs sont vérifiées (`VATCalculator`, `HeritageTaxCalculator`, `VolunteerExpenseCalculator`, `DepreciationCalculator`). `RegulatoryManager` existe encore dans `core/calculators/regulatory.py` : à supprimer quand `git grep` ne trouve plus d'appelant.
 
+**Terminé (suite 16)** : `test_bank_parser.py` (`normalize_date`, `col_counterparty`), `test_legal_calendar.py` (`load_deadlines`, `add_deadline`, `toggle_deadline_status`, attributs `title` et `status`), `ui/managers/form.py` (imports `validate_*` au niveau du module, `validate_cbe_field`, textes en anglais, bug 1.2 de `PLAN_NETTOYAGE.md` corrigé : lecture de `widget.value()` pour les spin boxes).
+
 **Tests encore à finir** :
-- `test_bank_parser.py` : clé `col_tiers` devenue `col_counterparty`, `normaliser_date` devenue `normalize_date`.
-- `test_legal_calendar.py` : méthodes `*_echeance*` de `LegalCalendarManager` et attributs `titre` et `statut` de `LegalDeadline` (noms à décider avec `legal_calendar.py` sous les yeux).
 - `tests/static/test_structure.py` : les paramètres de callback `on_updated` sont signalés comme fonctions globales non importées (19 appels), et `generate` dans `reports_view.py:103` est à examiner.
-- `ui/managers/form.py` : importe `valider_iban_belge`, `valider_bce`, `valider_email` et `valider_code_postal`, absents de `core/utils/validators.py` (bug réel, à traiter avec `validate_cbe_field`).
-- `test_campaigns.py` : `get_organization_metadata()` renvoie « Votre ASBL » au lieu du nom écrit dans `meta.json` (clé du nom à harmoniser), et `modele_1.png` est introuvable dans les ressources.
+- `test_campaigns.py` : `get_organization_metadata()` renvoie « Votre ASBL » au lieu du nom écrit dans `meta.json` (clé du nom à harmoniser), et le test cherche `modele_1.png` alors que `assets/models/` contient `layout_1.png` et `layout_2.png`.
 
 **Imports cassés connus** : aucun.
 
@@ -335,7 +338,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | `ui/views/campaigns_view.py` | attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | gardent leur nom (la vue est traitée, mais les dialogues les lisent) |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
-**Dépendances en attente** : `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`) ; `ask_text` utilise le paramètre `default_value` (vérifié) ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en lui passant les références en paramètre. Attention à l'alignement des lignes : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
+**Dépendances en attente** : les appelants de `FormManager.validate_bce_field` (renommée `validate_cbe_field`) sont à chercher avec `git grep -n "validate_bce_field"` ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`) ; `ask_text` utilise le paramètre `default_value` (vérifié) ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en lui passant les références en paramètre. Attention à l'alignement des lignes : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
 
 **Reste à faire, dans cet ordre** :
 
@@ -343,7 +346,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
-5. Tests restants à aligner : voir « Tests encore à finir » (suite 15).
+5. Tests restants à aligner : voir « Tests encore à finir » (suite 16).
 6. Fin du chantier : pytest complet, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :
