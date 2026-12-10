@@ -47,3 +47,97 @@ L'application respecte une séparation stricte des responsabilités :
   - **NL** : VZW (*Vereniging zonder winstoogmerk*)
   - **DE** : WBO (*Vereinigung ohne Gewinnzweck*)
   - **EN** : NPO (*Non-profit Organization*)
+- Tant que le chantier d'internationalisation n'est pas terminé, les textes affichés à l'utilisateur restent en français dans le code. Ils passeront alors par `I18nManager.tr()`.
+
+---
+
+## 5. Règles de Nommage
+1. **Identifiants** : anglais, en `snake_case`. Les classes sont en `PascalCase` et les constantes en `UPPER_CASE`.
+2. **Longueur** : 1 à 3 mots, 25 caractères au maximum pour une fonction ou une méthode.
+3. **Pas de redondance avec le contexte** : `_vat_dialog` plutôt que `_vat_calculator_dialog`.
+4. **Forme** : une fonction se nomme verbe + complément (`load_members`). Un booléen commence par `is_` ou `has_`.
+5. **Pas d'abréviation obscure** ni de jargon interne, et pas de nom d'une lettre. Seuls les sigles standard sont conservés (VAT, IBAN, PCMN, UBO, CBE, VCS). Les notations d'un algorithme normalisé (QR Code) sont tolérées.
+6. **Un seul mot anglais par concept** dans tout le code, selon le glossaire du chapitre 7.
+7. **Un seul nom par fonction et une seule clé par information** : pas de second nom en alias, pas de clé de dictionnaire dupliquée.
+8. **Fichiers et dossiers** :
+   - Modules en `snake_case`, nommés d'après leur contenu.
+   - Managers et modèles : `<domaine>.py`. Dialogues : `<domaine>_dialogs.py`. Vues : `<domaine>_view.py`. Tests : `test_<module testé>.py`.
+   - Pas de nom vague (`helpers`, `final`, `new`) et pas de dossier ambigu.
+   - Un renommage de fichier se fait avec `git mv`, puis tous les imports sont mis à jour.
+9. **Docstrings et commentaires** en anglais : une ligne de résumé, puis `Args` et `Returns` quand c'est utile.
+
+---
+
+## 6. Données Persistées
+- Clés JSON et noms de fichiers de données en anglais, centralisés dans `core/utils/filenames.py`. Aucun nom de fichier de données n'est écrit en dur ailleurs.
+- Aucun alias de compatibilité et aucune lecture de repli : les anciens conteneurs `.asbel` ne sont plus pris en charge.
+- Les clés des dictionnaires suivent les attributs des modèles de `core/models` (`name`, `amount`, `status`, `structured_reference`...).
+
+| Constante | Fichier du conteneur |
+|---|---|
+| `META_FILE` | `meta.json` |
+| `JOURNAL_FILE` | `journal.json` |
+| `MEMBERS_FILE` | `members.json` |
+| `DEADLINES_FILE` | `deadlines.json` |
+| `CAMPAIGNS_FILE` | `campaigns.json` |
+| `CAMPAIGN_SALES_FILE` | `campaign_sales.json` |
+| `CAMPAIGN_EXPORT_FILE` | `campaign_export.json` |
+| `COUNTER_TICKETS_FILE` | `counter_tickets.json` (liste des tickets) |
+| `COUNTER_SESSION_FILE` | `counter_session.json` (configuration et état de la session) |
+| `COUNTER_EXPORT_FILE` | `counter_export.json` |
+| `GOVERNANCE_FILE` | `governance.json` |
+| `IMPORT_PRESETS_FILE` | `import_presets.json` |
+| `REASONS_CATEGORIES_FILE` | `reasons.json` |
+| `DOCUMENTS_META_FILE` | `documents_meta.json` |
+| `DOCUMENTS_DIR` | `documents/` |
+| `SESSION_LOG_FILE` | `asbel_session.log` |
+
+Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée).
+
+---
+
+## 7. Glossaire (un concept, un mot)
+
+| Français | Anglais |
+|---|---|
+| exercice comptable | `fiscal_year` |
+| écriture comptable | `journal_entry` |
+| livre-journal | `journal` |
+| recette / dépense | `income` / `expense` |
+| tiers | `counterparty` |
+| motif | `reason` |
+| catégorie | `category` |
+| pièce justificative | `supporting_doc` |
+| solde | `balance` |
+| banque / caisse | `bank` / `cash` |
+| report à nouveau | `carryover` |
+| geler / gelé | `freeze` / `frozen` |
+| membre | `member` |
+| cotisation | `dues` |
+| échéance légale | `deadline` |
+| comptoir | `counter` |
+| campagne | `campaign` |
+| bon de commande | `order_form` |
+| gouvernance | `governance` |
+| assemblée générale | `general_assembly` |
+| résolution | `resolution` |
+| immobilisation | `fixed_asset` |
+| amortissement | `depreciation` |
+| modèle d'importation bancaire | `import_preset` |
+| communication structurée (VCS) | `structured_reference` |
+| conteneur `.asbel` | `container` |
+| tableau | `table` |
+| vue / dialogue | `view` / `dialog` |
+| année de l'exercice | `year` |
+| numéro d'entreprise (BCE) | `cbe_number` |
+| bénéficiaire / nom de l'association | `beneficiary_name` / `org_name` |
+
+Le mot « model » désigne uniquement les classes de données de `core/models`. Un modèle d'importation bancaire est un `preset`.
+
+---
+
+## 8. Règles de Couche et d'Import
+- `core/` ne dépend jamais de `ui/` ni de Qt. Une fonction du `core` qui appelle l'interface est une erreur d'architecture.
+- **Un objet, un chemin d'import** : pas de façade ni de réexportation qui double un autre chemin. Chaque objet s'importe depuis le module qui le définit.
+- Les managers du `core` se trouvent dans `core/managers/`, les calculateurs réglementaires dans `core/calculators/` (chaque calculateur est importé directement), les managers graphiques dans `ui/managers/`.
+- Les utilitaires partagés entre couches (`filenames`, `money`, `session_files`, `organization`, `structured_reference`, `validators`, `formatters`) se trouvent dans `core/utils/`. Un utilitaire qui utilise Qt va dans `ui/utils/`.

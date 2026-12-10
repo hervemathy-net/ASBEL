@@ -65,7 +65,7 @@ Ce document recense l'intégralité des anomalies, risques de blocage d'interfac
 
 ## 🔧 Priorité 5 : PROBLÈMES FONCTIONNELS CONSTATÉS PENDANT LE RENOMMAGE
 
-Liste complète et à jour dans `NAMING.md`, chapitre 9. Les plus graves :
+Les plus graves sont détaillés ci-dessous. Les autres points figurent en priorité 6.
 
 ### 5.1 Import d'extrait depuis le tableau de bord non enregistré
 - **Fichiers concernés** : `ui/views/dashboard_view.py` (`_on_import`).
@@ -103,3 +103,33 @@ Liste complète et à jour dans `NAMING.md`, chapitre 9. Les plus graves :
 - **Fichiers concernés** : `ui/views/reports_view.py` (`refresh_data`).
 - **Symptôme** : Dès que `journal.json` existe, le tableau affiche trois rapports avec des montants fixes (3264,50 € et 5260,00 €), la date du jour et « 2026 », même si aucun PDF n'a été généré.
 - **Piste de correction** : Lister les PDF présents dans `documents/` et calculer les montants à partir du journal (en `Decimal`).
+
+---
+
+## 🔍 Priorité 6 : AUTRES PROBLÈMES CONSTATÉS (À VÉRIFIER)
+
+| Fichier | Problème | Gravité |
+|---|---|---|
+| clés de `meta.json` | Les vues lisaient des clés françaises alors que l'assistant d'exercice écrit des clés anglaises. Corrigé dans les vues journal et tableau de bord. Les autres lecteurs (managers, `main_window`, calendrier légal) sont à contrôler avec `git grep -nE "\"(annee\|solde_initial_banque\|solde_initial_caisse)\"" -- '*.py'`. | Haute |
+| `ui/dialogs/detail_dialogs.py` | Le type de fiche `gouvernance` lit sans doute encore les anciennes clés de `governance.json` (`nature`, `organe`, `fichier`, `statut`) au lieu de `kind`, `body`, `file_name`, `status`. | Haute |
+| `ui/dialogs/search_dialogs.py` (`edit_selection`) | La liste des résultats est une copie du journal de la vue. Si le dialogue d'écriture modifie le dictionnaire sur place, la vue sauvegarde sa propre liste, qui ne contient pas la modification. À vérifier avec `journal_dialogs.py`. | Haute |
+| `ui/views/reports_view.py` | `PdfReportManager` reçoit les métadonnées de `get_organization_metadata()` (clés `name`, `cbe_number`, `iban`, `year`). À vérifier que `pdf_report.py` lit bien ces clés. Le nom des fichiers contient aussi `2026` en dur. | Haute |
+| `ui/views/governance_view.py` (`_draft_minutes_dialog`) | « Organe / Participants » est saisi mais jamais transmis au PDF. Toutes les résolutions sont « Approuvée » avec le titre « Décision AG ». La date est un texte libre non validé. Une saisie non numérique des effectifs est remplacée en silence par 1 et 0. | Moyenne |
+| `ui/views/governance_view.py` (`_delete_selected_action`) | La suppression d'un acte ne supprime pas le PDF archivé et ne vérifie pas que l'exercice est gelé. | Moyenne |
+| `ui/views/documents_archive_view.py` | Quand le filtre de catégorie ne donne aucun résultat, `filtered_files` est vide et la vue retombe sur `files` pour la sélection : un clic sur la ligne de message cible le premier document. | Moyenne |
+| `ui/views/journal_view.py`, `ui/views/dashboard_view.py` | Couleurs en dur (`#059669`, `#dc2626`) au lieu de `ThemeManager.get_color_hex`, et couleurs fixes des `StatCard` du tableau de bord (voir priorité 2). | Moyenne |
+| `ui/views/journal_view.py` | `filtered_data` vide signifie « pas de filtre » : un filtre sans résultat est confondu avec l'absence de filtre dans les actions sur la sélection. | Basse |
+| `ui/views/dashboard_view.py` | La séparation banque / caisse repose sur la présence de « Espèces » ou « Cash » dans le champ `mode` : fragile. | Basse |
+| `ui/views/*.py` | Les attributs `lbl_t` et `mat_tbl` (noms obscurs) sont lus par les dialogues. À renommer dans une passe dédiée, avec les dialogues. | Basse |
+| `ui/views/main_window.py` | Les attributs de widgets (`btn_new_ex`, `btn_open_ex`, `btn_save_ex`, `btn_asbel_meta`, `btn_echeances`, `btn_help_sc`, `lbl_ex_info`) et `active_asbel_file` gardent leur nom : `ResponsiveManager`, les tests ou d'autres vues les lisent peut-être. À renommer après `git grep`. | Basse |
+| `ui/views/main_window.py` (`update_fiscal_year_display`) | `setObjectName` est appelé sur `btn_freeze` sans réappliquer le style : le bouton ne change probablement pas de couleur selon l'état gelé. | Basse |
+| `ui/views/campaigns_view.py` | La clé `classe` des commandes n'a pas d'équivalent anglais décidé. À aligner avec `campaign_dialogs.py` (`git grep -n "classe"`). | Basse |
+| `ui/views/campaigns_view.py` (`refresh_data`) | Repli sur `campaign_sales.json` quand `campaigns.json` est absent, mais la sauvegarde écrit toujours dans `campaigns.json` : à clarifier (un seul fichier). | Basse |
+| `ui/views/settings_view.py` | Les libellés des listes (thèmes, langues, tailles de police) sont en français brut et la taille « 10 pt » n'est pas liée à `get_qss_font_px`. À traiter avec la priorité 4. | Basse |
+| `ui/managers/responsive.py` | L'import local de `ResponsiveGrid` dans `handle_window_resize` est conservé pour éviter un import circulaire possible avec `ui.managers`. À vérifier. | Basse |
+| `ui/views/documents_archive_view.py` (`_sha256_action`) | Le hachage lit chaque fichier entier en mémoire dans le thread de l'interface (voir 1.3). Seuls les 8 premiers fichiers sont traités, sans le dire à l'utilisateur. | Basse |
+
+### Dépendances à vérifier
+- `ask_file_path` (`ui/dialogs/messages.py`) doit accepter les paramètres `mode` et `default_name`.
+- `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes, alors que le rapprochement des paiements en dépend. Lui passer les références en paramètre.
+- Alignement des lignes d'un CSV de destinataires : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
