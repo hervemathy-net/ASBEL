@@ -14,6 +14,7 @@ from typing import Any
 from core.managers.session import SessionManager
 from core.models.member import Member
 from core.utils.filenames import MEMBERS_FILE
+from core.utils.organization import get_organization_metadata
 
 try:
     from reportlab.lib.colors import HexColor
@@ -155,8 +156,6 @@ class MemberManager:
         Returns:
             The path of the created file.
         """
-        from core.utils.helpers import get_organization_metadata
-
         members = cls.load_members()
         org = get_organization_metadata()
         out_path = Path(output_path).resolve()
@@ -233,8 +232,6 @@ class MemberManager:
         Returns:
             The path of the created file.
         """
-        from core.utils.helpers import get_organization_metadata
-
         org = get_organization_metadata()
         out_path = Path(output_path).resolve()
         out_path.parent.mkdir(parents=True, exist_ok=True)

@@ -292,14 +292,15 @@ class TestStaticStructure(unittest.TestCase):
 
         self.assertEqual(len(missing_qt_classes), 0, f"Qt classes that are not imported: {missing_qt_classes}")
 
-    def test_asbl_metadata_helper_integrity(self):
-        """Check that get_asbl_metadata() and generate_next_vcs() are present and working."""
-        from core.utils.helpers import generate_next_vcs, get_asbl_metadata
+    def test_organization_metadata_integrity(self):
+        """Check that get_organization_metadata() and next_structured_reference() are present and working."""
+        from core.utils.organization import get_organization_metadata
+        from core.utils.structured_reference import next_structured_reference
 
-        meta = get_asbl_metadata()
-        self.assertIn("nom", meta)
+        meta = get_organization_metadata()
+        self.assertIn("name", meta)
         self.assertIn("iban", meta)
-        vcs = generate_next_vcs(2026)
+        vcs = next_structured_reference(2026)
         self.assertTrue(vcs.startswith("+++") and vcs.endswith("+++"))
 
     def test_no_hardcoded_dummy_entities_in_ui(self):

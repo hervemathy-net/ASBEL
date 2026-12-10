@@ -304,7 +304,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 9)** : migration `core.storage` vers `core.managers` terminée dans `core/managers/i18n.py`, `main.py` (imports directs depuis `ui.utils.assets`, plus de passage par `core.utils.helpers`), `ui/managers/` (`icons`, `sidebar`, `theme`, `dialog`, `notification`, `print`), `ui/components/` (`material_table`, `responsive_grid`), `ui/utils/assets.py` et les tests `test_container`, `test_members_dues`, `test_config`, `test_icons`, `test_legal_calendar`, `test_campaigns`. `test_final_managers.py` : seuls l'import de `SessionManager` et les docstrings sont traités ; son corps attend les modèles `counter`, `member`, `journal_entry`, `fixed_asset` et les managers `counter` et `member`.
 
-**Imports cassés connus** : la façade `install_linux_desktop_file` de `core/utils/helpers.py` importe un nom qui n'existe plus (`install_desktop_entry` dans `ui/utils/assets.py`). Elle disparaît avec `helpers.py` à l'étape 4.
+**Terminé (suite 10)** : éclatement de `core/utils/helpers.py` terminé. `core/managers/member.py` importe `get_organization_metadata` depuis `core.utils.organization` (import au niveau du module) et `tests/static/test_structure.py` utilise `get_organization_metadata` et `next_structured_reference`. `helpers.py` est supprimé (`git rm`), ainsi que ses façades vers `ui`.
+
+**Imports cassés connus** : aucun.
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
 
@@ -320,9 +322,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 1. Dialogues : terminés. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/dialogs`. Si `ui/dialogs/__init__.py` importe encore `assign_category_dialog` ou `manage_categories_dialog`, l'ajouter au chat pour le corriger.
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
-4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
+4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
 5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar` (méthodes `*_echeance*`, en attente), `test_final_managers` (corps : classes `Member`, `JournalEntry`, `CounterSession`, `SaleTicket`, `FixedAsset` et leurs attributs).
-6. Fin du chantier : pytest complet, alias temporaires, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
+6. Fin du chantier : pytest complet, alias français de `ui/utils/assets.py` (à retirer après `git grep` des anciens noms), `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :
 `git grep -lE "EcheanceLegale|EcritureComptable|MembreASBL|SessionComptoir|TicketVente|AssembleeGenerale|ResolutionAG|ExerciseManager|core\.storage|core\.modules|afficher_message_asbel|demander_fichier_asbel|check_exercise_or_prompt" -- '*.py'`
