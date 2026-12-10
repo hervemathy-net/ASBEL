@@ -315,7 +315,9 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 13)** : `test_final_managers.py` scindé en `test_counter_manager.py`, `test_member_manager.py`, `test_filter.py` et `test_models.py` (clés de `calculate_stats` en anglais, données de `SearchFilterManager` en anglais). `test_governance_manager` : clés `associates`, `gazette_required`, `form`.
 
-**Tests encore à finir** : `test_core_managers.py` (import `core.managers.regulatory` devenu `core.calculators.regulatory`) et `test_sepa.py` (`generer_sepa_qr` devenu `generate_sepa_qr`, clés de retour `name`, `amount`, `amount_text`, `reference`), qui bloquent la collecte de pytest. `test_pdf_report` est terminé.
+**Terminé (suite 14)** : `test_sepa.py` (`generate_sepa_qr`, clé `amount_text`, textes en anglais) et `test_core_managers.py` (calculateurs importés depuis `core.calculators.regulatory`, `check_threshold`, clé `compliant`). Noms supposés des classes : `VATCalculator`, `HeritageTaxCalculator`, `VolunteerExpenseCalculator`, `DepreciationCalculator` (à vérifier avec `git grep -n "^class " core/calculators`).
+
+**Tests encore à finir** : `test_legal_calendar.py` (méthodes `*_echeance*` de `LegalCalendarManager` et attributs `titre` et `statut` de `LegalDeadline`, noms à décider).
 
 **Imports cassés connus** : aucun.
 

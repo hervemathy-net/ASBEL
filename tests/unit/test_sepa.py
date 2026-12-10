@@ -1,83 +1,83 @@
 """
-Tests unitaires pour le générateur de QR Code SEPA.
+Unit tests for the SEPA QR Code generator.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
 
-from core.sepa.qr_generator import PureQRCode, generer_sepa_qr
+from core.sepa.qr_generator import PureQRCode, generate_sepa_qr
 
-# Jeu de données fictif et fixe : les tests doivent être déterministes.
-IBAN_TEST = "BE68 0012 3456 7803"
-NOM_TEST = "École ASBL"
+# Fixed fictitious data: the tests must be deterministic.
+TEST_IBAN = "BE68 0012 3456 7803"
+TEST_NAME = "École ASBL"
 
 
 class TestSEPA(unittest.TestCase):
     def test_sepa_payload(self):
-        sepa = generer_sepa_qr(IBAN_TEST, NOM_TEST, 50.0, "Cotisation 2026")
+        sepa = generate_sepa_qr(TEST_IBAN, TEST_NAME, 50.0, "Cotisation 2026")
         self.assertIn("BE68001234567803", sepa["payload"])
 
     def test_payload_format_epc(self):
-        """Le payload respecte la structure EPC : service tag, version, IBAN sans espaces, montant."""
-        sepa = generer_sepa_qr(IBAN_TEST, NOM_TEST, 50.0, "Cotisation 2026")
-        lignes = sepa["payload"].split("\n")
-        self.assertEqual(lignes[0], "BCD")
-        self.assertEqual(lignes[1], "002")
-        self.assertEqual(lignes[3], "SCT")
-        self.assertEqual(lignes[5], "Ecole ASBL")  # accent supprimé
-        self.assertEqual(lignes[6], "BE68001234567803")
-        self.assertEqual(lignes[7], "EUR50.00")
-        self.assertEqual(lignes[9], "")  # pas de communication structurée
-        self.assertEqual(lignes[10], "Cotisation 2026")  # communication libre
+        """The payload follows the EPC structure: service tag, version, IBAN without spaces, amount."""
+        sepa = generate_sepa_qr(TEST_IBAN, TEST_NAME, 50.0, "Cotisation 2026")
+        lines = sepa["payload"].split("\n")
+        self.assertEqual(lines[0], "BCD")
+        self.assertEqual(lines[1], "002")
+        self.assertEqual(lines[3], "SCT")
+        self.assertEqual(lines[5], "Ecole ASBL")  # accent removed
+        self.assertEqual(lines[6], "BE68001234567803")
+        self.assertEqual(lines[7], "EUR50.00")
+        self.assertEqual(lines[9], "")  # no structured reference
+        self.assertEqual(lines[10], "Cotisation 2026")  # free-text reference
 
-    def test_communication_structuree(self):
-        """Une communication structurée (VCS) est placée dans le champ dédié."""
+    def test_structured_reference(self):
+        """A structured reference (VCS) is placed in its dedicated field."""
         vcs = "+++202/6000/00125+++"
-        sepa = generer_sepa_qr(IBAN_TEST, NOM_TEST, 12.5, vcs)
-        lignes = sepa["payload"].split("\n")
-        self.assertEqual(lignes[7], "EUR12.50")
-        self.assertEqual(lignes[9], vcs)
-        self.assertEqual(lignes[10], "")
+        sepa = generate_sepa_qr(TEST_IBAN, TEST_NAME, 12.5, vcs)
+        lines = sepa["payload"].split("\n")
+        self.assertEqual(lines[7], "EUR12.50")
+        self.assertEqual(lines[9], vcs)
+        self.assertEqual(lines[10], "")
 
-    def test_montant_nul_remplace_par_un_centime(self):
-        """Un montant nul est remplacé par EUR0.01 (le format EPC exige un montant positif)."""
-        sepa = generer_sepa_qr(IBAN_TEST, NOM_TEST, 0.0, "Don libre")
-        self.assertEqual(sepa["montant"], "EUR0.01")
+    def test_zero_amount_replaced_by_one_cent(self):
+        """A zero amount is replaced by EUR0.01 (the EPC format requires a positive amount)."""
+        sepa = generate_sepa_qr(TEST_IBAN, TEST_NAME, 0.0, "Don libre")
+        self.assertEqual(sepa["amount_text"], "EUR0.01")
 
-    def test_matrice_carree_et_motifs_reperage(self):
-        """La matrice est carrée (taille 21 + 4 x (version - 1)) et porte les 3 motifs de repérage."""
-        matrice = generer_sepa_qr(IBAN_TEST, NOM_TEST, 50.0, "Cotisation 2026")["matrix"]
-        taille = len(matrice)
-        self.assertGreaterEqual(taille, 21)
-        self.assertEqual((taille - 21) % 4, 0)
-        for ligne in matrice:
-            self.assertEqual(len(ligne), taille)
+    def test_square_matrix_and_finder_patterns(self):
+        """The matrix is square (size 21 + 4 x (version - 1)) and carries the 3 finder patterns."""
+        matrix = generate_sepa_qr(TEST_IBAN, TEST_NAME, 50.0, "Cotisation 2026")["matrix"]
+        size = len(matrix)
+        self.assertGreaterEqual(size, 21)
+        self.assertEqual((size - 21) % 4, 0)
+        for row in matrix:
+            self.assertEqual(len(row), size)
 
-        # Aucune case ne doit rester indéterminée (None)
-        self.assertTrue(all(case is not None for ligne in matrice for case in ligne))
+        # No cell may remain undetermined (None)
+        self.assertTrue(all(cell is not None for row in matrix for cell in row))
 
-        # Coins des motifs de repérage : haut-gauche, haut-droite, bas-gauche
-        for r, c in [(0, 0), (0, taille - 7), (taille - 7, 0)]:
-            self.assertTrue(matrice[r][c])  # coin du carré extérieur
-            self.assertTrue(matrice[r + 3][c + 3])  # centre du motif
-            self.assertFalse(matrice[r + 1][c + 1])  # anneau clair intérieur
+        # Corners of the finder patterns: top-left, top-right, bottom-left
+        for r, c in [(0, 0), (0, size - 7), (size - 7, 0)]:
+            self.assertTrue(matrix[r][c])  # corner of the outer square
+            self.assertTrue(matrix[r + 3][c + 3])  # center of the pattern
+            self.assertFalse(matrix[r + 1][c + 1])  # light inner ring
 
-    def test_generation_deterministe(self):
-        """Deux appels avec les mêmes données produisent exactement la même matrice."""
-        m1 = generer_sepa_qr(IBAN_TEST, NOM_TEST, 50.0, "Cotisation 2026")["matrix"]
-        m2 = generer_sepa_qr(IBAN_TEST, NOM_TEST, 50.0, "Cotisation 2026")["matrix"]
+    def test_deterministic_generation(self):
+        """Two calls with the same data produce exactly the same matrix."""
+        m1 = generate_sepa_qr(TEST_IBAN, TEST_NAME, 50.0, "Cotisation 2026")["matrix"]
+        m2 = generate_sepa_qr(TEST_IBAN, TEST_NAME, 50.0, "Cotisation 2026")["matrix"]
         self.assertEqual(m1, m2)
 
-    def test_donnees_differentes_matrices_differentes(self):
-        """Des données différentes donnent une matrice différente."""
-        m1 = generer_sepa_qr(IBAN_TEST, NOM_TEST, 50.0, "Cotisation 2026")["matrix"]
-        m2 = generer_sepa_qr(IBAN_TEST, NOM_TEST, 75.0, "Cotisation 2026")["matrix"]
+    def test_different_data_gives_different_matrices(self):
+        """Different data gives a different matrix."""
+        m1 = generate_sepa_qr(TEST_IBAN, TEST_NAME, 50.0, "Cotisation 2026")["matrix"]
+        m2 = generate_sepa_qr(TEST_IBAN, TEST_NAME, 75.0, "Cotisation 2026")["matrix"]
         self.assertNotEqual(m1, m2)
 
-    def test_encode_text_version_minimale(self):
-        """Un texte court tient dans la version 1 (matrice 21 x 21)."""
-        matrice = PureQRCode.encode_text("ASBEL", ecc="M")
-        self.assertEqual(len(matrice), 21)
+    def test_encode_text_minimal_version(self):
+        """A short text fits in version 1 (21 x 21 matrix)."""
+        matrix = PureQRCode.encode_text("ASBEL", ecc="M")
+        self.assertEqual(len(matrix), 21)
 
 
 if __name__ == "__main__":
