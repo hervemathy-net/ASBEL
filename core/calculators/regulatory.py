@@ -4,23 +4,10 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Any
 
-_CENT = Decimal("0.01")
-
-
-def _to_decimal(value) -> Decimal:
-    """Convert a number to an exact ``Decimal`` (through ``str``); 0 when the conversion fails."""
-    try:
-        return Decimal(str(value))
-    except (InvalidOperation, ValueError, TypeError):
-        return Decimal(0)
-
-
-def _quantize(value: Decimal) -> Decimal:
-    """Quantize to 2 decimals with ROUND_HALF_UP."""
-    return value.quantize(_CENT, rounding=ROUND_HALF_UP)
+from core.utils.money import quantize_money, to_decimal
 
 
 class VATCalculator:
@@ -36,7 +23,7 @@ class VATCalculator:
         Returns:
             A dictionary with ``turnover``, ``threshold``, ``exceeded`` (bool) and a display ``status``.
         """
-        exceeded = _to_decimal(annual_turnover) > _to_decimal(cls.VAT_EXEMPTION_THRESHOLD)
+        exceeded = to_decimal(annual_turnover) > to_decimal(cls.VAT_EXEMPTION_THRESHOLD)
         return {
             "turnover": annual_turnover,
             "threshold": cls.VAT_EXEMPTION_THRESHOLD,
@@ -59,9 +46,9 @@ class HeritageTaxCalculator:
         Returns:
             A dictionary with ``patrimony``, ``exemption_limit``, ``tax_due`` (float) and ``is_exempt`` (bool).
         """
-        patrimony = _to_decimal(net_patrimony)
-        threshold = _to_decimal(cls.EXEMPTION_THRESHOLD)
-        tax = Decimal("0.00") if patrimony <= threshold else _quantize((patrimony - threshold) * _to_decimal(cls.TAX_RATE))
+        patrimony = to_decimal(net_patrimony)
+        threshold = to_decimal(cls.EXEMPTION_THRESHOLD)
+        tax = Decimal("0.00") if patrimony <= threshold else quantize_money((patrimony - threshold) * to_decimal(cls.TAX_RATE))
         return {"patrimony": net_patrimony, "exemption_limit": cls.EXEMPTION_THRESHOLD, "tax_due": float(tax), "is_exempt": tax == 0}
 
 
@@ -80,8 +67,8 @@ class VolunteerExpenseCalculator:
             A dictionary with ``daily_ok``, ``annual_ok``, ``compliant`` (both ceilings respected)
             and a display ``status``.
         """
-        daily_ok = _to_decimal(daily_amount) <= _to_decimal(cls.MAX_DAILY_ALLOWANCE)
-        annual_ok = _to_decimal(annual_amount) <= _to_decimal(cls.MAX_ANNUAL_ALLOWANCE)
+        daily_ok = to_decimal(daily_amount) <= to_decimal(cls.MAX_DAILY_ALLOWANCE)
+        annual_ok = to_decimal(annual_amount) <= to_decimal(cls.MAX_ANNUAL_ALLOWANCE)
         compliant = daily_ok and annual_ok
         return {
             "daily_ok": daily_ok,
@@ -99,4 +86,4 @@ class DepreciationCalculator:
         """Return the yearly depreciation of an asset (0.0 when the duration is not strictly positive)."""
         if duration_years <= 0:
             return 0.0
-        return float(_quantize(_to_decimal(asset_value) / _to_decimal(duration_years)))
+        return float(quantize_money(to_decimal(asset_value) / to_decimal(duration_years)))

@@ -5,7 +5,7 @@
 1. **Séparation des couches (Core vs UI)** : Le module `core` ne contient aucune dépendance vers des composants graphiques (PySide6/PyQt6). Toute l'interface utilisateur réside exclusivement dans `ui/`.
 2. **Single Responsibility Principle (SRP)** : Chaque fichier a une responsabilité unique et clairement identifiée.
 3. **Persistance Autonome (.asbel)** : L'ensemble des données d'un exercice comptable est stocké dans un conteneur `.asbel` (archive ZIP compressée), accompagné d'un contrôle d'intégrité SHA-256. Aucune donnée ne quitte l'ordinateur.
-4. **Types monétaires** : tout calcul financier utilise `decimal.Decimal` quantizé à 2 décimales (`ROUND_HALF_UP`). La conversion d'une valeur en montant passe par `to_money` (`core/utils/money.py`).
+4. **Types monétaires** : tout calcul financier utilise `decimal.Decimal` quantizé à 2 décimales (`ROUND_HALF_UP`). La conversion d'une valeur en montant passe par `to_money`, `to_decimal` et `quantize_money` (`core/utils/money.py`).
 5. **Interface sans émoji** : aucun émoji texte dans l'interface. Les icônes sont des SVG vectoriels Lucide (`assets/icons/lucide/`), obtenus via `get_hd_action_icon()`.
 
 ---

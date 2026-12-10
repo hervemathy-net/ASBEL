@@ -4,7 +4,7 @@ Belgian regulatory calculators: VAT franchise, heritage tax, volunteer allowance
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import Decimal
 
 from core.calculators.regulatory import (
     DepreciationCalculator,
@@ -15,6 +15,7 @@ from core.calculators.regulatory import (
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import JOURNAL_FILE, META_FILE
+from core.utils.money import quantize_money, to_decimal
 from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
@@ -38,22 +39,9 @@ from ui.qt_compat import (
 )
 
 
-def _to_decimal(value) -> Decimal:
-    """Convert a value to an exact ``Decimal`` (0 when the conversion fails)."""
-    try:
-        return Decimal(str(value if value not in (None, "") else 0))
-    except (InvalidOperation, ValueError):
-        return Decimal(0)
-
-
-def _quantize(value: Decimal) -> Decimal:
-    """Quantize to 2 decimals (ROUND_HALF_UP)."""
-    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
 def _format_eur(value) -> str:
     """Format an amount in euros: 1 234,50 €."""
-    return f"{_quantize(_to_decimal(value)):,.2f} €".replace(",", " ").replace(".", ",")
+    return f"{quantize_money(to_decimal(value)):,.2f} €".replace(",", " ").replace(".", ",")
 
 
 class RegulatoryToolsView(BaseResponsiveView):
@@ -114,10 +102,10 @@ class RegulatoryToolsView(BaseResponsiveView):
         if not isinstance(meta, dict):
             meta = {}
 
-        total_income = sum((_to_decimal(x.get("income")) for x in journal if isinstance(x, dict)), Decimal(0))
-        total_expense = sum((_to_decimal(x.get("expense")) for x in journal if isinstance(x, dict)), Decimal(0))
-        initial_treasury = _to_decimal(meta.get("initial_bank_balance")) + _to_decimal(meta.get("initial_cash_balance"))
-        return _quantize(total_income), _quantize(initial_treasury + total_income - total_expense)
+        total_income = sum((to_decimal(x.get("income")) for x in journal if isinstance(x, dict)), Decimal(0))
+        total_expense = sum((to_decimal(x.get("expense")) for x in journal if isinstance(x, dict)), Decimal(0))
+        initial_treasury = to_decimal(meta.get("initial_bank_balance")) + to_decimal(meta.get("initial_cash_balance"))
+        return quantize_money(total_income), quantize_money(initial_treasury + total_income - total_expense)
 
     # ------------------------------------------------------------------
     # Shared dialog factory
