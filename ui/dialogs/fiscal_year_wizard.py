@@ -12,11 +12,11 @@ import zipfile
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+from core.managers.container import AsbelContainerManager
 from core.managers.fiscal_year import FiscalYearManager
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
-from core.storage.container import AsbelContainerManager
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from core.utils.filenames import (
     DEADLINES_FILE,
     DOCUMENTS_DIR,

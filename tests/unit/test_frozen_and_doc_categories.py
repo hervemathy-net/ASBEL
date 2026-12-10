@@ -7,7 +7,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 
 
