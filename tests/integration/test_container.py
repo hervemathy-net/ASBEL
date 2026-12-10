@@ -11,7 +11,7 @@ import unittest
 
 from core.managers.container import ArchiveManager
 from core.managers.session import SessionManager
-from core.utils.filenames import MEMBERS_FILE
+from core.utils.filenames import JOURNAL_FILE, MEMBERS_FILE, META_FILE
 
 
 class TestContainerIntegration(unittest.TestCase):
@@ -33,7 +33,7 @@ class TestContainerIntegration(unittest.TestCase):
         tmp_dir = tempfile.mkdtemp(prefix="asbel_test_meta_")
         try:
             SessionManager.set_session_dir(tmp_dir)
-            meta_path = SessionManager.get_path("meta.json")
+            meta_path = SessionManager.get_path(META_FILE)
             meta_data = {"org_name": "ASBL Test Unit", "cbe_number": "0909337513", "iban": "BE68 0012 3456 7803", "description": "Test de sauvegarde des coordonnées"}
             with open(meta_path, "w", encoding="utf-8") as f:
                 json.dump(meta_data, f, indent=2, ensure_ascii=False)
@@ -56,14 +56,14 @@ class TestContainerIntegration(unittest.TestCase):
         tmp_dst = tempfile.mkdtemp(prefix="asbel_test_dst_")
         try:
             meta_src = {"application": "ASB€L", "year": 2026, "org_name": "ASBL Modèle", "initial_bank_balance": 500.0, "initial_cash_balance": 100.0}
-            with open(os.path.join(tmp_src, "meta.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tmp_src, META_FILE), "w", encoding="utf-8") as f:
                 json.dump(meta_src, f)
 
             journal_src = [
                 {"number": "001", "income": 1000.0, "expense": 200.0, "mode": "Banque"},
                 {"number": "002", "income": 500.0, "expense": 100.0, "mode": "Banque"},
             ]
-            with open(os.path.join(tmp_src, "journal.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tmp_src, JOURNAL_FILE), "w", encoding="utf-8") as f:
                 json.dump(journal_src, f)
 
             members_src = [{"name": "Mathy Hervé"}]
@@ -86,10 +86,10 @@ class TestContainerIntegration(unittest.TestCase):
                 "initial_bank_balance": 500.0 + net_carryover,
                 "initial_cash_balance": 100.0,
             }
-            with open(os.path.join(tmp_dst, "meta.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tmp_dst, META_FILE), "w", encoding="utf-8") as f:
                 json.dump(new_meta, f)
 
-            with open(os.path.join(tmp_dst, "journal.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tmp_dst, JOURNAL_FILE), "w", encoding="utf-8") as f:
                 json.dump([], f)  # Journal stays clean!
 
             shutil.copy(os.path.join(tmp_src, MEMBERS_FILE), os.path.join(tmp_dst, MEMBERS_FILE))
@@ -108,10 +108,10 @@ class TestContainerIntegration(unittest.TestCase):
         tmp_dir = tempfile.mkdtemp(prefix="asbel_test_blank_")
         try:
             meta_data = {"application": "ASB€L", "year": 2026, "initial_bank_balance": 2500.0, "initial_cash_balance": 150.0}
-            with open(os.path.join(tmp_dir, "meta.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tmp_dir, META_FILE), "w", encoding="utf-8") as f:
                 json.dump(meta_data, f)
 
-            with open(os.path.join(tmp_dir, "journal.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tmp_dir, JOURNAL_FILE), "w", encoding="utf-8") as f:
                 json.dump([], f)
 
             asbel_file = os.path.join(tmp_dir, "fiscal_year_2026_blank.asbel")
