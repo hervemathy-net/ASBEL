@@ -1,10 +1,9 @@
 """
-Taxation and Business Satellites View — ASB€L v0.7.64
+Regulatory Tools View — ASB€L v0.7.64
+Belgian regulatory calculators: VAT franchise, heritage tax, volunteer allowances and depreciation.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
-import json
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from core.calculators.regulatory import (
@@ -14,12 +13,13 @@ from core.calculators.regulatory import (
     VolunteerExpenseCalculator,
 )
 from core.managers.i18n import I18nManager
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from core.utils.filenames import JOURNAL_FILE, META_FILE
-from core.utils.helpers import afficher_fiche_detaillee_operation
+from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.detail_dialogs import show_entry_details
 from ui.managers import (
     DialogManager,
     HelpManager,
@@ -56,12 +56,12 @@ def _format_eur(value) -> str:
     return f"{_quantize(_to_decimal(value)):,.2f} €".replace(",", " ").replace(".", ",")
 
 
-class SatellitesView(BaseResponsiveView):
+class RegulatoryToolsView(BaseResponsiveView):
     """View listing the Belgian regulatory calculators (VAT, heritage tax, volunteers, depreciation)."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.satellites_data = []
+        self.tools_data = []
         self._build_contents()
 
     def _build_contents(self):
@@ -69,35 +69,35 @@ class SatellitesView(BaseResponsiveView):
         self.lbl_t.setObjectName("viewTitle")
         self.content_layout.addWidget(self.lbl_t)
 
-        act_frame = QFrame()
-        act_frame.setProperty("class", "card-frame")
-        act_lay = QVBoxLayout(act_frame)
+        actions_frame = QFrame()
+        actions_frame.setProperty("class", "card-frame")
+        actions_layout = QVBoxLayout(actions_frame)
 
-        lbl_sub = QLabel("<b>Calculateurs Réglementaires Belges :</b>")
-        act_lay.addWidget(lbl_sub)
+        subtitle = QLabel("<b>Calculateurs Réglementaires Belges :</b>")
+        actions_layout.addWidget(subtitle)
 
-        b1 = create_button(I18nManager.tr("vat_franchise_calc"), role="secondary", icon="calculator", on_click=self._vat_calculator_dialog)
-        b2 = create_button(I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_calculator_dialog)
-        b3 = create_button(I18nManager.tr("volunteers_calc"), role="secondary", icon="members", on_click=self._volunteer_allowances_dialog)
-        b4 = create_button(I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_calculator_dialog)
+        btn_vat = create_button(I18nManager.tr("vat_franchise_calc"), role="secondary", icon="calculator", on_click=self._vat_dialog)
+        btn_heritage = create_button(I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_dialog)
+        btn_volunteers = create_button(I18nManager.tr("volunteers_calc"), role="secondary", icon="members", on_click=self._volunteer_dialog)
+        btn_depreciation = create_button(I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_dialog)
 
-        grid = ResponsiveGrid([b1, b2, b3, b4], act_frame)
-        act_lay.addWidget(grid)
-        self.content_layout.addWidget(act_frame)
+        grid = ResponsiveGrid([btn_vat, btn_heritage, btn_volunteers, btn_depreciation], actions_frame)
+        actions_layout.addWidget(grid)
+        self.content_layout.addWidget(actions_frame)
 
         self.mat_tbl = MaterialTable(
             ["Module / Outil Réglementaire", "Plafond Légitime", "Description / Base de calcul", "Seuil / Montant (€)", "Conformité Légale"]
         )
-        tbl_w = self.mat_tbl.get_widget(self.container)
-        tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        self.content_layout.addWidget(tbl_w)
+        table_widget = self.mat_tbl.get_widget(self.container)
+        table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.content_layout.addWidget(table_widget)
         self.refresh_data()
 
     def _on_cell_double_clicked(self, row, col):
-        if not self.satellites_data or row < 0 or row >= len(self.satellites_data):
+        if not self.tools_data or row < 0 or row >= len(self.tools_data):
             return
-        item = self.satellites_data[row]
-        afficher_fiche_detaillee_operation(self, item, type_fiche="satellites")
+        tool = self.tools_data[row]
+        show_entry_details(self, tool, sheet_type="regulatory_tools")
 
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             self.mat_tbl.clear_cell_focus()
@@ -105,23 +105,10 @@ class SatellitesView(BaseResponsiveView):
     # ------------------------------------------------------------------
     # Data of the active fiscal year
     # ------------------------------------------------------------------
-    @staticmethod
-    def _read_json(file_name: str, default):
-        """Read a JSON file of the session directory; return ``default`` when it is missing or unreadable."""
-        path = SessionManager.get_path(file_name)
-        if path.exists():
-            try:
-                with open(path, encoding="utf-8") as f:
-                    return json.load(f)
-            except Exception as err:
-                with contextlib.suppress(Exception):
-                    SessionManager.get_logger().debug(f"Ignored incident in satellites_view.py: {err}")
-        return default
-
-    def _load_fiscal_year_figures(self):
+    def _load_figures(self):
         """Return ``(annual turnover, global net assets)`` computed from the active fiscal year."""
-        journal = self._read_json(JOURNAL_FILE, [])
-        meta = self._read_json(META_FILE, {})
+        journal = read_session_json(JOURNAL_FILE, [])
+        meta = read_session_json(META_FILE, {})
         if not isinstance(journal, list):
             journal = []
         if not isinstance(meta, dict):
@@ -163,8 +150,8 @@ class SatellitesView(BaseResponsiveView):
     # ------------------------------------------------------------------
     # Calculators
     # ------------------------------------------------------------------
-    def _vat_calculator_dialog(self):
-        turnover, _ = self._load_fiscal_year_figures()
+    def _vat_dialog(self):
+        turnover, _ = self._load_figures()
         dlg, lay = self._create_dialog("Calculateur Régime Franchise TVA (Art. 56bis)", "Seuil de Franchise TVA Petite Entreprise", 500, 360)
 
         f_lay = QFormLayout()
@@ -195,8 +182,8 @@ class SatellitesView(BaseResponsiveView):
         self._add_footer(dlg, lay, "tva", "Guide TVA", "Consulter le guide du régime de franchise TVA")
         dlg.exec()
 
-    def _heritage_tax_calculator_dialog(self):
-        _, net_assets = self._load_fiscal_year_figures()
+    def _heritage_tax_dialog(self):
+        _, net_assets = self._load_figures()
         dlg, lay = self._create_dialog("Calculateur Taxe sur le Patrimoine (IPM)", "Simulation Taxe sur le Patrimoine des ASBL (IPM)", 500, 360)
 
         f_lay = QFormLayout()
@@ -234,7 +221,7 @@ class SatellitesView(BaseResponsiveView):
         self._add_footer(dlg, lay, "ipm", "Guide IPM", "Consulter le guide de la taxe sur le patrimoine des ASBL")
         dlg.exec()
 
-    def _volunteer_allowances_dialog(self):
+    def _volunteer_dialog(self):
         dlg, lay = self._create_dialog("Suivi des Plafonds d'Indemnités Volontaires", "Vérification des Plafonds Légaux pour Volontaires", 520, 380)
 
         f_lay = QFormLayout()
@@ -279,7 +266,7 @@ class SatellitesView(BaseResponsiveView):
         self._add_footer(dlg, lay, "volontaires", "Guide Volontaires", "Consulter les plafonds légaux des défraiements de volontaires")
         dlg.exec()
 
-    def _depreciation_calculator_dialog(self):
+    def _depreciation_dialog(self):
         dlg, lay = self._create_dialog("Calculateur d'Amortissements Linéaires", "Tableau d'Amortissement du Matériel et Équipements", 500, 360)
 
         f_lay = QFormLayout()
@@ -323,47 +310,49 @@ class SatellitesView(BaseResponsiveView):
             self.lbl_t.setText(I18nManager.tr("satellites"))
         has_fiscal_year = SessionManager.get_path(META_FILE).exists() or SessionManager.get_path(JOURNAL_FILE).exists()
         if has_fiscal_year:
-            turnover, net_assets = self._load_fiscal_year_figures()
+            turnover, net_assets = self._load_figures()
             vat = VATCalculator.check_threshold(float(turnover))
             heritage = HeritageTaxCalculator.calculate_tax(float(max(net_assets, Decimal(0))))
 
             heritage_threshold = _format_eur(HeritageTaxCalculator.EXEMPTION_THRESHOLD)
             heritage_status = f"Exonéré (Avoir inférieur à {heritage_threshold})" if heritage["is_exempt"] else f"Taxe due : {_format_eur(heritage['tax_due'])}"
 
-            # The keys of these dictionaries are still read by the detail dialog (type_fiche="satellites").
-            satellites = [
+            tools = [
                 {
-                    "nom": "Régime Franchise TVA (Art. 56bis)",
-                    "plafond": f"{_format_eur(VATCalculator.VAT_EXEMPTION_THRESHOLD)} / an",
-                    "desc": "Chiffre d'affaires annuel soumis (recettes de l'exercice)",
-                    "montant": float(turnover),
-                    "statut": vat["status"],
+                    "name": "Régime Franchise TVA (Art. 56bis)",
+                    "ceiling": f"{_format_eur(VATCalculator.VAT_EXEMPTION_THRESHOLD)} / an",
+                    "description": "Chiffre d'affaires annuel soumis (recettes de l'exercice)",
+                    "amount": float(turnover),
+                    "status": vat["status"],
                 },
                 {
-                    "nom": "Taxe sur le Patrimoine (IPM)",
-                    "plafond": f"{heritage_threshold} exonéré",
-                    "desc": "Avoir net global (soldes initiaux + résultat de l'exercice)",
-                    "montant": float(net_assets),
-                    "statut": heritage_status,
+                    "name": "Taxe sur le Patrimoine (IPM)",
+                    "ceiling": f"{heritage_threshold} exonéré",
+                    "description": "Avoir net global (soldes initiaux + résultat de l'exercice)",
+                    "amount": float(net_assets),
+                    "status": heritage_status,
                 },
                 {
-                    "nom": "Plafond Indemnités Volontaires",
-                    "plafond": f"{_format_eur(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE)} / an",
-                    "desc": "Maximum journalier par volontaire",
-                    "montant": VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE,
-                    "statut": f"Plafond : {_format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)} / jour",
+                    "name": "Plafond Indemnités Volontaires",
+                    "ceiling": f"{_format_eur(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE)} / an",
+                    "description": "Maximum journalier par volontaire",
+                    "amount": VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE,
+                    "status": f"Plafond : {_format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)} / jour",
                 },
             ]
-            self.satellites_data = satellites
+            self.tools_data = tools
             rows = []
-            for item in satellites:
-                name_item = TableManager.format_cell_item(item.get("nom", "—"))
-                ceiling_item = TableManager.format_cell_item(item.get("plafond", "—"), align="center")
-                description_item = TableManager.format_cell_item(item.get("desc", "—"))
-                amount_item = TableManager.format_amount_item(item.get("montant", 0), prefix_sign=False)
-                status_item = TableManager.format_status_item(item.get("statut", "—"), align="center")
-                rows.append([name_item, ceiling_item, description_item, amount_item, status_item])
+            for tool in tools:
+                rows.append(
+                    [
+                        TableManager.format_cell_item(tool.get("name", "—")),
+                        TableManager.format_cell_item(tool.get("ceiling", "—"), align="center"),
+                        TableManager.format_cell_item(tool.get("description", "—")),
+                        TableManager.format_amount_item(tool.get("amount", 0), prefix_sign=False),
+                        TableManager.format_status_item(tool.get("status", "—"), align="center"),
+                    ]
+                )
             TableManager.populate_table(self.mat_tbl, rows)
         else:
-            self.satellites_data = []
+            self.tools_data = []
             TableManager.populate_table(self.mat_tbl, [], empty_message="Aucun exercice ouvert. Ouvrez un exercice .asbel pour afficher les calculs.")

@@ -97,3 +97,8 @@ Liste complète et à jour dans `NAMING.md`, chapitre 9. Les plus graves :
 - **Fichiers concernés** : `ui/views/members_dues_view.py` (`_print_dues_call_action`, `_register_pdf_action`).
 - **Symptôme** : L'appel de cotisation et le registre des membres sont des fichiers `.pdf` contenant du texte brut, illisibles dans un lecteur PDF. L'année `2026` est écrite en dur dans leur nom.
 - **Piste de correction** : Générer ces documents avec ReportLab dans `core/managers/pdf_report.py`, et déduire l'année de l'exercice actif.
+
+### 5.7 Tableau des rapports fictif
+- **Fichiers concernés** : `ui/views/reports_view.py` (`refresh_data`).
+- **Symptôme** : Dès que `journal.json` existe, le tableau affiche trois rapports avec des montants fixes (3264,50 € et 5260,00 €), la date du jour et « 2026 », même si aucun PDF n'a été généré.
+- **Piste de correction** : Lister les PDF présents dans `documents/` et calculer les montants à partir du journal (en `Decimal`).

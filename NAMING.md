@@ -173,6 +173,12 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | clés de `governance.json` : `nature`, `date`, `organe`, `fichier`, `statut`, `resolutions` | `kind`, `date`, `body`, `file_name`, `status`, `resolutions` (celles que documente `GovernanceManager.load_governance_acts`) |
 | clé `effectifs` lue par `GovernanceView` dans le résultat de `calculate_member_stats` | `effective` (clé réelle du manager) |
 | `GeneralAssembly.assembly_type` reçu comme libellé affiché | codes `AGO`, `AGE`, `CA`, `BUREAU` (la vue passe le code, pas le libellé) |
+| `SatellitesView` / attribut `satellites_data` | `RegulatoryToolsView` / `tools_data` (la clé de module `satellites` de `main_window` et de `I18nManager` est conservée) |
+| clés des fiches de `RegulatoryToolsView` : `nom`, `plafond`, `desc`, `montant`, `statut` | `name`, `ceiling`, `description`, `amount`, `status` |
+| méthodes de `RegulatoryToolsView` : `_volunteer_allowances_dialog` | `_volunteer_dialog` (les autres noms de la liste ci-dessus sont appliqués) |
+| méthodes de `DocumentsArchiveView` : `_charger_meta`, `_sauvegarder_meta`, `_joindre_piece_action`, `_affecter_categorie_dialog`, `_gerer_categories_action`, `_sauvegarder_exercice_action`, `_calculer_sha256_action`, `_sauvegarder_cloud_action`, `_supprimer_document_action`, `_appliquer_filtre_categorie`, `refresh_data_with_list` | `_load_meta`, `_save_meta`, `_attach_document_action`, `_assign_category_dialog`, `_manage_categories_action`, `_save_fiscal_year_action`, `_sha256_action`, `_external_backup_action`, `_delete_selected_action`, `_apply_category_filter`, `_fill_table` |
+| méthodes de `ReportsView` : `_generer_pdf_journal`, `_generer_annexe_8`, `_generer_annexe_7`, `_generer_budget_pdf`, `_load_journal_data` | `_journal_pdf_action`, `_annex_8_action`, `_annex_7_action`, `_budget_pdf_action`, `_load_journal` (le code commun est dans `_export_report`) |
+| clés des rapports de `ReportsView` : `titre`, `desc`, `montant`, `statut`, `fichier` | `title`, `description`, `amount`, `status`, `file_name` |
 
 ## 6. Textes
 
@@ -214,7 +220,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `ui.utils.factory` | `ui.managers.factory` |
 | `ui.utils.icons` | `ui.managers.icons` |
 | `ui.styles.theme` | `ui.managers.theme` |
-| `ui/views/satellites_view.py` | `ui/views/regulatory_tools_view.py` |
+| `ui/views/satellites_view.py` | `ui/views/regulatory_tools_view.py` (fait) |
 | `ui/dialogs/import_model_dialog.py` | `ui/dialogs/import_preset_dialogs.py` (fait) |
 | `ui/dialogs/search_dialog.py` | `ui/dialogs/search_dialogs.py` |
 
@@ -265,9 +271,13 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | `ui/views/campaigns_view.py` (`_on_cell_double_clicked`) | Le test `"" in cur` était toujours vrai (un emoji a disparu) : le double clic ne ramenait jamais le statut à « En attente ». Corrigé en testant `"En attente" in current`. | Moyenne (corrigé) |
 | `ui/views/campaigns_view.py` | La clé `classe` des commandes n'est pas dans la décision de `NAMING.md` : elle est conservée telle quelle. À aligner avec `campaign_dialogs.py` (à vérifier avec `git grep -n "classe"`). | Basse |
 | `ui/views/campaigns_view.py` (`refresh_data`) | Repli sur `campaign_sales.json` quand `campaigns.json` est absent, mais la sauvegarde écrit toujours dans `campaigns.json` : à clarifier (un seul fichier). | Basse |
-| `ui/views/settings_view.py` | `ConfigManager.set(...)` est appelé alors que le résumé de `ConfigManager` ne montre que `load`, `save` et `get`. À vérifier dans `core/managers/config.py` ; sinon passer par `load` puis `save`. | Moyenne |
 | `ui/views/settings_view.py` | Les libellés des listes (thèmes, langues, tailles de police) sont en français brut et la taille « 10 pt » n'est pas liée à `get_qss_font_px`. À traiter avec le chantier I18n. | Basse |
 | `ui/managers/responsive.py` | L'import local de `ResponsiveGrid` dans `handle_window_resize` est conservé pour éviter un import circulaire possible avec `ui.managers`. À vérifier lors de la migration de `ui/managers/*`. | Basse |
+| `ui/views/reports_view.py` (`refresh_data`) | Le tableau des rapports est fictif : montants fixes (3264,50 € et 5260,00 €), date du jour, année 2026 en dur, affichés dès que `journal.json` existe, que les PDF aient été générés ou non. Il faudrait lister les PDF réellement présents dans `documents/` avec les montants calculés. | Haute |
+| `ui/views/reports_view.py` | `PdfReportManager` reçoit les métadonnées de `get_organization_metadata()` (clés `name`, `cbe_number`, `iban`, `year`). À vérifier que `pdf_report.py` lit bien ces clés (et pas d'anciennes clés françaises). Le nom des fichiers contient aussi `2026` en dur. | Haute |
+| `ui/views/documents_archive_view.py` | Quand le filtre de catégorie ne donne aucun résultat, `filtered_files` est vide et la vue retombe sur `files` pour la sélection : si le tableau affiche une ligne de message, un clic dessus cible le premier document. | Moyenne |
+| `ui/views/documents_archive_view.py` (`_external_backup_action`) | L'année `2026` en dur est remplacée par `active_year` de la fenêtre principale. | Basse (corrigé) |
+| `ui/views/documents_archive_view.py` (`_sha256_action`) | Le hachage lit chaque fichier entier en mémoire dans le thread de l'interface (voir `PLAN_NETTOYAGE.md`, 1.3). Seuls les 8 premiers fichiers sont traités sans le dire à l'utilisateur. | Basse |
 
 ## 10. État d'avancement (à mettre à jour à chaque lot)
 
@@ -287,17 +297,15 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 7)** : `ui/views/settings_view.py`, `ui/managers/responsive.py` (import `core.managers.session`, appel à `update_fiscal_year_display`), `tests/unit/test_shortcut_manager.py` (`DummyWindow` avec `save_fiscal_year`, `open_fiscal_year`, `new_fiscal_year`).
 
-**Imports cassés connus** : `ui/dialogs/member_dialogs.py` (anciennes clés et `MembreASBL`), `ui/views/reports_view.py` (`check_exercise_or_prompt`).
+**Terminé (suite 8)** : `ui/dialogs/member_dialogs.py` (clés des membres et `Member(...)`, échéances via `session_files`), `ui/views/reports_view.py`, `ui/views/documents_archive_view.py`, `ui/views/regulatory_tools_view.py` (ex `satellites_view.py`), `ui/views/main_window.py` (`RegulatoryToolsView`), `ui/dialogs/detail_dialogs.py` (libellés `ceiling`, `description`, `amount`, `ref`, `campaign`, `form_status`). Toutes les vues sont traitées. Noms supposés : `PdfReportManager` dans `core.managers.pdf_report`, `get_organization_metadata` dans `core.utils.organization`, `DOCUMENTS_META_FILE` dans `filenames.py`.
+
+**Imports cassés connus** : aucun.
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
 
 | Fichier | Ancien appel | Nouvel appel |
 |---|---|---|
 | `ui/views/campaigns_view.py` | attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | gardent leur nom (la vue est traitée, mais les dialogues les lisent) |
-| `ui/views/documents_archive_view.py` | `assign_category_dialog`, `manage_categories_dialog`, `on_updated_cb` | `assign_category`, `manage_categories`, `on_updated` (import depuis `ui.dialogs.document_dialogs`) |
-| tout appelant de `show_entry_details` | `sheet_type="satellites"` | `sheet_type="regulatory_tools"` |
-| `ui/dialogs/member_dialogs.py` (lignes 94 à 137) | clés `cotisation_montant`, `statut_cotisation` et classe `MembreASBL` (constructeur avec `nom`, `qualite`, `cotisation_montant`, `statut_cotisation`) | `dues_amount`, `dues_status`, `Member(name=, member_type=, dues_amount=, dues_status=)` : le formulaire est cassé tant que ce fichier n'est pas corrigé (à ajouter au chat) |
-| `ui/views/reports_view.py` | `check_exercise_or_prompt` (5 appels) | `require_fiscal_year` (import depuis `ui.dialogs.fiscal_year_wizard`) |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
 **Dépendances en attente** : `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`) ; `ask_text` utilise le paramètre `default_value` (vérifié) ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en lui passant les références en paramètre. Attention à l'alignement des lignes : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
@@ -305,7 +313,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 **Reste à faire, dans cet ordre** :
 
 1. Dialogues : terminés. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/dialogs`. Si `ui/dialogs/__init__.py` importe encore `assign_category_dialog` ou `manage_categories_dialog`, l'ajouter au chat pour le corriger.
-2. Vues : `satellites_view` (renommée en `regulatory_tools_view`), `documents_archive_view`, `reports_view` (utilise encore `check_exercise_or_prompt`). Corriger aussi `ui/dialogs/member_dialogs.py` (clés des membres et `MembreASBL`, urgent car il casse l'ajout de membre).
+2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
 5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers` (aussi `MembreASBL` et les clés des membres), `tests/integration/test_container.py` (clés `annee`, `solde_initial_banque`, `solde_initial_caisse`).

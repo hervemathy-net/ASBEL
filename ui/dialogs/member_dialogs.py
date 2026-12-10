@@ -4,15 +4,13 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
 import datetime
-import json
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from core.managers.i18n import I18nManager
-from core.managers.session import SessionManager
 from core.models.member import Member
 from core.utils.filenames import DEADLINES_FILE
+from core.utils.session_files import read_session_json, write_session_json
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
 from ui.managers import DialogManager, FormManager
@@ -31,12 +29,6 @@ from ui.qt_compat import (
 from ui.utils.assets import apply_window_icon
 
 MEMBER_ROLES = ["Membre Effectif", "Administrateur", "Président", "Trésorier", "Secrétaire", "Membre Adhérent", "Membre d'Honneur"]
-
-
-def _log_ignored(err):
-    """Log an ignored incident without ever raising."""
-    with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans member_dialogs.py: {err}")
 
 
 def edit_member(parent_widget, members_data: list, item: dict | None = None, on_updated=None):
@@ -69,35 +61,35 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
     f_lay = QFormLayout()
     f_lay.setVerticalSpacing(10)
 
-    txt_name = QLineEdit(str(item.get("nom", "")) if is_edit else "")
+    txt_name = QLineEdit(str(item.get("name", "")) if is_edit else "")
     txt_name.setPlaceholderText("ex. Dupont Marc")
 
     combo_role = QComboBox()
     combo_role.addItems(MEMBER_ROLES)
-    if is_edit and item.get("qualite") in MEMBER_ROLES:
-        combo_role.setCurrentText(str(item.get("qualite")))
+    if is_edit and item.get("member_type") in MEMBER_ROLES:
+        combo_role.setCurrentText(str(item.get("member_type")))
 
     txt_email = QLineEdit(str(item.get("email", "")) if is_edit else "")
     txt_email.setPlaceholderText("ex. marc.dupont@email.be")
 
-    txt_phone = QLineEdit(str(item.get("telephone", "")) if is_edit else "")
+    txt_phone = QLineEdit(str(item.get("phone", "")) if is_edit else "")
     txt_phone.setPlaceholderText("ex. 0470 12 34 56")
 
-    txt_address = QLineEdit(str(item.get("adresse", "")) if is_edit else "")
+    txt_address = QLineEdit(str(item.get("address", "")) if is_edit else "")
     txt_address.setPlaceholderText("ex. Rue de la Station 15, 1000 Bruxelles")
 
     today_text = datetime.date.today().strftime("%Y-%m-%d")
-    txt_admission_date = QLineEdit(str(item.get("date_admission", today_text)) if is_edit else today_text)
+    txt_admission_date = QLineEdit(str(item.get("admission_date", today_text)) if is_edit else today_text)
 
     spn_dues = QDoubleSpinBox()
     spn_dues.setRange(0.0, 5000.0)
-    spn_dues.setValue(float(item.get("cotisation_montant", 25.0)) if is_edit else 25.0)
+    spn_dues.setValue(float(item.get("dues_amount", 25.0)) if is_edit else 25.0)
     spn_dues.setSuffix("€")
 
     combo_dues_status = QComboBox()
     combo_dues_status.addItems(["Payé", "En attente", "À payer", "Sans objet"])
-    if is_edit and item.get("statut_cotisation"):
-        combo_dues_status.setCurrentText(str(item.get("statut_cotisation")))
+    if is_edit and item.get("dues_status"):
+        combo_dues_status.setCurrentText(str(item.get("dues_status")))
 
     lbl_email_feedback = QLabel()
     lbl_email_feedback.setObjectName("subText")
@@ -127,14 +119,14 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
             return
 
         member = Member(
-            nom=name,
-            qualite=combo_role.currentText(),
+            name=name,
+            member_type=combo_role.currentText(),
             email=txt_email.text().strip(),
-            telephone=txt_phone.text().strip(),
-            adresse=txt_address.text().strip(),
-            date_admission=txt_admission_date.text().strip(),
-            cotisation_montant=Decimal(str(spn_dues.value())),
-            statut_cotisation=combo_dues_status.currentText(),
+            phone=txt_phone.text().strip(),
+            address=txt_address.text().strip(),
+            admission_date=txt_admission_date.text().strip(),
+            dues_amount=Decimal(str(spn_dues.value())).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
+            dues_status=combo_dues_status.currentText(),
         )
         member_data = member.to_dict()
 
@@ -186,8 +178,8 @@ def delete_member(parent_widget, members_data: list, item: dict, on_updated=None
     if item not in members_data:
         return
 
-    member_name = item.get("nom", "le membre")
-    member_role = item.get("qualite", "Membre")
+    member_name = item.get("name", "le membre")
+    member_role = item.get("member_type", "Membre")
     members_data.remove(item)
     if on_updated:
         on_updated()
@@ -217,14 +209,7 @@ def offer_departure_deadline(parent_widget, member_name, member_role):
         QMessageBox.Yes,
     )
     if answer == QMessageBox.Yes:
-        deadlines_path = SessionManager.get_path(DEADLINES_FILE)
-        deadlines = []
-        if deadlines_path.exists():
-            try:
-                with open(deadlines_path, encoding="utf-8") as f:
-                    deadlines = json.load(f)
-            except Exception as err:
-                _log_ignored(err)
+        deadlines = read_session_json(DEADLINES_FILE, [])
         if not deadlines:
             from ui.dialogs.legal_dialogs import DEFAULT_DEADLINES
 
@@ -243,14 +228,12 @@ def offer_departure_deadline(parent_widget, member_name, member_role):
             }
         )
 
-        try:
-            with open(deadlines_path, "w", encoding="utf-8") as f:
-                json.dump(deadlines, f, indent=2, ensure_ascii=False)
+        if write_session_json(DEADLINES_FILE, deadlines):
             show_message(
                 parent_widget,
                 "Échéance Légale Ajoutée",
                 f"<b>Rappel d'échéance légale ajouté à votre Échéancier !</b><br><br>• Formalité : Publication Moniteur et Registre UBO (Départ de {member_name})",
                 "success",
             )
-        except Exception as err:
-            show_message(parent_widget, "Erreur", f"Impossible d'enregistrer l'échéance : {err}", "error")
+        else:
+            show_message(parent_widget, "Erreur", "Impossible d'enregistrer l'échéance.", "error")

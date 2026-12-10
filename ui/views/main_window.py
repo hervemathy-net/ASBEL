@@ -50,8 +50,8 @@ from ui.views.documents_archive_view import DocumentsArchiveView
 from ui.views.governance_view import GovernanceView
 from ui.views.journal_view import JournalView
 from ui.views.members_dues_view import MembersDuesView
+from ui.views.regulatory_tools_view import RegulatoryToolsView
 from ui.views.reports_view import ReportsView
-from ui.views.satellites_view import SatellitesView
 from ui.views.settings_view import SettingsView
 
 
@@ -83,7 +83,7 @@ class MainWindow(QMainWindow):
             ("campaigns", "rocket", I18nManager.tr("campaigns"), CampaignsView),
             ("counter", "shopping-bag", I18nManager.tr("counter"), CounterView),
             ("members", "users", I18nManager.tr("members"), MembersDuesView),
-            ("satellites", "shield-check", I18nManager.tr("satellites"), SatellitesView),
+            ("satellites", "shield-check", I18nManager.tr("satellites"), RegulatoryToolsView),
             ("governance", "file-check", I18nManager.tr("governance"), GovernanceView),
             ("documents", "folder", I18nManager.tr("documents"), DocumentsArchiveView),
             ("reports", "pie-chart", I18nManager.tr("reports"), ReportsView),

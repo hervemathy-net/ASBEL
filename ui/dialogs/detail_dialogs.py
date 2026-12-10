@@ -67,6 +67,12 @@ _FIELD_LABELS = {
     "file_name": "Fichier",
     "status": "Statut",
     "resolutions": "Résolutions",
+    "ceiling": "Plafond légal",
+    "description": "Description",
+    "amount": "Montant (€)",
+    "ref": "Référence",
+    "campaign": "Campagne",
+    "form_status": "Statut du bon de commande",
 }
 
 
