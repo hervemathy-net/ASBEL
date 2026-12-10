@@ -126,7 +126,7 @@ class ReportsView(BaseResponsiveView):
             "Génération Annexe 8 PDF",
             "Sélectionner l'emplacement de sauvegarde de l'Annexe 8 PDF",
             "2026-Annexe_8_Recettes_Depenses.pdf",
-            lambda path: PdfReportManager.generate_annexe_8_pdf(self._load_journal(), get_organization_metadata(), path),
+            lambda path: PdfReportManager.generate_annex_8_pdf(self._load_journal(), get_organization_metadata(), path),
             "Annexe 8 PDF",
             "Rapport Annexe 8 PDF sauvegardé avec succès !",
         )
@@ -136,7 +136,7 @@ class ReportsView(BaseResponsiveView):
             "Génération Annexe 7 PDF",
             "Sélectionner l'emplacement de sauvegarde de l'Annexe 7 PDF",
             "2026-Annexe_7_Etat_Patrimoine.pdf",
-            lambda path: PdfReportManager.generate_annexe_7_pdf(get_organization_metadata(), path),
+            lambda path: PdfReportManager.generate_annex_7_pdf(get_organization_metadata(), path),
             "Annexe 7 PDF",
             "Rapport Annexe 7 PDF sauvegardé avec succès !",
         )

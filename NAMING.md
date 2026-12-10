@@ -130,6 +130,8 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `validate_bce_number` | `validate_cbe_number` |
 | `valider_iban_belge` / `valider_bce` / `valider_email` / `valider_code_postal` (appels de `form.py`) | `validate_belgian_iban` / `validate_cbe_number` / `validate_email` / `validate_postal_code` (déjà en place dans `validators.py`) |
 | `FormManager.validate_bce_field` | `validate_cbe_field` |
+| clé du nom de l'association dans `meta.json` : `asbl_name` | `org_name` (celle que lit `get_organization_metadata`) |
+| fichiers `assets/models/modele_1.png` et `modele_2.png` | `layout_1.png` et `layout_2.png` (déjà renommés dans `assets/models/`) |
 | `LegalCalendarManager.load_echeances` / `add_echeance` / `toggle_echeance_status` | `load_deadlines` / `add_deadline` / `toggle_deadline_status` (déjà en place dans `legal_calendar.py`) |
 | attributs de `LegalDeadline` : `ech`, `titre`, `dest`, `statut` | `due_date`, `title`, `recipient`, `status` (déjà en place) |
 | `EcritureComptable` | `JournalEntry` |
@@ -325,9 +327,11 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 16)** : `test_bank_parser.py` (`normalize_date`, `col_counterparty`), `test_legal_calendar.py` (`load_deadlines`, `add_deadline`, `toggle_deadline_status`, attributs `title` et `status`), `ui/managers/form.py` (imports `validate_*` au niveau du module, `validate_cbe_field`, textes en anglais, bug 1.2 de `PLAN_NETTOYAGE.md` corrigé : lecture de `widget.value()` pour les spin boxes).
 
-**Tests encore à finir** :
-- `tests/static/test_structure.py` : les paramètres de callback `on_updated` sont signalés comme fonctions globales non importées (19 appels), et `generate` dans `reports_view.py:103` est à examiner.
-- `test_campaigns.py` : `get_organization_metadata()` renvoie « Votre ASBL » au lieu du nom écrit dans `meta.json` (clé du nom à harmoniser), et le test cherche `modele_1.png` alors que `assets/models/` contient `layout_1.png` et `layout_2.png`.
+**Terminé (suite 17)** : `ui/views/reports_view.py` appelle `generate_annex_8_pdf` et `generate_annex_7_pdf` (les anciens noms levaient une `AttributeError`). `tests/static/test_structure.py` : `on_updated` et `generate` ajoutés aux callbacks connus. `test_campaigns.py` : clé `org_name` dans `meta.json`, ressources `layout_1.png` et `layout_2.png`.
+
+**Tests et appelants encore à finir** :
+- `tests/unit/test_form_manager.py` (ligne 19) et `ui/dialogs/legal_dialogs.py` (ligne 126) appellent encore `FormManager.validate_bce_field`, devenue `validate_cbe_field`. Le dialogue des coordonnées de l'association lève une `AttributeError` à l'ouverture.
+- Les autres références à `modele_1.png`, `modele_2.png` et à la clé `asbl_name` sont à chercher avec `git grep -nE "modele_[12]|asbl_name" -- '*.py'`.
 
 **Imports cassés connus** : aucun.
 
@@ -346,7 +350,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
-5. Tests restants à aligner : voir « Tests encore à finir » (suite 16).
+5. Tests restants à aligner : voir « Tests et appelants encore à finir » (suite 17).
 6. Fin du chantier : pytest complet, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :

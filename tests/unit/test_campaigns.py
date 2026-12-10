@@ -24,7 +24,7 @@ class TestCampaignsAndVCS(unittest.TestCase):
         try:
             meta_p = SessionManager.get_path("meta.json")
             with open(meta_p, "w", encoding="utf-8") as f:
-                json.dump({"asbl_name": "ASBL École et Culture", "iban": "BE12 3456 7890 9999"}, f)
+                json.dump({"org_name": "ASBL École et Culture", "iban": "BE12 3456 7890 9999"}, f)
 
             meta = get_organization_metadata()
             self.assertEqual(meta["name"], "ASBL École et Culture")
@@ -56,11 +56,11 @@ class TestCampaignsAndVCS(unittest.TestCase):
 
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    def test_assets_models_png_exist(self):
-        m1 = get_asset_path("modele_1.png")
-        m2 = get_asset_path("modele_2.png")
-        self.assertTrue(bool(m1 and os.path.exists(m1)), "modele_1.png doit exister dans les ressources")
-        self.assertTrue(bool(m2 and os.path.exists(m2)), "modele_2.png doit exister dans les ressources")
+    def test_assets_layout_png_exist(self):
+        layout_1 = get_asset_path("layout_1.png")
+        layout_2 = get_asset_path("layout_2.png")
+        self.assertTrue(bool(layout_1 and os.path.exists(layout_1)), "layout_1.png doit exister dans les ressources")
+        self.assertTrue(bool(layout_2 and os.path.exists(layout_2)), "layout_2.png doit exister dans les ressources")
 
     def test_campaign_csv_header_skipping_and_multi_col(self):
         csv_data = "Nom;Prénom;Classe;Email\nDupont;Jean;3A;jean.dupont@test.com\nMartin;Sophie;4B;sophie.martin@test.com\n"
