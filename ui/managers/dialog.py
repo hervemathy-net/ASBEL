@@ -6,7 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import contextlib
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from ui.managers.factory import create_button
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import (

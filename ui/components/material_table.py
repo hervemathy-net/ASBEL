@@ -1,6 +1,6 @@
 """
-Tableau de données propre, 100% réactif (responsive) ET redimensionnable à la souris.
-Avec support du glisser-déposer (Glisser-déposer) de fichiers.
+Clean data table, fully responsive AND resizable with the mouse.
+Supports file drag and drop.
 
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -8,14 +8,14 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import contextlib
 import inspect
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from ui.qt_compat import QHeaderView, Qt, QTableWidget, QTableWidgetItem
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans material_table.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in material_table.py: {err}")
 
 
 class MaterialTable(QTableWidget):
@@ -25,20 +25,20 @@ class MaterialTable(QTableWidget):
             self.setColumnCount(len(headers))
             self.setHorizontalHeaderLabels(headers)
 
-        # Activer le glisser-déposer de fichiers
+        # Enable file drag and drop
         self.setAcceptDrops(True)
         self._file_drop_callback = None
 
-        # Désactiver l'édition directe de cellules au double clic ou frappe
+        # Disable direct cell editing (double click or typing)
         if hasattr(self, "setEditTriggers") and hasattr(QTableWidget, "NoEditTriggers"):
             self.setEditTriggers(QTableWidget.NoEditTriggers)
 
-        # Désactiver le bouton d'angle (carré noir)
+        # Disable the corner button (black square)
         if hasattr(self, "setCornerButtonEnabled"):
             self.setCornerButtonEnabled(False)
 
         header = self.horizontalHeader()
-        # Interactive : Permet le glisser-déplacer manuel à la souris sur TOUTES les bordures
+        # Interactive: allows manual resizing with the mouse on ALL borders
         header.setSectionResizeMode(QHeaderView.Interactive)
         header.setStretchLastSection(False)
 
@@ -46,7 +46,7 @@ class MaterialTable(QTableWidget):
         self.setMinimumHeight(180)
 
     def set_file_drop_callback(self, callback):
-        """Définit la fonction de rappel appelée lors du glisser-déposer de fichiers sur le tableau."""
+        """Set the callback called when files are dropped on the table."""
         self._file_drop_callback = callback
 
     def dragEnterEvent(self, event):
@@ -115,23 +115,23 @@ class MaterialTable(QTableWidget):
         current_sum = sum(col_widths)
 
         if current_sum <= 0:
-            # Première attribution : répartition égale
+            # First assignment: equal split
             col_w = max(min_w, vw // cols)
             for c in range(cols):
                 self.setColumnWidth(c, col_w)
             return
 
         if vw <= total_min:
-            # Fenêtre trop étroite : chaque colonne à min_w, défilement horizontal automatique
+            # Window too narrow: every column at min_w, automatic horizontal scrolling
             for c in range(cols):
                 self.setColumnWidth(c, min_w)
             return
 
-        # Calcul des proportions réactives sans débordement
+        # Proportional widths without overflow
         raw = [(w / float(current_sum)) * vw for w in col_widths]
         new_widths = [max(min_w, int(r)) for r in raw]
 
-        # Ajustement précis au pixel près pour que la somme soit EXACTEMENT égale à vw
+        # Pixel-exact adjustment so that the sum is EXACTLY equal to vw
         diff = vw - sum(new_widths)
         if diff > 0:
             remainders = [(raw[i] - new_widths[i], i) for i in range(cols)]

@@ -1,5 +1,5 @@
 """
-PrintManager — Gestionnaire Centralisé de Prévisualisation et Impression de Documents
+PrintManager — Centralized manager of document preview and printing
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -7,7 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import os
 from pathlib import Path
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from ui.managers.notification import NotificationManager
 from ui.qt_compat import (
     QT_AVAILABLE,
@@ -22,14 +22,17 @@ from ui.qt_compat import (
 
 class PrintManager:
     """
-    Gestionnaire centralisé de la prévisualisation, de l'impression
-    et de l'exportation des rapports et documents officiels.
+    Centralized manager of the preview, printing and export
+    of the reports and official documents.
     """
 
     @classmethod
     def preview_pdf(cls, parent_widget, pdf_path: str) -> bool:
         """
-        Ouvre le fichier PDF spécifié dans la visionneuse système par défaut.
+        Open the given PDF file in the default system viewer.
+
+        Returns:
+            True when the file was opened.
         """
         p = Path(pdf_path).resolve()
         if not p.exists() or not p.is_file():
@@ -60,7 +63,10 @@ class PrintManager:
     @classmethod
     def print_widget(cls, widget, title: str = "Impression ASB€L") -> bool:
         """
-        Imprime un widget (ou tableau) via la boîte de dialogue d'impression système.
+        Print a widget (or table) through the system print dialog.
+
+        Returns:
+            True when the document was sent to the printer.
         """
         if not QT_AVAILABLE or QPrinter is None or QPrintDialog is None:
             NotificationManager.show_info(widget, "Impression", "Le module d'impression n'est pas disponible dans cet environnement.")
@@ -89,7 +95,12 @@ class PrintManager:
     @classmethod
     def show_print_preview(cls, parent_widget, render_callback, title: str = "Prévisualisation d'impression") -> bool:
         """
-        Affiche la boîte de dialogue de prévisualisation avant impression Qt.
+        Show the Qt print preview dialog.
+
+        Args:
+            parent_widget: Parent of the dialog.
+            render_callback: Called with the printer when the preview needs to be painted.
+            title: Title of the dialog.
         """
         if not QT_AVAILABLE or QPrinter is None or QPrintPreviewDialog is None:
             NotificationManager.show_info(parent_widget, "Prévisualisation", "La prévisualisation d'impression n'est pas disponible dans cet environnement.")
@@ -112,7 +123,10 @@ class PrintManager:
     @classmethod
     def export_and_preview_report(cls, parent_widget, title: str, default_filename: str, text_content: str) -> str:
         """
-        Enregistre un rapport dans le dossier de documents de l'exercice et l'ouvre immédiatement.
+        Save a report in the documents folder of the fiscal year and open it immediately.
+
+        Returns:
+            The path of the saved file, or an empty string on failure.
         """
         doc_dir = SessionManager.get_path("documents")
         doc_dir.mkdir(parents=True, exist_ok=True)

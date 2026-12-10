@@ -1,25 +1,25 @@
 """
-NotificationManager — Centralisation des Messages, Toasts Volants et Dialogues de Confirmation
+NotificationManager — Centralized messages, floating toasts and confirmation dialogs
 ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from ui.qt_compat import QT_AVAILABLE, QFrame, QHBoxLayout, QLabel, Qt, QTimer
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans notification.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in notification.py: {err}")
 
 
 class ToastNotification(QFrame):
     """
-    Bannière flottante non-bloquante (Toast Notification)
-    apparaissant temporairement en superposition sur la fenêtre.
+    Non-blocking floating banner (toast) shown temporarily
+    on top of the window.
     """
 
     def __init__(self, parent_widget, message: str, type_msg: str = "success", duration_ms: int = 3000):
@@ -95,13 +95,13 @@ class ToastNotification(QFrame):
 
 class NotificationManager:
     """
-    Façade centralisée pour toutes les notifications utilisateur,
-    alertes, confirmations, toasters volants et sélecteurs.
+    Single entry point for all the user notifications:
+    messages, confirmations, floating toasts and pickers.
     """
 
     @staticmethod
     def show_toast(parent, message: str, type_msg: str = "success", duration_ms: int = 3000):
-        """Affiche une bannière volante temporaire et non-bloquante."""
+        """Show a temporary, non-blocking floating banner."""
         if QT_AVAILABLE and parent:
             try:
                 ToastNotification(parent, message, type_msg=type_msg, duration_ms=duration_ms)
@@ -110,48 +110,56 @@ class NotificationManager:
 
     @staticmethod
     def show_info(parent, title: str, message: str):
-        from ui.dialogs.messages import afficher_message_asbel
+        """Show an information message box."""
+        from ui.dialogs.messages import show_message
 
-        afficher_message_asbel(parent, title, message, type_msg="info")
+        show_message(parent, title, message, type_msg="info")
 
     @staticmethod
     def show_success(parent, title: str, message: str):
-        from ui.dialogs.messages import afficher_message_asbel
+        """Show a success message box."""
+        from ui.dialogs.messages import show_message
 
-        afficher_message_asbel(parent, title, message, type_msg="success")
+        show_message(parent, title, message, type_msg="success")
 
     @staticmethod
     def show_warning(parent, title: str, message: str):
-        from ui.dialogs.messages import afficher_message_asbel
+        """Show a warning message box."""
+        from ui.dialogs.messages import show_message
 
-        afficher_message_asbel(parent, title, message, type_msg="warning")
+        show_message(parent, title, message, type_msg="warning")
 
     @staticmethod
     def show_error(parent, title: str, message: str):
-        from ui.dialogs.messages import afficher_message_asbel
+        """Show an error message box."""
+        from ui.dialogs.messages import show_message
 
-        afficher_message_asbel(parent, title, message, type_msg="error")
+        show_message(parent, title, message, type_msg="error")
 
     @staticmethod
     def ask_confirmation(parent, title: str, message: str) -> bool:
-        from ui.dialogs.messages import demander_confirmation_asbel
+        """Ask the user to confirm an action. Returns True when confirmed."""
+        from ui.dialogs.messages import ask_confirmation
 
-        return demander_confirmation_asbel(parent, title, message)
+        return ask_confirmation(parent, title, message)
 
     @staticmethod
     def ask_text(parent, title: str, message: str, default_value: str = "") -> tuple[str, bool]:
-        from ui.dialogs.messages import demander_texte_asbel
+        """Ask the user for a text. Returns the text and whether it was accepted."""
+        from ui.dialogs.messages import ask_text
 
-        return demander_texte_asbel(parent, title, message, valeur_defaut=default_value)
+        return ask_text(parent, title, message, default_value=default_value)
 
     @staticmethod
-    def ask_number(parent, title: str, message: str, min_val: int = 2000, max_val: int = 2100, val_defaut: int = 2026) -> tuple[int, bool]:
-        from ui.dialogs.messages import demander_nombre_asbel
+    def ask_number(parent, title: str, message: str, min_val: int = 2000, max_val: int = 2100, default_value: int = 2026) -> tuple[int, bool]:
+        """Ask the user for an integer. Returns the number and whether it was accepted."""
+        from ui.dialogs.messages import ask_number
 
-        return demander_nombre_asbel(parent, title, message, min_val=min_val, max_val=max_val, val_defaut=val_defaut)
+        return ask_number(parent, title, message, min_val, max_val, default_value)
 
     @staticmethod
     def select_file(parent, title: str, filter_str: str = "Tous (*.*)", mode: str = "open", default_name: str = "") -> str:
-        from ui.dialogs.messages import demander_fichier_asbel
+        """Open a file picker. Returns the chosen path, or an empty string."""
+        from ui.dialogs.messages import ask_file_path
 
-        return demander_fichier_asbel(parent, title, filtre=filter_str, mode=mode, default_name=default_name)
+        return ask_file_path(parent, title, filter_str, mode=mode, default_name=default_name)

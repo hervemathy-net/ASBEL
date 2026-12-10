@@ -1,5 +1,5 @@
 """
-Composant de grille réactive (4 ->3 ->2 ->1 colonne) sans défilement horizontal.
+Responsive grid component (4 -> 3 -> 2 -> 1 columns) without horizontal scrolling.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -7,20 +7,20 @@ import contextlib
 import math
 import re
 
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 from ui.qt_compat import QGridLayout, QSize, QSizePolicy, QWidget
 
 
 def _log_ignored(err):
-    """Journalise un incident ignoré sans jamais lever d'exception."""
+    """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans responsive_grid.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in responsive_grid.py: {err}")
 
 
 class ResponsiveGrid(QWidget):
     def __init__(self, items=None, min_item_width=None, parent=None):
-        # Compatibilité : les vues appellent ResponsiveGrid(items, conteneur).
-        # Un QWidget passé en 2e position est donc le parent, pas une largeur minimale.
+        # Compatibility: the views call ResponsiveGrid(items, container).
+        # A QWidget given in 2nd position is therefore the parent, not a minimum width.
         if isinstance(min_item_width, QWidget):
             if parent is None:
                 parent = min_item_width

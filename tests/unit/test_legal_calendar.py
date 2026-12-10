@@ -1,5 +1,5 @@
 """
-Tests unitaires pour LegalCalendarManager (Gestion des échéances et formalités légales belges)
+Unit tests for LegalCalendarManager (Belgian legal deadlines and formalities)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from core.managers.legal_calendar import LegalCalendarManager
-from core.storage.session import SessionManager
+from core.managers.session import SessionManager
 
 
 class TestLegalCalendarManager(unittest.TestCase):

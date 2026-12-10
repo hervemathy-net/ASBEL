@@ -1,5 +1,5 @@
 """
-Tests unitaires pour les campagnes, les communications structurées VCS uniques et les modèles PNG.
+Unit tests for the campaigns, the unique VCS structured references and the PNG order form templates.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -8,14 +8,15 @@ import os
 import tempfile
 import unittest
 
-from core.storage.session import SessionManager
-from core.utils.helpers import generer_prochaine_vcs_asbel
+from core.managers.session import SessionManager
+from core.utils.organization import get_organization_metadata
+from core.utils.structured_reference import next_structured_reference
 from core.utils.validators import validate_structured_communication
 from ui.utils.assets import get_asset_path
 
 
 class TestCampaignsAndVCS(unittest.TestCase):
-    def test_asbl_metadata_reading_and_order_form_identity(self):
+    def test_organization_metadata_reading(self):
         tmp_dir = tempfile.mkdtemp(prefix="asbel_test_meta_")
         old_dir = SessionManager._session_dir
         SessionManager._session_dir = tmp_dir
@@ -25,10 +26,8 @@ class TestCampaignsAndVCS(unittest.TestCase):
             with open(meta_p, "w", encoding="utf-8") as f:
                 json.dump({"asbl_name": "ASBL École et Culture", "iban": "BE12 3456 7890 9999"}, f)
 
-            from core.utils.helpers import get_asbl_metadata
-
-            meta = get_asbl_metadata()
-            self.assertEqual(meta["nom"], "ASBL École et Culture")
+            meta = get_organization_metadata()
+            self.assertEqual(meta["name"], "ASBL École et Culture")
             self.assertEqual(meta["iban"], "BE12 3456 7890 9999")
         finally:
             SessionManager._session_dir = old_dir
@@ -44,7 +43,7 @@ class TestCampaignsAndVCS(unittest.TestCase):
         try:
             generated_vcs = []
             for i in range(20):
-                vcs = generer_prochaine_vcs_asbel(2026)
+                vcs = next_structured_reference(2026)
                 self.assertTrue(validate_structured_communication(vcs), f"La VCS '{vcs}' doit être valide Modulo 97")
                 self.assertNotIn(vcs, generated_vcs, f"La VCS '{vcs}' doit être 100% unique")
                 generated_vcs.append(vcs)
@@ -94,7 +93,7 @@ class TestCampaignsAndVCS(unittest.TestCase):
                 ]
                 return any(kw in combined for kw in keywords)
 
-            destinataires = []
+            recipients = []
             import csv
 
             with open(f_path, encoding="utf-8", errors="replace") as f:
@@ -107,12 +106,12 @@ class TestCampaignsAndVCS(unittest.TestCase):
                         continue
                     if idx == 0 and _is_csv_header(cleaned_cells):
                         continue
-                    c_name = " ".join(cleaned_cells)
-                    destinataires.append(c_name)
+                    recipient = " ".join(cleaned_cells)
+                    recipients.append(recipient)
 
-            self.assertEqual(len(destinataires), 2, "La ligne d'en-tête doit être ignorée")
-            self.assertEqual(destinataires[0], "Dupont Jean 3A jean.dupont@test.com")
-            self.assertEqual(destinataires[1], "Martin Sophie 4B sophie.martin@test.com")
+            self.assertEqual(len(recipients), 2, "La ligne d'en-tête doit être ignorée")
+            self.assertEqual(recipients[0], "Dupont Jean 3A jean.dupont@test.com")
+            self.assertEqual(recipients[1], "Martin Sophie 4B sophie.martin@test.com")
         finally:
             if os.path.exists(f_path):
                 os.unlink(f_path)

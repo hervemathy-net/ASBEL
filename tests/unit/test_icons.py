@@ -1,11 +1,11 @@
 """
-Tests unitaires pour le sous-système centralisé d'icônes IconManager (ui/utils/icons.py).
+Unit tests for IconManager, the centralized icon subsystem (ui/managers/icons.py).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
 
-from ui.utils.icons import (
+from ui.managers.icons import (
     IconKey,
     IconManager,
     get_hd_action_icon,
