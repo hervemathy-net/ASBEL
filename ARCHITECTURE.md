@@ -58,8 +58,8 @@ Aucune police emoji n'est utilisée. Si un fichier de ce type subsiste dans `ass
 
 ### Ordre d'initialisation (voir `main.py`)
 
-1. `charger_polices_custom(app, font_scale)` (`ui/utils/assets.py`) enregistre les fichiers auprès de Qt via `QFontDatabase`. Elle résout ensuite le **nom réel** de chaque famille, car celui déclaré dans le fichier peut différer du nom attendu. Elle affiche enfin un diagnostic dans le terminal, avec des lignes `[ASBEL polices]`.
-2. `ThemeManager.get_theme_qss(...)` génère la feuille de style avec `font-family: "<famille résolue>"`. Il faut un nom de famille unique entre guillemets : une liste du type `'Andika', sans-serif` est lue par Qt comme un nom inexistant. Cette méthode appelle aussi `reappliquer_police_application()` pour réaffirmer la famille sur `QApplication`.
+1. `load_custom_fonts(app, font_scale)` (`ui/utils/assets.py`) enregistre les fichiers auprès de Qt via `QFontDatabase`. Elle résout ensuite le **nom réel** de chaque famille, car celui déclaré dans le fichier peut différer du nom attendu. Elle affiche enfin un diagnostic dans le terminal, avec des lignes `[ASBEL fonts]`.
+2. `ThemeManager.get_theme_qss(...)` génère la feuille de style avec `font-family: "<famille résolue>"`. Il faut un nom de famille unique entre guillemets : une liste du type `'Andika', sans-serif` est lue par Qt comme un nom inexistant. Cette méthode appelle aussi `reapply_app_font()` pour réaffirmer la famille sur `QApplication`.
 3. `app.setStyleSheet(...)` applique la feuille de style.
 
 Les polices doivent toujours être chargées **avant** la génération de la feuille de style.
