@@ -11,6 +11,7 @@ from pathlib import Path
 from core.managers.i18n import I18nManager
 from ui.dialogs.messages import ask_text, show_message
 from ui.managers import DialogManager
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QComboBox,
     QFormLayout,
@@ -20,7 +21,7 @@ from ui.qt_compat import (
     QPushButton,
     QVBoxLayout,
 )
-from ui.utils.assets import apply_window_icon, get_hd_action_icon
+from ui.utils.assets import apply_window_icon
 
 # Fallback category when neither the calling view nor the caller provides a list.
 _FALLBACK_CATEGORIES = ["Documents Divers"]

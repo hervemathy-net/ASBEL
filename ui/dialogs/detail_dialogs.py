@@ -10,6 +10,7 @@ from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR
 from ui.dialogs.messages import show_message
 from ui.managers import DialogManager, create_button
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QDialog,
     QFormLayout,
@@ -24,7 +25,7 @@ from ui.qt_compat import (
     QVBoxLayout,
     QWidget,
 )
-from ui.utils.assets import apply_window_icon, get_hd_action_icon
+from ui.utils.assets import apply_window_icon
 from ui.utils.system import open_with_system
 
 # Values meaning "no supporting document" in the data.

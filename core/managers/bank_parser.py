@@ -9,17 +9,16 @@ import json
 import logging
 import os
 import re
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation
 from typing import Any, ClassVar
 
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import JournalEntry
 from core.utils.filenames import IMPORT_PRESETS_FILE
+from core.utils.money import quantize_money
 
 logger = logging.getLogger("ASBEL.BankParserManager")
-
-_CENT = Decimal("0.01")
 
 # Date format labels (stored in the presets and shown in the UI) that write the day first.
 _DAY_FIRST_DATE_FORMATS = ("JJ/MM/AAAA", "JJ-MM-AAAA")
@@ -222,7 +221,7 @@ class BankParserManager:
         else:
             text = text.replace(",", "")
         try:
-            return Decimal(text).quantize(_CENT, rounding=ROUND_HALF_UP)
+            return quantize_money(Decimal(text))
         except InvalidOperation:
             return None
 

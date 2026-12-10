@@ -21,6 +21,7 @@ from ui.managers import (
     DialogManager,
     ThemeManager,
 )
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QComboBox,
     QDialog,
@@ -39,7 +40,7 @@ from ui.qt_compat import (
     QVBoxLayout,
     QWidget,
 )
-from ui.utils.assets import apply_window_icon, get_hd_action_icon
+from ui.utils.assets import apply_window_icon
 
 # Id of the ticket line recording the initial cash float.
 _FLOAT_TICKET_ID = "FOND-INIT"
