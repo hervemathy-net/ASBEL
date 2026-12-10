@@ -114,7 +114,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `demander_fichier_asbel` | `ask_file_path` (déjà en place dans `messages.py`) |
 | paramètre `val_defaut` de `NotificationManager.ask_number` | `default_value` (comme `ask_text`) |
 | `_securiser_sorties_console` (`main.py`) | `_secure_console_output` |
-| `reapply_application_font` / `install_linux_desktop_file` (`assets.py`) | `reapply_app_font` / `install_desktop_entry` (alias français conservés jusqu'à la fin) |
+| `reapply_application_font` / `install_linux_desktop_file` (`assets.py`) | `reapply_app_font` / `install_desktop_entry` (alias français supprimés) |
 | `editer_modele_importation_dialog` | `edit_import_preset` (l'alias `editer_configuration_avancee_dialog` est supprimé) |
 | `charger_modeles_importation` / `sauvegarder_modeles_importation` | `BankParserManager.load_import_presets` / `BankParserManager.save_import_presets` (pas de copie dans le module de dialogues) |
 | `normaliser_date_str` | supprimée : doublon de `BankParserManager.normalize_date` |
@@ -201,7 +201,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 - Les façades et doublons ne sont supprimés qu'à la fin, quand `grep` ne trouve plus aucun importeur.
 - Quand un renommage change une signature ou une clé de retour, les appelants non encore traités restent cassés jusqu'à leur lot : c'est attendu, la liste en est donnée dans la réponse du lot.
 - Pytest est lancé à la fin du chantier, quand tous les renommages sont terminés. L'exécution automatique des tests par aider (`auto-test`) est désactivée pendant le chantier.
-- À la fin : suppression des alias temporaires de `ui/utils/assets.py` et de `core/utils/helpers.py`, regroupement des doublons (`_to_money`, `_read_json`), mise à jour de `PLAN_NETTOYAGE.md`, `CONVENTIONS.md` et `ARCHITECTURE.md`.
+- À la fin : regroupement des doublons (`_to_money`, `_read_json`), mise à jour de `PLAN_NETTOYAGE.md`, `CONVENTIONS.md` et `ARCHITECTURE.md`. Les alias temporaires de `ui/utils/assets.py` et `core/utils/helpers.py` sont supprimés.
 
 ## 8. Règles de couche et carte des modules
 
@@ -306,6 +306,10 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 10)** : éclatement de `core/utils/helpers.py` terminé. `core/managers/member.py` importe `get_organization_metadata` depuis `core.utils.organization` (import au niveau du module) et `tests/static/test_structure.py` utilise `get_organization_metadata` et `next_structured_reference`. `helpers.py` est supprimé (`git rm`), ainsi que ses façades vers `ui`.
 
+**Terminé (suite 11)** : suppression des six alias français de `ui/utils/assets.py` (`git grep` ne trouvait plus aucun appelant). Tests : `test_pdf_report` (clés `name`, `cbe_number`, `iban`, `year`, `JournalEntry`), `test_governance_manager` (modèles `GeneralAssembly` et `AssemblyResolution`, arguments de `verify_quorum`, clés des membres et des actes), `test_new_managers` (import et classe `FiscalYearManager` seulement), `test_final_managers` (setters des modèles, `CounterManager`, constructeur de `Member`).
+
+**Tests encore à finir** : `test_final_managers` (clés de `MemberManager.calculate_stats`, données de `SearchFilterManager`), `test_new_managers` (données et résultats de `FiscalYearManager` et `CampaignManager`), `test_governance_manager` (clés `adherents`, `moniteur_required`, `ubo_required`, `formulaire`), `test_pdf_report` (noms des méthodes d'annexes). Les noms vagues `test_final_managers.py` et `test_new_managers.py` seront scindés par module testé.
+
 **Imports cassés connus** : aucun.
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
@@ -324,7 +328,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` : terminé (`git rm`).
 5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar` (méthodes `*_echeance*`, en attente), `test_final_managers` (corps : classes `Member`, `JournalEntry`, `CounterSession`, `SaleTicket`, `FixedAsset` et leurs attributs).
-6. Fin du chantier : pytest complet, alias français de `ui/utils/assets.py` (à retirer après `git grep` des anciens noms), `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
+6. Fin du chantier : pytest complet, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
 
 **Commande de contrôle** (à utiliser plutôt que `grep -r`, qui fouille aussi `.cache` quand on lance depuis le dossier personnel) :
 `git grep -lE "EcheanceLegale|EcritureComptable|MembreASBL|SessionComptoir|TicketVente|AssembleeGenerale|ResolutionAG|ExerciseManager|core\.storage|core\.modules|afficher_message_asbel|demander_fichier_asbel|check_exercise_or_prompt" -- '*.py'`

@@ -1,5 +1,5 @@
 """
-Tests unitaires pour ExerciseManager, CampaignManager et ExportManager
+Unit tests for FiscalYearManager, CampaignManager and ExportManager
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -9,17 +9,17 @@ import unittest
 from decimal import Decimal
 
 from core.managers.campaign import CampaignManager
-from core.managers.exercise import ExerciseManager
+from core.managers.fiscal_year import FiscalYearManager
 from ui.managers.export import ExportManager
 
 
 class TestNewManagers(unittest.TestCase):
-    def test_exercise_manager_totals_and_carryover(self):
+    def test_fiscal_year_manager_totals_and_carryover(self):
         journal_data = [
             {"date": "2026-01-15", "recette": 100.0, "depense": 0.0, "mode": "Banque"},
             {"date": "2026-02-10", "recette": 0.0, "depense": 30.0, "mode": "Espèces"},
         ]
-        res = ExerciseManager.calculate_totals_and_carryover(journal_data, initial_bank=Decimal("1000.00"), initial_cash=Decimal("50.00"))
+        res = FiscalYearManager.calculate_totals_and_carryover(journal_data, initial_bank=Decimal("1000.00"), initial_cash=Decimal("50.00"))
         self.assertEqual(res["total_recettes"], Decimal("100.00"))
         self.assertEqual(res["total_depenses"], Decimal("30.00"))
         self.assertEqual(res["resultat_net"], Decimal("70.00"))

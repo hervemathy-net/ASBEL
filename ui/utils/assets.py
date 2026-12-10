@@ -501,13 +501,3 @@ def get_asset_path(filename: str) -> str:
         if c.exists():
             return str(c)
     return ""
-
-
-# Temporary aliases: former French names, kept until every caller uses the English ones.
-# To be removed at the end of the renaming.
-appliquer_icone = apply_window_icon
-appliquer_echelle_police = apply_font_scale
-reappliquer_police_application = reapply_app_font
-diagnostiquer_police_widget = diagnose_widget_font
-charger_polices_custom = load_custom_fonts
-installer_fichier_desktop_linux = install_desktop_entry

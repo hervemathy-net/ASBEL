@@ -1,5 +1,5 @@
 """
-Tests unitaires pour GovernanceManager (Quorum, PV PDF, Publication Moniteur et UBO)
+Unit tests for GovernanceManager (quorum, minutes PDF, Official Gazette publication and UBO)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -9,7 +9,7 @@ import unittest
 
 from core.managers.governance import GovernanceManager
 from core.managers.session import SessionManager
-from core.models.gouvernance import AssembleeGenerale, ResolutionAG
+from core.models.governance import AssemblyResolution, GeneralAssembly
 
 
 class TestGovernanceManager(unittest.TestCase):
@@ -22,33 +22,33 @@ class TestGovernanceManager(unittest.TestCase):
 
     def test_member_stats_calculation(self):
         members = [
-            {"nom": "Alice", "qualite": "Membre Effectif"},
-            {"nom": "Bob", "qualite": "Administrateur et Membre Effectif"},
-            {"nom": "Charlie", "qualite": "Membre Adhérent"},
+            {"name": "Alice", "member_type": "Membre Effectif"},
+            {"name": "Bob", "member_type": "Administrateur et Membre Effectif"},
+            {"name": "Charlie", "member_type": "Membre Adhérent"},
         ]
         stats = GovernanceManager.calculate_member_stats(members)
         self.assertEqual(stats["total"], 3)
-        self.assertEqual(stats["effectifs"], 2)
+        self.assertEqual(stats["effective"], 2)
         self.assertEqual(stats["adherents"], 1)
 
     def test_quorum_verification(self):
-        # Test AGO (50% requis)
-        res_ago = GovernanceManager.verify_quorum("AGO", total_effectifs=10, presents=4, representes=2)
+        # Ordinary general assembly (50% required)
+        res_ago = GovernanceManager.verify_quorum("AGO", total_effective=10, present=4, represented=2)
         self.assertTrue(res_ago["valid"])
         self.assertEqual(res_ago["percentage"], 60.0)
 
-        res_ago_fail = GovernanceManager.verify_quorum("AGO", total_effectifs=10, presents=3, representes=1)
+        res_ago_fail = GovernanceManager.verify_quorum("AGO", total_effective=10, present=3, represented=1)
         self.assertFalse(res_ago_fail["valid"])
 
-        # Test AGE (66.67% requis)
-        res_age = GovernanceManager.verify_quorum("AGE", total_effectifs=10, presents=5, representes=2)
+        # Extraordinary general assembly (66.67% required)
+        res_age = GovernanceManager.verify_quorum("AGE", total_effective=10, present=5, represented=2)
         self.assertTrue(res_age["valid"])
 
-        res_age_fail = GovernanceManager.verify_quorum("AGE", total_effectifs=10, presents=4, representes=1)
+        res_age_fail = GovernanceManager.verify_quorum("AGE", total_effective=10, present=4, represented=1)
         self.assertFalse(res_age_fail["valid"])
 
     def test_publication_requirements_detection(self):
-        res1 = ResolutionAG(titre="Nomination administrateur", description="Election de Jean Dupont comme trésorier.")
+        res1 = AssemblyResolution(title="Nomination administrateur", description="Election de Jean Dupont comme trésorier.")
         pub1 = GovernanceManager.check_publication_requirements("AGO", [res1])
         self.assertTrue(pub1["moniteur_required"])
         self.assertTrue(pub1["ubo_required"])
@@ -59,22 +59,22 @@ class TestGovernanceManager(unittest.TestCase):
         self.assertIn("Formulaire I", pub2["formulaire"])
 
     def test_generate_pv_pdf(self):
-        ag = AssembleeGenerale(type_ag="AGO", date_reunion="2026-06-15", membres_presents=5, membres_representes=2)
-        resolutions = [ResolutionAG(titre="Approbation des comptes", description="Les comptes 2025 sont approuvés à l'unanimité.")]
-        asbl_info = {"nom": "Test ASBL", "bce": "0123.456.789"}
+        assembly = GeneralAssembly(assembly_type="AGO", meeting_date="2026-06-15", members_present=5, members_represented=2)
+        resolutions = [AssemblyResolution(title="Approbation des comptes", description="Les comptes 2025 sont approuvés à l'unanimité.")]
+        org_info = {"name": "Test ASBL", "cbe_number": "0123.456.789"}
 
-        pdf_path = GovernanceManager.generate_pv_pdf(ag, resolutions, asbl_info)
+        pdf_path = GovernanceManager.generate_pv_pdf(assembly, resolutions, org_info)
         self.assertTrue(os.path.exists(pdf_path))
         self.assertTrue(os.path.getsize(pdf_path) > 0)
 
     def test_load_and_save_governance_acts(self):
-        acts = [{"nature": "AG Ordinaire", "date": "2026-06-15", "statut": "Signé"}]
+        acts = [{"kind": "AG Ordinaire", "date": "2026-06-15", "status": "Signé"}]
         saved = GovernanceManager.save_governance_acts(acts)
         self.assertTrue(saved)
 
         loaded = GovernanceManager.load_governance_acts()
         self.assertEqual(len(loaded), 1)
-        self.assertEqual(loaded[0]["nature"], "AG Ordinaire")
+        self.assertEqual(loaded[0]["kind"], "AG Ordinaire")
 
 
 if __name__ == "__main__":

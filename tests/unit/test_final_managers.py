@@ -12,10 +12,10 @@ from decimal import Decimal
 from core.managers.counter import CounterManager
 from core.managers.member import MemberManager
 from core.managers.session import SessionManager
-from core.models.comptoir import SessionComptoir, TicketVente
-from core.models.ecriture import EcritureComptable
-from core.models.immobilisation import BienImmobilise
-from core.models.membre import MembreASBL
+from core.models.counter import CounterSession
+from core.models.fixed_asset import FixedAsset
+from core.models.journal_entry import JournalEntry
+from core.models.member import Member
 from ui.managers.filter import SearchFilterManager
 
 
@@ -29,66 +29,66 @@ class TestFinalManagers(unittest.TestCase):
 
     def test_property_setters_no_error(self):
         """Check that no object raises an AttributeError ('object has no setter') when a property is assigned."""
-        ecr = EcritureComptable()
-        ecr.est_recette = True
-        ecr.montant_net = Decimal("100.00")
-        self.assertEqual(ecr.recette, Decimal("100.00"))
+        entry = JournalEntry()
+        entry.is_income = False  # derived value: ignored
+        entry.net_amount = Decimal("100.00")
+        self.assertEqual(entry.income, Decimal("100.00"))
+        self.assertEqual(entry.expense, Decimal("0.00"))
+        self.assertTrue(entry.is_income)
 
-        tv = TicketVente()
-        tv.numero = "T100"
-        tv.horodatage = "2026-03-01 12:00:00"
-        tv.montant = Decimal("15.50")
-        tv.description = "Buvette"
-        self.assertEqual(tv.ticket_id, "T100")
-        self.assertEqual(tv.total, Decimal("15.50"))
+        entry.net_amount = Decimal("-40.00")
+        self.assertEqual(entry.income, Decimal("0.00"))
+        self.assertEqual(entry.expense, Decimal("40.00"))
 
-        sc = SessionComptoir()
-        sc.total_recettes_globales = Decimal("200.00")
-        sc.solde_theorique_cash = Decimal("150.00")
-        sc.ecart_caisse = Decimal("0.00")
+        session = CounterSession(initial_float=Decimal("100.00"), cash_receipts=Decimal("150.00"), qr_receipts=Decimal("50.00"))
+        session.total_receipts = Decimal("999.00")  # derived values: ignored
+        session.expected_cash = Decimal("999.00")
+        session.cash_variance = Decimal("999.00")
+        self.assertEqual(session.total_receipts, Decimal("200.00"))
+        self.assertEqual(session.expected_cash, Decimal("250.00"))
+        self.assertEqual(session.cash_variance, Decimal("-250.00"))
 
-        bi = BienImmobilise("Projecteur")
-        bi.dotation_annuelle = Decimal("50.00")
+        asset = FixedAsset("Projecteur", acquisition_value=Decimal("500.00"), depreciation_years=5)
+        asset.annual_depreciation = Decimal("999.00")  # derived value: ignored
+        self.assertEqual(asset.annual_depreciation, Decimal("100.00"))
 
     def test_counter_manager_session_and_tickets(self):
         # Open session
-        cfg = CounterManager.open_session("Fête Annuelle", formule="tickets", fond_initial=Decimal("150.00"))
-        self.assertEqual(cfg["evenement"], "Fête Annuelle")
-        self.assertEqual(cfg["statut"], "ouverte")
+        cfg = CounterManager.open_session("Fête Annuelle", formula="tickets", initial_float=Decimal("150.00"))
+        self.assertEqual(cfg["event_name"], "Fête Annuelle")
+        self.assertEqual(cfg["status"], "open")
 
         # Add tickets
-        t1 = CounterManager.add_ticket("Buvette 2 bières", Decimal("6.00"), mode_encaissement="Cash", nb_tickets=2)
-        t2 = CounterManager.add_ticket("Repas traiteur", Decimal("25.00"), mode_encaissement="QR Code SEPA", nb_tickets=1)
+        t1 = CounterManager.add_ticket("Buvette 2 bières", Decimal("6.00"), payment_mode="Cash", ticket_count=2)
+        t2 = CounterManager.add_ticket("Repas traiteur", Decimal("25.00"), payment_mode="QR Code SEPA", ticket_count=1)
 
-        self.assertEqual(t1.montant, Decimal("6.00"))
-        self.assertEqual(t2.montant, Decimal("25.00"))
+        self.assertEqual(t1.total, Decimal("6.00"))
+        self.assertEqual(t2.total, Decimal("25.00"))
 
         # Calculate totals
         totals = CounterManager.calculate_totals()
         self.assertEqual(totals["cash_total"], Decimal("6.00"))
         self.assertEqual(totals["qr_total"], Decimal("25.00"))
         self.assertEqual(totals["grand_total"], Decimal("31.00"))
-        self.assertEqual(totals["solde_theorique_caisse"], Decimal("156.00"))
+        self.assertEqual(totals["theoretical_cash_balance"], Decimal("156.00"))
 
         # Close session
-        close_res = CounterManager.close_session(comptage_especes_reel=Decimal("156.00"))
-        self.assertEqual(close_res["ecart"], Decimal("0.00"))
-        self.assertEqual(close_res["ecriture_journal"].recette, Decimal("6.00"))
-        self.assertEqual(close_res["ecriture_journal"].compte, "Caisse")
+        close_res = CounterManager.close_session(counted_cash=Decimal("156.00"))
+        self.assertEqual(close_res["variance"], Decimal("0.00"))
+        self.assertEqual(close_res["journal_entry"].income, Decimal("6.00"))
+        self.assertEqual(close_res["journal_entry"].account, "Caisse")
 
     def test_member_manager_crud_and_pdf(self):
         # Add members
-        m1 = MembreASBL(nom="Dubois Jean", qualite="Membre Effectif", email="jean@example.com", cotisation_montant=Decimal("30.00"), statut_cotisation="Payé")
-        m2 = MembreASBL(
-            nom="Laurent Sophie", qualite="Administrateur", email="sophie@example.com", cotisation_montant=Decimal("50.00"), statut_cotisation="En attente"
-        )
+        m1 = Member(name="Dubois Jean", member_type="Membre Effectif", email="jean@example.com", dues_amount=Decimal("30.00"), dues_status="Payé")
+        m2 = Member(name="Laurent Sophie", member_type="Administrateur", email="sophie@example.com", dues_amount=Decimal("50.00"), dues_status="En attente")
 
         MemberManager.add_member(m1)
         MemberManager.add_member(m2)
 
         loaded = MemberManager.load_members()
         self.assertEqual(len(loaded), 2)
-        self.assertEqual(loaded[0].nom, "Dubois Jean")
+        self.assertEqual(loaded[0].name, "Dubois Jean")
 
         # Calculate stats
         stats = MemberManager.calculate_stats()
