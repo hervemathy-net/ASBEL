@@ -165,6 +165,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | méthodes de `GovernanceView` : `_rediger_pv_dialog`, `_publier_moniteur_dialog`, `_registre_ubo_dialog`, `_supprimer_acte_item`, `_supprimer_acte_action`, `_sauvegarder_gouvernance` ; attribut `gov_data` | `_draft_minutes_dialog`, `_publish_gazette_dialog`, `_ubo_register_dialog`, `_delete_act`, `_delete_selected_action`, `_save_acts` ; `governance_data` |
 | clés de `meta.json` lues par les vues : `annee`, `solde_initial_banque`, `solde_initial_caisse` | `year`, `initial_bank_balance`, `initial_cash_balance` (celles que l'assistant d'exercice écrit) |
 | `creer_nouvel_exercice` (`MainWindow`, appelé par `ShortcutManager`) | `new_fiscal_year` |
+| `basculer_gel_exercice` (`MainWindow`) | `toggle_freeze` |
 | `_lancer_campagne_csv` (`CampaignsView`, appelé par `ShortcutManager`) | `_launch_campaign_action` |
 | clés de `governance.json` : `nature`, `date`, `organe`, `fichier`, `statut`, `resolutions` | `kind`, `date`, `body`, `file_name`, `status`, `resolutions` (celles que documente `GovernanceManager.load_governance_acts`) |
 | clé `effectifs` lue par `GovernanceView` dans le résultat de `calculate_member_stats` | `effective` (clé réelle du manager) |
@@ -254,6 +255,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | clés de `governance.json` | Passées en anglais dans la vue (`kind`, `body`, `file_name`, `status`), comme le documente le manager. Le type de fiche `gouvernance` de `show_entry_details` (`detail_dialogs.py`) lit sans doute encore les anciennes clés, et son nom devrait peut-être passer en anglais : à vérifier. | Haute |
 | `ui/dialogs/search_dialogs.py` (`export_pdf`) | « Exporter la Sélection en PDF » écrit du texte brut dans un fichier `.pdf` : le fichier est illisible. À remplacer par `PdfReportManager.generate_journal_pdf`, après vérification des clés d'identité que lit `_org_fields`. | Haute |
 | `ui/dialogs/search_dialogs.py` (`edit_selection`) | La liste des résultats est une copie du journal de la vue. Si le dialogue d'écriture modifie le dictionnaire sur place, la vue sauvegarde sa propre liste, qui ne contient pas la modification. À vérifier avec `journal_dialogs.py`. | Haute |
+| `ui/views/main_window.py` | Les attributs de widgets (`btn_new_ex`, `btn_open_ex`, `btn_save_ex`, `btn_asbel_meta`, `btn_echeances`, `btn_help_sc`, `lbl_ex_info`) et `active_asbel_file` gardent leur nom : `ResponsiveManager`, les tests ou d'autres vues les lisent peut-être. À renommer après `git grep`. | Basse |
+| `ui/views/main_window.py` (`update_fiscal_year_display`) | `setObjectName` est appelé sur `btn_freeze` sans réappliquer le style : le bouton ne change probablement pas de couleur selon l'état gelé. | Basse |
 
 ## 10. État d'avancement (à mettre à jour à chaque lot)
 
@@ -267,6 +270,8 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 4)** : `ui/dialogs/search_dialogs.py` (reprise : noms de fichiers en dur), `ui/managers/shortcut.py`, `ui/views/governance_view.py` (clés alignées sur `GovernanceManager`, codes d'assemblée, affirmation UBO retirée), `core/managers/governance.py` (docstring). `ShortcutManager` appelle déjà `new_fiscal_year`, `open_fiscal_year`, `save_fiscal_year`, `_launch_campaign_action` et `_edit_member_dialog` : ces méthodes doivent exister dans `main_window`, `campaigns_view` et `members_dues_view`.
 
+**Terminé (suite 5)** : `ui/views/main_window.py`. Les noms `new_fiscal_year_wizard`, `show_overdue_reminder` et la clé `year` renvoyée par `unpack_asbel` sont supposés d'après ce document : à vérifier avec `git grep`. L'import de `SatellitesView` reste en place jusqu'au `git mv` de `satellites_view.py`.
+
 **Imports cassés connus** : aucun pour l'instant (le dernier, dans `governance_view.py`, est corrigé).
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
@@ -275,14 +280,10 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 |---|---|---|
 | `ui/views/members_dues_view.py` | `editer_membre_dialog`, `supprimer_membre_item`, `on_updated_cb` | `edit_member`, `delete_member`, `on_updated` |
 | `ui/views/members_dues_view.py` | méthode `_editer_membre_dialog` | `_edit_member_dialog` (déjà appelée sous ce nom par `shortcut.py`) |
-| `ui/views/main_window.py` | `editer_coordonnees_asbel_qt`, `afficher_calendrier_echeances_qt`, `verifier_et_afficher_rappel_echeances_qt` | `edit_organization_details`, `show_deadlines_calendar`, `show_overdue_reminder` |
-| `ui/views/main_window.py` | méthode `update_exercise_display` | `update_fiscal_year_display` |
-| `ui/views/main_window.py` | attribut `annee_active` (lu par `campaign_dialogs.py`) | `active_year` |
 | `ui/views/campaigns_view.py` | appels à `lancer_campagne_csv_dialog`, `editer_commande_rendu_dialog`, `rapprocher_paiements_vcs_dialog`, `synthese_fournisseur_dialog`, `cloturer_operation_dialog`, `supprimer_campagne_ou_bon_dialog`, `exporter_nomade_dialog`, `fusionner_nomade_dialog`, avec `on_success_cb` ou `on_updated_cb` | `launch_campaign`, `edit_order`, `match_payments`, `show_supplier_summary`, `close_campaign`, `delete_campaign_or_order`, `export_campaign`, `merge_campaign`, avec `on_updated` (import depuis `ui.dialogs.campaign_dialogs`) |
 | `ui/views/campaigns_view.py` | clés des commandes (voir chapitre 5) ; attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | nouvelles clés ; les attributs gardent leur nom tant que la vue n'est pas traitée |
 | `ui/views/documents_archive_view.py` | `assign_category_dialog`, `manage_categories_dialog`, `on_updated_cb` | `assign_category`, `manage_categories`, `on_updated` (import depuis `ui.dialogs.document_dialogs`) |
 | tout appelant de `show_entry_details` | `sheet_type="satellites"` | `sheet_type="regulatory_tools"` |
-| `ui/views/main_window.py` | méthodes `creer_nouvel_exercice`, `ouvrir_exercice`, `enregistrer_exercice` (appelées par `shortcut.py` sous leurs nouveaux noms) ; lecture de la clé `annee` de `meta.json` (ligne 370) | `new_fiscal_year`, `open_fiscal_year`, `save_fiscal_year` ; clé `year` |
 | `ui/views/campaigns_view.py` | méthode `_lancer_campagne_csv` | `_launch_campaign_action` |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
@@ -291,7 +292,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 **Reste à faire, dans cet ordre** :
 
 1. Dialogues : terminés. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/dialogs`. Si `ui/dialogs/__init__.py` importe encore `assign_category_dialog` ou `manage_categories_dialog`, l'ajouter au chat pour le corriger.
-2. Vues : `main_window`, `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`, `campaigns_view`, `members_dues_view`.
+2. Vues : `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`, `campaigns_view`, `members_dues_view`.
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
 5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers`, `test_shortcut_manager` (méthodes `enregistrer_exercice` et `ouvrir_exercice` de `DummyWindow`), `tests/integration/test_container.py` (clés `annee`, `solde_initial_banque`, `solde_initial_caisse`).
