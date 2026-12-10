@@ -114,6 +114,7 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `demander_fichier_asbel` | `ask_file_path` (déjà en place dans `messages.py`) |
 | paramètre `val_defaut` de `NotificationManager.ask_number` | `default_value` (comme `ask_text`) |
 | `_securiser_sorties_console` (`main.py`) | `_secure_console_output` |
+| `PdfReportManager.generate_annexe_8_pdf` / `generate_annexe_7_pdf` | `generate_annex_8_pdf` / `generate_annex_7_pdf` (déjà en place dans `pdf_report.py`) |
 | `reapply_application_font` / `install_linux_desktop_file` (`assets.py`) | `reapply_app_font` / `install_desktop_entry` (alias français supprimés) |
 | `editer_modele_importation_dialog` | `edit_import_preset` (l'alias `editer_configuration_avancee_dialog` est supprimé) |
 | `charger_modeles_importation` / `sauvegarder_modeles_importation` | `BankParserManager.load_import_presets` / `BankParserManager.save_import_presets` (pas de copie dans le module de dialogues) |
@@ -308,7 +309,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 11)** : suppression des six alias français de `ui/utils/assets.py` (`git grep` ne trouvait plus aucun appelant). Tests : `test_pdf_report` (clés `name`, `cbe_number`, `iban`, `year`, `JournalEntry`), `test_governance_manager` (modèles `GeneralAssembly` et `AssemblyResolution`, arguments de `verify_quorum`, clés des membres et des actes), `test_new_managers` (import et classe `FiscalYearManager` seulement), `test_final_managers` (setters des modèles, `CounterManager`, constructeur de `Member`).
 
-**Tests encore à finir** : `test_final_managers` (clés de `MemberManager.calculate_stats`, données de `SearchFilterManager`), `test_new_managers` (données et résultats de `FiscalYearManager` et `CampaignManager`), `test_governance_manager` (clés `adherents`, `moniteur_required`, `ubo_required`, `formulaire`), `test_pdf_report` (noms des méthodes d'annexes). Les noms vagues `test_final_managers.py` et `test_new_managers.py` seront scindés par module testé.
+**Tests encore à finir** : `test_final_managers` (clés de `MemberManager.calculate_stats`, données de `SearchFilterManager`), `test_new_managers` (données et résultats de `FiscalYearManager` et `CampaignManager`), `test_governance_manager` (clés `adherents`, `moniteur_required`, `ubo_required`, `formulaire`). `test_pdf_report` est terminé (méthodes `generate_annex_*`). Les noms vagues `test_final_managers.py` et `test_new_managers.py` seront scindés par module testé.
 
 **Imports cassés connus** : aucun.
 

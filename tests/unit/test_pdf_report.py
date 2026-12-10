@@ -35,15 +35,15 @@ class TestPdfReportManager(unittest.TestCase):
         self.assertTrue(os.path.exists(res))
         self.assertGreater(os.path.getsize(res), 1000)
 
-    def test_generate_annexe_8_pdf(self):
-        out_p = Path(self.tmp_dir) / "test_annexe8.pdf"
-        res = PdfReportManager.generate_annexe_8_pdf(self.journal_items, self.org_meta, out_p)
+    def test_generate_annex_8_pdf(self):
+        out_p = Path(self.tmp_dir) / "test_annex8.pdf"
+        res = PdfReportManager.generate_annex_8_pdf(self.journal_items, self.org_meta, out_p)
         self.assertTrue(os.path.exists(res))
         self.assertGreater(os.path.getsize(res), 1000)
 
-    def test_generate_annexe_7_pdf(self):
-        out_p = Path(self.tmp_dir) / "test_annexe7.pdf"
-        res = PdfReportManager.generate_annexe_7_pdf(self.org_meta, out_p)
+    def test_generate_annex_7_pdf(self):
+        out_p = Path(self.tmp_dir) / "test_annex7.pdf"
+        res = PdfReportManager.generate_annex_7_pdf(self.org_meta, out_p)
         self.assertTrue(os.path.exists(res))
         self.assertGreater(os.path.getsize(res), 1000)
 
