@@ -319,7 +319,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 1. Dialogues : terminés. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/dialogs`. Si `ui/dialogs/__init__.py` importe encore `assign_category_dialog` ou `manage_categories_dialog`, l'ajouter au chat pour le corriger.
 2. Vues : terminées. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/views`.
-3. Migration `core.storage` vers `core.managers` : terminée dans tous les fichiers. Reste la suppression de `core/storage/` et de `core/modules/` (`git rm`) quand `git grep` ne trouve plus que ces deux dossiers eux-mêmes.
+3. Migration `core.storage` vers `core.managers` : terminée. `core/storage/` et `core/modules/` sont supprimés (`git rm`).
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
 5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar` (méthodes `*_echeance*`, en attente), `test_final_managers` (corps : classes `Member`, `JournalEntry`, `CounterSession`, `SaleTicket`, `FixedAsset` et leurs attributs).
 6. Fin du chantier : pytest complet, alias temporaires, `PLAN_NETTOYAGE.md`, `CONVENTIONS.md`.
