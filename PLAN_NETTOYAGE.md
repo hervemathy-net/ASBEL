@@ -92,3 +92,8 @@ Liste complète et à jour dans `NAMING.md`, chapitre 9. Les plus graves :
 - **Fichiers concernés** : `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
 - **Symptôme** : Non-respect de la convention `Decimal`. Le formatage `.replace(",", "")` supprime le séparateur de milliers et les virgules du texte.
 - **Piste de correction** : Un formateur commun en `Decimal`, sur le modèle de `counter_view._format_eur`.
+
+### 5.6 « PDF » des membres en texte brut
+- **Fichiers concernés** : `ui/views/members_dues_view.py` (`_print_dues_call_action`, `_register_pdf_action`).
+- **Symptôme** : L'appel de cotisation et le registre des membres sont des fichiers `.pdf` contenant du texte brut, illisibles dans un lecteur PDF. L'année `2026` est écrite en dur dans leur nom.
+- **Piste de correction** : Générer ces documents avec ReportLab dans `core/managers/pdf_report.py`, et déduire l'année de l'exercice actif.

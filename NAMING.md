@@ -167,6 +167,9 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 | `creer_nouvel_exercice` (`MainWindow`, appelé par `ShortcutManager`) | `new_fiscal_year` |
 | `basculer_gel_exercice` (`MainWindow`) | `toggle_freeze` |
 | `_lancer_campagne_csv` (`CampaignsView`, appelé par `ShortcutManager`) | `_launch_campaign_action` |
+| autres méthodes de `CampaignsView` : `_rapprocher_paiements_vcs`, `_synthese_fournisseur`, `_cloturer_operation`, `_supprimer_campagne_ou_bon`, `_exporter_nomade`, `_fusionner_nomade`, `_sauvegarder_campagnes`, `_on_commande_updated`, `_supprimer_commande` | `_match_payments_action`, `_supplier_summary_action`, `_close_campaign_action`, `_delete_campaign_action`, `_export_campaign_action`, `_merge_campaign_action`, `_save_campaigns`, `_on_order_updated`, `_delete_order` |
+| clés des membres de `members.json` : `nom`, `qualite`, `telephone`, `adresse`, `date_admission`, `cotisation_montant`, `statut_cotisation` | `name`, `member_type`, `phone`, `address`, `admission_date`, `dues_amount`, `dues_status` (comme `Member`) |
+| méthodes de `MembersDuesView` : `_modifier_selection_action`, `_imprimer_appel_action`, `_generer_registre_pdf`, `_supprimer_membre_action`, `_supprimer_membre_item`, `_sauvegarder_membres` | `_edit_selected_action`, `_print_dues_call_action`, `_register_pdf_action`, `_delete_selected_action`, `_delete_member`, `_save_members` |
 | clés de `governance.json` : `nature`, `date`, `organe`, `fichier`, `statut`, `resolutions` | `kind`, `date`, `body`, `file_name`, `status`, `resolutions` (celles que documente `GovernanceManager.load_governance_acts`) |
 | clé `effectifs` lue par `GovernanceView` dans le résultat de `calculate_member_stats` | `effective` (clé réelle du manager) |
 | `GeneralAssembly.assembly_type` reçu comme libellé affiché | codes `AGO`, `AGE`, `CA`, `BUREAU` (la vue passe le code, pas le libellé) |
@@ -257,6 +260,11 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 | `ui/dialogs/search_dialogs.py` (`edit_selection`) | La liste des résultats est une copie du journal de la vue. Si le dialogue d'écriture modifie le dictionnaire sur place, la vue sauvegarde sa propre liste, qui ne contient pas la modification. À vérifier avec `journal_dialogs.py`. | Haute |
 | `ui/views/main_window.py` | Les attributs de widgets (`btn_new_ex`, `btn_open_ex`, `btn_save_ex`, `btn_asbel_meta`, `btn_echeances`, `btn_help_sc`, `lbl_ex_info`) et `active_asbel_file` gardent leur nom : `ResponsiveManager`, les tests ou d'autres vues les lisent peut-être. À renommer après `git grep`. | Basse |
 | `ui/views/main_window.py` (`update_fiscal_year_display`) | `setObjectName` est appelé sur `btn_freeze` sans réappliquer le style : le bouton ne change probablement pas de couleur selon l'état gelé. | Basse |
+| `ui/views/members_dues_view.py` (`_print_dues_call_action`, `_register_pdf_action`) | Les « PDF » (appel de cotisation, registre des membres) sont du texte brut écrit dans un fichier `.pdf` : illisible dans un lecteur PDF. L'année `2026` est écrite en dur dans les noms de fichiers. À remplacer par un export ReportLab (`core/managers/pdf_report.py`). | Haute |
+| `ui/views/members_dues_view.py` | Le bouton « Ajouter » appelait `_edit_member_dialog` directement : Qt passait `checked` comme `item`. Corrigé par une lambda. | Basse (corrigé) |
+| `ui/views/campaigns_view.py` (`_on_cell_double_clicked`) | Le test `"" in cur` était toujours vrai (un emoji a disparu) : le double clic ne ramenait jamais le statut à « En attente ». Corrigé en testant `"En attente" in current`. | Moyenne (corrigé) |
+| `ui/views/campaigns_view.py` | La clé `classe` des commandes n'est pas dans la décision de `NAMING.md` : elle est conservée telle quelle. À aligner avec `campaign_dialogs.py` (à vérifier avec `git grep -n "classe"`). | Basse |
+| `ui/views/campaigns_view.py` (`refresh_data`) | Repli sur `campaign_sales.json` quand `campaigns.json` est absent, mais la sauvegarde écrit toujours dans `campaigns.json` : à clarifier (un seul fichier). | Basse |
 
 ## 10. État d'avancement (à mettre à jour à chaque lot)
 
@@ -272,19 +280,18 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 
 **Terminé (suite 5)** : `ui/views/main_window.py`. Les noms `new_fiscal_year_wizard`, `show_overdue_reminder` et la clé `year` renvoyée par `unpack_asbel` sont supposés d'après ce document : à vérifier avec `git grep`. L'import de `SatellitesView` reste en place jusqu'au `git mv` de `satellites_view.py`.
 
+**Terminé (suite 6)** : `ui/views/members_dues_view.py`, `ui/views/campaigns_view.py`. Les signatures `edit_member(parent, members, item=, on_updated=)`, `delete_member(parent, members, item, on_updated=)` et `edit_order(parent, order, all_campaigns=, on_updated=)` sont supposées d'après ce document : à vérifier avec `git grep -nE "def (edit_member|delete_member|edit_order|launch_campaign)"`. `show_entry_details(..., sheet_type="sale")` est utilisé pour les commandes.
+
 **Imports cassés connus** : aucun pour l'instant (le dernier, dans `governance_view.py`, est corrigé).
 
 **Appelants cassés par le renommage des dialogues** (à corriger dans le lot des vues) :
 
 | Fichier | Ancien appel | Nouvel appel |
 |---|---|---|
-| `ui/views/members_dues_view.py` | `editer_membre_dialog`, `supprimer_membre_item`, `on_updated_cb` | `edit_member`, `delete_member`, `on_updated` |
-| `ui/views/members_dues_view.py` | méthode `_editer_membre_dialog` | `_edit_member_dialog` (déjà appelée sous ce nom par `shortcut.py`) |
-| `ui/views/campaigns_view.py` | appels à `lancer_campagne_csv_dialog`, `editer_commande_rendu_dialog`, `rapprocher_paiements_vcs_dialog`, `synthese_fournisseur_dialog`, `cloturer_operation_dialog`, `supprimer_campagne_ou_bon_dialog`, `exporter_nomade_dialog`, `fusionner_nomade_dialog`, avec `on_success_cb` ou `on_updated_cb` | `launch_campaign`, `edit_order`, `match_payments`, `show_supplier_summary`, `close_campaign`, `delete_campaign_or_order`, `export_campaign`, `merge_campaign`, avec `on_updated` (import depuis `ui.dialogs.campaign_dialogs`) |
-| `ui/views/campaigns_view.py` | clés des commandes (voir chapitre 5) ; attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | nouvelles clés ; les attributs gardent leur nom tant que la vue n'est pas traitée |
+| `ui/views/campaigns_view.py` | attributs lus par `delete_campaign_or_order` : `campaigns_data`, `filtered_campaigns_data`, `mat_tbl`, `container` | gardent leur nom (la vue est traitée, mais les dialogues les lisent) |
 | `ui/views/documents_archive_view.py` | `assign_category_dialog`, `manage_categories_dialog`, `on_updated_cb` | `assign_category`, `manage_categories`, `on_updated` (import depuis `ui.dialogs.document_dialogs`) |
 | tout appelant de `show_entry_details` | `sheet_type="satellites"` | `sheet_type="regulatory_tools"` |
-| `ui/views/campaigns_view.py` | méthode `_lancer_campagne_csv` | `_launch_campaign_action` |
+| `ui/views/responsive.py`, `ui/views/settings_view.py`, `tests/unit/test_shortcut_manager.py` | `update_exercise_display`, `creer_nouvel_exercice` (`DummyWindow`) | `update_fiscal_year_display`, `new_fiscal_year` (à corriger : fichiers à ajouter au chat) |
 | tout appelant de `ui.dialogs.motifs_dialog` | `charger_motifs_categories`, `sauvegarder_motifs_categories`, `ajouter_ou_mettre_a_jour_motif_categorie`, `editer_motifs_categories_dialog`, `DEFAULT_MOTIFS_CATEGORIES`, `MODELES_MOTIFS_PREDEFINIS` | `load_reasons_categories`, `save_reasons_categories`, `add_or_update_reason_category`, `edit_reasons_categories_dialog`, `DEFAULT_REASONS`, `REASON_PRESETS` (module `ui.dialogs.reasons_dialog`) |
 
 **Dépendances en attente** : `FormManager.validate_bce_field` devient `validate_cbe_field` ; les méthodes `*_echeance*` de `LegalCalendarManager` et les attributs de `LegalDeadline` (`ech`, `titre`, `dest`, `statut`) sont à aligner ; `REASONS_FILE` est à déplacer dans `core/utils/filenames.py` ; `ask_file_path` doit accepter `mode` et `default_name` (à vérifier dans `messages.py`) ; `ask_text` utilise le paramètre `default_value` (vérifié) ; `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes (le rapprochement des paiements en dépend) : à corriger en lui passant les références en paramètre. Attention à l'alignement des lignes : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
@@ -292,7 +299,7 @@ Ces points ne relèvent pas du chantier de nommage. Ils sont repérés en passan
 **Reste à faire, dans cet ordre** :
 
 1. Dialogues : terminés. Vérifier avec la commande de contrôle qu'aucun ancien nom ne subsiste dans `ui/dialogs`. Si `ui/dialogs/__init__.py` importe encore `assign_category_dialog` ou `manage_categories_dialog`, l'ajouter au chat pour le corriger.
-2. Vues : `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`, `campaigns_view`, `members_dues_view`.
+2. Vues : `satellites_view` (renommée en `regulatory_tools_view`), `settings_view`, `documents_archive_view`. Corriger aussi `ui/managers/responsive.py`, `ui/views/settings_view.py` et `tests/unit/test_shortcut_manager.py` (ancien nom `update_exercise_display` / `creer_nouvel_exercice`).
 3. Migration `core.storage` vers `core.managers` : `core/managers/i18n.py`, `ui/managers/*`, `ui/components/*`, `ui/utils/assets.py`, `main.py` et les tests. Puis suppression de `core/storage/` et de `core/modules/` quand `git grep` ne trouve plus rien.
 4. Éclatement et suppression de `core/utils/helpers.py` (voir chapitre 8).
 5. Tests restants à aligner : `test_governance_manager`, `test_new_managers`, `test_pdf_report` (clé `annee`), `test_legal_calendar`, `test_members_dues`, `test_campaigns`, `test_config`, `test_final_managers`, `test_shortcut_manager` (méthodes `enregistrer_exercice` et `ouvrir_exercice` de `DummyWindow`), `tests/integration/test_container.py` (clés `annee`, `solde_initial_banque`, `solde_initial_caisse`).

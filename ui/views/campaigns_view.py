@@ -1,33 +1,30 @@
 """
 Campaigns View — ASB€L v0.7.64
-Gestion des Campagnes de Vente et Précommandes par lot avec catalogue structuré et VCS unique.
+Sales campaigns and batch pre-orders, with a structured catalogue and a unique structured reference.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
-import json
-
 from core.managers.i18n import I18nManager
-from core.utils.helpers import (
-    SessionManager,
-    afficher_fiche_detaillee_operation,
-    check_exercise_or_prompt,
-)
+from core.utils.filenames import CAMPAIGN_SALES_FILE, CAMPAIGNS_FILE
+from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.campaign_dialogs import (
-    cloturer_operation_dialog,
-    editer_commande_rendu_dialog,
-    exporter_nomade_dialog,
-    fusionner_nomade_dialog,
-    lancer_campagne_csv_dialog,
-    rapprocher_paiements_vcs_dialog,
-    supprimer_campagne_ou_bon_dialog,
-    synthese_fournisseur_dialog,
+    close_campaign,
+    delete_campaign_or_order,
+    edit_order,
+    export_campaign,
+    launch_campaign,
+    match_payments,
+    merge_campaign,
+    show_supplier_summary,
 )
-from ui.dialogs.messages import afficher_message_asbel
+from ui.dialogs.detail_dialogs import show_entry_details
+from ui.dialogs.fiscal_year_wizard import require_fiscal_year
+from ui.dialogs.messages import show_message
 from ui.managers import TableManager
+from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QComboBox,
     QFrame,
@@ -36,10 +33,11 @@ from ui.qt_compat import (
     QPushButton,
     QVBoxLayout,
 )
-from ui.utils.assets import get_hd_action_icon
 
 
 class CampaignsView(BaseResponsiveView):
+    """List of the campaign orders, with the campaign actions (launch, matching, closing, nomad export)."""
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.campaigns_data = []
@@ -50,153 +48,133 @@ class CampaignsView(BaseResponsiveView):
         self.lbl_t.setObjectName("viewTitle")
         self.content_layout.addWidget(self.lbl_t)
 
-        act_frame = QFrame()
-        act_frame.setProperty("class", "card-frame")
-        act_lay = QVBoxLayout(act_frame)
+        actions_frame = QFrame()
+        actions_frame.setProperty("class", "card-frame")
+        actions_layout = QVBoxLayout(actions_frame)
 
-        lbl_sub = QLabel("<b>Gestion des Campagnes de Vente, Bons de Commande et Rapprochements :</b>")
-        act_lay.addWidget(lbl_sub)
+        subtitle = QLabel("<b>Gestion des Campagnes de Vente, Bons de Commande et Rapprochements :</b>")
+        actions_layout.addWidget(subtitle)
 
-        b1 = QPushButton(I18nManager.tr("launch_campaign"))
-        b1.setObjectName("secondaryBtn")
-        icon_b1 = get_hd_action_icon("campaign")
-        if icon_b1:
-            b1.setIcon(icon_b1)
-        b2 = QPushButton(I18nManager.tr("reconcile_payments"))
-        b2.setObjectName("secondaryBtn")
-        icon_b2 = get_hd_action_icon("refresh")
-        if icon_b2:
-            b2.setIcon(icon_b2)
-        b3 = QPushButton(I18nManager.tr("supplier_summary"))
-        b3.setObjectName("secondaryBtn")
-        icon_b3 = get_hd_action_icon("reports")
-        if icon_b3:
-            b3.setIcon(icon_b3)
-        b4 = QPushButton(I18nManager.tr("close_campaign"))
-        b4.setObjectName("secondaryBtn")
-        icon_b4 = get_hd_action_icon("lock")
-        if icon_b4:
-            b4.setIcon(icon_b4)
-        b5 = QPushButton(I18nManager.tr("delete_campaign"))
-        b5.setObjectName("secondaryBtn")
-        icon_b5 = get_hd_action_icon("delete")
-        if icon_b5:
-            b5.setIcon(icon_b5)
-        b6 = QPushButton(I18nManager.tr("nomad_export"))
-        b6.setObjectName("secondaryBtn")
-        icon_b6 = get_hd_action_icon("export")
-        if icon_b6:
-            b6.setIcon(icon_b6)
-        b7 = QPushButton(I18nManager.tr("nomad_merge"))
-        b7.setObjectName("secondaryBtn")
-        icon_b7 = get_hd_action_icon("import")
-        if icon_b7:
-            b7.setIcon(icon_b7)
+        btn_launch = QPushButton(I18nManager.tr("launch_campaign"))
+        btn_launch.setObjectName("secondaryBtn")
+        icon = get_hd_action_icon("campaign")
+        if icon:
+            btn_launch.setIcon(icon)
+        btn_match = QPushButton(I18nManager.tr("reconcile_payments"))
+        btn_match.setObjectName("secondaryBtn")
+        icon = get_hd_action_icon("refresh")
+        if icon:
+            btn_match.setIcon(icon)
+        btn_summary = QPushButton(I18nManager.tr("supplier_summary"))
+        btn_summary.setObjectName("secondaryBtn")
+        icon = get_hd_action_icon("reports")
+        if icon:
+            btn_summary.setIcon(icon)
+        btn_close = QPushButton(I18nManager.tr("close_campaign"))
+        btn_close.setObjectName("secondaryBtn")
+        icon = get_hd_action_icon("lock")
+        if icon:
+            btn_close.setIcon(icon)
+        btn_delete = QPushButton(I18nManager.tr("delete_campaign"))
+        btn_delete.setObjectName("secondaryBtn")
+        icon = get_hd_action_icon("delete")
+        if icon:
+            btn_delete.setIcon(icon)
+        btn_export = QPushButton(I18nManager.tr("nomad_export"))
+        btn_export.setObjectName("secondaryBtn")
+        icon = get_hd_action_icon("export")
+        if icon:
+            btn_export.setIcon(icon)
+        btn_merge = QPushButton(I18nManager.tr("nomad_merge"))
+        btn_merge.setObjectName("secondaryBtn")
+        icon = get_hd_action_icon("import")
+        if icon:
+            btn_merge.setIcon(icon)
 
-        b1.clicked.connect(self._lancer_campagne_csv)
-        b2.clicked.connect(self._rapprocher_paiements_vcs)
-        b3.clicked.connect(self._synthese_fournisseur)
-        b4.clicked.connect(self._cloturer_operation)
-        b5.clicked.connect(self._supprimer_campagne_ou_bon)
-        b6.clicked.connect(self._exporter_nomade)
-        b7.clicked.connect(self._fusionner_nomade)
+        btn_launch.clicked.connect(self._launch_campaign_action)
+        btn_match.clicked.connect(self._match_payments_action)
+        btn_summary.clicked.connect(self._supplier_summary_action)
+        btn_close.clicked.connect(self._close_campaign_action)
+        btn_delete.clicked.connect(self._delete_campaign_action)
+        btn_export.clicked.connect(self._export_campaign_action)
+        btn_merge.clicked.connect(self._merge_campaign_action)
 
-        grid = ResponsiveGrid([b1, b2, b3, b4, b5, b6, b7], act_frame)
-        act_lay.addWidget(grid)
-        self.content_layout.addWidget(act_frame)
+        grid = ResponsiveGrid([btn_launch, btn_match, btn_summary, btn_close, btn_delete, btn_export, btn_merge], actions_frame)
+        actions_layout.addWidget(grid)
+        self.content_layout.addWidget(actions_frame)
 
-        # Barre de filtrage par Statut de Campagne
+        # Filter bar on the campaign status
         filter_frame = QFrame()
-        filter_lay = QHBoxLayout(filter_frame)
-        filter_lay.setContentsMargins(4, 2, 4, 2)
-        filter_lay.setSpacing(8)
+        filter_layout = QHBoxLayout(filter_frame)
+        filter_layout.setContentsMargins(4, 2, 4, 2)
+        filter_layout.setSpacing(8)
 
-        lbl_f = QLabel("<b>Affichage des Campagnes :</b>")
+        filter_label = QLabel("<b>Affichage des Campagnes :</b>")
         self.combo_status_filter = QComboBox()
         self.combo_status_filter.addItems(["Campagnes Actives (En cours)", "Campagnes Clôturées (Archivées)", "Toutes les Campagnes"])
         self.combo_status_filter.currentIndexChanged.connect(lambda _: self.refresh_data())
 
-        filter_lay.addWidget(lbl_f)
-        filter_lay.addWidget(self.combo_status_filter, 1)
+        filter_layout.addWidget(filter_label)
+        filter_layout.addWidget(self.combo_status_filter, 1)
         self.content_layout.addWidget(filter_frame)
 
         self.mat_tbl = MaterialTable(["Référence", "Date", "Client / Contact", "Motif", "Montant (€)", "Bon Rendu", "Statut Paiement"])
-        tbl_w = self.mat_tbl.get_widget(self.container)
-        tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        self.content_layout.addWidget(tbl_w)
+        table_widget = self.mat_tbl.get_widget(self.container)
+        table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.content_layout.addWidget(table_widget)
         self.refresh_data()
 
     def _on_cell_double_clicked(self, row, col):
-        data_src = getattr(self, "filtered_campaigns_data", self.campaigns_data)
-        if not data_src or row < 0 or row >= len(data_src):
+        source = getattr(self, "filtered_campaigns_data", self.campaigns_data)
+        if not source or row < 0 or row >= len(source):
             return
-        item = data_src[row]
+        order = source[row]
 
-        if col in (4, 5):  # Double click on Montant or Bon Rendu opens order return builder
-            editer_commande_rendu_dialog(self, item, all_campaigns=self.campaigns_data, on_updated_cb=self._on_commande_updated)
+        if col in (4, 5):  # Double click on the amount or the order form opens the order editor
+            edit_order(self, order, all_campaigns=self.campaigns_data, on_updated=self._on_order_updated)
             return
-        elif col == 6:  # Toggle payment status
-            cur = item.get("statut", "En attente")
-            item["statut"] = "Payé (Virement)" if "" in cur or "En attente" in cur else "En attente"
-            self._sauvegarder_campagnes()
+        elif col == 6:  # Toggle the payment status
+            current = order.get("status", "En attente")
+            order["status"] = "Payé (Virement)" if "En attente" in current else "En attente"
+            self._save_campaigns()
             self.refresh_data()
             return
 
-        afficher_fiche_detaillee_operation(self, item, type_fiche="vente", on_delete=self._supprimer_commande)
+        show_entry_details(self, order, sheet_type="sale", on_delete=self._delete_order)
 
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             self.mat_tbl.clear_cell_focus()
 
-    def _on_commande_updated(self):
-        self._sauvegarder_campagnes()
+    def _on_order_updated(self):
+        self._save_campaigns()
         self.refresh_data()
 
-    def _supprimer_commande(self, item):
-        if item in self.campaigns_data:
-            self.campaigns_data.remove(item)
-            self._sauvegarder_campagnes()
+    def _delete_order(self, order):
+        if order in self.campaigns_data:
+            self.campaigns_data.remove(order)
+            self._save_campaigns()
             self.refresh_data()
-            afficher_message_asbel(self, "Suppression", "La commande a été supprimée avec succès.", "success")
+            show_message(self, "Suppression", "La commande a été supprimée avec succès.", "success")
 
-    def _sauvegarder_campagnes(self):
-        v_path = SessionManager.get_path("campagnes.json")
-        try:
-            with open(v_path, "w", encoding="utf-8") as f:
-                json.dump(self.campaigns_data, f, indent=2, ensure_ascii=False)
-        except Exception as err:
-            with contextlib.suppress(Exception):
-                SessionManager.get_logger().debug(f"Incident ignoré dans campaigns_view.py: {err}")
+    def _save_campaigns(self):
+        write_session_json(CAMPAIGNS_FILE, self.campaigns_data)
 
     def refresh_data(self):
+        """Reload the orders from the session and refill the table according to the status filter."""
         if hasattr(self, "lbl_t") and self.lbl_t:
             self.lbl_t.setText(I18nManager.tr("campaigns"))
-        data = []
-        c_path = SessionManager.get_path("campagnes.json")
-        v_path = SessionManager.get_path("ventes.json")
 
-        if c_path.exists():
-            try:
-                with open(c_path, encoding="utf-8") as f:
-                    data = json.load(f)
-            except Exception as err:
-                with contextlib.suppress(Exception):
-                    SessionManager.get_logger().debug(f"Incident ignoré dans campaigns_view.py: {err}")
-
-        elif v_path.exists():
-            try:
-                with open(v_path, encoding="utf-8") as f:
-                    data = json.load(f)
-            except Exception as err:
-                with contextlib.suppress(Exception):
-                    SessionManager.get_logger().debug(f"Incident ignoré dans campaigns_view.py: {err}")
+        data = read_session_json(CAMPAIGNS_FILE)
+        if data is None:
+            data = read_session_json(CAMPAIGN_SALES_FILE, [])
 
         self.campaigns_data = data
 
-        filter_idx = self.combo_status_filter.currentIndex() if hasattr(self, "combo_status_filter") else 0
-        if filter_idx == 0:
-            visible_data = [x for x in data if not x.get("cloturee")]
-        elif filter_idx == 1:
-            visible_data = [x for x in data if x.get("cloturee")]
+        filter_index = self.combo_status_filter.currentIndex() if hasattr(self, "combo_status_filter") else 0
+        if filter_index == 0:
+            visible_data = [order for order in data if not order.get("closed")]
+        elif filter_index == 1:
+            visible_data = [order for order in data if order.get("closed")]
         else:
             visible_data = data
 
@@ -204,53 +182,56 @@ class CampaignsView(BaseResponsiveView):
 
         if visible_data:
             rows = []
-            for item in visible_data:
-                ref_item = TableManager.format_cell_item(item.get("reference", "—"), align="center")
-                date_item = TableManager.format_cell_item(item.get("date", "—"), align="center")
-                client_str = str(item.get("client", "—"))
-                if item.get("classe"):
-                    client_str += f" ({item.get('classe')})"
-                client_item = TableManager.format_cell_item(client_str)
-                motif_item = TableManager.format_cell_item(item.get("motif", "—"))
-                montant_item = TableManager.format_amount_item(item.get("montant", 0))
-                bon_item = TableManager.format_status_item(item.get("bon_rendu", "En attente"), align="center")
-                st_str = str(item.get("statut", "En attente"))
-                if item.get("cloturee"):
-                    st_str += " (Clôturée)"
-                st_item = TableManager.format_status_item(st_str, align="center")
-                rows.append([ref_item, date_item, client_item, motif_item, montant_item, bon_item, st_item])
+            for order in visible_data:
+                client_text = str(order.get("name", "—"))
+                if order.get("classe"):
+                    client_text += f" ({order.get('classe')})"
+                status_text = str(order.get("status", "En attente"))
+                if order.get("closed"):
+                    status_text += " (Clôturée)"
+                rows.append(
+                    [
+                        TableManager.format_cell_item(order.get("ref", "—"), align="center"),
+                        TableManager.format_cell_item(order.get("date", "—"), align="center"),
+                        TableManager.format_cell_item(client_text),
+                        TableManager.format_cell_item(order.get("campaign", "—")),
+                        TableManager.format_amount_item(order.get("amount", 0)),
+                        TableManager.format_status_item(order.get("form_status", "En attente"), align="center"),
+                        TableManager.format_status_item(status_text, align="center"),
+                    ]
+                )
             TableManager.populate_table(self.mat_tbl, rows)
         else:
-            msg_empty = (
+            empty_message = (
                 "Aucune campagne active. Clôturez vos précommandes ou basculez le filtre sur 'Toutes'."
-                if filter_idx == 0
-                else ("Aucune campagne clôturée." if filter_idx == 1 else "Aucune campagne enregistrée.")
+                if filter_index == 0
+                else ("Aucune campagne clôturée." if filter_index == 1 else "Aucune campagne enregistrée.")
             )
-            TableManager.populate_table(self.mat_tbl, [], empty_message=msg_empty)
+            TableManager.populate_table(self.mat_tbl, [], empty_message=empty_message)
 
-    def _lancer_campagne_csv(self):
-        if not check_exercise_or_prompt(self, "Lancement d'une Campagne de Précommandes"):
+    def _launch_campaign_action(self):
+        if not require_fiscal_year(self, "Lancement d'une Campagne de Précommandes"):
             return
-        lancer_campagne_csv_dialog(self, on_success_cb=self.refresh_data)
+        launch_campaign(self, on_updated=self.refresh_data)
 
-    def _rapprocher_paiements_vcs(self):
-        if not check_exercise_or_prompt(self, "Rapprochement bancaire VCS"):
+    def _match_payments_action(self):
+        if not require_fiscal_year(self, "Rapprochement bancaire VCS"):
             return
-        rapprocher_paiements_vcs_dialog(self, on_updated_cb=self.refresh_data)
+        match_payments(self, on_updated=self.refresh_data)
 
-    def _synthese_fournisseur(self):
-        synthese_fournisseur_dialog(self)
+    def _supplier_summary_action(self):
+        show_supplier_summary(self)
 
-    def _cloturer_operation(self):
-        if not check_exercise_or_prompt(self, "Clôture d'opération"):
+    def _close_campaign_action(self):
+        if not require_fiscal_year(self, "Clôture d'opération"):
             return
-        cloturer_operation_dialog(self, on_updated_cb=self.refresh_data)
+        close_campaign(self, on_updated=self.refresh_data)
 
-    def _supprimer_campagne_ou_bon(self):
-        supprimer_campagne_ou_bon_dialog(self, on_updated_cb=self.refresh_data)
+    def _delete_campaign_action(self):
+        delete_campaign_or_order(self, on_updated=self.refresh_data)
 
-    def _exporter_nomade(self):
-        exporter_nomade_dialog(self)
+    def _export_campaign_action(self):
+        export_campaign(self)
 
-    def _fusionner_nomade(self):
-        fusionner_nomade_dialog(self, on_updated_cb=self.refresh_data)
+    def _merge_campaign_action(self):
+        merge_campaign(self, on_updated=self.refresh_data)
