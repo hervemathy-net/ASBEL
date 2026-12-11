@@ -1,6 +1,9 @@
 import unittest
 
+from ui.managers.icon_contrast import adjust_icon, get_icon_color
+from ui.managers.icons import get_icon
 from ui.managers.theme import ThemeManager
+from ui.qt_compat import QPushButton
 
 
 class TestIconContrast(unittest.TestCase):
@@ -17,6 +20,33 @@ class TestIconContrast(unittest.TestCase):
 
     def test_invalid_color_is_returned_unchanged(self):
         self.assertEqual(ThemeManager.ensure_contrast("not-a-color", "#ffffff"), "not-a-color")
+
+    @staticmethod
+    def _button_icon_color(button):
+        icon = button.icon()
+        return get_icon_color(icon.pixmap(icon.availableSizes()[0]))
+
+    def test_icon_of_primary_button_becomes_white(self):
+        button = QPushButton("OK")
+        button.setObjectName("primaryBtn")
+        button.setIcon(get_icon("add", color_hex="#059669"))
+        self.assertTrue(adjust_icon(button))
+        self.assertEqual(self._button_icon_color(button), "#ffffff")
+        self.assertFalse(adjust_icon(button))
+
+    def test_icon_of_cancel_button_is_made_readable(self):
+        button = QPushButton("Annuler")
+        button.setObjectName("cancelBtn")
+        background = ThemeManager.get_button_background("cancel")
+        button.setIcon(get_icon("close", color_hex=background))
+        self.assertTrue(adjust_icon(button))
+        self.assertGreaterEqual(ThemeManager.get_contrast_ratio(self._button_icon_color(button), background), 3.0)
+
+    def test_button_with_custom_name_is_left_untouched(self):
+        button = QPushButton("Menu")
+        button.setObjectName("sidebarNavBtn")
+        button.setIcon(get_icon("add", color_hex="#ffffff"))
+        self.assertFalse(adjust_icon(button))
 
     def test_button_background_follows_role(self):
         colors = ThemeManager.get_theme_colors("light")

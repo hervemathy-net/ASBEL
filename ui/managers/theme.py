@@ -248,6 +248,15 @@ class ThemeManager:
         except Exception as err:
             _log_ignored(err)
 
+        # Keep the icons of the buttons readable on their real background (green, red, light...)
+        try:
+            from ui.managers.icon_contrast import install_icon_contrast
+            from ui.qt_compat import QApplication
+
+            install_icon_contrast(QApplication.instance())
+        except Exception as err:
+            _log_ignored(err)
+
         icons_dir = cls.ensure_icon_assets()
         palette = cls.get_theme_colors(theme_name)
 
