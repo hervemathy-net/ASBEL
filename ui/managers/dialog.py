@@ -289,3 +289,9 @@ class DialogManager:
                 btn.setObjectName("cancelBtn")
             else:
                 btn.setObjectName("primaryBtn")
+            # Qt does not restyle a widget when its object name changes: force it,
+            # otherwise the button keeps its old background while its icon is adapted to the new one
+            style = btn.style()
+            style.unpolish(btn)
+            style.polish(btn)
+            btn.update()
