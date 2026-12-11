@@ -8,6 +8,7 @@ try:
         QEvent,
         QLibraryInfo,
         QLocale,
+        QObject,
         QSize,
         Qt,
         QTimer,
@@ -86,6 +87,7 @@ except ImportError:
             QEvent,
             QLibraryInfo,
             QLocale,
+            QObject,
             QSize,
             Qt,
             QTimer,
@@ -176,7 +178,7 @@ except ImportError:
         QTableWidget = QTableWidgetItem = QHeaderView = QStackedWidget = QScrollArea = QFormLayout = QSizePolicy = DummyQt
         QFileDialog = QInputDialog = QMessageBox = QMenu = QDialog = QTextEdit = DummyQt
         QRadioButton = QSpinBox = QDoubleSpinBox = QToolButton = QListWidget = QListWidgetItem = DummyQt
-        QFileIconProvider = QSizeGrip = QDialogButtonBox = QButtonGroup = QProgressBar = DummyQt
+        QFileIconProvider = QSizeGrip = QDialogButtonBox = QButtonGroup = QProgressBar = QObject = DummyQt
         Qt = QSize = QEvent = QIcon = QFont = QPixmap = QFontDatabase = QLocale = QTranslator = QLibraryInfo = QPalette = QColor = QImage = QPainter = (
             QDesktopServices
         ) = QUrl = QSvgRenderer = QTimer = QShortcut = QKeySequence = QPrinter = QPrintDialog = QPrintPreviewDialog = QGuiApplication = DummyQt
