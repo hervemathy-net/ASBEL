@@ -179,7 +179,7 @@ class IconManager:
         cls._cache.clear()
 
     @classmethod
-    def get_icon(cls, name_or_key: str, color_hex: str | None = None, size: int = 24):
+    def get_icon(cls, name_or_key: str, color_hex: str | None = None, size: int = 24, background_hex: str | None = None):
         """
         Build the Lucide icon matching a name or an ``IconKey``.
 
@@ -187,6 +187,8 @@ class IconManager:
             name_or_key: Action name or Lucide file name (without extension).
             color_hex: Stroke color; defaults to the color of the action for the active theme.
             size: Side of the icon, in pixels.
+            background_hex: Color of the surface the icon is drawn on; when given, the stroke
+                color is replaced by white or dark slate if it would not stand out enough.
 
         Returns:
             A ``QIcon``, or None when the icon cannot be built.
@@ -219,6 +221,13 @@ class IconManager:
                 default_color = action_color
 
         final_color = color_hex or default_color
+        if background_hex:
+            try:
+                from ui.managers.theme import ThemeManager
+
+                final_color = ThemeManager.ensure_contrast(final_color, background_hex)
+            except Exception as err:
+                _log_ignored(err)
         cache_key = (target_name, final_color, size, cur_theme)
 
         if cache_key in cls._cache:
@@ -268,9 +277,9 @@ class IconManager:
         return None
 
 
-def get_icon(name_or_key: str, color_hex: str | None = None, size: int = 24):
+def get_icon(name_or_key: str, color_hex: str | None = None, size: int = 24, background_hex: str | None = None):
     """Shortcut for ``IconManager.get_icon``."""
-    return IconManager.get_icon(name_or_key, color_hex=color_hex, size=size)
+    return IconManager.get_icon(name_or_key, color_hex=color_hex, size=size, background_hex=background_hex)
 
 
 def get_hd_action_icon(action_name: str):

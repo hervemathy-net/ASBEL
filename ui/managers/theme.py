@@ -724,3 +724,59 @@ class ThemeManager:
             "primary": colors.get("primary", "#059669"),
         }
         return key_map.get(color_key, colors.get(color_key, "#0f172a"))
+
+    @classmethod
+    def get_button_background(cls, role: str, theme_name: str | None = None) -> str:
+        """
+        Background color of a button for the given role (primary, secondary, danger, cancel).
+
+        Unknown roles fall back to the secondary background.
+        """
+        keys = {
+            "primary": "primary",
+            "secondary": "secondary_bg",
+            "danger": "danger_bg",
+            "cancel": "cancel_bg",
+        }
+        colors = cls.get_theme_colors(theme_name)
+        return colors[keys.get(role, "secondary_bg")]
+
+    @staticmethod
+    def _get_luminance(hex_color: str) -> float:
+        """Relative luminance (WCAG) of a ``#rgb`` or ``#rrggbb`` color."""
+        value = hex_color.strip().lstrip("#")
+        if len(value) == 3:
+            value = "".join(char * 2 for char in value)
+        channels = [int(value[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+        linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    @classmethod
+    def get_contrast_ratio(cls, foreground_hex: str, background_hex: str) -> float:
+        """Contrast ratio (1 to 21) between two colors, as defined by WCAG."""
+        lum_fg = cls._get_luminance(foreground_hex)
+        lum_bg = cls._get_luminance(background_hex)
+        lighter, darker = max(lum_fg, lum_bg), min(lum_fg, lum_bg)
+        return (lighter + 0.05) / (darker + 0.05)
+
+    @classmethod
+    def ensure_contrast(cls, foreground_hex: str, background_hex: str, min_ratio: float = 3.0) -> str:
+        """
+        Return the foreground color when it stands out enough from the background,
+        otherwise white or dark slate, whichever contrasts best.
+
+        Args:
+            foreground_hex: Wanted color (for example the color of an icon).
+            background_hex: Color of the surface the foreground is drawn on.
+            min_ratio: Minimum contrast ratio (3.0 is the WCAG level for graphics).
+        """
+        try:
+            if cls.get_contrast_ratio(foreground_hex, background_hex) >= min_ratio:
+                return foreground_hex
+            light, dark = "#ffffff", "#0f172a"
+            if cls.get_contrast_ratio(light, background_hex) >= cls.get_contrast_ratio(dark, background_hex):
+                return light
+            return dark
+        except (ValueError, TypeError) as err:
+            _log_ignored(err)
+        return foreground_hex

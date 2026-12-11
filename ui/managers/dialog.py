@@ -139,7 +139,8 @@ class DialogManager:
         if icon_key:
             from ui.managers.icons import get_icon
 
-            ic = get_icon(icon_key, color_hex="#059669", size=22)
+            dialog_bg = ThemeManager.get_theme_colors()["dialog_bg"]
+            ic = get_icon(icon_key, color_hex="#059669", size=22, background_hex=dialog_bg)
             if ic and hasattr(ic, "pixmap"):
                 pix = ic.pixmap(22, 22)
                 if not pix.isNull():

@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from ui.managers.icons import get_hd_action_icon, get_icon
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import QFrame, QLabel, QPushButton
 
 
@@ -30,7 +31,9 @@ class UIFactory:
             if role in ("primary", "danger"):
                 ic = get_icon(icon, color_hex="#ffffff") or get_hd_action_icon(icon)
             else:
-                ic = get_hd_action_icon(icon) or get_icon(icon)
+                # The icon must stand out from the real background of the button, whatever the theme
+                background = ThemeManager.get_button_background(role)
+                ic = get_icon(icon, background_hex=background) or get_hd_action_icon(icon)
 
             if ic:
                 btn.setIcon(ic)
