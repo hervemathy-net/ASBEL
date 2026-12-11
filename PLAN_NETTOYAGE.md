@@ -68,6 +68,12 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Symptôme** : Plusieurs sous-dialogues et étiquettes de formulaires affichent encore du texte en français brut.
 - **Piste de correction** : Étendre le dictionnaire `TRANSLATIONS` (passer de 60 à ~250 clés) et raccorder systématiquement les étiquettes via `I18nManager.tr()`.
 
+### 4.2 Libellés anglais dans le sélecteur de fichiers (`QFileDialog`)
+- **Fichiers concernés** : `main.py` (chargement du `QTranslator`), `ui/managers/dialog.py` (`configure_file_dialog`), `ui/dialogs/messages.py` (`ask_file_path`).
+- **Symptôme** : le bouton « Valider » devient « Open » dès qu'une sélection change dans le dialogue « Ouvrir ». D'autres textes internes de Qt peuvent aussi rester en anglais.
+- **Analyse de la cause (à confirmer)** : Qt réécrit le texte du bouton avec son propre libellé « &Open », traduit par ses fichiers `qt_*.qm`. `setLabelText(Accept, "Valider")` n'est appliqué qu'une fois, à l'ouverture.
+- **Piste de correction** : vérifier que `QTranslator` charge `qtbase_fr.qm` (chemin `QLibraryInfo.TranslationsPath`) selon la langue de `I18nManager`. Sinon, reposer le libellé « Valider » à chaque changement de sélection (signal `currentChanged`) depuis `configure_file_dialog`.
+
 ---
 
 ## 🔧 Priorité 5 : PROBLÈMES FONCTIONNELS CONSTATÉS PENDANT LE RENOMMAGE
