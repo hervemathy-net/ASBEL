@@ -142,3 +142,12 @@ Le mot « model » désigne uniquement les classes de données de `core/models`.
 - Les managers du `core` se trouvent dans `core/managers/`, les calculateurs réglementaires dans `core/calculators/` (chaque calculateur est importé directement), les managers graphiques dans `ui/managers/`.
 - Les utilitaires partagés entre couches (`filenames`, `money`, `session_files`, `organization`, `structured_reference`, `validators`, `formatters`) se trouvent dans `core/utils/`. Un utilitaire qui utilise Qt va dans `ui/utils/`.
 - Côté interface, `get_base_dir` se trouve uniquement dans `ui/utils/assets.py`, et les icônes (`get_icon`, `get_hd_action_icon`, `get_lucide_icon`) uniquement dans `ui/managers/icons.py`. Aucune de ces fonctions n'est définie dans les deux modules.
+
+## 9. Gestion du workflow et de la feuille de route (PLAN_NETTOYAGE.md)
+
+* **Synchronisation de la feuille de route :** Lorsque le fichier de suivi des tâches est chargé dans le contexte, maintiens-le à jour selon les règles inscrites en son Point 0.
+* **Limitation du bruit Git :** Ne modifie pas le fichier de tâches à chaque micro-étape. Attends qu'une fonctionnalité ou un correctif soit complet et fonctionnel avant de le mettre à jour, afin de garder un historique Git propre.
+* **Gestion du contexte Aider :** À la fin de chaque réponse marquant la fin d'une étape, suggère-moi explicitement les commandes exactes à copier-coller si nécessaire :
+  - `/drop <fichiers>` pour retirer les fichiers devenus inutiles.
+  - `/add <fichiers>` pour charger les fichiers de la prochaine étape.
+  - `/clear` lorsqu'il est préférable de réinitialiser l'historique de conversation.
