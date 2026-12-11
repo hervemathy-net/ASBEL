@@ -1,7 +1,6 @@
 import unittest
 
-from ui.managers.icon_contrast import adjust_icon, get_icon_color
-from ui.managers.icons import get_icon
+from ui.managers.icons import adjust_icon, get_icon, get_icon_color
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import QPushButton
 

@@ -8,6 +8,7 @@ import contextlib
 from typing import ClassVar
 
 from core.managers.session import SessionManager
+from ui.qt_compat import QColor, QEvent, QIcon, QObject, QPainter, QPalette, QPushButton, QToolButton
 
 
 def _log_ignored(err):
@@ -290,3 +291,119 @@ def get_hd_action_icon(action_name: str):
 def get_lucide_icon(name: str, color_hex: str | None = None, size: int = 24):
     """Vector Lucide icon by name."""
     return IconManager.get_icon(name, color_hex=color_hex, size=size)
+
+
+# Button object name -> role understood by ThemeManager.get_button_background
+BUTTON_ROLES = {
+    "": "secondary",
+    "secondaryBtn": "secondary",
+    "primaryBtn": "primary",
+    "dangerBtn": "danger",
+    "cancelBtn": "cancel",
+}
+
+# Buttons whose text is white: their icon is white too
+WHITE_ICON_BUTTONS = ("primaryBtn", "dangerBtn")
+
+_icon_filter = None
+
+
+def get_icon_color(pixmap) -> str | None:
+    """
+    Color of the stroke of a single-colored icon (its most opaque pixel).
+
+    Returns:
+        A ``#rrggbb`` string, or None when the pixmap is fully transparent.
+    """
+    image = pixmap.toImage()
+    best_alpha, best = 0, None
+    for y in range(image.height()):
+        for x in range(image.width()):
+            color = image.pixelColor(x, y)
+            if color.alpha() > best_alpha:
+                best_alpha, best = color.alpha(), color
+                if best_alpha == 255:
+                    return best.name()
+    return best.name() if best is not None else None
+
+
+def get_surface_color(button) -> str | None:
+    """
+    Background color of a button, or None when it cannot be known
+    (buttons with a custom object name are left untouched).
+    """
+    if isinstance(button, QToolButton):
+        return button.palette().color(QPalette.ColorRole.Button).name()
+    role = BUTTON_ROLES.get(button.objectName() or "")
+    if role is None:
+        return None
+    from ui.managers.theme import ThemeManager
+
+    return ThemeManager.get_button_background(role)
+
+
+def adjust_icon(button) -> bool:
+    """
+    Recolor the icon of a button when it does not stand out from the button background.
+
+    Returns:
+        True when the icon has been replaced.
+    """
+    icon = button.icon()
+    if icon.isNull():
+        return False
+    background = get_surface_color(button)
+    if background is None:
+        return False
+
+    sizes = icon.availableSizes()
+    pixmap = icon.pixmap(sizes[0] if sizes else button.iconSize())
+    current = get_icon_color(pixmap)
+    if current is None:
+        return False
+
+    if button.objectName() in WHITE_ICON_BUTTONS:
+        target = "#ffffff"
+    else:
+        from ui.managers.theme import ThemeManager
+
+        target = ThemeManager.ensure_contrast(current, background)
+    if target.lower() == current.lower():
+        return False
+
+    painter = QPainter(pixmap)
+    painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+    painter.fillRect(pixmap.rect(), QColor(target))
+    painter.end()
+    button.setIcon(QIcon(pixmap))
+    return True
+
+
+class IconContrastFilter(QObject):
+    """Application-wide event filter applying ``adjust_icon`` to every button shown or re-iconed."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._is_busy = False
+
+    def eventFilter(self, obj, event):
+        if self._is_busy or not isinstance(obj, (QPushButton, QToolButton)):
+            return False
+        if event.type() in (QEvent.Type.Show, QEvent.Type.IconTextChange):
+            self._is_busy = True
+            try:
+                adjust_icon(obj)
+            except Exception as err:
+                _log_ignored(err)
+            finally:
+                self._is_busy = False
+        return False
+
+
+def install_icon_contrast(app) -> None:
+    """Install the filter once on the application (no effect without a QApplication)."""
+    global _icon_filter
+    if app is None or _icon_filter is not None:
+        return
+    _icon_filter = IconContrastFilter(app)
+    app.installEventFilter(_icon_filter)

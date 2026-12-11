@@ -250,7 +250,7 @@ class ThemeManager:
 
         # Keep the icons of the buttons readable on their real background (green, red, light...)
         try:
-            from ui.managers.icon_contrast import install_icon_contrast
+            from ui.managers.icons import install_icon_contrast
             from ui.qt_compat import QApplication
 
             install_icon_contrast(QApplication.instance())
