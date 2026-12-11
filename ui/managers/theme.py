@@ -22,7 +22,7 @@ class ThemeManager:
 
     THEME_PALETTES: ClassVar[dict[str, dict[str, str]]] = {
         "light": {
-            "bg": "#f8fafc",
+            "bg": "#ffffff",
             "card_bg": "#ffffff",
             "dialog_bg": "#ffffff",
             "text": "#0f172a",
@@ -239,6 +239,15 @@ class ThemeManager:
         except Exception as err:
             _log_ignored(err)
 
+        # Keep the Qt palette in sync with the theme so that widgets without a QSS rule
+        # do not fall back to the system gray (no effect when no QApplication exists).
+        try:
+            from ui.qt_compat import QApplication
+
+            cls.apply_theme_palette(QApplication.instance(), theme_name)
+        except Exception as err:
+            _log_ignored(err)
+
         icons_dir = cls.ensure_icon_assets()
         palette = cls.get_theme_colors(theme_name)
 
@@ -292,6 +301,21 @@ class ThemeManager:
 
         QMainWindow, QWidget#mainContainer {{
             background-color: {palette["bg"]};
+        }}
+
+        /* Scroll areas (views and dialogs): viewport and content widget share the theme background */
+        QScrollArea {{
+            background-color: {palette["bg"]};
+            border: none;
+        }}
+
+        QScrollArea > QWidget > QWidget {{
+            background-color: {palette["bg"]};
+        }}
+
+        QDialog QScrollArea,
+        QDialog QScrollArea > QWidget > QWidget {{
+            background-color: {palette["dialog_bg"]};
         }}
 
         QDialog {{
