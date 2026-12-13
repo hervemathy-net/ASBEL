@@ -28,7 +28,6 @@ from ui.dialogs.messages import (
 )
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
-from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QApplication,
     QComboBox,
@@ -41,7 +40,6 @@ from ui.qt_compat import (
     QLabel,
     QLineEdit,
     QProgressBar,
-    QPushButton,
     QRadioButton,
     QScrollArea,
     Qt,
@@ -266,11 +264,7 @@ def launch_campaign(parent_widget, on_updated=None):
     txt_csv_path = QLineEdit()
     txt_csv_path.setReadOnly(True)
     txt_csv_path.setPlaceholderText("Sélectionnez le fichier CSV des participants")
-    btn_browse_csv = QPushButton("Parcourir CSV...")
-    btn_browse_csv.setObjectName("secondaryBtn")
-    icon_s = get_hd_action_icon("search")
-    if icon_s:
-        btn_browse_csv.setIcon(icon_s)
+    btn_browse_csv = create_button("Parcourir CSV...", role="secondary", icon="search")
 
     def browse_csv():
         selected = ask_file_path(dlg, "Sélectionner le fichier CSV des participants", "Fichiers CSV (*.csv *.txt);;Tous les fichiers (*.*)", mode="open")
@@ -298,11 +292,7 @@ def launch_campaign(parent_widget, on_updated=None):
     spin_prod_price.setValue(5.00)
     spin_prod_price.setSuffix("€")
 
-    btn_add_prod = QPushButton("Ajouter au catalogue")
-    btn_add_prod.setObjectName("secondaryBtn")
-    icon_add_p = get_hd_action_icon("add")
-    if icon_add_p:
-        btn_add_prod.setIcon(icon_add_p)
+    btn_add_prod = create_button("Ajouter au catalogue", role="secondary", icon="add")
 
     add_p_lay.addWidget(txt_prod_name, 2)
     add_p_lay.addWidget(spin_prod_price, 1)
@@ -326,8 +316,7 @@ def launch_campaign(parent_widget, on_updated=None):
             tbl_catalog.setItem(row, 0, QTableWidgetItem(product["name"]))
             tbl_catalog.setItem(row, 1, QTableWidgetItem(_format_euro(product["price"])))
 
-            btn_delete = QPushButton("Supprimer")
-            btn_delete.setObjectName("dangerBtn")
+            btn_delete = create_button("Supprimer", role="danger")
 
             def make_delete(row_index):
                 return lambda: remove_catalog_item(row_index)
@@ -375,13 +364,7 @@ def launch_campaign(parent_widget, on_updated=None):
     lay_m1_hdr.setContentsMargins(0, 2, 0, 2)
     radio_m1 = QRadioButton("Modèle 1 : 2 bons par feuille A4 (A4 Paysage — 2 colonnes / découpe)")
     radio_m1.setChecked(True)
-    btn_view_m1 = QPushButton("Visualiser le Modèle 1")
-    btn_view_m1.setObjectName("secondaryBtn")
-
-    icon_v1 = get_hd_action_icon("view")
-    if icon_v1:
-        btn_view_m1.setIcon(icon_v1)
-    btn_view_m1.clicked.connect(lambda: show_layout_preview_dialog(1, dlg))
+    btn_view_m1 = create_button("Visualiser le Modèle 1", role="secondary", icon="view", on_click=lambda: show_layout_preview_dialog(1, dlg))
     lay_m1_hdr.addWidget(radio_m1, 1)
     lay_m1_hdr.addWidget(btn_view_m1)
 
@@ -396,13 +379,7 @@ def launch_campaign(parent_widget, on_updated=None):
     lay_m2_hdr = QHBoxLayout()
     lay_m2_hdr.setContentsMargins(0, 2, 0, 2)
     radio_m2 = QRadioButton("Modèle 2 : 2 zones Gauche / Droite (A4 Paysage — Découpe verticale)")
-    btn_view_m2 = QPushButton("Visualiser le Modèle 2")
-    btn_view_m2.setObjectName("secondaryBtn")
-
-    icon_v2 = get_hd_action_icon("view")
-    if icon_v2:
-        btn_view_m2.setIcon(icon_v2)
-    btn_view_m2.clicked.connect(lambda: show_layout_preview_dialog(2, dlg))
+    btn_view_m2 = create_button("Visualiser le Modèle 2", role="secondary", icon="view", on_click=lambda: show_layout_preview_dialog(2, dlg))
     lay_m2_hdr.addWidget(radio_m2, 1)
     lay_m2_hdr.addWidget(btn_view_m2)
 
@@ -425,11 +402,7 @@ def launch_campaign(parent_widget, on_updated=None):
     txt_pdf_path = QLineEdit()
     txt_pdf_path.setReadOnly(True)
     txt_pdf_path.setPlaceholderText("Sélectionnez le fichier PDF modèle de fond de l'association")
-    btn_browse_pdf = QPushButton("Parcourir PDF...")
-    btn_browse_pdf.setObjectName("secondaryBtn")
-    icon_pdf_s = get_hd_action_icon("search")
-    if icon_pdf_s:
-        btn_browse_pdf.setIcon(icon_pdf_s)
+    btn_browse_pdf = create_button("Parcourir PDF...", role="secondary", icon="search")
 
     lbl_pdf_warn = QLabel("")
     lbl_pdf_warn.setWordWrap(True)
@@ -464,18 +437,8 @@ def launch_campaign(parent_widget, on_updated=None):
 
     # Boutons d'action
     lay_action_btns = QHBoxLayout()
-    btn_gen = QPushButton("Générer et Exporter les Bons de Commande (PDF)...")
-    btn_gen.setObjectName("primaryBtn")
-    icon_sv = get_hd_action_icon("save")
-    if icon_sv:
-        btn_gen.setIcon(icon_sv)
-
-    btn_close = QPushButton(I18nManager.tr("cancel"))
-    btn_close.setObjectName("cancelBtn")
-    icon_cl = get_hd_action_icon("close")
-    if icon_cl:
-        btn_close.setIcon(icon_cl)
-    btn_close.clicked.connect(dlg.reject)
+    btn_gen = create_button("Générer et Exporter les Bons de Commande (PDF)...", role="primary", icon="save")
+    btn_close = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     lay_action_btns.addWidget(btn_gen, 2)
     lay_action_btns.addWidget(btn_close, 1)
@@ -891,30 +854,16 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
     btn_lay = QVBoxLayout()
     btn_lay.setSpacing(8)
 
-    btn_del_line = QPushButton("Supprimer uniquement la commande sélectionnée")
     if selected_item:
         ref = selected_item.get("ref", "Ligne")
         customer = selected_item.get("name", "Client")
-        btn_del_line.setText(f"Supprimer la commande {ref} ({customer})")
-        btn_del_line.setObjectName("dangerBtn")
+        btn_del_line = create_button(f"Supprimer la commande {ref} ({customer})", role="danger", icon="delete")
     else:
+        btn_del_line = create_button("Supprimer uniquement la commande sélectionnée", role="secondary", icon="delete")
         btn_del_line.setEnabled(False)
-        btn_del_line.setObjectName("secondaryBtn")
-    icon_btn_del_line = get_hd_action_icon("delete")
-    if icon_btn_del_line:
-        btn_del_line.setIcon(icon_btn_del_line)
 
-    btn_del_camp = QPushButton("Supprimer UNE CAMPAGNE ENTIÈRE...")
-    btn_del_camp.setObjectName("dangerBtn")
-    icon_btn_del_camp = get_hd_action_icon("delete")
-    if icon_btn_del_camp:
-        btn_del_camp.setIcon(icon_btn_del_camp)
-
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_cl = get_hd_action_icon("close")
-    if icon_cl:
-        btn_cancel.setIcon(icon_cl)
+    btn_del_camp = create_button("Supprimer UNE CAMPAGNE ENTIÈRE...", role="danger", icon="delete")
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close")
 
     btn_lay.addWidget(btn_del_line)
     btn_lay.addWidget(btn_del_camp)
