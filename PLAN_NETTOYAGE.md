@@ -14,7 +14,7 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ## 🚨 Priorité 1 : BUGS CRITIQUES & BLOCAGES D'INTERFACE (UI THREAD)
 
 ### 1.3 Risque de gel d'interface (UI Thread) lors des opérations lourdes
-- **Fichiers concernés** : `core/managers/pdf_report.py` (`generate_journal_pdf`, `generate_annex_8_pdf`), `core/managers/container.py` (`pack_asbel`, `unpack_asbel`), `ui/dialogs/documents_dialogs.py` (calcul d'empreinte SHA-256).
+- **Fichiers concernés** : `core/managers/pdf_report.py` (`generate_journal_pdf`, `generate_annex_8_pdf`), `core/managers/container.py` (`pack_asbel`, `unpack_asbel`), `ui/views/documents_archive_view.py` (`_sha256_action`, calcul d'empreinte SHA-256).
 - **Symptôme** : L'interface freeze durant 1 à 3 secondes lors de l'impression de gros rapports PDF ou du hachage de gros fichiers.
 - **Piste de correction** : Isoler la compilation ReportLab et le hachage SHA-256 dans un `QThread` ou `QRunnable` avec signal de progression pour maintenir la réactivité GUI.
 
