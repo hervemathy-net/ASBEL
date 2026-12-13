@@ -177,7 +177,7 @@ class ReportsView(BaseResponsiveView):
         self._export_report(
             "Génération Annexe 8 PDF",
             "Sélectionner l'emplacement de sauvegarde de l'Annexe 8 PDF",
-            "2026-Annexe_8_Recettes_Depenses.pdf",
+            self._file_name("annex_8"),
             lambda path: PdfReportManager.generate_annex_8_pdf(self._load_journal(), get_organization_metadata(), path),
             "Annexe 8 PDF",
             "Rapport Annexe 8 PDF sauvegardé avec succès !",
@@ -187,7 +187,7 @@ class ReportsView(BaseResponsiveView):
         self._export_report(
             "Génération Annexe 7 PDF",
             "Sélectionner l'emplacement de sauvegarde de l'Annexe 7 PDF",
-            "2026-Annexe_7_Etat_Patrimoine.pdf",
+            self._file_name("annex_7"),
             lambda path: PdfReportManager.generate_annex_7_pdf(get_organization_metadata(), path, self._load_journal(), *self._opening_balances()),
             "Annexe 7 PDF",
             "Rapport Annexe 7 PDF sauvegardé avec succès !",
