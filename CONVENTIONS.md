@@ -91,6 +91,7 @@ L'application respecte une séparation stricte des responsabilités :
 | `DOCUMENTS_META_FILE` | `documents_meta.json` |
 | `DOCUMENTS_DIR` | `documents/` |
 | `SESSION_LOG_FILE` | `asbel_session.log` |
+| `BUDGET_FILE` | `budget.json` |
 
 Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée).
 
