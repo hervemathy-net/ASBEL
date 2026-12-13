@@ -69,6 +69,7 @@ class ReportsView(BaseResponsiveView):
         grid = ResponsiveGrid([btn_journal, btn_annex_8, btn_annex_7, btn_budget_edit, btn_budget], actions_frame)
         actions_layout.addWidget(grid)
         self.content_layout.addWidget(actions_frame)
+        self.actions_frame = actions_frame
 
         self.mat_tbl = MaterialTable(["Titre du Rapport / Document", "Date Génération", "Description / Format", "Montant Clé (€)", "Statut Impression"])
         table_widget = self.mat_tbl.get_widget(self.container)
