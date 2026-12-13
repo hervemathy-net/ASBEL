@@ -2,7 +2,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from core.utils.supporting_docs import build_doc_name, clean_name, copy_document, is_managed_name, rename_documents
+from core.managers.session import SessionManager
+from core.utils.filenames import DOCUMENTS_META_FILE
+from core.utils.session_files import read_session_json, write_session_json
+from core.utils.supporting_docs import (
+    build_doc_name,
+    clean_name,
+    copy_document,
+    is_managed_name,
+    rename_documents,
+    update_documents_meta,
+)
 
 
 class TestSupportingDocs(unittest.TestCase):
@@ -60,6 +70,37 @@ class TestSupportingDocs(unittest.TestCase):
             self.assertEqual((docs / "2026-003_Proximus.pdf").read_text(), "b")
             self.assertEqual(entries[2]["supporting_doc"], "legacy.pdf")
             self.assertTrue((docs / "legacy.pdf").is_file())
+
+
+    def test_shared_document_follows_the_first_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp)
+            (docs / "2026-005_Proximus.pdf").write_text("a")
+            entries = [
+                {"number": "2026-002", "counterparty": "Proximus", "supporting_doc": "2026-005_Proximus.pdf"},
+                {"number": "2026-001", "counterparty": "Proximus", "supporting_doc": "2026-005_Proximus.pdf"},
+            ]
+
+            renamed = rename_documents(entries, docs)
+
+            self.assertEqual(renamed, {"2026-005_Proximus.pdf": "2026-001_Proximus.pdf"})
+            self.assertEqual([entry["supporting_doc"] for entry in entries], ["2026-001_Proximus.pdf"] * 2)
+            self.assertTrue((docs / "2026-001_Proximus.pdf").is_file())
+
+    def test_documents_meta_follows_the_renaming(self):
+        original_dir = SessionManager.get_session_dir()
+        with tempfile.TemporaryDirectory() as tmp:
+            SessionManager.set_session_dir(tmp)
+            try:
+                meta = {"categories": [], "files": {"2026-001_A.pdf": {"note": "a"}, "2026-002_A.pdf": {"note": "b"}}}
+                write_session_json(DOCUMENTS_META_FILE, meta)
+
+                update_documents_meta({"2026-001_A.pdf": "2026-002_A.pdf", "2026-002_A.pdf": "2026-003_A.pdf"})
+
+                files = read_session_json(DOCUMENTS_META_FILE, {})["files"]
+                self.assertEqual(files, {"2026-002_A.pdf": {"note": "a"}, "2026-003_A.pdf": {"note": "b"}})
+            finally:
+                SessionManager.set_session_dir(str(original_dir))
 
 
 if __name__ == "__main__":

@@ -7,10 +7,12 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import re
 import shutil
 import unicodedata
-from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
+
+from core.utils.filenames import DOCUMENTS_META_FILE
+from core.utils.session_files import read_session_json, write_session_json
 
 _MAX_LENGTH = 30
 _MANAGED_PATTERN = re.compile(r"^\d{4}-\d{3}_")
@@ -96,7 +98,8 @@ def rename_documents(entries: list[dict[str, Any]], docs_dir: str | Path) -> dic
     Rename the documents whose entry number or counterparty no longer matches their name.
 
     Only the documents already following the naming convention are renamed. A document shared by
-    several entries is left untouched. The ``supporting_doc`` key of the entries is updated in place.
+    several entries is named after the first of them (the lowest number), and the ``supporting_doc``
+    key of every entry sharing it is updated in place.
     The files go through a temporary name first, so that shifted numbers cannot collide.
 
     Args:
@@ -110,30 +113,60 @@ def rename_documents(entries: list[dict[str, Any]], docs_dir: str | Path) -> dic
     if not docs_path.is_dir():
         return {}
 
-    references = Counter(str(entry.get("supporting_doc") or "") for entry in entries)
-    to_rename = []
+    groups: dict[str, list[dict[str, Any]]] = {}
     for entry in entries:
         doc = str(entry.get("supporting_doc") or "")
-        number = str(entry.get("number") or "")
-        if not number or not is_managed_name(doc) or references[doc] > 1 or not (docs_path / doc).is_file():
+        if is_managed_name(doc) and (docs_path / doc).is_file():
+            groups.setdefault(doc, []).append(entry)
+
+    to_rename = []
+    for doc, group in groups.items():
+        numbered = [entry for entry in group if entry.get("number")]
+        if not numbered:
             continue
-        stem = f"{number}_{clean_name(entry.get('counterparty', ''))}"
+        first = min(numbered, key=lambda entry: str(entry["number"]))
+        stem = f"{first['number']}_{clean_name(first.get('counterparty', ''))}"
         if re.fullmatch(re.escape(stem) + r"(-\d+)?", Path(doc).stem):
             continue
-        to_rename.append((entry, doc))
+        to_rename.append((group, first, doc))
 
     temporary_paths = []
-    for index, (_entry, doc) in enumerate(to_rename):
+    for index, (_group, _first, doc) in enumerate(to_rename):
         temporary_path = docs_path / f"{doc}.renaming{index}"
         (docs_path / doc).rename(temporary_path)
         temporary_paths.append(temporary_path)
 
     existing = {path.name for path in docs_path.iterdir()} - {path.name for path in temporary_paths}
     renamed = {}
-    for (entry, doc), temporary_path in zip(to_rename, temporary_paths, strict=True):
-        new_name = build_doc_name(entry.get("number", ""), entry.get("counterparty", ""), doc, existing)
+    for (group, first, doc), temporary_path in zip(to_rename, temporary_paths, strict=True):
+        new_name = build_doc_name(first["number"], first.get("counterparty", ""), doc, existing)
         temporary_path.rename(docs_path / new_name)
         existing.add(new_name)
-        entry["supporting_doc"] = new_name
+        for entry in group:
+            entry["supporting_doc"] = new_name
         renamed[doc] = new_name
     return renamed
+
+
+def update_documents_meta(renamed: dict[str, str]) -> None:
+    """
+    Carry a renaming over to the filing information (``documents_meta.json``) of the session.
+
+    Nothing is written when the file does not exist or does not mention a renamed document.
+
+    Args:
+        renamed: Dictionary ``{old name: new name}`` returned by ``rename_documents``.
+    """
+    if not renamed:
+        return
+    meta = read_session_json(DOCUMENTS_META_FILE, {})
+    files = meta.get("files") if isinstance(meta, dict) else None
+    if not isinstance(files, dict):
+        return
+
+    # Every old key is removed before the new ones are added, so that shifted names cannot collide
+    moved = {new: files.pop(old) for old, new in renamed.items() if old in files}
+    if not moved:
+        return
+    files.update(moved)
+    write_session_json(DOCUMENTS_META_FILE, meta)
