@@ -135,7 +135,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | `ui/views/dashboard_view.py` | La séparation banque / caisse repose sur la présence de « Espèces » ou « Cash » dans le champ `mode` : fragile. | Basse |
 | `ui/views/*.py` | Les attributs `lbl_t` et `mat_tbl` (noms obscurs) sont lus par les dialogues. À renommer dans une passe dédiée, avec les dialogues. | Basse |
 | `ui/views/main_window.py` | Les attributs de widgets (`btn_new_ex`, `btn_open_ex`, `btn_save_ex`, `btn_asbel_meta`, `btn_echeances`, `btn_help_sc`, `lbl_ex_info`) et `active_asbel_file` gardent leur nom : `ResponsiveManager`, les tests ou d'autres vues les lisent peut-être. À renommer après `git grep`. | Basse |
-| `ui/views/main_window.py` (`update_fiscal_year_display`) | `setObjectName` est appelé sur `btn_freeze` sans réappliquer le style : le bouton ne change probablement pas de couleur selon l'état gelé. | Basse |
 | `ui/views/campaigns_view.py` | La clé `classe` des commandes n'a pas d'équivalent anglais décidé. À aligner avec `campaign_dialogs.py` (`git grep -n "classe"`). | Basse |
 | `ui/views/campaigns_view.py` (`refresh_data`) | Repli sur `campaign_sales.json` quand `campaigns.json` est absent, mais la sauvegarde écrit toujours dans `campaigns.json` : à clarifier (un seul fichier). | Basse |
 | `ui/views/settings_view.py` | Les libellés des listes (thèmes, langues, tailles de police) sont en français brut et la taille « 10 pt » n'est pas liée à `get_qss_font_px`. À traiter avec la priorité 4. | Basse |
@@ -173,9 +172,14 @@ Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_
 
 ### Étape 5 : rôle des boutons créés à la main
 - Une centaine de boutons de `ui/dialogs/*.py` et `ui/views/*.py` reçoivent leur rôle par `setObjectName("primaryBtn")` (ou `secondaryBtn`, `dangerBtn`, `cancelBtn`) après leur création. Le filtre `IconContrastFilter` rattrape leurs icônes, mais ce mécanisme est fragile.
-- **Piste de correction** : les créer avec `create_button(role=...)`, et utiliser `set_button_role` quand le rôle change après coup (par exemple `btn_freeze` dans `ui/views/main_window.py`, qui ne reçoit pas son nouveau style). À traiter par lots de 3 à 5 fichiers.
+- **Piste de correction** : les créer avec `create_button(role=...)`, et utiliser `set_button_role` quand le rôle change après coup. `btn_freeze` de `ui/views/main_window.py` est déjà migré. À traiter par lots de 3 à 5 fichiers.
 - **À vérifier** : un changement de thème à chaud ne recolore pas les icônes des boutons déjà affichés (le filtre ne réagit qu'à `Show` et `IconTextChange`). Contrôler dans `ui/views/settings_view.py`.
 - Repérer les restes : `git grep -nE "setObjectName\(\"(primary|danger|secondary|cancel)Btn\"\)" -- '*.py'`.
+
+### Étape 6 : chargement du `QTranslator` hors du `core`
+- `core/managers/i18n.py` importe `QApplication`, `QLocale` et `QTranslator` depuis `ui.qt_compat` pour `apply_qt_translator` (appelé par `MainWindow.apply_language_update`). C'est contraire à la règle 8 de `CONVENTIONS.md` : `core/` ne dépend ni de `ui/` ni de Qt.
+- **Piste de correction** : déplacer le chargement des `.qm` dans un module de `ui/managers/` (par exemple `translator.py`). `I18nManager` ne garde que la langue courante et `tr()`. Traiter ce point avec le 4.2.
+- **Fichier à ajouter au chat** : `core/managers/i18n.py`.
 
 ### Prochaines tâches identifiées (à reprendre après les étapes 3 et 4)
 1. **Montants du tableau de bord (voir 5.5)** : remplacer les calculs en `float` et le formatage `.replace(",", "")` de `ui/views/dashboard_view.py` par `to_money` et un formateur commun en `Decimal`. Pour réutiliser `format_euro` au lieu de dupliquer `_format_eur` de `ui/views/counter_view.py`, ajouter `core/utils/formatters.py` au chat et vérifier que `format_euro` accepte des `Decimal`.

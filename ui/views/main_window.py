@@ -21,7 +21,7 @@ from ui.dialogs.legal_dialogs import (
     show_overdue_reminder,
 )
 from ui.dialogs.messages import ask_file_path, show_message
-from ui.managers.factory import create_button
+from ui.managers.factory import create_button, set_button_role
 from ui.managers.icons import get_hd_action_icon
 from ui.managers.responsive import ResponsiveManager
 from ui.managers.shortcut import ShortcutManager
@@ -339,16 +339,15 @@ class MainWindow(QMainWindow):
         self.lbl_ex_info.setText(text)
         if self.fiscal_year_frozen:
             self.btn_freeze.setText(" Exercice Gelé")
-            self.btn_freeze.setObjectName("dangerBtn")
-            icon = get_hd_action_icon("lock")
-            if icon:
-                self.btn_freeze.setIcon(icon)
+            icon_key, role = "lock", "danger"
         else:
             self.btn_freeze.setText(" Exercice Actif")
-            self.btn_freeze.setObjectName("secondaryBtn")
-            icon = get_hd_action_icon("unlock")
-            if icon:
-                self.btn_freeze.setIcon(icon)
+            icon_key, role = "unlock", "secondary"
+        icon = get_hd_action_icon(icon_key)
+        if icon:
+            self.btn_freeze.setIcon(icon)
+        # Restyles the button and adapts its icon to the new background
+        set_button_role(self.btn_freeze, role)
 
     def refresh_all_views(self):
         """Reload the data of every view."""
