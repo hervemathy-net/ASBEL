@@ -267,9 +267,8 @@ class JournalView(BaseResponsiveView):
         show_message(self, "Suivi Pièces Manquantes", message, "warning")
 
     def _renumber_journal(self, interactive=True):
-        if not self.journal_data:
-            if interactive:
-                show_message(self, "Renumérotation", "Le Livre-Journal est vide.", "info")
+        if not self.journal_data and interactive:
+            show_message(self, "Renumérotation", "Le Livre-Journal est vide.", "info")
             return
 
         year = read_session_json(META_FILE, {}).get("year", 2026)
