@@ -66,11 +66,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 Les plus graves sont détaillés ci-dessous. Les autres points figurent en priorité 6.
 
-### 5.3 Fichiers OFX et QFX acceptés mais non analysés
-- **Fichiers concernés** : `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
-- **Symptôme** : Le journal affiche « traité avec succès » pour un fichier OFX sans importer la moindre écriture.
-- **Piste de correction** : Implémenter l'analyse OFX dans `BankParserManager`, ou retirer ces extensions du sélecteur.
-
 ### 5.4 Export PDF de la recherche du journal illisible
 - **Fichiers concernés** : `ui/dialogs/search_dialogs.py` (`export_pdf`).
 - **Symptôme** : Le fichier `.pdf` produit contient du texte brut et ne s'ouvre pas dans un lecteur PDF.

@@ -166,7 +166,7 @@ class DashboardView(BaseResponsiveView):
         if not require_fiscal_year(self, "Import d'extrait bancaire"):
             return
 
-        path = ask_file_path(self, "Importer Extrait Bancaire (CSV/OFX)", "Extraits Bancaires (*.csv *.ofx *.qfx *.txt)", mode="open")
+        path = ask_file_path(self, "Importer Extrait Bancaire (CSV)", "Extraits Bancaires (*.csv *.txt)", mode="open")
         if path and os.path.exists(path):
             if path.lower().endswith((".csv", ".txt")):
                 entries, accepted = edit_import_preset(self, file_to_import=path)
@@ -182,6 +182,8 @@ class DashboardView(BaseResponsiveView):
                         show_message(
                             self, "Import Extrait CSV", f"<b>{len(new_entries)} opération(s) importée(s)</b> dans le Livre-Journal !", "success"
                         )
+            else:
+                show_message(self, "Import Extrait", "Format non pris en charge : seuls les fichiers CSV et TXT peuvent être importés.", "warning")
 
     def _on_counter(self):
         if hasattr(self.window(), "display_module"):

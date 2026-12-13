@@ -65,7 +65,7 @@ class JournalView(BaseResponsiveView):
 
         buttons = [
             create_button("Saisie Caisse / Banque", role="secondary", icon="cash", on_click=lambda: self._edit_entry_action()),
-            create_button("Importer Extrait (CSV/OFX)", role="secondary", icon="import", on_click=self._import_statement_action),
+            create_button("Importer Extrait (CSV)", role="secondary", icon="import", on_click=self._import_statement_action),
             create_button("Modèles d'Importation", role="secondary", icon="settings", on_click=self._edit_presets_action),
             create_button("Motifs et Catégories", role="secondary", icon="edit", on_click=self._edit_reasons_action),
             create_button("Recherche et Filtres", role="secondary", icon="search", on_click=self._search_action),
@@ -233,7 +233,7 @@ class JournalView(BaseResponsiveView):
         if not require_fiscal_year(self, "Import d'extrait de compte"):
             return
 
-        path = ask_file_path(self, "Importer Extrait Bancaire (CSV/OFX)", "Fichiers Extrait (*.csv *.ofx *.txt)", mode="open")
+        path = ask_file_path(self, "Importer Extrait Bancaire (CSV)", "Fichiers Extrait (*.csv *.txt)", mode="open")
         if path and os.path.exists(path):
             if path.lower().endswith((".csv", ".txt")):
                 entries, accepted = edit_import_preset(self, file_to_import=path)
@@ -247,7 +247,7 @@ class JournalView(BaseResponsiveView):
                             self, "Import Extrait CSV", f"<b>{len(new_entries)} opération(s) importée(s)</b> dans le Livre-Journal !", "success"
                         )
             else:
-                show_message(self, "Import Extrait", f"Extrait <b>{os.path.basename(path)}</b> traité avec succès.", "success")
+                show_message(self, "Import Extrait", "Format non pris en charge : seuls les fichiers CSV et TXT peuvent être importés.", "warning")
 
     def _missing_docs_action(self):
         missing = [entry for entry in self.journal_data if not entry.get("supporting_doc") or str(entry.get("supporting_doc")) in ["—", "-", "None", "null"]]
@@ -388,7 +388,7 @@ class JournalView(BaseResponsiveView):
         else:
             if file_paths:
                 first_path = file_paths[0]
-                if first_path.lower().endswith((".csv", ".ofx", ".txt")):
+                if first_path.lower().endswith((".csv", ".txt")):
                     self._import_statement_action()
                 else:
                     self._edit_entry_action()
