@@ -216,8 +216,13 @@ class JournalView(BaseResponsiveView):
     def _search_action(self):
         if not require_fiscal_year(self, "Recherche et filtres dans le journal"):
             return
-        search_journal(self, on_updated=self.refresh_data)
+        search_journal(self, on_updated=self._apply_search_changes)
         self.refresh_data()
+
+    def _apply_search_changes(self):
+        """Reload the journal saved by the search dialog, then renumber it as after a deletion."""
+        self.refresh_data()
+        self._renumber_journal(interactive=False)
 
     def _edit_entry_action(self, item_to_edit=None):
         if not require_fiscal_year(self, "Encodage du Livre-Journal"):

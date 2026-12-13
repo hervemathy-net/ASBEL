@@ -333,6 +333,12 @@ def search_journal(parent_widget, on_updated=None):
     bottom_lay.addWidget(btn_close)
     main_lay.addLayout(bottom_lay)
 
+    def reload_journal():
+        """Reload the journal from the session, as a renumbering may have changed it."""
+        reloaded = read_session_json(JOURNAL_FILE, [])
+        journal_data.clear()
+        journal_data.extend(reloaded if isinstance(reloaded, list) else [])
+
     def edit_selection():
         row = table_widget.currentRow() if table_widget else -1
         if 0 <= row < len(filtered):
@@ -340,11 +346,7 @@ def search_journal(parent_widget, on_updated=None):
             # Edit through the parent widget when it exposes the entry form
             if hasattr(parent_widget, "_edit_entry_action"):
                 parent_widget._edit_entry_action(item_to_edit=entry)
-                # Reload the journal after the edit
-                reloaded = read_session_json(JOURNAL_FILE, [])
-                journal_data.clear()
-                journal_data.extend(reloaded if isinstance(reloaded, list) else [])
-
+                reload_journal()
                 run_search()
 
     def delete_selection():
@@ -357,6 +359,7 @@ def search_journal(parent_widget, on_updated=None):
                     write_session_json(JOURNAL_FILE, journal_data)
                     if callable(on_updated):
                         on_updated()
+                    reload_journal()
                     run_search()
 
     def export_pdf():
