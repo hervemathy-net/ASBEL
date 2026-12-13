@@ -20,6 +20,7 @@ from ui.qt_compat import (
     QSize,
     QSizeGrip,
     Qt,
+    QTimer,
     QToolButton,
     QVBoxLayout,
 )
@@ -188,6 +189,29 @@ class DialogManager:
         b_lay.addWidget(btn_cancel, 1)
         return b_lay
 
+    @staticmethod
+    def _keep_accept_label(dlg: QFileDialog, text: str):
+        """
+        Keep the text of the accept button when the selection changes.
+
+        A non-native ``QFileDialog`` rewrites it with its own label ("Open") on each selection change.
+        """
+
+        def apply_label():
+            # The dialog may already be closed when the timer fires
+            with contextlib.suppress(RuntimeError):
+                for box in dlg.findChildren(QDialogButtonBox):
+                    for btn in box.buttons():
+                        if box.buttonRole(btn) == QDialogButtonBox.ButtonRole.AcceptRole and btn.text() != text:
+                            btn.setText(text)
+
+        def schedule(*_args):
+            # Qt rewrites the text after the signal: reapply it once its own update is done
+            QTimer.singleShot(0, apply_label)
+
+        for signal in (dlg.currentChanged, dlg.directoryEntered, dlg.filterSelected):
+            signal.connect(schedule)
+
     @classmethod
     def configure_file_dialog(cls, dlg: QFileDialog):
         """Translate into French and theme a non-native ``QFileDialog`` (labels, icons, navigation buttons)."""
@@ -286,3 +310,5 @@ class DialogManager:
         for btn in dlg.findChildren(QPushButton):
             txt = str(btn.text() or "").lower()
             set_button_role(btn, "cancel" if "annuler" in txt or "cancel" in txt else "primary")
+
+        cls._keep_accept_label(dlg, "Valider")
