@@ -142,7 +142,7 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | `ui/views/campaigns_view.py` | La clé `classe` des commandes n'a pas d'équivalent anglais décidé. À aligner avec `campaign_dialogs.py` (`git grep -n "classe"`). | Basse |
 | `ui/views/campaigns_view.py` (`refresh_data`) | Repli sur `campaign_sales.json` quand `campaigns.json` est absent, mais la sauvegarde écrit toujours dans `campaigns.json` : à clarifier (un seul fichier). | Basse |
 | `ui/views/settings_view.py` | Les libellés des listes (thèmes, langues, tailles de police) sont en français brut et la taille « 10 pt » n'est pas liée à `get_qss_font_px`. À traiter avec la priorité 4. | Basse |
-| `ui/managers/responsive.py` | L'import local de `ResponsiveGrid` dans `handle_window_resize` est conservé pour éviter un import circulaire possible avec `ui.managers`. À vérifier. | Basse |
+| `ui/managers/responsive.py` | L'import local de `ResponsiveGrid` dans `handle_window_resize` a été conservé par crainte d'un import circulaire via la façade `ui.managers`, supprimée à l'étape 4. À vérifier : il peut probablement remonter en tête de fichier. | Basse |
 | `ui/views/documents_archive_view.py` (`_sha256_action`) | Le hachage lit chaque fichier entier en mémoire dans le thread de l'interface (voir 1.3). Seuls les 8 premiers fichiers sont traités, sans le dire à l'utilisateur. | Basse |
 
 ### Dépendances à vérifier
