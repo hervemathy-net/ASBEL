@@ -380,7 +380,10 @@ def adjust_icon(button) -> bool:
 
 
 class IconContrastFilter(QObject):
-    """Application-wide event filter applying ``adjust_icon`` to every button shown or re-iconed."""
+    """
+    Application-wide event filter applying ``adjust_icon`` to every button shown, re-iconed
+    or restyled (a theme change restyles the buttons that are already displayed).
+    """
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -389,7 +392,7 @@ class IconContrastFilter(QObject):
     def eventFilter(self, obj, event):
         if self._is_busy or not isinstance(obj, (QPushButton, QToolButton)):
             return False
-        if event.type() in (QEvent.Type.Show, QEvent.Type.IconTextChange):
+        if event.type() in (QEvent.Type.Show, QEvent.Type.IconTextChange, QEvent.Type.StyleChange):
             self._is_busy = True
             try:
                 adjust_icon(obj)

@@ -139,4 +139,4 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_QPA_PLATFORM=offscreen uv run pytest`.
 
 ### Prochaines tâches identifiées
-1. **Changement de thème à chaud** : seuls les trois boutons de `ui/views/settings_view.py` sont recolorés explicitement (`set_button_role`). Contrôler visuellement que les autres boutons déjà affichés gardent des icônes lisibles après un changement de thème. Si ce n'est pas le cas, faire réagir `IconContrastFilter` au changement de style (`QEvent.StyleChange`).
+1. **Changement de thème à chaud** : `IconContrastFilter` (`ui/managers/icons.py`) réagit maintenant aussi à `QEvent.StyleChange`. **À valider visuellement** : changer de thème (clair, sombre, contraste) depuis les réglages et contrôler que les icônes des boutons déjà affichés restent lisibles. Supprimer cette tâche une fois le contrôle fait.
