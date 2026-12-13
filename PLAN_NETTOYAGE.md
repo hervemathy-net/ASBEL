@@ -13,12 +13,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ## 🚨 Priorité 1 : BUGS CRITIQUES & BLOCAGES D'INTERFACE (UI THREAD)
 
-### 1.1 Unité de remplissage des tableaux manquante dans `TableManager`
-- **Fichiers concernés** : `ui/managers/table.py` (`populate_table`), `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
-- **Symptôme** : Lors du chargement d'un exercice `.asbel`, les tableaux affichent le bon nombre de lignes mais aucune donnée n'apparaît à l'écran.
-- **Analyse de la cause** : `TableManager.populate_table()` exécute `table.setRowCount(len(rows_data))` sans parcourir la liste pour faire `table.setItem(r, c, item)`.
-- **Piste de correction** : Ajouter la double boucle d'attribution `table.setItem(r, c, item)` dans `TableManager.populate_table()`.
-
 ### 1.3 Risque de gel d'interface (UI Thread) lors des opérations lourdes
 - **Fichiers concernés** : `core/managers/pdf_report.py` (`generate_journal_pdf`, `generate_annex_8_pdf`), `core/managers/container.py` (`pack_asbel`, `unpack_asbel`), `ui/dialogs/documents_dialogs.py` (calcul d'empreinte SHA-256).
 - **Symptôme** : L'interface freeze durant 1 à 3 secondes lors de l'impression de gros rapports PDF ou du hachage de gros fichiers.
