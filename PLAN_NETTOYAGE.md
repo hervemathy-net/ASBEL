@@ -161,15 +161,19 @@ Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_
 - Il restait une réexportation des icônes dans `ui/managers/__init__.py` (`IconKey`, `IconManager`, `get_icon`, `get_hd_action_icon`, `get_lucide_icon`). Elle est supprimée, et `ui/dialogs/messages.py` importe désormais `get_icon` depuis `ui.managers.icons`.
 - Commit : `2861549`. Suite de tests : 134 réussis.
 
-### Étape 3 : `create_button` en double dans `ui/managers/factory.py`
-- **Fichier à ajouter au chat** : `ui/managers/factory.py`.
-- `create_button` existe à la fois comme méthode statique de `UIFactory` et comme fonction de module.
-- **Piste de correction** : conserver uniquement la forme la plus utilisée et supprimer l'autre. Pour la mesurer : `git grep -nE "UIFactory\.create_button|create_button\(" -- '*.py'`.
-- Vérifier ensuite les appelants de la forme supprimée, y compris `ui/managers/__init__.py`, qui réexporte `UIFactory` et `create_button`.
+### Étape 3 : `create_button` en double dans `ui/managers/factory.py` (TERMINÉE)
+- `create_button` n'existe plus que comme fonction de module (forme utilisée par tous les appelants). La méthode statique `UIFactory.create_button` est supprimée.
+- Commit : `833f15f`. Suite de tests : 146 réussis.
 
 ### Étape 4 : suppression de la façade `ui.managers`
 - **Premier fichier à ajouter au chat** : `ui/managers/__init__.py`. Il donne la correspondance entre chaque nom exporté et son module (`dialog`, `export`, `factory`, `filter`, `form`, `help`, `notification`, `print`, `responsive`, `shortcut`, `sidebar`, `table`, `theme`, et `I18nManager` de `core.managers.i18n`).
-- Une trentaine de fichiers importent depuis `ui.managers` : vues, dialogues, composants et tests (par exemple `test_table_manager.py`, `test_print_manager.py`, `test_sidebar.py`, `test_help_manager.py`, `test_dialog_manager.py`, `test_theme.py`, `test_form_manager.py`). À traiter par lots de 3 à 5 fichiers, avec les tests lancés après chaque lot.
+- Correspondance des noms utilisés : `ThemeManager` -> `ui.managers.theme`, `DialogManager` -> `ui.managers.dialog`, `FormManager` et `FormValidator` -> `ui.managers.form`, `HELP_TOPICS` et `HelpManager` -> `ui.managers.help`, `PrintManager` -> `ui.managers.print`, `SidebarManager` -> `ui.managers.sidebar`, `TableManager` -> `ui.managers.table`, `create_button` -> `ui.managers.factory`.
+- 17 fichiers importent encore depuis `ui.managers`. À traiter par lots, avec `QT_QPA_PLATFORM=offscreen uv run pytest` après chaque lot :
+  - Lot A : `main.py`, `tests/unit/test_campaigns.py`, `tests/unit/test_dialog_manager.py`, `tests/unit/test_form_manager.py`.
+  - Lot B : `tests/unit/test_help_manager.py`, `tests/unit/test_print_manager.py`, `tests/unit/test_sidebar.py`, `tests/unit/test_table_manager.py`, `tests/unit/test_theme.py`.
+  - Lot C : `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/messages.py`.
+  - Lot D : `ui/views/counter_view.py`, `ui/views/dashboard_view.py`, `ui/views/governance_view.py`.
+  - Lot E : `ui/views/journal_view.py`, `ui/views/reports_view.py`.
 - **Point d'attention** : `ui/utils/assets.py` importe des managers dans une fonction (`get_asbel_file_icon_provider`), probablement pour éviter un import circulaire. Vérifier le sens des dépendances avant toute modification. Le fichier actuel importe déjà `ui.managers.icons` et `ui.managers.theme` directement : contrôler si un import de `ui.managers` subsiste.
 - Une fois tous les importeurs migrés, vider `ui/managers/__init__.py` (conserver au plus la docstring du paquet) et mettre à jour `ARCHITECTURE.md` et `CONVENTIONS.md` si nécessaire.
 - Rechercher les importeurs restants : `git grep -nE "from ui\.managers import|import ui\.managers$" -- '*.py'`.
@@ -180,7 +184,7 @@ Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_
 - **À vérifier** : un changement de thème à chaud ne recolore pas les icônes des boutons déjà affichés (le filtre ne réagit qu'à `Show` et `IconTextChange`). Contrôler dans `ui/views/settings_view.py`.
 - Repérer les restes : `git grep -nE "setObjectName\(\"(primary|danger|secondary|cancel)Btn\"\)" -- '*.py'`.
 
-### Prochaines tâches identifiées (à reprendre après les étapes 3 et 4)
+### Prochaines tâches identifiées (à reprendre après l'étape 4)
 1. **Montants du tableau de bord (voir 5.5)** : remplacer les calculs en `float` et le formatage `.replace(",", "")` de `ui/views/dashboard_view.py` par `to_money` et un formateur commun en `Decimal`. Pour réutiliser `format_euro` au lieu de dupliquer `_format_eur` de `ui/views/counter_view.py`, ajouter `core/utils/formatters.py` au chat et vérifier que `format_euro` accepte des `Decimal`.
 2. **Gouvernance (voir priorité 6)** : transmettre « Organe / Participants » au PDF et bloquer la suppression d'un acte sur un exercice gelé. Fichiers à ajouter au chat : `core/managers/governance.py` et `core/models/governance.py`.
 3. **Navigation du tableau de bord (voir 5.2)** : ajouter dans `MainWindow` une méthode de navigation par nom (`display_module`), qui s'appuie sur `switch_view(index)`. Fichier à ajouter au chat : `ui/views/main_window.py`.
