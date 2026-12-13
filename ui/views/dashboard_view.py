@@ -96,7 +96,7 @@ class DashboardView(BaseResponsiveView):
         if col == 6 and doc_name and str(doc_name) not in ["—", "-", "None", "null"]:
             show_supporting_document(self, str(doc_name))
         else:
-            show_entry_details(self, entry, sheet_type="operation")
+            show_entry_details(self, entry, sheet_type="entry")
 
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             self.mat_tbl.clear_cell_focus()

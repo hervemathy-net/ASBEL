@@ -79,7 +79,7 @@ class CounterView(BaseResponsiveView):
         if not self.counter_data or row < 0 or row >= len(self.counter_data):
             return
         ticket = self.counter_data[row]
-        show_entry_details(self, ticket, sheet_type="vente", on_delete=self._delete_ticket)
+        show_entry_details(self, ticket, sheet_type="sale", on_delete=self._delete_ticket)
 
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             self.mat_tbl.clear_cell_focus()
