@@ -64,7 +64,7 @@ class JournalView(BaseResponsiveView):
         act_layout.addWidget(QLabel("<b>Encodage et Opérations du Journal :</b>"))
 
         buttons = [
-            create_button("Saisie Caisse / Banque", role="secondary", icon="cash", on_click=self._edit_entry_action),
+            create_button("Saisie Caisse / Banque", role="secondary", icon="cash", on_click=lambda: self._edit_entry_action()),
             create_button("Importer Extrait (CSV/OFX)", role="secondary", icon="import", on_click=self._import_statement_action),
             create_button("Modèles d'Importation", role="secondary", icon="settings", on_click=self._edit_presets_action),
             create_button("Motifs et Catégories", role="secondary", icon="edit", on_click=self._edit_reasons_action),
