@@ -6,6 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import datetime
 
 from core.managers.i18n import I18nManager
+from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE
 from core.utils.organization import get_organization_metadata
@@ -366,26 +367,7 @@ def search_journal(parent_widget, on_updated=None):
         documents_dir.mkdir(parents=True, exist_ok=True)
         pdf_path = documents_dir / f"Rapport_Recherche_Journal_{datetime.date.today().strftime('%Y%m%d')}.pdf"
 
-        report = "======================================================================\n"
-        report += "ASB€L — RAPPORT DE RECHERCHE ET FILTRES DANS LE LIVRE-JOURNAL\n"
-        report += "======================================================================\n\n"
-        report += (
-            f"Critère mot-clé : '{txt_keyword.text().strip() or 'Tous'}' | "
-            f"Période : {txt_date_from.text() or 'Début'} au {txt_date_to.text() or 'Fin'}\n"
-        )
-        report += f"Nombre d'opérations extraites : {len(filtered)}\n\n"
-        report += "----------------------------------------------------------------------\n"
-        for entry in filtered:
-            income = float(entry.get("income", 0))
-            expense = float(entry.get("expense", 0))
-            amount_text = f"+{income:,.2f} €" if income > 0 else f"-{expense:,.2f} €"
-            report += (
-                f"• {entry.get('number', '—')} [{entry.get('date', '—')}] {entry.get('counterparty', '—')} "
-                f"({entry.get('reason', '—')} / {entry.get('category', '—')}) : {amount_text}\n"
-            )
-
-        with open(pdf_path, "w", encoding="utf-8") as f:
-            f.write(report)
+        PdfReportManager.generate_journal_pdf(filtered, get_organization_metadata(), pdf_path)
 
         show_message(dlg, "Rapport PDF Généré", f"<b>Rapport PDF enregistré avec succès !</b><br><br><b>Fichier :</b> {pdf_path.name}", "success")
 

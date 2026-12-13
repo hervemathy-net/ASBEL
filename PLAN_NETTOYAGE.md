@@ -66,11 +66,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 Les plus graves sont détaillés ci-dessous. Les autres points figurent en priorité 6.
 
-### 5.4 Export PDF de la recherche du journal illisible
-- **Fichiers concernés** : `ui/dialogs/search_dialogs.py` (`export_pdf`).
-- **Symptôme** : Le fichier `.pdf` produit contient du texte brut et ne s'ouvre pas dans un lecteur PDF.
-- **Piste de correction** : Utiliser `PdfReportManager.generate_journal_pdf` avec les écritures filtrées.
-
 ### 5.6 « PDF » des membres en texte brut
 - **Fichiers concernés** : `ui/views/members_dues_view.py` (`_print_dues_call_action`, `_register_pdf_action`).
 - **Symptôme** : L'appel de cotisation et le registre des membres sont des fichiers `.pdf` contenant du texte brut, illisibles dans un lecteur PDF. L'année `2026` est écrite en dur dans leur nom.
