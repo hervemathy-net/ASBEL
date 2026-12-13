@@ -13,36 +13,6 @@ BUTTON_NAMES = {role: name for name, role in BUTTON_ROLES.items() if name}
 
 class UIFactory:
     @staticmethod
-    def create_button(text: str, role: str = "secondary", icon: str | None = None, tooltip: str | None = None, on_click=None) -> QPushButton:
-        """
-        Fabrique un QPushButton standardisé avec son style QSS, son icône Lucide vectorielle et son infobulle.
-
-        Roles acceptés:
-        - 'primary'   : Bouton d'action principale / validation (#primaryBtn - Vert émeraude)
-        - 'secondary' : Bouton d'action secondaire / navigation (#secondaryBtn - Fond neutre)
-        - 'danger'    : Bouton d'action destructrice (#dangerBtn - Rouge vif)
-        - 'cancel'    : Bouton d'annulation / fermeture (#cancelBtn - Ardoise neutre)
-        """
-        btn = QPushButton(text)
-
-        btn.setObjectName(BUTTON_NAMES.get(role, role))
-
-        if icon:
-            ic = get_hd_action_icon(icon)
-            if ic:
-                btn.setIcon(ic)
-                # The icon must stand out from the real background of the role, whatever the theme
-                adjust_icon(btn)
-
-        if tooltip:
-            btn.setToolTip(tooltip)
-
-        if on_click and callable(on_click):
-            btn.clicked.connect(on_click)
-
-        return btn
-
-    @staticmethod
     def create_card_frame(class_name: str = "card-frame") -> QFrame:
         frame = QFrame()
         frame.setProperty("class", class_name)
@@ -63,7 +33,38 @@ class UIFactory:
 
 
 def create_button(text: str, role: str = "secondary", icon: str | None = None, tooltip: str | None = None, on_click=None) -> QPushButton:
-    return UIFactory.create_button(text, role=role, icon=icon, tooltip=tooltip, on_click=on_click)
+    """
+    Build a standard QPushButton with its QSS style, its Lucide vector icon and its tooltip.
+
+    Args:
+        text: Label of the button.
+        role: One of 'primary' (main action), 'secondary' (navigation), 'danger' (destructive
+            action) or 'cancel' (cancel / close).
+        icon: Name of the Lucide action icon, if any.
+        tooltip: Tooltip of the button, if any.
+        on_click: Callable connected to the ``clicked`` signal, if any.
+
+    Returns:
+        The configured button.
+    """
+    btn = QPushButton(text)
+
+    btn.setObjectName(BUTTON_NAMES.get(role, role))
+
+    if icon:
+        ic = get_hd_action_icon(icon)
+        if ic:
+            btn.setIcon(ic)
+            # The icon must stand out from the real background of the role, whatever the theme
+            adjust_icon(btn)
+
+    if tooltip:
+        btn.setToolTip(tooltip)
+
+    if on_click and callable(on_click):
+        btn.clicked.connect(on_click)
+
+    return btn
 
 
 def set_button_role(button: QPushButton, role: str) -> None:
