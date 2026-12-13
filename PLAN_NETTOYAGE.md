@@ -71,10 +71,8 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 - **Symptôme** : L'appel de cotisation et le registre des membres sont des fichiers `.pdf` contenant du texte brut, illisibles dans un lecteur PDF. L'année `2026` est écrite en dur dans leur nom.
 - **Correction appliquée (à valider)** : la vue appelle `MemberManager.generate_dues_call_pdf` (membre sélectionné) et `generate_official_register_pdf`, avec un sélecteur d'emplacement (`ask_file_path`) et l'année de l'exercice actif. L'export CSV des contacts et le procès-verbal (`governance_view.py`) demandent aussi l'emplacement. À valider : générer chaque document, l'ouvrir dans un lecteur PDF, puis supprimer cette tâche.
 
-### 5.7 Tableau des rapports fictif
-- **Fichiers concernés** : `ui/views/reports_view.py` (`refresh_data`).
-- **Symptôme** : Dès que `journal.json` existe, le tableau affiche trois rapports avec des montants fixes (3264,50 € et 5260,00 €), la date du jour et « 2026 », même si aucun PDF n'a été généré.
-- **Piste de correction** : Lister les PDF présents dans `documents/` et calculer les montants à partir du journal (en `Decimal`).
+### 5.7 Tableau des rapports : validation
+- **Correction appliquée (à valider)** : `ReportsView.refresh_data` liste les PDF réellement présents dans `documents/` (nom fixe `<année>-<rapport>.pdf`, année de l'exercice actif) avec un montant calculé en `Decimal` et un statut « À jour » ou « À régénérer ». À valider : générer chaque rapport, contrôler le tableau, modifier le journal puis vérifier le statut « À régénérer ». Supprimer ensuite cette tâche.
 
 ---
 

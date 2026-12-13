@@ -6,13 +6,15 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import datetime
 import shutil
+from decimal import Decimal
 from pathlib import Path
 
 from core.managers.budget import BudgetManager
+from core.managers.fiscal_year import FiscalYearManager
 from core.managers.i18n import I18nManager
 from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
-from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
+from core.utils.filenames import BUDGET_FILE, DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
 from core.utils.money import to_money
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json
@@ -27,6 +29,14 @@ from ui.managers.factory import create_button
 from ui.managers.print import PrintManager
 from ui.managers.table import TableManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
+
+# Reports of the table: key -> (file name without year and extension, title, description)
+REPORTS = {
+    "annex_8": ("Annexe_8_Recettes_Depenses", "Annexe 8 — Recettes et Dépenses PDF", "Compte de résultats légal A4 Portrait (PCMN)"),
+    "annex_7": ("Annexe_7_Etat_Patrimoine", "Annexe 7 — État du Patrimoine PDF", "Bilan synthétique simplifié A4 Portrait"),
+    "journal": ("Livre_Journal_Complet", "Livre-Journal Annuel PDF", "Chronologie complète A4 Paysage"),
+    "budget": ("Budget_Previsionnel", "Budget Prévisionnel PDF", "Recettes et dépenses prévues par compte A4 Portrait"),
+}
 
 
 class ReportsView(BaseResponsiveView):
@@ -89,6 +99,35 @@ class ReportsView(BaseResponsiveView):
         meta = read_session_json(META_FILE, {})
         return to_money(meta.get("initial_bank_balance")), to_money(meta.get("initial_cash_balance"))
 
+    def _file_name(self, key: str) -> str:
+        """Return the name of the PDF of a report for the active fiscal year (``<year>-<report>.pdf``)."""
+        year = get_organization_metadata().get("year", datetime.date.today().year)
+        return f"{year}-{REPORTS[key][0]}.pdf"
+
+    def _key_amount(self, key: str) -> Decimal:
+        """
+        Compute the key amount shown in the table for a report.
+
+        Args:
+            key: Report key, see ``REPORTS``.
+
+        Returns:
+            Total income (journal), net result (annex 8), total assets (annex 7) or planned balance (budget).
+        """
+        if key == "budget":
+            amounts = BudgetManager.load_amounts()
+            income = sum((value for code, value in amounts.items() if code.startswith("7")), Decimal("0.00"))
+            expense = sum((value for code, value in amounts.items() if not code.startswith("7")), Decimal("0.00"))
+            return to_money(income - expense)
+
+        journal = self._load_journal()
+        if key == "journal":
+            return to_money(sum((to_money(entry.get("income")) for entry in journal), Decimal("0.00")))
+
+        initial_bank, initial_cash = self._opening_balances()
+        totals = FiscalYearManager.calculate_totals_and_carryover(journal, initial_bank, initial_cash)
+        return to_money(totals["net_result"] if key == "annex_8" else totals["total_treasury"])
+
     def _export_report(self, action_title, dialog_title, default_name, generate, message_title, success_text):
         """
         Ask where to save a PDF report, generate it, archive a copy in the session and preview it.
@@ -96,7 +135,7 @@ class ReportsView(BaseResponsiveView):
         Args:
             action_title: Action name shown when no fiscal year is open.
             dialog_title: Title of the file picker.
-            default_name: Suggested file name.
+            default_name: Suggested file name, also the name of the copy archived in the session.
             generate: Function taking the target path and returning the path of the generated PDF.
             message_title: Title of the confirmation message.
             success_text: Sentence announcing the success, shown in bold.
@@ -113,10 +152,12 @@ class ReportsView(BaseResponsiveView):
 
         out_file = generate(target_path)
 
-        # Copy kept in the .asbel container
+        # Copy kept in the .asbel container under the standard name, so that the table can find it
         docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
         docs_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy(out_file, docs_dir / Path(out_file).name)
+        archive_path = docs_dir / default_name
+        if Path(out_file).resolve() != archive_path.resolve():
+            shutil.copy(out_file, archive_path)
 
         self.refresh_data()
         show_message(self, message_title, f"<b>{success_text}</b><br><br><b>Emplacement :</b><br>{out_file}", "success")
@@ -126,7 +167,7 @@ class ReportsView(BaseResponsiveView):
         self._export_report(
             "Génération du Livre-Journal PDF",
             "Sélectionner l'emplacement de sauvegarde du Livre-Journal PDF",
-            "2026-Livre_Journal_Complet.pdf",
+            self._file_name("journal"),
             lambda path: PdfReportManager.generate_journal_pdf(self._load_journal(), get_organization_metadata(), path),
             "Livre-Journal PDF",
             "Livre-Journal PDF sauvegardé avec succès !",
@@ -164,7 +205,7 @@ class ReportsView(BaseResponsiveView):
         self._export_report(
             "Génération du Budget Prévisionnel",
             "Sélectionner l'emplacement de sauvegarde du Budget Prévisionnel PDF",
-            "2026-Budget_Previsionnel.pdf",
+            self._file_name("budget"),
             lambda path: PdfReportManager.generate_budget_pdf(get_organization_metadata(), path, amounts),
             "Budget PDF",
             "Budget Prévisionnel PDF sauvegardé avec succès !",
@@ -175,38 +216,27 @@ class ReportsView(BaseResponsiveView):
         if hasattr(self, "lbl_t") and self.lbl_t:
             self.lbl_t.setText(I18nManager.tr("reports"))
 
-        today = datetime.date.today().strftime("%Y-%m-%d")
-        # Placeholder rows: the amounts are fixed values, not computed from the journal (see PLAN_NETTOYAGE.md, item 5.7).
-        reports = (
-            [
+        reports = []
+        docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
+        for key, (_name, title, description) in REPORTS.items():
+            file_name = self._file_name(key)
+            pdf_path = docs_dir / file_name
+            if not pdf_path.is_file():
+                continue
+
+            # The report is outdated when the data it is built from changed after its generation
+            source_path = SessionManager.get_path(BUDGET_FILE if key == "budget" else JOURNAL_FILE)
+            is_current = not source_path.exists() or source_path.stat().st_mtime <= pdf_path.stat().st_mtime
+            reports.append(
                 {
-                    "title": "Annexe 8 — Recettes et Dépenses PDF",
-                    "date": today,
-                    "description": "Compte de résultats légal A4 Portrait (PCMN)",
-                    "amount": 3264.50,
-                    "status": "Conforme Moniteur",
-                    "file_name": "2026-Annexe_8_Recettes_Depenses.pdf",
-                },
-                {
-                    "title": "Annexe 7 — État du Patrimoine PDF",
-                    "date": today,
-                    "description": "Bilan synthétique simplifié A4 Portrait",
-                    "amount": 3264.50,
-                    "status": "Équilibré",
-                    "file_name": "2026-Annexe_7_Etat_Patrimoine.pdf",
-                },
-                {
-                    "title": "Livre-Journal Annuel 2026 PDF",
-                    "date": today,
-                    "description": "Chronologie complète A4 Paysage",
-                    "amount": 5260.00,
-                    "status": "Validé",
-                    "file_name": "2026-Livre_Journal_Complet.pdf",
-                },
-            ]
-            if SessionManager.get_path(JOURNAL_FILE).exists()
-            else []
-        )
+                    "title": title,
+                    "date": datetime.date.fromtimestamp(pdf_path.stat().st_mtime).strftime("%Y-%m-%d"),
+                    "description": description,
+                    "amount": float(self._key_amount(key)),
+                    "status": "À jour" if is_current else "À régénérer",
+                    "file_name": file_name,
+                }
+            )
 
         self.reports_data = reports
 
