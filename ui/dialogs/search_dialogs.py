@@ -13,7 +13,7 @@ from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.dialogs.messages import ask_confirmation, show_message
 from ui.dialogs.reasons_dialog import load_reasons_categories
-from ui.managers.icons import get_hd_action_icon
+from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.qt_compat import (
     QComboBox,
@@ -22,7 +22,6 @@ from ui.qt_compat import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QPushButton,
     QVBoxLayout,
 )
 from ui.utils.assets import apply_window_icon
@@ -98,21 +97,13 @@ def search_journal(parent_widget, on_updated=None):
     txt_date_to.setMaximumWidth(110)
     row_period.addWidget(txt_date_to)
 
-    btn_q1 = QPushButton("Q1 (Jan-Mar)")
-    btn_q1.setObjectName("secondaryBtn")
-    btn_q2 = QPushButton("Q2 (Avr-Juin)")
-    btn_q2.setObjectName("secondaryBtn")
-    btn_q3 = QPushButton("Q3 (Juil-Sept)")
-    btn_q3.setObjectName("secondaryBtn")
-    btn_q4 = QPushButton("Q4 (Oct-Déc)")
-    btn_q4.setObjectName("secondaryBtn")
-    btn_all_year = QPushButton("Tout l'exercice")
-    btn_all_year.setObjectName("secondaryBtn")
+    btn_q1 = create_button("Q1 (Jan-Mar)", role="secondary", icon="calendar")
+    btn_q2 = create_button("Q2 (Avr-Juin)", role="secondary", icon="calendar")
+    btn_q3 = create_button("Q3 (Juil-Sept)", role="secondary", icon="calendar")
+    btn_q4 = create_button("Q4 (Oct-Déc)", role="secondary", icon="calendar")
+    btn_all_year = create_button("Tout l'exercice", role="secondary", icon="calendar")
 
-    icon_calendar = get_hd_action_icon("calendar")
     for button in [btn_q1, btn_q2, btn_q3, btn_q4, btn_all_year]:
-        if icon_calendar:
-            button.setIcon(icon_calendar)
         row_period.addWidget(button)
     filter_lay.addLayout(row_period)
 
@@ -144,16 +135,8 @@ def search_journal(parent_widget, on_updated=None):
 
     # Row 4: apply / reset
     row_actions = QHBoxLayout()
-    btn_search = QPushButton("Appliquer les Filtres")
-    btn_search.setObjectName("primaryBtn")
-    icon_btn_search = get_hd_action_icon("search")
-    if icon_btn_search:
-        btn_search.setIcon(icon_btn_search)
-    btn_reset = QPushButton("Réinitialiser les filtres")
-    btn_reset.setObjectName("secondaryBtn")
-    icon_btn_reset = get_hd_action_icon("refresh")
-    if icon_btn_reset:
-        btn_reset.setIcon(icon_btn_reset)
+    btn_search = create_button("Appliquer les Filtres", role="primary", icon="search")
+    btn_reset = create_button("Réinitialiser les filtres", role="secondary", icon="refresh")
 
     row_actions.addWidget(btn_search)
     row_actions.addWidget(btn_reset)
@@ -336,29 +319,10 @@ def search_journal(parent_widget, on_updated=None):
     # Bottom action buttons
     bottom_lay = QHBoxLayout()
 
-    btn_edit = QPushButton("Modifier l'écriture sélectionnée")
-    btn_edit.setObjectName("primaryBtn")
-    icon_btn_edit = get_hd_action_icon("edit")
-    if icon_btn_edit:
-        btn_edit.setIcon(icon_btn_edit)
-
-    btn_delete = QPushButton("Supprimer l'écriture")
-    btn_delete.setObjectName("dangerBtn")
-    icon_btn_delete = get_hd_action_icon("delete")
-    if icon_btn_delete:
-        btn_delete.setIcon(icon_btn_delete)
-
-    btn_export_pdf = QPushButton("Exporter la Sélection en PDF")
-    btn_export_pdf.setObjectName("secondaryBtn")
-    icon_btn_export_pdf = get_hd_action_icon("pdf")
-    if icon_btn_export_pdf:
-        btn_export_pdf.setIcon(icon_btn_export_pdf)
-
-    btn_close = QPushButton(I18nManager.tr("close"))
-    btn_close.setObjectName("cancelBtn")
-    icon_btn_close = get_hd_action_icon("close")
-    if icon_btn_close:
-        btn_close.setIcon(icon_btn_close)
+    btn_edit = create_button("Modifier l'écriture sélectionnée", role="primary", icon="edit")
+    btn_delete = create_button("Supprimer l'écriture", role="danger", icon="delete")
+    btn_export_pdf = create_button("Exporter la Sélection en PDF", role="secondary", icon="pdf")
+    btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
 
     bottom_lay.addWidget(btn_edit)
     bottom_lay.addWidget(btn_delete)
@@ -428,7 +392,6 @@ def search_journal(parent_widget, on_updated=None):
     btn_edit.clicked.connect(edit_selection)
     btn_delete.clicked.connect(delete_selection)
     btn_export_pdf.clicked.connect(export_pdf)
-    btn_close.clicked.connect(dlg.accept)
 
     # Initial search
     run_search()

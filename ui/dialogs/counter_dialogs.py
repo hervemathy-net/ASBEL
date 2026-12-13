@@ -18,7 +18,7 @@ from core.utils.organization import get_organization_metadata
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
-from ui.managers.icons import get_hd_action_icon
+from ui.managers.factory import create_button
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QComboBox,
@@ -30,7 +30,6 @@ from ui.qt_compat import (
     QLabel,
     QLineEdit,
     QMessageBox,
-    QPushButton,
     QRadioButton,
     QScrollArea,
     QSpinBox,
@@ -137,23 +136,9 @@ def open_counter(parent_widget, on_updated=None):
         lbl_ask.setWordWrap(True)
         lay_ask.addWidget(lbl_ask)
 
-        btn_new = QPushButton("Démarrer une NOUVELLE Session (Réinitialise la session précédente)")
-        btn_new.setObjectName("primaryBtn")
-        icon_btn_new = get_hd_action_icon("new")
-        if icon_btn_new:
-            btn_new.setIcon(icon_btn_new)
-
-        btn_update = QPushButton("Modifier la Configuration de la Session Actuelle")
-        btn_update.setObjectName("secondaryBtn")
-        icon_btn_update = get_hd_action_icon("edit")
-        if icon_btn_update:
-            btn_update.setIcon(icon_btn_update)
-
-        btn_cancel = QPushButton(I18nManager.tr("cancel"))
-        btn_cancel.setObjectName("cancelBtn")
-        icon_btn_cancel = get_hd_action_icon("close")
-        if icon_btn_cancel:
-            btn_cancel.setIcon(icon_btn_cancel)
+        btn_new = create_button("Démarrer une NOUVELLE Session (Réinitialise la session précédente)", role="primary", icon="new")
+        btn_update = create_button("Modifier la Configuration de la Session Actuelle", role="secondary", icon="edit")
+        btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg_ask.reject)
 
         def choice_new():
             action_mode[0] = "new"
@@ -165,7 +150,6 @@ def open_counter(parent_widget, on_updated=None):
 
         btn_new.clicked.connect(choice_new)
         btn_update.clicked.connect(choice_update)
-        btn_cancel.clicked.connect(dlg_ask.reject)
 
         lay_ask.addWidget(btn_new)
         lay_ask.addWidget(btn_update)
@@ -261,12 +245,7 @@ def open_counter(parent_widget, on_updated=None):
         )
         dlg.accept()
 
-    btn_start = QPushButton("Valider la Configuration de Caisse")
-    btn_start.setObjectName("primaryBtn")
-    icon_btn_start = get_hd_action_icon("counter")
-    if icon_btn_start:
-        btn_start.setIcon(icon_btn_start)
-    btn_start.clicked.connect(start_session)
+    btn_start = create_button("Valider la Configuration de Caisse", role="primary", icon="counter", on_click=start_session)
 
     lay.addWidget(btn_start)
     dlg.exec()
@@ -319,14 +298,10 @@ def _sell_tickets(parent_widget, on_updated=None):
 
     q_lay = QHBoxLayout()
     for add_v in [1.0, 2.0, 5.0, 10.0, 20.0]:
-        b_add = QPushButton(f"+{add_v:g}€")
-        b_add.setObjectName("secondaryBtn")
-        b_add.clicked.connect(lambda _, v=add_v: spn_amount.setValue(spn_amount.value() + v))
+        b_add = create_button(f"+{add_v:g}€", role="secondary", on_click=lambda _, v=add_v: spn_amount.setValue(spn_amount.value() + v))
         q_lay.addWidget(b_add)
 
-    b_reset = QPushButton("RAZ")
-    b_reset.setObjectName("secondaryBtn")
-    b_reset.clicked.connect(lambda: spn_amount.setValue(0.0))
+    b_reset = create_button("RAZ", role="secondary", on_click=lambda: spn_amount.setValue(0.0))
     q_lay.addWidget(b_reset)
     lay.addLayout(q_lay)
 
@@ -334,17 +309,8 @@ def _sell_tickets(parent_widget, on_updated=None):
     lbl_m = QLabel("<b>Mode de Règlement :</b>")
     lay.addWidget(lbl_m)
 
-    btn_qr = QPushButton("Générer QR Code SEPA (Client Scanne et Paye)")
-    btn_qr.setObjectName("primaryBtn")
-    icon_btn_qr = get_hd_action_icon("qr")
-    if icon_btn_qr:
-        btn_qr.setIcon(icon_btn_qr)
-
-    btn_cash = QPushButton("Cash / Espèces (Compté au soir)")
-    btn_cash.setObjectName("secondaryBtn")
-    icon_btn_cash = get_hd_action_icon("cash")
-    if icon_btn_cash:
-        btn_cash.setIcon(icon_btn_cash)
+    btn_qr = create_button("Générer QR Code SEPA (Client Scanne et Paye)", role="primary", icon="qr")
+    btn_cash = create_button("Cash / Espèces (Compté au soir)", role="secondary", icon="cash")
 
     def pay_by_qr():
         amount = spn_amount.value()
@@ -413,8 +379,7 @@ def _sell_products(parent_widget, on_updated=None):
         lbl_total.setText(f"<b>Total Panier : {_euro(total)}</b>")
 
     for item_name, price in catalog:
-        btn_product = QPushButton(f"{item_name}\n({_euro(price)})")
-        btn_product.setObjectName("secondaryBtn")
+        btn_product = create_button(f"{item_name}\n({_euro(price)})", role="secondary")
 
         def add_item(name=item_name, unit_price=price):
             basket[(name, unit_price)] = basket.get((name, unit_price), 0) + 1
@@ -454,12 +419,7 @@ def _sell_products(parent_widget, on_updated=None):
             )
             dlg.accept()
 
-    btn_validate = QPushButton("Encaisser le Panier")
-    btn_validate.setObjectName("primaryBtn")
-    icon_btn_validate = get_hd_action_icon("save")
-    if icon_btn_validate:
-        btn_validate.setIcon(icon_btn_validate)
-    btn_validate.clicked.connect(validate_basket)
+    btn_validate = create_button("Encaisser le Panier", role="primary", icon="save", on_click=validate_basket)
     lay.addWidget(btn_validate)
 
     dlg.exec()
@@ -518,19 +478,8 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
         )
         dlg.accept()
 
-    btn_confirm = QPushButton("Paiement Effectué par le Client")
-    btn_confirm.setObjectName("primaryBtn")
-    icon_btn_confirm = get_hd_action_icon("save")
-    if icon_btn_confirm:
-        btn_confirm.setIcon(icon_btn_confirm)
-    btn_confirm.clicked.connect(confirm_payment)
-
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel:
-        btn_cancel.setIcon(icon_btn_cancel)
-    btn_cancel.clicked.connect(dlg.reject)
+    btn_confirm = create_button("Paiement Effectué par le Client", role="primary", icon="save", on_click=confirm_payment)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     b_lay = QHBoxLayout()
     b_lay.addWidget(btn_confirm, 2)
@@ -675,12 +624,7 @@ def close_counter(parent_widget):
         )
         dlg.accept()
 
-    btn_pdf = QPushButton("Générer la Feuille de Caisse PDF et Clôturer")
-    btn_pdf.setObjectName("primaryBtn")
-    icon_btn_pdf = get_hd_action_icon("pdf")
-    if icon_btn_pdf:
-        btn_pdf.setIcon(icon_btn_pdf)
-    btn_pdf.clicked.connect(generate_report)
+    btn_pdf = create_button("Générer la Feuille de Caisse PDF et Clôturer", role="primary", icon="pdf", on_click=generate_report)
 
     lay.addWidget(btn_pdf)
     dlg.exec()
