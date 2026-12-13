@@ -74,7 +74,7 @@ class GovernanceView(BaseResponsiveView):
         if not self.governance_data or row < 0 or row >= len(self.governance_data):
             return
         act = self.governance_data[row]
-        show_entry_details(self, act, sheet_type="gouvernance", on_delete=self._delete_act)
+        show_entry_details(self, act, sheet_type="governance", on_delete=self._delete_act)
 
         if hasattr(self, "mat_tbl") and self.mat_tbl:
             self.mat_tbl.clear_cell_focus()
