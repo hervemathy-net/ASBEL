@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 
-from ui.managers import FormManager, FormValidator
+from ui.managers.form import FormManager, FormValidator
 
 
 class TestFormManager(unittest.TestCase):

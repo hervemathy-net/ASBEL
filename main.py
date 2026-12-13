@@ -76,7 +76,7 @@ def main():
 
     try:
         from core.managers.config import ConfigManager
-        from ui.managers import ThemeManager
+        from ui.managers.theme import ThemeManager
         from ui.managers.translator import TranslatorManager
         from ui.qt_compat import QApplication
         from ui.utils.assets import (

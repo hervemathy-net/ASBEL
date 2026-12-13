@@ -117,7 +117,7 @@ class TestCampaignsAndVCS(unittest.TestCase):
                 os.unlink(f_path)
 
     def test_qss_input_and_button_height_alignment(self):
-        from ui.managers import ThemeManager
+        from ui.managers.theme import ThemeManager
 
         qss = ThemeManager.get_theme_qss("light")
         self.assertIn("QLineEdit, QTextEdit {", qss)

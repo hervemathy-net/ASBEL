@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 
-from ui.managers import DialogManager
+from ui.managers.dialog import DialogManager
 from ui.qt_compat import QT_AVAILABLE, QDialog, QFileDialog
 
 
