@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 
-from ui.managers import HELP_TOPICS, HelpManager
+from ui.managers.help import HELP_TOPICS, HelpManager
 from ui.qt_compat import QT_AVAILABLE, QPushButton
 
 

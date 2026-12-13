@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 
-from ui.managers import TableManager
+from ui.managers.table import TableManager
 from ui.qt_compat import QT_AVAILABLE, QTableWidgetItem
 
 

@@ -6,7 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 
-from ui.managers import SidebarManager
+from ui.managers.sidebar import SidebarManager
 from ui.qt_compat import QT_AVAILABLE, QApplication, QScrollArea
 
 

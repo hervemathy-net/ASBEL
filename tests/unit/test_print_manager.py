@@ -6,7 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 
-from ui.managers import PrintManager
+from ui.managers.print import PrintManager
 
 
 class TestPrintManager(unittest.TestCase):

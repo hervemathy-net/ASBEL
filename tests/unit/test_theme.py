@@ -6,7 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import os
 import unittest
 
-from ui.managers import ThemeManager
+from ui.managers.theme import ThemeManager
 
 
 class TestThemeManager(unittest.TestCase):
