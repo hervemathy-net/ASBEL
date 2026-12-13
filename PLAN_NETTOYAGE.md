@@ -93,11 +93,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 - **Symptôme** : Le fichier `.pdf` produit contient du texte brut et ne s'ouvre pas dans un lecteur PDF.
 - **Piste de correction** : Utiliser `PdfReportManager.generate_journal_pdf` avec les écritures filtrées.
 
-### 5.5 Calculs monétaires en `float` et formatage des montants du journal
-- **Fichiers concernés** : `ui/views/journal_view.py`.
-- **Symptôme** : Non-respect de la convention `Decimal`. Le formatage `.replace(",", "")` supprime le séparateur de milliers et les virgules du texte.
-- **Piste de correction** : Utiliser `to_money` et `format_euro` (`core/utils/formatters.py`), comme `ui/views/dashboard_view.py` et `ui/views/counter_view.py`.
-
 ### 5.6 « PDF » des membres en texte brut
 - **Fichiers concernés** : `ui/views/members_dues_view.py` (`_print_dues_call_action`, `_register_pdf_action`).
 - **Symptôme** : L'appel de cotisation et le registre des membres sont des fichiers `.pdf` contenant du texte brut, illisibles dans un lecteur PDF. L'année `2026` est écrite en dur dans leur nom.
@@ -121,7 +116,7 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | « Organe / Participants » est saisi mais jamais transmis au PDF. Toutes les résolutions sont « Approuvée » avec le titre « Décision AG ». La date est un texte libre non validé. Une saisie non numérique des effectifs est remplacée en silence par 1 et 0. | Moyenne |
 | `ui/views/governance_view.py` (`_delete_selected_action`) | La suppression d'un acte ne supprime pas le PDF archivé et ne vérifie pas que l'exercice est gelé. | Moyenne |
 | `ui/views/documents_archive_view.py` | Quand le filtre de catégorie ne donne aucun résultat, `filtered_files` est vide et la vue retombe sur `files` pour la sélection : un clic sur la ligne de message cible le premier document. | Moyenne |
-| `ui/views/journal_view.py`, `ui/views/dashboard_view.py` | Couleurs en dur (`#059669`, `#dc2626`) au lieu de `ThemeManager.get_color_hex`, et couleurs fixes des `StatCard` du tableau de bord (voir priorité 2). | Moyenne |
+| `ui/views/dashboard_view.py` | Couleurs en dur (`#059669`, `#dc2626`) au lieu de `ThemeManager.get_color_hex`, et couleurs fixes des `StatCard` du tableau de bord (voir priorité 2). | Moyenne |
 | `ui/views/journal_view.py` | `filtered_data` vide signifie « pas de filtre » : un filtre sans résultat est confondu avec l'absence de filtre dans les actions sur la sélection. | Basse |
 | `ui/views/dashboard_view.py` | La séparation banque / caisse repose sur la présence de « Espèces » ou « Cash » dans le champ `mode` : fragile. | Basse |
 | `ui/views/*.py` | Les attributs `lbl_t` et `mat_tbl` (noms obscurs) sont lus par les dialogues. À renommer dans une passe dédiée, avec les dialogues. | Basse |

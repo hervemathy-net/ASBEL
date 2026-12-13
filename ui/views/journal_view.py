@@ -7,10 +7,13 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import os
 import shutil
+from decimal import Decimal
 
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
+from core.utils.formatters import format_euro
+from core.utils.money import to_money
 from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
@@ -255,9 +258,8 @@ class JournalView(BaseResponsiveView):
 
         message = f"<b>{len(missing)} écriture(s) sans pièce justificative rattachée :</b><br><br>"
         for entry in missing[:8]:
-            amount = float(entry.get("income", 0)) or float(entry.get("expense", 0))
-            amount_text = f"{amount:,.2f}".replace(",", "").replace(".", ",")
-            message += f"• <b>{entry.get('date', '—')} :</b> {entry.get('counterparty', '—')} ({entry.get('reason', '—')}) — {amount_text} €<br>"
+            amount = to_money(entry.get("income")) or to_money(entry.get("expense"))
+            message += f"• <b>{entry.get('date', '—')} :</b> {entry.get('counterparty', '—')} ({entry.get('reason', '—')}) — {format_euro(amount)}<br>"
         if len(missing) > 8:
             message += f"<br><i>... et {len(missing) - 8} autre(s) écriture(s).</i>"
 
@@ -309,10 +311,14 @@ class JournalView(BaseResponsiveView):
                 counterparty_item = TableManager.format_cell_item(entry.get("counterparty", "—"))
                 reason_item = TableManager.format_cell_item(entry.get("reason", "—"))
                 category_item = TableManager.format_cell_item(entry.get("category", "—"))
-                income = float(entry.get("income", 0) or 0)
-                expense = float(entry.get("expense", 0) or 0)
-                income_item = TableManager.format_amount_item(income, show_sign=True) if income > 0 else TableManager.format_cell_item("—", align="right")
-                expense_item = TableManager.format_amount_item(-expense, show_sign=False) if expense > 0 else TableManager.format_cell_item("—", align="right")
+                income = to_money(entry.get("income"))
+                expense = to_money(entry.get("expense"))
+                income_item = (
+                    TableManager.format_amount_item(float(income), show_sign=True) if income > 0 else TableManager.format_cell_item("—", align="right")
+                )
+                expense_item = (
+                    TableManager.format_amount_item(float(-expense), show_sign=False) if expense > 0 else TableManager.format_cell_item("—", align="right")
+                )
                 account_item = TableManager.format_cell_item(entry.get("account", "—"), align="center")
                 note_item = TableManager.format_cell_item(entry.get("note", "—") if entry.get("note") else "—")
                 doc_name = entry.get("supporting_doc")
@@ -327,38 +333,38 @@ class JournalView(BaseResponsiveView):
         # Opening balance
         meta = read_session_json(META_FILE, {})
         year = meta.get("year", 2026)
-        opening_bank = float(meta.get("initial_bank_balance", 0.0))
-        opening_cash = float(meta.get("initial_cash_balance", 0.0))
+        opening_bank = to_money(meta.get("initial_bank_balance"))
+        opening_cash = to_money(meta.get("initial_cash_balance"))
         opening_total = opening_bank + opening_cash
 
         if hasattr(self, "lbl_opening") and self.lbl_opening:
             self.lbl_opening.setText(
                 f"<b>Solde de Départ au 01/01/{year} :</b> "
-                f"Compte Banque = <b>{opening_bank:,.2f} €</b>&nbsp;|&nbsp; "
-                f"Caisse Espèces = <b>{opening_cash:,.2f} €</b>&nbsp;|&nbsp; "
-                f"<b>Trésorerie Initiale Totale = <font color='{ThemeManager.get_color_hex('success')}'>{opening_total:,.2f} €</font></b>".replace(",", "").replace(
-                    ".", ","
-                )
+                f"Compte Banque = <b>{format_euro(opening_bank)}</b>&nbsp;|&nbsp; "
+                f"Caisse Espèces = <b>{format_euro(opening_cash)}</b>&nbsp;|&nbsp; "
+                f"<b>Trésorerie Initiale Totale = <font color='{ThemeManager.get_color_hex('success')}'>{format_euro(opening_total)}</font></b>"
             )
 
         # Summary
-        total_income = sum(float(entry.get("income", 0)) for entry in entries)
-        total_expense = sum(float(entry.get("expense", 0)) for entry in entries)
+        total_income = sum((to_money(entry.get("income")) for entry in entries), Decimal("0.00"))
+        total_expense = sum((to_money(entry.get("expense")) for entry in entries), Decimal("0.00"))
         net_result = total_income - total_expense
         final_balance = opening_total + net_result
 
-        result_color = "#059669" if net_result >= 0 else "#dc2626"
-        result_text = f"+{net_result:,.2f} €" if net_result >= 0 else f"{net_result:,.2f} €"
-        result_text = result_text.replace(",", "").replace(".", ",")
-        final_text = f"{final_balance:,.2f} €".replace(",", "").replace(".", ",")
+        success_color = ThemeManager.get_color_hex("success")
+        danger_color = ThemeManager.get_color_hex("danger")
+        separator_color = ThemeManager.get_color_hex("subtext")
+        result_color = success_color if net_result >= 0 else danger_color
+        result_text = f"+{format_euro(net_result)}" if net_result >= 0 else format_euro(net_result)
+        separator = f"&nbsp; <font color='{separator_color}'>|</font>&nbsp; "
 
         if hasattr(self, "lbl_summary") and self.lbl_summary:
             self.lbl_summary.setText(
-                f"<span style='white-space: nowrap;'><b>Écritures :</b> {len(entries)}</span>&nbsp; <font color='{ThemeManager.get_color_hex('subtext')}'>|</font>&nbsp; "
-                f"<span style='white-space: nowrap;'>Recettes : <b><font color='{ThemeManager.get_color_hex('success')}'>+{total_income:,.2f} €</font></b></span>&nbsp; <font color='{ThemeManager.get_color_hex('subtext')}'>|</font>&nbsp; "
-                f"<span style='white-space: nowrap;'>Dépenses : <b><font color='{ThemeManager.get_color_hex('danger')}'>-{total_expense:,.2f} €</font></b></span>&nbsp; <font color='{ThemeManager.get_color_hex('subtext')}'>|</font>&nbsp; "
-                f"<span style='white-space: nowrap;'>Résultat Net : <b><font color='{result_color}'>{result_text}</font></b></span>&nbsp; <font color='{ThemeManager.get_color_hex('subtext')}'>|</font>&nbsp; "
-                f"<span style='white-space: nowrap;'>Trésorerie Finale au 31/12 : <b>{final_text}</b></span>".replace(",", "").replace(".", ",")
+                f"<span style='white-space: nowrap;'><b>Écritures :</b> {len(entries)}</span>{separator}"
+                f"<span style='white-space: nowrap;'>Recettes : <b><font color='{success_color}'>+{format_euro(total_income)}</font></b></span>{separator}"
+                f"<span style='white-space: nowrap;'>Dépenses : <b><font color='{danger_color}'>-{format_euro(total_expense)}</font></b></span>{separator}"
+                f"<span style='white-space: nowrap;'>Résultat Net : <b><font color='{result_color}'>{result_text}</font></b></span>{separator}"
+                f"<span style='white-space: nowrap;'>Trésorerie Finale au 31/12 : <b>{format_euro(final_balance)}</b></span>"
             )
 
     def _on_files_dropped(self, file_paths, row=-1, col=-1):
