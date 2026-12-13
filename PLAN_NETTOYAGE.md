@@ -69,7 +69,7 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 ### 5.6 « PDF » des membres en texte brut
 - **Fichiers concernés** : `ui/views/members_dues_view.py` (`_print_dues_call_action`, `_register_pdf_action`).
 - **Symptôme** : L'appel de cotisation et le registre des membres sont des fichiers `.pdf` contenant du texte brut, illisibles dans un lecteur PDF. L'année `2026` est écrite en dur dans leur nom.
-- **Piste de correction** : Générer ces documents avec ReportLab dans `core/managers/pdf_report.py`, et déduire l'année de l'exercice actif.
+- **Correction appliquée (à valider)** : la vue appelle `MemberManager.generate_dues_call_pdf` (membre sélectionné) et `generate_official_register_pdf`, avec un sélecteur d'emplacement (`ask_file_path`) et l'année de l'exercice actif. L'export CSV des contacts et le procès-verbal (`governance_view.py`) demandent aussi l'emplacement. À valider : générer chaque document, l'ouvrir dans un lecteur PDF, puis supprimer cette tâche.
 
 ### 5.7 Tableau des rapports fictif
 - **Fichiers concernés** : `ui/views/reports_view.py` (`refresh_data`).

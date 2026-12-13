@@ -5,12 +5,14 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import datetime
+import shutil
 from pathlib import Path
 
 from core.managers.governance import GovernanceManager
 from core.managers.i18n import I18nManager
+from core.managers.session import SessionManager
 from core.models.governance import AssemblyResolution, GeneralAssembly
-from core.utils.filenames import MEMBERS_FILE
+from core.utils.filenames import DOCUMENTS_DIR, MEMBERS_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
@@ -19,7 +21,7 @@ from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_entry_details
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.legal_dialogs import show_deadlines_calendar
-from ui.dialogs.messages import ask_confirmation, show_message
+from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
@@ -162,7 +164,24 @@ class GovernanceView(BaseResponsiveView):
                     AssemblyResolution(title="Approbation générale", description="Acceptation des rapports d'activité et de comptabilité.", status="Approuvée")
                 )
 
-            pdf_path = GovernanceManager.generate_pv_pdf(assembly, resolutions, get_organization_metadata())
+            default_name = f"{date_text[:4]}-PV_{assembly.assembly_type}_{date_text}.pdf"
+            path = ask_file_path(dlg, "Enregistrer le procès-verbal en PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=default_name)
+            if not path:
+                return
+            if not path.lower().endswith(".pdf"):
+                path += ".pdf"
+
+            try:
+                pdf_path = GovernanceManager.generate_pv_pdf(assembly, resolutions, get_organization_metadata(), output_path=path)
+                # Copy kept in the .asbel container, because the table of acts refers to this file
+                docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
+                docs_dir.mkdir(parents=True, exist_ok=True)
+                archive_path = docs_dir / Path(pdf_path).name
+                if archive_path.resolve() != Path(pdf_path).resolve():
+                    shutil.copy(pdf_path, archive_path)
+            except Exception as err:
+                show_message(dlg, "Erreur", f"Impossible de générer le procès-verbal : {err}", "error")
+                return
             pdf_name = Path(pdf_path).name
 
             act = {
@@ -181,7 +200,7 @@ class GovernanceView(BaseResponsiveView):
             show_message(
                 dlg,
                 "PV Enregistré",
-                f"<b>Procès-Verbal enregistré et généré avec succès !</b><br><br><b>Document archivé :</b> {pdf_name}",
+                f"<b>Procès-Verbal enregistré et généré avec succès !</b><br><br><b>Fichier :</b> {pdf_path}",
                 "success",
             )
             dlg.accept()

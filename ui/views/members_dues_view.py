@@ -5,18 +5,20 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import csv
-from decimal import Decimal
+from pathlib import Path
 
 from core.managers.i18n import I18nManager
-from core.managers.session import SessionManager
-from core.utils.filenames import DOCUMENTS_DIR, MEMBERS_FILE
+from core.managers.member import MemberManager
+from core.models.member import Member
+from core.utils.filenames import MEMBERS_FILE
+from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.member_dialogs import delete_member, edit_member
-from ui.dialogs.messages import show_message
+from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.qt_compat import QFrame, QLabel, QMessageBox, QVBoxLayout
@@ -141,61 +143,71 @@ class MembersDuesView(BaseResponsiveView):
         else:
             show_message(self, "Sélection Requise", "Veuillez cliquer sur un membre dans le tableau pour le sélectionner avant de supprimer.", "info")
 
+    def _ask_save_path(self, title: str, filter_str: str, default_name: str, suffix: str) -> Path | None:
+        """Ask where to save a file. Return the chosen path (with ``suffix`` added if missing), or None if cancelled."""
+        path = ask_file_path(self, title, filter_str, mode="save", default_name=default_name)
+        if not path:
+            return None
+        if not str(path).lower().endswith(suffix):
+            path = f"{path}{suffix}"
+        return Path(path)
+
     def _print_dues_call_action(self):
         if not self.members_data:
             show_message(self, "Appel de Cotisation", "Aucun membre enregistré pour générer un appel de cotisation.", "info")
             return
 
-        docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
-        docs_dir.mkdir(parents=True, exist_ok=True)
-        pdf_path = docs_dir / "2026-Appel_Cotisations_SEPA.pdf"
+        current_row = self._selected_row()
+        if not 0 <= current_row < len(self.members_data):
+            show_message(self, "Sélection Requise", "Veuillez d'abord sélectionner le membre à qui adresser l'appel de cotisation.", "info")
+            return
 
-        content = "======================================================================\n"
-        content += "ASB€L — APPEL OFFICIEL DE COTISATIONS ANNUELLES\n"
-        content += "======================================================================\n\n"
-        for member in self.members_data:
-            dues = Decimal(str(member.get("dues_amount", 0) or 0))
-            content += f"• Membre : {member.get('name', '—')} ({member.get('member_type', 'Membre')})\n"
-            content += f"Cotisation due : {dues:,.2f} € — Statut : {member.get('dues_status', 'En attente')}\n"
-            content += "----------------------------------------------------------------------\n"
-
-        with open(pdf_path, "w", encoding="utf-8") as file:
-            file.write(content)
-
-        show_message(
-            self, "Appel de Cotisation", f"<b>Appel de cotisation généré avec succès !</b><br><br><b>Document PDF :</b> {pdf_path.name}", "success"
+        member = Member.from_dict(self.members_data[current_row])
+        year = get_organization_metadata()["year"]
+        safe_name = "".join(char if char.isalnum() else "_" for char in member.name).strip("_") or "Membre"
+        target = self._ask_save_path(
+            "Enregistrer l'appel de cotisation", "Fichiers PDF (*.pdf)", f"{year}-Appel_Cotisation_{safe_name}.pdf", ".pdf"
         )
+        if target is None:
+            return
+
+        try:
+            pdf_path = MemberManager.generate_dues_call_pdf(member, str(target))
+        except Exception as err:
+            show_message(self, "Erreur", f"Impossible de générer l'appel de cotisation : {err}", "error")
+            return
+
+        show_message(self, "Appel de Cotisation", f"<b>Appel de cotisation généré avec succès !</b><br><br><b>Fichier :</b> {pdf_path}", "success")
 
     def _register_pdf_action(self):
         if not self.members_data:
             show_message(self, "Registre Membres", "Aucun membre enregistré pour générer le registre.", "info")
             return
 
-        docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
-        docs_dir.mkdir(parents=True, exist_ok=True)
-        pdf_path = docs_dir / "2026-Registre_Officiel_Membres.pdf"
-
-        content = "======================================================================\n"
-        content += "ASB€L — REGISTRE OFFICIEL DES MEMBRES EFFECTIFS (AR CSA)\n"
-        content += "======================================================================\n\n"
-        for index, member in enumerate(self.members_data, 1):
-            content += f"{index}. {member.get('name', '—')} — {member.get('member_type', 'Membre')}\n"
-            content += f"E-mail : {member.get('email', '—')} | Tel : {member.get('phone', '—')}\n"
-            content += f"Adresse : {member.get('address', '—')} | Admis le : {member.get('admission_date', '—')}\n\n"
-
-        with open(pdf_path, "w", encoding="utf-8") as file:
-            file.write(content)
-
-        show_message(
-            self, "Registre Membres", f"<b>Registre officiel des membres généré au format PDF !</b><br><br><b>Fichier :</b> {pdf_path.name}", "success"
+        year = get_organization_metadata()["year"]
+        target = self._ask_save_path(
+            "Enregistrer le registre officiel des membres", "Fichiers PDF (*.pdf)", f"{year}-Registre_Officiel_Membres.pdf", ".pdf"
         )
+        if target is None:
+            return
+
+        try:
+            pdf_path = MemberManager.generate_official_register_pdf(str(target))
+        except Exception as err:
+            show_message(self, "Erreur", f"Impossible de générer le registre : {err}", "error")
+            return
+
+        show_message(self, "Registre Membres", f"<b>Registre officiel des membres généré au format PDF !</b><br><br><b>Fichier :</b> {pdf_path}", "success")
 
     def _export_contacts_action(self):
         if not self.members_data:
             show_message(self, "Export Contacts", "Aucun membre à exporter.", "info")
             return
 
-        csv_path = SessionManager.get_path("contacts_membres_asbel.csv")
+        csv_path = self._ask_save_path("Exporter les contacts", "Fichiers CSV (*.csv)", "contacts_membres_asbel.csv", ".csv")
+        if csv_path is None:
+            return
+
         try:
             with open(csv_path, "w", encoding="utf-8", newline="") as file:
                 writer = csv.writer(file)
@@ -212,7 +224,7 @@ class MembersDuesView(BaseResponsiveView):
                             member.get("dues_status", ""),
                         ]
                     )
-            show_message(self, "Export Contacts", f"<b>Liste de contacts exportée sous :</b><br>{csv_path.name}", "success")
+            show_message(self, "Export Contacts", f"<b>Liste de contacts exportée sous :</b><br>{csv_path}", "success")
         except Exception as err:
             show_message(self, "Erreur", f"Erreur lors de l'export : {err}", "error")
 

@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
-import copy
+import io
 import os
 import re
 import shutil
@@ -307,28 +307,26 @@ class OrderFormPdfExporter:
 
                     overlay.save()
 
-                    background_reader = PdfReader(template_pdf_path)
+                    with open(template_pdf_path, "rb") as template_file:
+                        template_bytes = template_file.read()
                     overlay_reader = PdfReader(overlay_pdf_path)
                     writer = PdfWriter()
 
-                    background_pages = len(background_reader.pages)
+                    background_pages = len(PdfReader(io.BytesIO(template_bytes)).pages)
                     overlay_pages = len(overlay_reader.pages)
 
                     for page_idx in range(overlay_pages):
+                        overlay_page = overlay_reader.pages[page_idx]
                         is_back = page_idx % 2 == 1
-                        if is_back:
-                            if background_pages >= 2:
-                                background_page = copy.deepcopy(background_reader.pages[1])
-                                overlay_page = copy.deepcopy(overlay_reader.pages[page_idx])
-                                background_page.merge_page(overlay_page)
-                                writer.add_page(background_page)
-                            else:
-                                writer.add_page(copy.deepcopy(overlay_reader.pages[page_idx]))
-                        else:
-                            background_page = copy.deepcopy(background_reader.pages[0])
-                            overlay_page = copy.deepcopy(overlay_reader.pages[page_idx])
-                            background_page.merge_page(overlay_page)
-                            writer.add_page(background_page)
+                        if is_back and background_pages < 2:
+                            writer.add_page(overlay_page)
+                            continue
+
+                        # pypdf 7: a page must be attached to the writer before it is merged. The template is
+                        # read again for each page so that every output page gets its own copy of the background.
+                        background_page = PdfReader(io.BytesIO(template_bytes)).pages[1 if is_back else 0]
+                        merged_page = writer.add_page(background_page)
+                        merged_page.merge_page(overlay_page)
 
                     with open(output_pdf_path, "wb") as f:
                         writer.write(f)
