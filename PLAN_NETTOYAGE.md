@@ -72,7 +72,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | Fichier | Problème | Gravité |
 |---|---|---|
 | clés de `meta.json` | Les vues lisaient des clés françaises alors que l'assistant d'exercice écrit des clés anglaises. Corrigé dans les vues journal et tableau de bord. Les autres lecteurs (managers, `main_window`, calendrier légal) sont à contrôler avec `git grep -nE "\"(annee\|solde_initial_banque\|solde_initial_caisse)\"" -- '*.py'`. | Haute |
-| `ui/dialogs/detail_dialogs.py` | Le type de fiche `gouvernance` lit sans doute encore les anciennes clés de `governance.json` (`nature`, `organe`, `fichier`, `statut`) au lieu de `kind`, `body`, `file_name`, `status`. | Haute |
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Toutes les résolutions sont « Approuvée » avec le titre « Décision AG ». La date est un texte libre non validé. Une saisie non numérique des effectifs est remplacée en silence par 1 et 0. | Moyenne |
 | `ui/views/governance_view.py` (`_delete_selected_action`) | La suppression d'un acte ne supprime pas le PDF archivé. | Moyenne |
 | `ui/views/documents_archive_view.py` | Quand le filtre de catégorie ne donne aucun résultat, `filtered_files` est vide et la vue retombe sur `files` pour la sélection : un clic sur la ligne de message cible le premier document. | Moyenne |
