@@ -72,7 +72,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | Fichier | Problème | Gravité |
 |---|---|---|
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Toutes les résolutions sont « Approuvée » avec le titre « Décision AG », car le dialogue n'a pas de vote par résolution. À décider : garder ce choix (le champ liste les résolutions adoptées) ou ajouter un statut par résolution. | Basse |
-| `ui/views/dashboard_view.py` | Couleurs en dur (`#059669`, `#dc2626`) au lieu de `ThemeManager.get_color_hex`, et couleurs fixes des `StatCard` du tableau de bord (voir priorité 2). | Moyenne |
 | `ui/views/journal_view.py` | `filtered_data` vide signifie « pas de filtre » : un filtre sans résultat est confondu avec l'absence de filtre dans les actions sur la sélection. | Basse |
 | `ui/views/dashboard_view.py` | La séparation banque / caisse repose sur la présence de « Espèces » ou « Cash » dans le champ `mode` : fragile. | Basse |
 | `ui/views/*.py` | Les attributs `lbl_t` et `mat_tbl` (noms obscurs) sont lus par les dialogues. À renommer dans une passe dédiée, avec les dialogues. | Basse |

@@ -29,6 +29,7 @@ from ui.dialogs.messages import (
 )
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
 
 
@@ -55,10 +56,13 @@ class DashboardView(BaseResponsiveView):
         self.content_layout.addWidget(self.lbl_t)
 
         # KPI row
-        self.card_bank = StatCard("Compte Bancaire (Banque)", "0,00 €", "Aucun extrait chargé", "building", "#059669")
-        self.card_cash = StatCard("Caisse Espèces", "0,00 €", "Comptage initial", "banknote", "#059669")
-        self.card_total = StatCard("Trésorerie Totale", "0,00 €", "Solde d'exercice", "pie-chart", "#7c3aed")
-        self.card_deadline = StatCard("Prochaine Échéance", "—", "Aucun exercice ouvert", "calendar", "#d97706")
+        success_color = ThemeManager.get_color_hex("success")
+        self.card_bank = StatCard("Compte Bancaire (Banque)", "0,00 €", "Aucun extrait chargé", "building", success_color)
+        self.card_cash = StatCard("Caisse Espèces", "0,00 €", "Comptage initial", "banknote", success_color)
+        self.card_total = StatCard("Trésorerie Totale", "0,00 €", "Solde d'exercice", "pie-chart", ThemeManager.get_color_hex("info"))
+        self.card_deadline = StatCard(
+            "Prochaine Échéance", "—", "Aucun exercice ouvert", "calendar", ThemeManager.get_color_hex("warning")
+        )
 
         self.kpi_grid = ResponsiveGrid([self.card_bank, self.card_cash, self.card_total, self.card_deadline], self.container)
         self.content_layout.addWidget(self.kpi_grid)
