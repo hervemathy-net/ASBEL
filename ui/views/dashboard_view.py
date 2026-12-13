@@ -7,12 +7,13 @@ import os
 from decimal import Decimal
 
 from core.managers.i18n import I18nManager
+from core.managers.journal_numbering import renumber_entries
 from core.managers.legal_calendar import LegalCalendarManager
 from core.managers.session import SessionManager
 from core.utils.filenames import JOURNAL_FILE, META_FILE
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
-from core.utils.session_files import read_session_json
+from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
@@ -174,6 +175,9 @@ class DashboardView(BaseResponsiveView):
                     new_entries = handle_import_duplicates(self, journal, entries)
                     if new_entries:
                         journal.extend(new_entries)
+                        year = read_session_json(META_FILE, {}).get("year", 2026)
+                        renumber_entries(journal, year)
+                        write_session_json(JOURNAL_FILE, journal)
                         self.refresh_data()
                         show_message(
                             self, "Import Extrait CSV", f"<b>{len(new_entries)} opération(s) importée(s)</b> dans le Livre-Journal !", "success"

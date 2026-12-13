@@ -10,6 +10,7 @@ import shutil
 from decimal import Decimal
 
 from core.managers.i18n import I18nManager
+from core.managers.journal_numbering import renumber_entries
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
 from core.utils.formatters import format_euro
@@ -272,10 +273,7 @@ class JournalView(BaseResponsiveView):
             return
 
         year = read_session_json(META_FILE, {}).get("year", 2026)
-        self.journal_data.sort(key=lambda entry: (str(entry.get("date", "")), str(entry.get("number", ""))))
-
-        for index, entry in enumerate(self.journal_data, 1):
-            entry["number"] = f"{year:04d}-{index:03d}"
+        renumber_entries(self.journal_data, year)
 
         self._save_journal()
         self.refresh_data()

@@ -71,12 +71,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 Les plus graves sont détaillés ci-dessous. Les autres points figurent en priorité 6.
 
-### 5.1 Import d'extrait depuis le tableau de bord non enregistré
-- **Fichiers concernés** : `ui/views/dashboard_view.py` (`_on_import`).
-- **Symptôme** : Le message annonce « importée(s) dans le Livre-Journal » alors que rien n'est écrit dans `journal.json`.
-- **Analyse de la cause** : Les opérations sont ajoutées à une liste locale, sans numéro d'ordre ni sauvegarde.
-- **Piste de correction** : Passer par `JournalView` (numérotation et sauvegarde), ou extraire cette logique dans un manager du `core`.
-
 ### 5.3 Fichiers OFX et QFX acceptés mais non analysés
 - **Fichiers concernés** : `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
 - **Symptôme** : Le journal affiche « traité avec succès » pour un fichier OFX sans importer la moindre écriture.
