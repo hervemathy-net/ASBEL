@@ -19,6 +19,7 @@ from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
+from ui.dialogs.budget_dialogs import edit_budget
 from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
@@ -51,9 +52,10 @@ class ReportsView(BaseResponsiveView):
         btn_journal = create_button(I18nManager.tr("full_journal_pdf"), role="secondary", icon="journal", on_click=self._journal_pdf_action)
         btn_annex_8 = create_button(I18nManager.tr("annex_8_pdf"), role="secondary", icon="reports", on_click=self._annex_8_action)
         btn_annex_7 = create_button(I18nManager.tr("annex_7_pdf"), role="secondary", icon="governance", on_click=self._annex_7_action)
+        btn_budget_edit = create_button("Saisir le Budget Prévisionnel", role="secondary", icon="cash", on_click=self._budget_edit_action)
         btn_budget = create_button("Budget Prévisionnel Exercice PDF", role="secondary", icon="pdf", on_click=self._budget_pdf_action)
 
-        grid = ResponsiveGrid([btn_journal, btn_annex_8, btn_annex_7, btn_budget], actions_frame)
+        grid = ResponsiveGrid([btn_journal, btn_annex_8, btn_annex_7, btn_budget_edit, btn_budget], actions_frame)
         actions_layout.addWidget(grid)
         self.content_layout.addWidget(actions_frame)
 
@@ -150,10 +152,13 @@ class ReportsView(BaseResponsiveView):
             "Rapport Annexe 7 PDF sauvegardé avec succès !",
         )
 
+    def _budget_edit_action(self):
+        edit_budget(self)
+
     def _budget_pdf_action(self):
         amounts = BudgetManager.load_amounts()
         if not amounts:
-            show_message(self, "Budget Prévisionnel", "Aucun budget prévisionnel n'est saisi pour cet exercice.", "info")
+            show_message(self, "Budget Prévisionnel", "Aucun budget prévisionnel n'est saisi pour cet exercice. Utilisez « Saisir le Budget Prévisionnel ».", "info")
             return
 
         self._export_report(
