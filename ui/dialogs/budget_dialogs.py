@@ -93,6 +93,10 @@ def edit_budget(parent_widget, on_updated=None):
         table.setCellWidget(row, 3, spin)
         spinners[account["code"]] = spin
 
+        # The row must be as tall as the field (QSS minimum height included), otherwise the field is cut off
+        spin.ensurePolished()
+        table.setRowHeight(row, max(table.rowHeight(row), spin.sizeHint().height() + 6))
+
     lay.addWidget(table.get_widget(dlg), 1)
     lay.addWidget(lbl_totals)
     update_totals()
