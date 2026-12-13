@@ -71,10 +71,8 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 
 | Fichier | Problème | Gravité |
 |---|---|---|
-| clés de `meta.json` | Les vues lisaient des clés françaises alors que l'assistant d'exercice écrit des clés anglaises. Corrigé dans les vues journal et tableau de bord. Les autres lecteurs (managers, `main_window`, calendrier légal) sont à contrôler avec `git grep -nE "\"(annee\|solde_initial_banque\|solde_initial_caisse)\"" -- '*.py'`. | Haute |
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Toutes les résolutions sont « Approuvée » avec le titre « Décision AG ». La date est un texte libre non validé. Une saisie non numérique des effectifs est remplacée en silence par 1 et 0. | Moyenne |
 | `ui/views/governance_view.py` (`_delete_selected_action`) | La suppression d'un acte ne supprime pas le PDF archivé. | Moyenne |
-| `ui/views/documents_archive_view.py` | Quand le filtre de catégorie ne donne aucun résultat, `filtered_files` est vide et la vue retombe sur `files` pour la sélection : un clic sur la ligne de message cible le premier document. | Moyenne |
 | `ui/views/dashboard_view.py` | Couleurs en dur (`#059669`, `#dc2626`) au lieu de `ThemeManager.get_color_hex`, et couleurs fixes des `StatCard` du tableau de bord (voir priorité 2). | Moyenne |
 | `ui/views/journal_view.py` | `filtered_data` vide signifie « pas de filtre » : un filtre sans résultat est confondu avec l'absence de filtre dans les actions sur la sélection. | Basse |
 | `ui/views/dashboard_view.py` | La séparation banque / caisse repose sur la présence de « Espèces » ou « Cash » dans le champ `mode` : fragile. | Basse |

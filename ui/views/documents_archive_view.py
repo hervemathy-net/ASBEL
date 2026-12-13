@@ -80,7 +80,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         super().__init__(parent)
         self.files = []
         self.meta_data = {"categories": list(DEFAULT_CATEGORIES), "files": {}}
-        self.filtered_files = []
+        self.shown_files = []
         self._build_contents()
 
     def _build_contents(self):
@@ -150,10 +150,9 @@ class DocumentsArchiveView(BaseResponsiveView):
         write_session_json(DOCUMENTS_META_FILE, self.meta_data)
 
     def _on_cell_double_clicked(self, row, col):
-        source = self.filtered_files if self.filtered_files else self.files
-        if not source or row < 0 or row >= len(source):
+        if row < 0 or row >= len(self.shown_files):
             return
-        file_path = source[row]
+        file_path = self.shown_files[row]
 
         # Double click on the category column (2) opens the category editor
         if col == 2:
@@ -320,10 +319,8 @@ class DocumentsArchiveView(BaseResponsiveView):
         table_widget = self.mat_tbl.get_widget(self.container)
         current_row = table_widget.currentRow() if table_widget else -1
 
-        source = self.filtered_files if self.filtered_files else self.files
-
-        if 0 <= current_row < len(source):
-            file_path = source[current_row]
+        if 0 <= current_row < len(self.shown_files):
+            file_path = self.shown_files[current_row]
             answer = QMessageBox.question(
                 self,
                 "ASB€L — Confirmation de Suppression",
@@ -350,7 +347,6 @@ class DocumentsArchiveView(BaseResponsiveView):
     def _apply_category_filter(self):
         selected_category = self.combo_filter.currentText()
         if not selected_category or selected_category == "Toutes les catégories":
-            self.filtered_files = []
             self._fill_table(self.files)
             return
 
@@ -361,11 +357,11 @@ class DocumentsArchiveView(BaseResponsiveView):
             if file_meta.get("category", "Documents Divers") == selected_category:
                 filtered.append(file_path)
 
-        self.filtered_files = filtered
         self._fill_table(filtered)
 
     def _fill_table(self, files_list):
         """Fill the table with the given files and their filing information."""
+        self.shown_files = list(files_list)
         files_dict = self.meta_data.get("files", {})
         if files_list:
             rows = []
@@ -408,5 +404,4 @@ class DocumentsArchiveView(BaseResponsiveView):
         if current_filter and current_filter != "Toutes les catégories":
             self._apply_category_filter()
         else:
-            self.filtered_files = []
             self._fill_table(self.files)
