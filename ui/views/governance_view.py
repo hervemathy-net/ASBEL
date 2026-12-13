@@ -138,13 +138,26 @@ class GovernanceView(BaseResponsiveView):
 
         def save_minutes():
             kind = combo_kind.currentText()
-            date_text = txt_date.text().strip()
 
             try:
-                present = int(txt_present.text().strip() or "1")
+                date_text = datetime.date.fromisoformat(txt_date.text().strip()).isoformat()
+            except ValueError:
+                show_message(dlg, "Date invalide", "Saisissez la date de la réunion au format AAAA-MM-JJ.", "error")
+                return
+
+            try:
+                present = int(txt_present.text().strip())
                 represented = int(txt_represented.text().strip() or "0")
             except ValueError:
-                present, represented = 1, 0
+                present, represented = 0, -1
+            if present < 1 or represented < 0:
+                show_message(
+                    dlg,
+                    "Effectifs invalides",
+                    "Les membres présents (au moins 1) et représentés (0 ou plus) doivent être des nombres entiers.",
+                    "error",
+                )
+                return
 
             assembly = GeneralAssembly(
                 assembly_type=str(combo_kind.currentData()),
@@ -267,13 +280,32 @@ class GovernanceView(BaseResponsiveView):
         if not require_fiscal_year(self, "Suppression d'un acte de gouvernance"):
             return
         if act in self.governance_data:
-            self.governance_data.remove(act)
-            self._save_acts()
-            self.refresh_data()
+            self._remove_act(act)
             show_message(self, "Suppression", "L'acte de gouvernance a été supprimé.", "success")
 
     def _save_acts(self):
         GovernanceManager.save_governance_acts(self.governance_data)
+
+    def _remove_act(self, act):
+        """Remove an act and its archived minutes PDF, then save and refresh the table."""
+        self.governance_data.remove(act)
+        self._delete_archived_pdf(act)
+        self._save_acts()
+        self.refresh_data()
+
+    def _delete_archived_pdf(self, act):
+        """Delete the archived PDF of an act, unless another act still refers to it."""
+        file_name = Path(str(act.get("file_name", ""))).name
+        if not file_name:
+            return
+        if any(Path(str(other.get("file_name", ""))).name == file_name for other in self.governance_data):
+            return
+        archive_path = SessionManager.get_path(DOCUMENTS_DIR) / file_name
+        try:
+            if archive_path.is_file():
+                archive_path.unlink()
+        except OSError as err:
+            SessionManager.get_logger().warning("Impossible de supprimer %s : %s", archive_path, err)
 
     def _delete_selected_action(self):
         if not require_fiscal_year(self, "Suppression d'un acte de gouvernance"):
@@ -291,11 +323,10 @@ class GovernanceView(BaseResponsiveView):
             if ask_confirmation(
                 self,
                 "Confirmation de Suppression",
-                f"<b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>• {act.get('kind', '—')} ({act.get('date', '—')}) ?",
+                f"<b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>• {act.get('kind', '—')} ({act.get('date', '—')}) ?"
+                "<br><br>Le procès-verbal archivé (PDF) sera aussi supprimé.",
             ):
-                self.governance_data.pop(current_row)
-                self._save_acts()
-                self.refresh_data()
+                self._remove_act(act)
                 show_message(self, "Suppression", "L'acte de gouvernance a été supprimé.", "success")
         else:
             show_message(self, "Sélection Requise", "Veuillez cliquer sur un acte dans le tableau pour le sélectionner avant de supprimer.", "info")
