@@ -73,7 +73,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Symptôme** : le bouton « Valider » devient « Open » dès qu'une sélection change dans le dialogue « Ouvrir ». D'autres textes internes de Qt peuvent aussi rester en anglais.
 - **Analyse de la cause** : le traducteur est installé à temps (`main.py`, avant `MainWindow`). Mais Qt réécrit le texte du bouton avec son propre libellé « &Open » à chaque changement de sélection, alors que `setLabelText(Accept, "Valider")` n'était appliqué qu'une fois, à l'ouverture.
 - **Correction appliquée (à valider visuellement)** : `DialogManager._keep_accept_label` rétablit « Valider » après `currentChanged`, `directoryEntered` et `filterSelected`.
-- **À vérifier** : `assets/i18n/qtbase_fr.qm` doit contenir les textes de `QFileDialog` (« &Open » devient « &Ouvrir »). Sinon, le remplacer par le `qtbase_fr.qm` livré avec PySide6. Les autres textes internes du dialogue (« Look in », « Detail View ») restent alors en anglais.
+- **Cause réelle constatée** : `QTranslator.load('assets/i18n/qtbase_fr.qm')` renvoie `False` (fichier non chargeable). Le repli `app.libraryPaths()/translations` ne pointe pas vers les traductions de Qt. Aucun traducteur n'est donc installé et tous les textes internes de Qt (« Look in », « Detail View »...) restent en anglais.
+- **Correction prévue** : à l'étape 6, charger `qtbase_<langue>.qm` depuis `QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)`. Remplacer ou supprimer le `.qm` embarqué s'il reste invalide.
 
 ---
 
@@ -180,8 +181,8 @@ Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_
 ### Étape 6 : chargement du `QTranslator` hors du `core`
 - `core/managers/i18n.py` importe `QApplication`, `QLocale` et `QTranslator` depuis `ui.qt_compat` pour `apply_qt_translator` (appelé par `MainWindow.apply_language_update`). C'est contraire à la règle 8 de `CONVENTIONS.md` : `core/` ne dépend ni de `ui/` ni de Qt.
 - **Piste de correction** : déplacer le chargement des `.qm` dans un module de `ui/managers/` (par exemple `translator.py`). `I18nManager` ne garde que la langue courante et `tr()`. Au passage, remplacer la recherche de repli dans `app.libraryPaths()/translations` par `QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)`.
-- **Appelants à migrer** : `main.py` et `MainWindow.apply_language_update`. Les repérer avec `git grep -n "apply_qt_translator" -- '*.py'`.
-- **Fichiers à ajouter au chat** : `core/managers/i18n.py`, `main.py`, `ui/views/main_window.py`, et les tests qui appellent `apply_qt_translator`.
+- **Appelants à migrer** : `main.py`, `MainWindow.apply_language_update` et `SettingsView` (`ui/views/settings_view.py`, ligne 132, probablement en double avec `apply_language_update`). Aucun test n'appelle `apply_qt_translator`. Les repérer avec `git grep -n "apply_qt_translator" -- '*.py'`.
+- **Fichiers à ajouter au chat** : `core/managers/i18n.py`, `main.py`, `ui/views/main_window.py`, `ui/views/settings_view.py`, et `ui/qt_compat.py` si `QLibraryInfo` n'y figure pas.
 
 ### Prochaines tâches identifiées (à reprendre après les étapes 3 et 4)
 1. **Montants du tableau de bord (voir 5.5)** : remplacer les calculs en `float` et le formatage `.replace(",", "")` de `ui/views/dashboard_view.py` par `to_money` et un formateur commun en `Decimal`. Pour réutiliser `format_euro` au lieu de dupliquer `_format_eur` de `ui/views/counter_view.py`, ajouter `core/utils/formatters.py` au chat et vérifier que `format_euro` accepte des `Decimal`.
