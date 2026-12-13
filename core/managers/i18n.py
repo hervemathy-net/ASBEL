@@ -4,9 +4,6 @@ ASB€L v0.7.73
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-import contextlib
-from pathlib import Path
-
 from core.managers.config import ConfigManager
 
 SUPPORTED_LANGUAGES: dict[str, str] = {
@@ -842,8 +839,6 @@ class I18nManager:
     Centralized manager of internationalization and localization (FR / NL / DE / EN).
     """
 
-    _active_translator = None
-
     @classmethod
     def get_supported_languages(cls) -> dict[str, str]:
         """Return the supported languages with their labels."""
@@ -892,59 +887,3 @@ class I18nManager:
         """Return the full legal designation of the association."""
         target_lang = lang or cls.get_current_language()
         return ENTITY_FULL_NAMES.get(target_lang, "Association sans but lucratif")
-
-    @classmethod
-    def apply_qt_translator(cls, app=None, lang_code: str | None = None) -> bool:
-        """
-        Reload and apply the QTranslator file (.qm) of the given language on the fly.
-
-        Args:
-            app: The QApplication (defaults to the running instance).
-            lang_code: Language code (defaults to the configured language).
-
-        Returns:
-            True when a translation file was loaded and installed.
-        """
-        try:
-            from ui.qt_compat import QApplication, QLocale, QTranslator
-        except ImportError:
-            return False
-
-        app = app or QApplication.instance()
-        if not app:
-            return False
-
-        target_lang = lang_code or cls.get_current_language()
-        locale_map = {
-            "fr": (QLocale.French, QLocale.Belgium, "qtbase_fr"),
-            "nl": (QLocale.Dutch, QLocale.Belgium, "qtbase_nl"),
-            "de": (QLocale.German, QLocale.Belgium, "qtbase_de"),
-            "en": (QLocale.English, QLocale.UnitedKingdom, "qtbase_en"),
-        }
-        loc_lang, loc_country, qm_name = locale_map.get(target_lang, (QLocale.French, QLocale.Belgium, "qtbase_fr"))
-        QLocale.setDefault(QLocale(loc_lang, loc_country))
-
-        if cls._active_translator is not None:
-            with contextlib.suppress(Exception):
-                app.removeTranslator(cls._active_translator)
-
-        translator = QTranslator()
-        cls._active_translator = translator
-
-        base_dir = Path(__file__).resolve().parent.parent.parent
-        embedded_qm = base_dir / "assets" / "i18n" / f"{qm_name}.qm"
-
-        loaded = False
-        if embedded_qm.exists():
-            loaded = translator.load(str(embedded_qm))
-
-        if not loaded and hasattr(app, "libraryPaths"):
-            for p in app.libraryPaths():
-                tr_path = Path(p) / "translations"
-                if translator.load(qm_name, str(tr_path)):
-                    loaded = True
-                    break
-
-        if loaded:
-            app.installTranslator(translator)
-        return loaded

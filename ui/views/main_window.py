@@ -27,6 +27,7 @@ from ui.managers.responsive import ResponsiveManager
 from ui.managers.shortcut import ShortcutManager
 from ui.managers.sidebar import SidebarManager
 from ui.managers.theme import ThemeManager
+from ui.managers.translator import TranslatorManager
 from ui.qt_compat import (
     QApplication,
     QFrame,
@@ -280,7 +281,7 @@ class MainWindow(QMainWindow):
         """
         lang_code = lang_code or I18nManager.get_current_language()
         I18nManager.set_language(lang_code)
-        I18nManager.apply_qt_translator(QApplication.instance(), lang_code)
+        TranslatorManager.apply_language(QApplication.instance(), lang_code)
 
         acronym = I18nManager.get_entity_acronym(lang_code)
 

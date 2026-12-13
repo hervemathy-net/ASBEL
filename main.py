@@ -76,8 +76,8 @@ def main():
 
     try:
         from core.managers.config import ConfigManager
-        from core.managers.i18n import I18nManager
         from ui.managers import ThemeManager
+        from ui.managers.translator import TranslatorManager
         from ui.qt_compat import QApplication
         from ui.utils.assets import (
             diagnose_widget_font,
@@ -102,7 +102,7 @@ def main():
         lang_code = cfg.get("language", "fr")
 
         # Localization and Qt translations (FR / NL / DE / EN)
-        I18nManager.apply_qt_translator(app, lang_code)
+        TranslatorManager.apply_language(app, lang_code)
 
         if hasattr(QApplication, "setDesktopFileName"):
             QApplication.setDesktopFileName("asbel")

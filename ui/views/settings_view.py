@@ -12,6 +12,7 @@ from ui.managers.factory import create_button
 from ui.managers.icons import get_hd_action_icon
 from ui.managers.shortcut import ShortcutManager
 from ui.managers.theme import ThemeManager
+from ui.managers.translator import TranslatorManager
 from ui.qt_compat import (
     QApplication,
     QCheckBox,
@@ -129,7 +130,7 @@ class SettingsView(BaseResponsiveView):
             if main_window and hasattr(main_window, "apply_language_update"):
                 main_window.apply_language_update(language_code)
             else:
-                I18nManager.apply_qt_translator(QApplication.instance(), language_code)
+                TranslatorManager.apply_language(QApplication.instance(), language_code)
 
             acronym = I18nManager.get_entity_acronym(language_code)
             show_message(
