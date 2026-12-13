@@ -26,6 +26,7 @@ from ui.qt_compat import (
     QVBoxLayout,
 )
 from ui.utils.assets import apply_window_icon
+from ui.utils.background import run_in_background
 
 
 def search_journal(parent_widget, on_updated=None):
@@ -372,9 +373,20 @@ def search_journal(parent_widget, on_updated=None):
         if pdf_path.suffix.lower() != ".pdf":
             pdf_path = pdf_path.with_suffix(".pdf")
 
-        PdfReportManager.generate_journal_pdf(filtered, get_organization_metadata(), pdf_path)
+        # The PDF is built in a worker thread; its inputs are read here, in the interface thread
+        entries = list(filtered)
+        org_meta = get_organization_metadata()
 
-        show_message(dlg, "Rapport PDF Généré", f"<b>Rapport PDF enregistré avec succès !</b><br><br><b>Fichier :</b> {pdf_path}", "success")
+        def finish(_result):
+            btn_export_pdf.setEnabled(True)
+            show_message(dlg, "Rapport PDF Généré", f"<b>Rapport PDF enregistré avec succès !</b><br><br><b>Fichier :</b> {pdf_path}", "success")
+
+        def fail(err):
+            btn_export_pdf.setEnabled(True)
+            show_message(dlg, "Erreur", f"Impossible de générer le PDF : {err}", "error")
+
+        btn_export_pdf.setEnabled(False)
+        run_in_background(lambda: PdfReportManager.generate_journal_pdf(entries, org_meta, pdf_path), finish, fail)
 
     btn_edit.clicked.connect(edit_selection)
     btn_delete.clicked.connect(delete_selection)

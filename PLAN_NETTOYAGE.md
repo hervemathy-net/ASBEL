@@ -11,15 +11,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 3. **Prévention de la dérive (Anti-Scope Creep) :** N'ajoute de nouvelles tâches ou idées que si elles apportent une valeur directe et mesurable aux objectifs actuels des modules. Évite la sur-ingénierie, les optimisations prématurées ou les fonctionnalités secondaires non demandées.
 4. **Format des ajouts :** Toute nouvelle entrée ajoutée ici doit être concise, actionnable et justifiée par un besoin réel constaté dans le code. Reformule éventuellement le contenu déjà présent.
 
-## 🚨 Priorité 1 : BUGS CRITIQUES & BLOCAGES D'INTERFACE (UI THREAD)
-
-### 1.3 Risque de gel d'interface (UI Thread) lors des opérations lourdes
-- **Fichiers concernés** : `core/managers/pdf_report.py` (`generate_journal_pdf`, `generate_annex_8_pdf`), `core/managers/container.py` (`pack_asbel`, `unpack_asbel`), `ui/views/documents_archive_view.py` (`_sha256_action`, calcul d'empreinte SHA-256).
-- **Symptôme** : L'interface freeze durant 1 à 3 secondes lors de l'impression de gros rapports PDF ou du hachage de gros fichiers.
-- **Piste de correction** : Isoler la compilation ReportLab et le hachage SHA-256 dans un `QThread` ou `QRunnable` avec signal de progression pour maintenir la réactivité GUI.
-
----
-
 ## 🎨 Priorité 2 : INCOHÉRENCES DE THÈME VISUEL & ERGONOMIE
 
 ### 2.1 Défaut de contraste sur la bannière supérieure (`#headerFrame`)
@@ -83,7 +74,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | clés de `meta.json` | Les vues lisaient des clés françaises alors que l'assistant d'exercice écrit des clés anglaises. Corrigé dans les vues journal et tableau de bord. Les autres lecteurs (managers, `main_window`, calendrier légal) sont à contrôler avec `git grep -nE "\"(annee\|solde_initial_banque\|solde_initial_caisse)\"" -- '*.py'`. | Haute |
 | `ui/dialogs/detail_dialogs.py` | Le type de fiche `gouvernance` lit sans doute encore les anciennes clés de `governance.json` (`nature`, `organe`, `fichier`, `statut`) au lieu de `kind`, `body`, `file_name`, `status`. | Haute |
 | `ui/dialogs/search_dialogs.py` (`edit_selection`) | La liste des résultats est une copie du journal de la vue. Si le dialogue d'écriture modifie le dictionnaire sur place, la vue sauvegarde sa propre liste, qui ne contient pas la modification. À vérifier avec `journal_dialogs.py`. | Haute |
-| `ui/views/reports_view.py` | `PdfReportManager` reçoit les métadonnées de `get_organization_metadata()` (clés `name`, `cbe_number`, `iban`, `year`). À vérifier que `pdf_report.py` lit bien ces clés. Le nom des fichiers contient aussi `2026` en dur. | Haute |
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Toutes les résolutions sont « Approuvée » avec le titre « Décision AG ». La date est un texte libre non validé. Une saisie non numérique des effectifs est remplacée en silence par 1 et 0. | Moyenne |
 | `ui/views/governance_view.py` (`_delete_selected_action`) | La suppression d'un acte ne supprime pas le PDF archivé. | Moyenne |
 | `ui/views/documents_archive_view.py` | Quand le filtre de catégorie ne donne aucun résultat, `filtered_files` est vide et la vue retombe sur `files` pour la sélection : un clic sur la ligne de message cible le premier document. | Moyenne |

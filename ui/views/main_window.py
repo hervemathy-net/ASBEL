@@ -41,6 +41,7 @@ from ui.qt_compat import (
     QWidget,
 )
 from ui.utils.assets import apply_window_icon, get_icon_path, get_qss_font_px
+from ui.utils.background import run_in_background
 from ui.views.campaigns_view import CampaignsView
 from ui.views.counter_view import CounterView
 from ui.views.dashboard_view import DashboardView
@@ -370,7 +371,26 @@ class MainWindow(QMainWindow):
             return
 
         temp_dir = tempfile.mkdtemp(prefix="asbel_ex_")
-        result = AsbelContainerManager.unpack_asbel(path, temp_dir)
+        self._set_busy(True)
+        run_in_background(
+            lambda: AsbelContainerManager.unpack_asbel(path, temp_dir),
+            lambda result: self._finish_open(path, temp_dir, result),
+            lambda err: self._fail_open(temp_dir, err),
+        )
+
+    def _set_busy(self, is_busy: bool):
+        """Block (or release) the whole window while a container is read or written in the background."""
+        self.centralWidget().setEnabled(not is_busy)
+
+    def _fail_open(self, temp_dir, err):
+        """Discard the temporary directory and report the failure of the unpacking."""
+        self._set_busy(False)
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        show_message(self, "Erreur d'Ouverture", f"Erreur lors de l'ouverture du conteneur :<br>{err}", "error")
+
+    def _finish_open(self, path, temp_dir, result):
+        """Make the unpacked container the active session, or report why it could not be opened."""
+        self._set_busy(False)
         if not result.get("success"):
             shutil.rmtree(temp_dir, ignore_errors=True)
             show_message(self, "Erreur d'Ouverture", f"Erreur lors de l'ouverture du conteneur :<br>{result.get('error')}", "error")
@@ -401,17 +421,32 @@ class MainWindow(QMainWindow):
 
         if not path.endswith(".asbel") and not path.endswith(".zip"):
             path += ".asbel"
-        self.active_asbel_file = path
         session_dir = SessionManager.get_session_dir()
-        AsbelContainerManager.pack_asbel(self.active_asbel_file, str(session_dir), year=self.active_year)
+        year = self.active_year
+        self._set_busy(True)
+        run_in_background(
+            lambda: AsbelContainerManager.pack_asbel(path, str(session_dir), year=year),
+            lambda _result: self._finish_save(path),
+            self._fail_save,
+        )
+
+    def _finish_save(self, path):
+        """Record the new container path once it is written, then refresh the interface."""
+        self._set_busy(False)
+        self.active_asbel_file = path
         show_message(
             self,
             "Enregistrement Réussi",
-            f"<b>Exercice {self.active_year} sauvegardé avec succès sous :</b><br>{os.path.basename(self.active_asbel_file)}",
+            f"<b>Exercice {self.active_year} sauvegardé avec succès sous :</b><br>{os.path.basename(path)}",
             "success",
         )
         self.update_fiscal_year_display()
         self.refresh_all_views()
+
+    def _fail_save(self, err):
+        """Release the window and report the failure of the save."""
+        self._set_busy(False)
+        show_message(self, "Erreur", f"Impossible d'enregistrer l'exercice : {err}", "error")
 
     def toggle_freeze(self):
         """Freeze or unfreeze the active fiscal year."""

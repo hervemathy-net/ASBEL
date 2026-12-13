@@ -31,6 +31,7 @@ from core.utils.session_files import read_json_file
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
+from ui.utils.background import run_in_background
 from ui.qt_compat import (
     QCheckBox,
     QDoubleSpinBox,
@@ -488,7 +489,17 @@ def new_fiscal_year_wizard(parent_widget):
 
         (tmp_path / DOCUMENTS_DIR).mkdir(parents=True, exist_ok=True)
 
-        AsbelContainerManager.pack_asbel(destination, tmp_dir, year=new_year)
+        # The container is zipped in a worker thread so that the interface stays responsive
+        btn_create.setEnabled(False)
+        btn_cancel.setEnabled(False)
+        run_in_background(
+            lambda: AsbelContainerManager.pack_asbel(destination, tmp_dir, year=new_year),
+            lambda _result: finish_creation(destination, tmp_dir, new_year, checked_annexes),
+            lambda err: fail_creation(tmp_dir, err),
+        )
+
+    def finish_creation(destination: str, tmp_dir: str, new_year: int, checked_annexes: list):
+        """Make the new container the active fiscal year and close the wizard."""
         SessionManager.set_session_dir(tmp_dir)
 
         if hasattr(main_win, "active_asbel_file"):
@@ -510,6 +521,13 @@ def new_fiscal_year_wizard(parent_widget):
             "success",
         )
         dlg.accept()
+
+    def fail_creation(tmp_dir: str, err: Exception):
+        """Discard the temporary directory, re-enable the wizard and report the failure."""
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        btn_create.setEnabled(True)
+        btn_cancel.setEnabled(True)
+        show_message(dlg, "Erreur", f"Impossible de créer l'exercice : {err}", "error")
 
     btn_lay = QHBoxLayout()
     btn_create = create_button("CRÉER L'EXERCICE (.asbel)", role="primary", icon="save", on_click=validate_and_create)
