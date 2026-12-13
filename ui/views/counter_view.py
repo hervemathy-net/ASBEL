@@ -27,7 +27,9 @@ from ui.dialogs.counter_dialogs import (
 from ui.dialogs.detail_dialogs import show_entry_details
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
-from ui.managers import TableManager, ThemeManager, create_button
+from ui.managers.factory import create_button
+from ui.managers.table import TableManager
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
 
 

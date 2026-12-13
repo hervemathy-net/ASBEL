@@ -23,7 +23,8 @@ from ui.dialogs.messages import (
     handle_import_duplicates,
     show_message,
 )
-from ui.managers import TableManager, create_button
+from ui.managers.factory import create_button
+from ui.managers.table import TableManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
 
 

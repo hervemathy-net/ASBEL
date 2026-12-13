@@ -20,7 +20,9 @@ from ui.dialogs.detail_dialogs import show_entry_details
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.legal_dialogs import show_deadlines_calendar
 from ui.dialogs.messages import ask_confirmation, show_message
-from ui.managers import DialogManager, TableManager, create_button
+from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
+from ui.managers.table import TableManager
 from ui.qt_compat import (
     QComboBox,
     QFormLayout,
