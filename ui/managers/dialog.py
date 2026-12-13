@@ -78,6 +78,10 @@ class DialogManager:
         if hasattr(Qt, "WA_StyledBackground"):
             dlg.setAttribute(Qt.WA_StyledBackground, True)
 
+        # Free the dialog once closed: as a child of its parent it would otherwise pile up in memory.
+        # deleteLater is deferred, so the caller can still read the fields right after exec().
+        dlg.finished.connect(dlg.deleteLater)
+
         try:
             from ui.utils.assets import apply_window_icon
 

@@ -45,7 +45,7 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ### 3.1 Rétention mémoire des fenêtres modales (`QDialog`)
 - **Fichiers concernés** : `ui/dialogs/journal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/detail_dialogs.py`.
 - **Symptôme** : Accumulation de widgets orphelins en mémoire lors de l'ouverture successive de sous-dialogues.
-- **Piste de correction** : Ajouter `dlg.setAttribute(Qt.WA_DeleteOnClose)` lors de la création de chaque dialogue dans `DialogManager`.
+- **Correction appliquée (à valider)** : `DialogManager.create_dialog` connecte `finished` à `deleteLater`. `Qt.WA_DeleteOnClose` a été écarté : avec `exec()`, il détruit le dialogue avant que l'appelant ait lu ses champs. À valider : lancer les tests et ouvrir les dialogues d'écriture, de membre et de détail, puis supprimer cette tâche.
 
 ### 3.2 Nettoyage des caractères émojis résiduels
 - **Fichiers concernés** : `ui/dialogs/detail_dialogs.py`, `ui/dialogs/messages.py`.
