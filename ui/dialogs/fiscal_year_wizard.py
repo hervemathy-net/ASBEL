@@ -29,7 +29,8 @@ from core.utils.filenames import (
 from core.utils.money import to_money
 from core.utils.session_files import read_json_file
 from ui.dialogs.messages import ask_file_path, show_message
-from ui.managers import DialogManager, create_button
+from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
 from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QCheckBox,

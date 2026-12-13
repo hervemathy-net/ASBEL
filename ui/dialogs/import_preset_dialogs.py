@@ -8,8 +8,11 @@ import os
 from core.managers.bank_parser import CUSTOM_PRESET_NAME, BankParserManager
 from core.managers.i18n import I18nManager
 from ui.dialogs.messages import ask_file_path, show_message
-from ui.managers import DialogManager, TableManager, ThemeManager, create_button
+from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
 from ui.managers.icons import get_hd_action_icon
+from ui.managers.table import TableManager
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QComboBox,
     QDialog,
