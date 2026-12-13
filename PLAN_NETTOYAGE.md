@@ -139,6 +139,5 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_QPA_PLATFORM=offscreen uv run pytest`.
 
 ### Prochaines tâches identifiées
-1. **Montants du journal (voir 5.5)** : remplacer les calculs en `float` et le formatage `.replace(",", "")` de `ui/views/journal_view.py` par `to_money` et `format_euro`.
-2. **Gouvernance (voir priorité 6)** : transmettre « Organe / Participants » au PDF et bloquer la suppression d'un acte sur un exercice gelé. Fichiers à ajouter au chat : `core/managers/governance.py` et `core/models/governance.py`.
-3. **Changement de thème à chaud** : seuls les trois boutons de `ui/views/settings_view.py` sont recolorés explicitement (`set_button_role`). Contrôler visuellement que les autres boutons déjà affichés gardent des icônes lisibles après un changement de thème. Si ce n'est pas le cas, faire réagir `IconContrastFilter` au changement de style (`QEvent.StyleChange`).
+1. **Gouvernance (voir priorité 6)** : transmettre « Organe / Participants » au PDF et bloquer la suppression d'un acte sur un exercice gelé. Fichiers à ajouter au chat : `core/managers/governance.py` et `core/models/governance.py`.
+2. **Changement de thème à chaud** : seuls les trois boutons de `ui/views/settings_view.py` sont recolorés explicitement (`set_button_role`). Contrôler visuellement que les autres boutons déjà affichés gardent des icônes lisibles après un changement de thème. Si ce n'est pas le cas, faire réagir `IconContrastFilter` au changement de style (`QEvent.StyleChange`).
