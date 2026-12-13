@@ -72,7 +72,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | Fichier | Problème | Gravité |
 |---|---|---|
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Toutes les résolutions sont « Approuvée » avec le titre « Décision AG », car le dialogue n'a pas de vote par résolution. À décider : garder ce choix (le champ liste les résolutions adoptées) ou ajouter un statut par résolution. | Basse |
-| `ui/views/dashboard_view.py` | La séparation banque / caisse repose sur la présence de « Espèces » ou « Cash » dans le champ `mode` : fragile. | Basse |
 | `ui/views/*.py` | Les attributs `lbl_t` et `mat_tbl` (noms obscurs) sont lus par les dialogues. À renommer dans une passe dédiée, avec les dialogues. | Basse |
 | `ui/views/main_window.py` | Les attributs de widgets (`btn_new_ex`, `btn_open_ex`, `btn_save_ex`, `btn_asbel_meta`, `btn_echeances`, `btn_help_sc`, `lbl_ex_info`) et `active_asbel_file` gardent leur nom : `ResponsiveManager`, les tests ou d'autres vues les lisent peut-être. À renommer après `git grep`. | Basse |
 | `ui/views/campaigns_view.py` | La clé `classe` des commandes n'a pas d'équivalent anglais décidé. À aligner avec `campaign_dialogs.py` (`git grep -n "classe"`). | Basse |

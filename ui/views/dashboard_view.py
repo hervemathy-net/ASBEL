@@ -4,8 +4,8 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import os
-from decimal import Decimal
 
+from core.managers.fiscal_year import FiscalYearManager
 from core.managers.i18n import I18nManager
 from core.managers.journal_numbering import renumber_entries
 from core.managers.legal_calendar import LegalCalendarManager
@@ -31,17 +31,6 @@ from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
-
-
-def _is_cash_entry(entry: dict) -> bool:
-    """Tell whether a journal entry was paid in cash rather than through the bank account."""
-    mode = str(entry.get("mode", ""))
-    return "Espèces" in mode or "Cash" in mode
-
-
-def _net_amount(entry: dict) -> Decimal:
-    """Return the income minus the expense of a journal entry."""
-    return to_money(entry.get("income")) - to_money(entry.get("expense"))
 
 
 class DashboardView(BaseResponsiveView):
@@ -115,21 +104,19 @@ class DashboardView(BaseResponsiveView):
         self.journal_data = journal
 
         if has_fiscal_year:
-            zero = Decimal("0.00")
-            opening_bank = to_money(meta.get("initial_bank_balance"))
-            opening_cash = to_money(meta.get("initial_cash_balance"))
+            totals = FiscalYearManager.calculate_totals_and_carryover(
+                journal, to_money(meta.get("initial_bank_balance")), to_money(meta.get("initial_cash_balance"))
+            )
 
-            net_result = sum((_net_amount(entry) for entry in journal), zero)
-            bank_movements = sum((_net_amount(entry) for entry in journal if not _is_cash_entry(entry)), zero)
-            cash_movements = sum((_net_amount(entry) for entry in journal if _is_cash_entry(entry)), zero)
-
-            bank_balance = opening_bank + bank_movements
-            cash_balance = opening_cash + cash_movements
-            total_balance = bank_balance + cash_balance
-
-            self.card_bank.update_card(format_euro(bank_balance), f"Initial: {format_euro(opening_bank)} | {len(journal)} ops")
-            self.card_cash.update_card(format_euro(cash_balance), f"Initial: {format_euro(opening_cash)} | Caisse arrêtée")
-            self.card_total.update_card(format_euro(total_balance), f"Résultat net exercice: {format_euro(net_result, show_sign=True)}")
+            self.card_bank.update_card(
+                format_euro(totals["final_bank"]), f"Initial: {format_euro(totals['initial_bank'])} | {len(journal)} ops"
+            )
+            self.card_cash.update_card(
+                format_euro(totals["final_cash"]), f"Initial: {format_euro(totals['initial_cash'])} | Caisse arrêtée"
+            )
+            self.card_total.update_card(
+                format_euro(totals["total_treasury"]), f"Résultat net exercice: {format_euro(totals['net_result'], show_sign=True)}"
+            )
 
             year = int(meta.get("year", 2026))
             deadlines = LegalCalendarManager.get_summary(year)
