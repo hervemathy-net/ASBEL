@@ -15,6 +15,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from core.managers.fiscal_year import FiscalYearManager
 from core.managers.pcmn import PCMNManager
 from core.models.journal_entry import JournalEntry
 from core.utils.pdf_fonts import get_pdf_fonts
@@ -340,15 +341,27 @@ class PdfReportManager:
         return str(output_file)
 
     @classmethod
-    def generate_annex_7_pdf(cls, org_meta: dict[str, Any], output_path: str | Path) -> str:
+    def generate_annex_7_pdf(
+        cls,
+        org_meta: dict[str, Any],
+        output_path: str | Path,
+        journal_items: list[Any] | None = None,
+        initial_bank: Decimal = Decimal("0.00"),
+        initial_cash: Decimal = Decimal("0.00"),
+    ) -> str:
         """
         Generate annex 7 (statement of assets, simplified balance sheet) in A4 portrait.
 
-        The amounts of this report are currently static sample values, not computed from the journal.
+        The treasury is computed from the opening balances and the journal. The own funds are split into
+        the carryover (opening treasury) and the result of the year, so that assets and liabilities balance.
+        The other items (land, stocks, receivables, debts) have no data source yet and stay at zero.
 
         Args:
             org_meta: Identity of the organization.
             output_path: File to create.
+            journal_items: Journal entries (dictionaries or ``JournalEntry``); none by default.
+            initial_bank: Bank balance on 1 January.
+            initial_cash: Cash balance on 1 January.
 
         Returns:
             The path of the created PDF.
@@ -369,19 +382,25 @@ class PdfReportManager:
         elements.append(Paragraph("État du Patrimoine — Bilan Simplifié (Annexe 7 AR CSA)", styles["title"]))
         elements.append(Paragraph(f"Synthèse des avoirs, créances, dettes et engagements au 31/12/{year}", styles["subtitle"]))
 
+        entries = [item.to_dict() if isinstance(item, JournalEntry) else item for item in journal_items or []]
+        totals = FiscalYearManager.calculate_totals_and_carryover(entries, initial_bank, initial_cash)
+        carryover = initial_bank + initial_cash
+
         assets_rows = [
             [Paragraph("<b>POSTES COMPTABLES DU PATRIMOINE</b>", styles["table_header"]), Paragraph("<b>Montant au 31/12 (€)</b>", styles["table_header"])],
             [Paragraph("<b>1. ACTIF (Avoirs et Créances)</b>", styles["cell"]), Paragraph("", styles["cell"])],
             [Paragraph("&nbsp;&nbsp;• Terrains, constructions & équipements", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
             [Paragraph("&nbsp;&nbsp;• Stocks & marchandises", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
             [Paragraph("&nbsp;&nbsp;• Créances membres, subsides & tiers", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Avoirs en comptes bancaires et caisse", styles["cell"]), Paragraph("3 264,50 €", styles["amount"])],
-            [Paragraph("<b>TOTAL DE L'ACTIF</b>", styles["cell"]), Paragraph("<b>3 264,50 €</b>", styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Avoirs en comptes bancaires", styles["cell"]), Paragraph(_format_euro(totals["final_bank"]), styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Avoirs en caisse", styles["cell"]), Paragraph(_format_euro(totals["final_cash"]), styles["amount"])],
+            [Paragraph("<b>TOTAL DE L'ACTIF</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(totals['total_treasury'])}</b>", styles["amount"])],
             [Paragraph("<b>2. PASSIF (Dettes et Fonds Propres)</b>", styles["cell"]), Paragraph("", styles["cell"])],
             [Paragraph("&nbsp;&nbsp;• Dettes fournisseurs, fiscales & sociales", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
             [Paragraph("&nbsp;&nbsp;• Emprunts & dettes financières", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Fonds social & réemploi réservé", styles["cell"]), Paragraph("3 264,50 €", styles["amount"])],
-            [Paragraph("<b>TOTAL DU PASSIF</b>", styles["cell"]), Paragraph("<b>3 264,50 €</b>", styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Report à nouveau (fonds propres au 01/01)", styles["cell"]), Paragraph(_format_euro(carryover), styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Résultat de l'exercice (excédent ou déficit)", styles["cell"]), Paragraph(_format_euro(totals["net_result"]), styles["amount"])],
+            [Paragraph("<b>TOTAL DU PASSIF</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(carryover + totals['net_result'])}</b>", styles["amount"])],
         ]
 
         assets_table = Table(assets_rows, colWidths=[380, 140])
@@ -391,8 +410,8 @@ class PdfReportManager:
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#047857")),
                     ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
                     ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
-                    ("BACKGROUND", (0, 6), (-1, 6), colors.HexColor("#dcfce7")),
-                    ("BACKGROUND", (0, 11), (-1, 11), colors.HexColor("#e2e8f0")),
+                    ("BACKGROUND", (0, 7), (-1, 7), colors.HexColor("#dcfce7")),
+                    ("BACKGROUND", (0, 13), (-1, 13), colors.HexColor("#e2e8f0")),
                 ]
             )
         )
@@ -402,15 +421,16 @@ class PdfReportManager:
         return str(output_file)
 
     @classmethod
-    def generate_budget_pdf(cls, org_meta: dict[str, Any], output_path: str | Path) -> str:
+    def generate_budget_pdf(cls, org_meta: dict[str, Any], output_path: str | Path, amounts: dict[str, Decimal] | None = None) -> str:
         """
         Generate the forecast budget of the fiscal year in A4 portrait.
 
-        The amounts of this report are currently static sample values.
+        Only the accounts with a budgeted amount are listed: class 7 accounts as income, the others as expenses.
 
         Args:
             org_meta: Identity of the organization.
             output_path: File to create.
+            amounts: Budgeted amount by PCMN account code (see ``BudgetManager``); an empty budget by default.
 
         Returns:
             The path of the created PDF.
@@ -431,26 +451,47 @@ class PdfReportManager:
         elements.append(Paragraph(f"Budget Prévisionnel de l'Exercice {year}", styles["title"]))
         elements.append(Paragraph("Estimations budgétaires des recettes et dépenses soumises à l'Assemblée Générale", styles["subtitle"]))
 
+        accounts = PCMNManager.load_accounts()
+        budget = {code: value for code, value in (amounts or {}).items() if value}
+
         budget_rows = [
             [
                 Paragraph("<b>POSTE BUDGETAIRE</b>", styles["table_header"]),
                 Paragraph("<b>Recette Estimée (€)</b>", styles["table_header"]),
                 Paragraph("<b>Dépense Estimée (€)</b>", styles["table_header"]),
-            ],
-            [Paragraph("700000 — Cotisations des membres", styles["cell"]), Paragraph("1 500,00 €", styles["amount"]), Paragraph("—", styles["amount"])],
-            [Paragraph("701000 — Buvette et Événements", styles["cell"]), Paragraph("2 500,00 €", styles["amount"]), Paragraph("—", styles["amount"])],
-            [Paragraph("730000 — Subsides Communaux", styles["cell"]), Paragraph("1 000,00 €", styles["amount"]), Paragraph("—", styles["amount"])],
-            [Paragraph("600000 — Achats fournitures et buvette", styles["cell"]), Paragraph("—", styles["amount"]), Paragraph("1 200,00 €", styles["amount"])],
-            [Paragraph("612000 — Assurances RC et Accidents", styles["cell"]), Paragraph("—", styles["amount"]), Paragraph("450,00 €", styles["amount"])],
-            [Paragraph("613000 — Publications Moniteur Belge", styles["cell"]), Paragraph("—", styles["amount"]), Paragraph("200,00 €", styles["amount"])],
-            [Paragraph("650000 — Frais bancaires", styles["cell"]), Paragraph("—", styles["amount"]), Paragraph("150,00 €", styles["amount"])],
+            ]
+        ]
+
+        total_income = Decimal("0.00")
+        total_expense = Decimal("0.00")
+        for code in sorted(budget):
+            value = budget[code]
+            title = Paragraph(f"{code} — {accounts.get(code, {}).get('label', '')}", styles["cell"])
+            if code.startswith("7"):
+                total_income += value
+                budget_rows.append([title, Paragraph(_format_euro(value), styles["amount"]), Paragraph("—", styles["amount"])])
+            else:
+                total_expense += value
+                budget_rows.append([title, Paragraph("—", styles["amount"]), Paragraph(_format_euro(value), styles["amount"])])
+
+        if not budget:
+            budget_rows.append([Paragraph("Aucun montant budgété", styles["cell"]), Paragraph("", styles["cell"]), Paragraph("", styles["cell"])])
+
+        balance = total_income - total_expense
+        budget_rows.append(
             [
                 Paragraph("<b>TOTAUX ESTIMATIFS</b>", styles["cell"]),
-                Paragraph("<b>5 000,00 €</b>", styles["amount"]),
-                Paragraph("<b>2 000,00 €</b>", styles["amount"]),
-            ],
-            [Paragraph("<b>SOLDE PRÉVISIONNEL</b>", styles["cell"]), Paragraph("<b>+3 000,00 €</b>", styles["amount"]), Paragraph("", styles["cell"])],
-        ]
+                Paragraph(f"<b>{_format_euro(total_income)}</b>", styles["amount"]),
+                Paragraph(f"<b>{_format_euro(total_expense)}</b>", styles["amount"]),
+            ]
+        )
+        budget_rows.append(
+            [
+                Paragraph("<b>SOLDE PRÉVISIONNEL</b>", styles["cell"]),
+                Paragraph(f"<b>{_format_euro(balance, '+' if balance >= Decimal(0) else '')}</b>", styles["amount"]),
+                Paragraph("", styles["cell"]),
+            ]
+        )
 
         budget_table = Table(budget_rows, colWidths=[280, 120, 120])
         budget_table.setStyle(

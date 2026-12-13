@@ -8,10 +8,12 @@ import datetime
 import shutil
 from pathlib import Path
 
+from core.managers.budget import BudgetManager
 from core.managers.i18n import I18nManager
 from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
-from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE
+from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
+from core.utils.money import to_money
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
@@ -80,6 +82,11 @@ class ReportsView(BaseResponsiveView):
         """Return the journal entries of the active session (empty list when there are none)."""
         return read_session_json(JOURNAL_FILE, [])
 
+    def _opening_balances(self) -> tuple:
+        """Return the bank and cash balances on 1 January of the active fiscal year."""
+        meta = read_session_json(META_FILE, {})
+        return to_money(meta.get("initial_bank_balance")), to_money(meta.get("initial_cash_balance"))
+
     def _export_report(self, action_title, dialog_title, default_name, generate, message_title, success_text):
         """
         Ask where to save a PDF report, generate it, archive a copy in the session and preview it.
@@ -138,17 +145,22 @@ class ReportsView(BaseResponsiveView):
             "Génération Annexe 7 PDF",
             "Sélectionner l'emplacement de sauvegarde de l'Annexe 7 PDF",
             "2026-Annexe_7_Etat_Patrimoine.pdf",
-            lambda path: PdfReportManager.generate_annex_7_pdf(get_organization_metadata(), path),
+            lambda path: PdfReportManager.generate_annex_7_pdf(get_organization_metadata(), path, self._load_journal(), *self._opening_balances()),
             "Annexe 7 PDF",
             "Rapport Annexe 7 PDF sauvegardé avec succès !",
         )
 
     def _budget_pdf_action(self):
+        amounts = BudgetManager.load_amounts()
+        if not amounts:
+            show_message(self, "Budget Prévisionnel", "Aucun budget prévisionnel n'est saisi pour cet exercice.", "info")
+            return
+
         self._export_report(
             "Génération du Budget Prévisionnel",
             "Sélectionner l'emplacement de sauvegarde du Budget Prévisionnel PDF",
             "2026-Budget_Previsionnel.pdf",
-            lambda path: PdfReportManager.generate_budget_pdf(get_organization_metadata(), path),
+            lambda path: PdfReportManager.generate_budget_pdf(get_organization_metadata(), path, amounts),
             "Budget PDF",
             "Budget Prévisionnel PDF sauvegardé avec succès !",
         )

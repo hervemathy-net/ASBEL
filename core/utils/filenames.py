@@ -22,6 +22,7 @@ COUNTER_EXPORT_FILE = "counter_export.json"  # Export of the counter for another
 GOVERNANCE_FILE = "governance.json"  # General assembly / board minutes register
 IMPORT_PRESETS_FILE = "import_presets.json"  # Bank statement import presets (CSV column mappings)
 REASONS_CATEGORIES_FILE = "reasons.json"  # Reasons and their sub-categories
+BUDGET_FILE = "budget.json"  # Forecast budget: amount planned for each income and expense account
 DOCUMENTS_META_FILE = "documents_meta.json"  # Categories and notes of the supporting documents
 DOCUMENTS_DIR = "documents"  # Directory holding the supporting documents
 SESSION_LOG_FILE = "asbel_session.log"  # Log file of the active session
