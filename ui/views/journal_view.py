@@ -48,7 +48,7 @@ class JournalView(BaseResponsiveView):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.journal_data = []
-        self.filtered_data = []
+        self.shown_entries = []
         self._build_contents()
 
     def _build_contents(self):
@@ -133,21 +133,18 @@ class JournalView(BaseResponsiveView):
     def _filter_quick_search(self, text):
         keyword = str(text or "").strip().lower()
         if not keyword:
-            self.filtered_data = []
             self.refresh_data_with_list(self.journal_data)
             return
 
         fields = ("number", "date", "counterparty", "reason", "category", "income", "expense", "note", "supporting_doc")
         filtered = [entry for entry in self.journal_data if keyword in " ".join(str(entry.get(field, "")) for field in fields).lower()]
 
-        self.filtered_data = filtered
         self.refresh_data_with_list(filtered)
 
     def _on_cell_double_clicked(self, row, col):
-        entries = self.filtered_data if self.filtered_data else self.journal_data
-        if not entries or row < 0 or row >= len(entries):
+        if row < 0 or row >= len(self.shown_entries):
             return
-        entry = entries[row]
+        entry = self.shown_entries[row]
         doc_name = entry.get("supporting_doc")
         if col == 9 and doc_name and str(doc_name) not in ["—", "-", "None", "null"]:
             show_supporting_document(self, str(doc_name))
@@ -158,7 +155,7 @@ class JournalView(BaseResponsiveView):
             self.mat_tbl.clear_cell_focus()
 
     def _edit_selected_action(self):
-        entries = self.filtered_data if self.filtered_data else self.journal_data
+        entries = self.shown_entries
         if not entries:
             show_message(self, "Modification", "Aucune écriture à modifier dans le journal.", "info")
             return
@@ -171,7 +168,7 @@ class JournalView(BaseResponsiveView):
         show_message(self, "Sélection requise", "Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de modifier.", "info")
 
     def _delete_selected_action(self):
-        entries = self.filtered_data if self.filtered_data else self.journal_data
+        entries = self.shown_entries
         if not entries:
             show_message(self, "Suppression", "Aucune écriture à supprimer dans le journal.", "info")
             return
@@ -187,8 +184,6 @@ class JournalView(BaseResponsiveView):
                 ):
                     if entry in self.journal_data:
                         self.journal_data.remove(entry)
-                    if entry in self.filtered_data:
-                        self.filtered_data.remove(entry)
                     self._renumber_journal(interactive=False)
                     self.refresh_data()
                     show_message(self, "Suppression", "L'écriture a été supprimée du Livre-Journal.", "success")
@@ -306,6 +301,7 @@ class JournalView(BaseResponsiveView):
             self.refresh_data_with_list(self.journal_data)
 
     def refresh_data_with_list(self, entries):
+        self.shown_entries = list(entries)
         if entries:
             rows = []
             for entry in entries:
@@ -373,7 +369,7 @@ class JournalView(BaseResponsiveView):
     def _on_files_dropped(self, file_paths, row=-1, col=-1):
         if not require_fiscal_year(self, "Ajout de pièce par glisser-déposer"):
             return
-        entries = self.filtered_data if self.filtered_data else self.journal_data
+        entries = self.shown_entries
         if row >= 0 and row < len(entries):
             entry = entries[row]
             for path in file_paths:
