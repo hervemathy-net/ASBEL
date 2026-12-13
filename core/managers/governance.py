@@ -192,6 +192,8 @@ class GovernanceManager:
         pdf.setFont("Helvetica", 10)
         pdf.drawString(20 * mm, y, f"Membres présents : {assembly.members_present}  |  Membres représentés : {assembly.members_represented}")
         y -= 6 * mm
+        pdf.drawString(20 * mm, y, f"Organe / Participants : {assembly.body or '—'}")
+        y -= 6 * mm
         pdf.drawString(20 * mm, y, f"Statut publication Greffe / Moniteur : {assembly.registry_status}")
         y -= 12 * mm
 

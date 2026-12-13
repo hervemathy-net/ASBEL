@@ -151,6 +151,7 @@ class GovernanceView(BaseResponsiveView):
                 members_present=present,
                 members_represented=represented,
                 registry_status=combo_status.currentText(),
+                body=txt_organ.text().strip(),
             )
 
             lines = txt_resolutions.toPlainText().strip().split("\n")
@@ -244,6 +245,8 @@ class GovernanceView(BaseResponsiveView):
         dlg.exec()
 
     def _delete_act(self, act):
+        if not require_fiscal_year(self, "Suppression d'un acte de gouvernance"):
+            return
         if act in self.governance_data:
             self.governance_data.remove(act)
             self._save_acts()
@@ -254,6 +257,9 @@ class GovernanceView(BaseResponsiveView):
         GovernanceManager.save_governance_acts(self.governance_data)
 
     def _delete_selected_action(self):
+        if not require_fiscal_year(self, "Suppression d'un acte de gouvernance"):
+            return
+
         if not self.governance_data:
             show_message(self, "Suppression", "Aucun acte de gouvernance enregistré à supprimer.", "info")
             return
