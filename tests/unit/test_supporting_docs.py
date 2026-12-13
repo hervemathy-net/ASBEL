@@ -1,6 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from core.utils.supporting_docs import build_doc_name, clean_name
+from core.utils.supporting_docs import build_doc_name, clean_name, copy_document, is_managed_name, rename_documents
 
 
 class TestSupportingDocs(unittest.TestCase):
@@ -22,6 +24,42 @@ class TestSupportingDocs(unittest.TestCase):
     def test_build_doc_name_avoids_collisions(self):
         existing = ["2026-003_Proximus.pdf", "2026-003_Proximus-2.pdf"]
         self.assertEqual(build_doc_name("2026-003", "Proximus", "a.pdf", existing), "2026-003_Proximus-3.pdf")
+
+
+    def test_is_managed_name(self):
+        self.assertTrue(is_managed_name("2026-003_Proximus.pdf"))
+        self.assertFalse(is_managed_name("facture.pdf"))
+
+    def test_copy_document_uses_convention(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "scan.PDF"
+            source.write_bytes(b"x")
+            docs = Path(tmp) / "documents"
+
+            name = copy_document(source, "2026-001", "Proximus", docs)
+            self.assertEqual(name, "2026-001_Proximus.pdf")
+            self.assertTrue((docs / name).is_file())
+            self.assertEqual(copy_document(source, "2026-001", "Proximus", docs), "2026-001_Proximus-2.pdf")
+
+    def test_rename_documents_handles_shifted_numbers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp)
+            (docs / "2026-001_Proximus.pdf").write_text("a")
+            (docs / "2026-002_Proximus.pdf").write_text("b")
+            (docs / "legacy.pdf").write_text("c")
+            entries = [
+                {"number": "2026-002", "counterparty": "Proximus", "supporting_doc": "2026-001_Proximus.pdf"},
+                {"number": "2026-003", "counterparty": "Proximus", "supporting_doc": "2026-002_Proximus.pdf"},
+                {"number": "2026-004", "counterparty": "Divers", "supporting_doc": "legacy.pdf"},
+            ]
+
+            renamed = rename_documents(entries, docs)
+
+            self.assertEqual(renamed, {"2026-001_Proximus.pdf": "2026-002_Proximus.pdf", "2026-002_Proximus.pdf": "2026-003_Proximus.pdf"})
+            self.assertEqual((docs / "2026-002_Proximus.pdf").read_text(), "a")
+            self.assertEqual((docs / "2026-003_Proximus.pdf").read_text(), "b")
+            self.assertEqual(entries[2]["supporting_doc"], "legacy.pdf")
+            self.assertTrue((docs / "legacy.pdf").is_file())
 
 
 if __name__ == "__main__":

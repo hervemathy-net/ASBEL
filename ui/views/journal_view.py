@@ -6,7 +6,6 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import os
-import shutil
 from decimal import Decimal
 
 from core.managers.i18n import I18nManager
@@ -16,6 +15,7 @@ from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
 from core.utils.session_files import read_session_json, write_session_json
+from core.utils.supporting_docs import copy_document
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
@@ -273,7 +273,7 @@ class JournalView(BaseResponsiveView):
             return
 
         year = read_session_json(META_FILE, {}).get("year", 2026)
-        renumber_entries(self.journal_data, year)
+        renumber_entries(self.journal_data, year, SessionManager.get_path(DOCUMENTS_DIR))
 
         self._save_journal()
         self.refresh_data()
@@ -373,14 +373,13 @@ class JournalView(BaseResponsiveView):
             entry = entries[row]
             for path in file_paths:
                 if os.path.exists(path) and os.path.isfile(path):
-                    docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
-                    docs_dir.mkdir(parents=True, exist_ok=True)
-                    target = docs_dir / os.path.basename(path)
                     try:
-                        shutil.copy(path, target)
-                        entry["supporting_doc"] = target.name
-                    except Exception:
-                        entry["supporting_doc"] = os.path.basename(path)
+                        entry["supporting_doc"] = copy_document(
+                            path, entry.get("number", ""), entry.get("counterparty", ""), SessionManager.get_path(DOCUMENTS_DIR)
+                        )
+                    except OSError as err:
+                        show_message(self, "Pièce non attachée", f"La pièce justificative n'a pas pu être copiée : {err}", "warning")
+                        break
                     self._save_journal()
                     self.refresh_data()
                     show_message(self, "Pièce Attachée", f"Pièce justificative <b>{entry['supporting_doc']}</b> rattachée à l'écriture !", "success")

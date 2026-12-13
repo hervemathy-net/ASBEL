@@ -6,13 +6,16 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import datetime
 import os
-import shutil
 from decimal import Decimal
 
 from core.managers.i18n import I18nManager
+from core.managers.journal_numbering import renumber_entries
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import JournalEntry
+from core.utils.filenames import DOCUMENTS_DIR, META_FILE
+from core.utils.session_files import read_session_json
+from core.utils.supporting_docs import copy_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.dialogs.reasons_dialog import add_or_update_reason_category, load_reasons_categories
@@ -151,17 +154,14 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
 
     btn_browse_doc = create_button("Joindre une Pièce...", role="secondary", icon="open")
 
+    pending_doc = {"source": None}
+
     def browse_document():
         source = ask_file_path(dlg, "Sélectionner la pièce justificative", "Documents (*.pdf *.png *.jpg *.jpeg *.csv *.txt)", mode="open")
         if source and os.path.exists(source):
-            documents_dir = SessionManager.get_path("documents")
-            documents_dir.mkdir(parents=True, exist_ok=True)
-            target = documents_dir / os.path.basename(source)
-            try:
-                shutil.copy(source, target)
-                txt_supporting_doc.setText(target.name)
-            except Exception:
-                txt_supporting_doc.setText(os.path.basename(source))
+            # The file is copied and renamed on save, once the order number of the entry is known
+            pending_doc["source"] = source
+            txt_supporting_doc.setText(os.path.basename(source))
 
     btn_browse_doc.clicked.connect(browse_document)
 
@@ -198,6 +198,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         add_or_update_reason_category(reason, category)
 
         amount = Decimal(str(amount_value)).quantize(Decimal("0.01"))
+        previous_doc = str(item_to_edit.get("supporting_doc") or "—") if is_edit else "—"
         journal_entry = JournalEntry(
             entry_id=item_to_edit.get("entry_id") if is_edit else None,
             date=txt_date.text().strip(),
@@ -209,7 +210,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
             expense=Decimal("0.00") if is_income else amount,
             account=combo_account.currentText(),
             note=txt_note.text().strip(),
-            supporting_doc=txt_supporting_doc.text().strip() or "—",
+            supporting_doc=previous_doc,
             number=str(item_to_edit.get("number", "")) if is_edit else "",
         )
         entry = journal_entry.to_dict()
@@ -218,6 +219,16 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
             journal_data[journal_data.index(item_to_edit)] = entry
         else:
             journal_data.append(entry)
+
+        if pending_doc["source"]:
+            # Number the entries first, so that the document is named after its final number
+            year = read_session_json(META_FILE, {}).get("year", 2026)
+            documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
+            renumber_entries(journal_data, year, documents_dir)
+            try:
+                entry["supporting_doc"] = copy_document(pending_doc["source"], entry["number"], entry["counterparty"], documents_dir)
+            except OSError as err:
+                show_message(dlg, "Pièce non jointe", f"La pièce justificative n'a pas pu être copiée : {err}", "warning")
 
         if on_updated:
             on_updated()

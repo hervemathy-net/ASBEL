@@ -5,11 +5,15 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import re
+import shutil
 import unicodedata
+from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 _MAX_LENGTH = 30
+_MANAGED_PATTERN = re.compile(r"^\d{4}-\d{3}_")
 
 
 def clean_name(text: str) -> str:
@@ -57,3 +61,79 @@ def build_doc_name(number: str, counterparty: str, source_name: str, existing_na
         name = f"{stem}-{index}{extension}"
         index += 1
     return name
+
+
+def is_managed_name(name: str) -> bool:
+    """Tell whether a document name follows the ``<year>-<index>_<counterparty>`` convention."""
+    return bool(_MANAGED_PATTERN.match(str(name or "")))
+
+
+def copy_document(source: str | Path, number: str, counterparty: str, docs_dir: str | Path) -> str:
+    """
+    Copy a supporting document into the documents directory under its conventional name.
+
+    Args:
+        source: File to copy.
+        number: Order number of the journal entry.
+        counterparty: Third party of the entry.
+        docs_dir: Documents directory, created when missing.
+
+    Returns:
+        The name of the copied file.
+
+    Raises:
+        OSError: When the file cannot be copied.
+    """
+    docs_path = Path(docs_dir)
+    docs_path.mkdir(parents=True, exist_ok=True)
+    name = build_doc_name(number, counterparty, str(source), (path.name for path in docs_path.iterdir()))
+    shutil.copy(source, docs_path / name)
+    return name
+
+
+def rename_documents(entries: list[dict[str, Any]], docs_dir: str | Path) -> dict[str, str]:
+    """
+    Rename the documents whose entry number or counterparty no longer matches their name.
+
+    Only the documents already following the naming convention are renamed. A document shared by
+    several entries is left untouched. The ``supporting_doc`` key of the entries is updated in place.
+    The files go through a temporary name first, so that shifted numbers cannot collide.
+
+    Args:
+        entries: Journal entries, modified in place.
+        docs_dir: Documents directory.
+
+    Returns:
+        A dictionary ``{old name: new name}`` of the renamed documents.
+    """
+    docs_path = Path(docs_dir)
+    if not docs_path.is_dir():
+        return {}
+
+    references = Counter(str(entry.get("supporting_doc") or "") for entry in entries)
+    to_rename = []
+    for entry in entries:
+        doc = str(entry.get("supporting_doc") or "")
+        number = str(entry.get("number") or "")
+        if not number or not is_managed_name(doc) or references[doc] > 1 or not (docs_path / doc).is_file():
+            continue
+        stem = f"{number}_{clean_name(entry.get('counterparty', ''))}"
+        if re.fullmatch(re.escape(stem) + r"(-\d+)?", Path(doc).stem):
+            continue
+        to_rename.append((entry, doc))
+
+    temporary_paths = []
+    for index, (_entry, doc) in enumerate(to_rename):
+        temporary_path = docs_path / f"{doc}.renaming{index}"
+        (docs_path / doc).rename(temporary_path)
+        temporary_paths.append(temporary_path)
+
+    existing = {path.name for path in docs_path.iterdir()} - {path.name for path in temporary_paths}
+    renamed = {}
+    for (entry, doc), temporary_path in zip(to_rename, temporary_paths, strict=True):
+        new_name = build_doc_name(entry.get("number", ""), entry.get("counterparty", ""), doc, existing)
+        temporary_path.rename(docs_path / new_name)
+        existing.add(new_name)
+        entry["supporting_doc"] = new_name
+        renamed[doc] = new_name
+    return renamed
