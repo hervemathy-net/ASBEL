@@ -1,5 +1,6 @@
 import unittest
 
+from ui.managers.factory import create_button, set_button_role
 from ui.managers.icons import adjust_icon, get_icon, get_icon_color
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import QPushButton
@@ -51,3 +52,15 @@ class TestIconContrast(unittest.TestCase):
         colors = ThemeManager.get_theme_colors("light")
         self.assertEqual(ThemeManager.get_button_background("cancel", "light"), colors["cancel_bg"])
         self.assertEqual(ThemeManager.get_button_background("unknown", "light"), colors["secondary_bg"])
+
+    def test_created_primary_button_has_white_icon(self):
+        button = create_button("Valider", role="primary", icon="add")
+        self.assertEqual(button.objectName(), "primaryBtn")
+        self.assertEqual(self._button_icon_color(button), "#ffffff")
+
+    def test_set_button_role_restyles_and_recolors_icon(self):
+        button = QPushButton("Valider")
+        button.setIcon(get_icon("add", color_hex="#059669"))
+        set_button_role(button, "primary")
+        self.assertEqual(button.objectName(), "primaryBtn")
+        self.assertEqual(self._button_icon_color(button), "#ffffff")

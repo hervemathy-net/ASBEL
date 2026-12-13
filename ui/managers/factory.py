@@ -4,9 +4,11 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from ui.managers.icons import get_hd_action_icon, get_icon
-from ui.managers.theme import ThemeManager
+from ui.managers.icons import BUTTON_ROLES, adjust_icon, get_hd_action_icon
 from ui.qt_compat import QFrame, QLabel, QPushButton
+
+# Role -> object name targeted by the QSS of the theme (inverse of BUTTON_ROLES)
+BUTTON_NAMES = {role: name for name, role in BUTTON_ROLES.items() if name}
 
 
 class UIFactory:
@@ -23,20 +25,14 @@ class UIFactory:
         """
         btn = QPushButton(text)
 
-        role_map = {"primary": "primaryBtn", "secondary": "secondaryBtn", "danger": "dangerBtn", "cancel": "cancelBtn"}
-        obj_name = role_map.get(role, role)
-        btn.setObjectName(obj_name)
+        btn.setObjectName(BUTTON_NAMES.get(role, role))
 
         if icon:
-            if role in ("primary", "danger"):
-                ic = get_icon(icon, color_hex="#ffffff") or get_hd_action_icon(icon)
-            else:
-                # The icon must stand out from the real background of the button, whatever the theme
-                background = ThemeManager.get_button_background(role)
-                ic = get_icon(icon, background_hex=background) or get_hd_action_icon(icon)
-
+            ic = get_hd_action_icon(icon)
             if ic:
                 btn.setIcon(ic)
+                # The icon must stand out from the real background of the role, whatever the theme
+                adjust_icon(btn)
 
         if tooltip:
             btn.setToolTip(tooltip)
@@ -68,3 +64,18 @@ class UIFactory:
 
 def create_button(text: str, role: str = "secondary", icon: str | None = None, tooltip: str | None = None, on_click=None) -> QPushButton:
     return UIFactory.create_button(text, role=role, icon=icon, tooltip=tooltip, on_click=on_click)
+
+
+def set_button_role(button: QPushButton, role: str) -> None:
+    """
+    Change the role (primary, secondary, danger, cancel) of an existing button.
+
+    Qt does not restyle a widget when its object name changes: the style is reapplied here,
+    then the icon is adapted to the new background.
+    """
+    button.setObjectName(BUTTON_NAMES.get(role, role))
+    style = button.style()
+    style.unpolish(button)
+    style.polish(button)
+    button.update()
+    adjust_icon(button)

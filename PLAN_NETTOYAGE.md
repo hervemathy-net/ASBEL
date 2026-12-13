@@ -171,6 +171,12 @@ Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_
 - Une fois tous les importeurs migrés, vider `ui/managers/__init__.py` (conserver au plus la docstring du paquet) et mettre à jour `ARCHITECTURE.md` et `CONVENTIONS.md` si nécessaire.
 - Rechercher les importeurs restants : `git grep -nE "from ui\.managers import|import ui\.managers$" -- '*.py'`.
 
+### Étape 5 : rôle des boutons créés à la main
+- Une centaine de boutons de `ui/dialogs/*.py` et `ui/views/*.py` reçoivent leur rôle par `setObjectName("primaryBtn")` (ou `secondaryBtn`, `dangerBtn`, `cancelBtn`) après leur création. Le filtre `IconContrastFilter` rattrape leurs icônes, mais ce mécanisme est fragile.
+- **Piste de correction** : les créer avec `create_button(role=...)`, et utiliser `set_button_role` quand le rôle change après coup (par exemple `btn_freeze` dans `ui/views/main_window.py`, qui ne reçoit pas son nouveau style). À traiter par lots de 3 à 5 fichiers.
+- **À vérifier** : un changement de thème à chaud ne recolore pas les icônes des boutons déjà affichés (le filtre ne réagit qu'à `Show` et `IconTextChange`). Contrôler dans `ui/views/settings_view.py`.
+- Repérer les restes : `git grep -nE "setObjectName\(\"(primary|danger|secondary|cancel)Btn\"\)" -- '*.py'`.
+
 ### Prochaines tâches identifiées (à reprendre après les étapes 3 et 4)
 1. **Montants du tableau de bord (voir 5.5)** : remplacer les calculs en `float` et le formatage `.replace(",", "")` de `ui/views/dashboard_view.py` par `to_money` et un formateur commun en `Decimal`. Pour réutiliser `format_euro` au lieu de dupliquer `_format_eur` de `ui/views/counter_view.py`, ajouter `core/utils/formatters.py` au chat et vérifier que `format_euro` accepte des `Decimal`.
 2. **Gouvernance (voir priorité 6)** : transmettre « Organe / Participants » au PDF et bloquer la suppression d'un acte sur un exercice gelé. Fichiers à ajouter au chat : `core/managers/governance.py` et `core/models/governance.py`.

@@ -7,7 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import contextlib
 
 from core.managers.session import SessionManager
-from ui.managers.factory import create_button
+from ui.managers.factory import create_button, set_button_role
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QT_AVAILABLE,
@@ -285,13 +285,4 @@ class DialogManager:
 
         for btn in dlg.findChildren(QPushButton):
             txt = str(btn.text() or "").lower()
-            if "annuler" in txt or "cancel" in txt:
-                btn.setObjectName("cancelBtn")
-            else:
-                btn.setObjectName("primaryBtn")
-            # Qt does not restyle a widget when its object name changes: force it,
-            # otherwise the button keeps its old background while its icon is adapted to the new one
-            style = btn.style()
-            style.unpolish(btn)
-            style.polish(btn)
-            btn.update()
+            set_button_role(btn, "cancel" if "annuler" in txt or "cancel" in txt else "primary")
