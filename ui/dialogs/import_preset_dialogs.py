@@ -10,7 +10,6 @@ from core.managers.i18n import I18nManager
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
-from ui.managers.icons import get_hd_action_icon
 from ui.managers.table import TableManager
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
@@ -22,7 +21,6 @@ from ui.qt_compat import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QPushButton,
     QSpinBox,
     QTableWidgetItem,
     QVBoxLayout,
@@ -390,19 +388,10 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         show_message(dlg, "Modèle Enregistré", f"Configuration sauvegardée pour <b>'{preset_name}'</b>!", "success")
 
     # 5. FIXED FOOTER
-    btn_save_preset = QPushButton("Enregistrer ce Modèle")
-    btn_save_preset.setObjectName("secondaryBtn")
-    icon_btn_save_preset = get_hd_action_icon("save")
-    if icon_btn_save_preset:
-        btn_save_preset.setIcon(icon_btn_save_preset)
+    btn_save_preset = create_button("Enregistrer ce Modèle", role="secondary", icon="save", on_click=save_preset)
     btn_save_preset.setMinimumHeight(36)
-    btn_save_preset.clicked.connect(save_preset)
 
-    btn_import_now = QPushButton("Valider et Importer les données")
-    btn_import_now.setObjectName("primaryBtn")
-    icon_btn_import_now = get_hd_action_icon("import")
-    if icon_btn_import_now:
-        btn_import_now.setIcon(icon_btn_import_now)
+    btn_import_now = create_button("Valider et Importer les données", role="primary", icon="import")
     btn_import_now.setMinimumHeight(36)
 
     def validate_and_import():
@@ -416,13 +405,8 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
 
     btn_import_now.clicked.connect(validate_and_import)
 
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel:
-        btn_cancel.setIcon(icon_btn_cancel)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
     btn_cancel.setMinimumHeight(36)
-    btn_cancel.clicked.connect(dlg.reject)
 
     b_lay = QHBoxLayout()
     b_lay.setSpacing(10)

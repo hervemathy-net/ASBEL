@@ -10,7 +10,6 @@ from core.utils.session_files import read_session_json, write_session_json
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
-from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QDialog,
     QGroupBox,
@@ -20,7 +19,6 @@ from ui.qt_compat import (
     QLineEdit,
     QListWidget,
     QMessageBox,
-    QPushButton,
     QVBoxLayout,
 )
 
@@ -157,21 +155,9 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
     left_lay.addWidget(reasons_list, 1)
 
     reason_btn_lay = QHBoxLayout()
-    btn_add_reason = QPushButton("Ajouter")
-    btn_add_reason.setObjectName("primaryBtn")
-    icon_add_reason = get_hd_action_icon("add")
-    if icon_add_reason:
-        btn_add_reason.setIcon(icon_add_reason)
-    btn_rename_reason = QPushButton("Renommer")
-    btn_rename_reason.setObjectName("secondaryBtn")
-    icon_rename_reason = get_hd_action_icon("edit")
-    if icon_rename_reason:
-        btn_rename_reason.setIcon(icon_rename_reason)
-    btn_delete_reason = QPushButton("Supprimer")
-    btn_delete_reason.setObjectName("secondaryBtn")
-    icon_delete_reason = get_hd_action_icon("delete")
-    if icon_delete_reason:
-        btn_delete_reason.setIcon(icon_delete_reason)
+    btn_add_reason = create_button("Ajouter", role="primary", icon="add")
+    btn_rename_reason = create_button("Renommer", role="secondary", icon="edit")
+    btn_delete_reason = create_button("Supprimer", role="secondary", icon="delete")
 
     reason_btn_lay.addWidget(btn_add_reason)
     reason_btn_lay.addWidget(btn_rename_reason)
@@ -191,21 +177,9 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
     right_lay.addWidget(categories_list, 1)
 
     category_btn_lay = QHBoxLayout()
-    btn_add_category = QPushButton("Ajouter")
-    btn_add_category.setObjectName("primaryBtn")
-    icon_add_category = get_hd_action_icon("add")
-    if icon_add_category:
-        btn_add_category.setIcon(icon_add_category)
-    btn_rename_category = QPushButton("Renommer")
-    btn_rename_category.setObjectName("secondaryBtn")
-    icon_rename_category = get_hd_action_icon("edit")
-    if icon_rename_category:
-        btn_rename_category.setIcon(icon_rename_category)
-    btn_delete_category = QPushButton("Supprimer")
-    btn_delete_category.setObjectName("secondaryBtn")
-    icon_delete_category = get_hd_action_icon("delete")
-    if icon_delete_category:
-        btn_delete_category.setIcon(icon_delete_category)
+    btn_add_category = create_button("Ajouter", role="primary", icon="add")
+    btn_rename_category = create_button("Renommer", role="secondary", icon="edit")
+    btn_delete_category = create_button("Supprimer", role="secondary", icon="delete")
 
     category_btn_lay.addWidget(btn_add_category)
     category_btn_lay.addWidget(btn_rename_category)
@@ -325,11 +299,7 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
 
     refresh_reasons()
 
-    btn_save = QPushButton("Enregistrer la Structure")
-    btn_save.setObjectName("primaryBtn")
-    icon_btn_save = get_hd_action_icon("save")
-    if icon_btn_save:
-        btn_save.setIcon(icon_btn_save)
+    btn_save = create_button("Enregistrer la Structure", role="primary", icon="save")
 
     def save_structure():
         save_reasons_categories(local_reasons)
@@ -338,12 +308,7 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
 
     btn_save.clicked.connect(save_structure)
 
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel:
-        btn_cancel.setIcon(icon_btn_cancel)
-    btn_cancel.clicked.connect(dlg.reject)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay = QHBoxLayout()
     btn_lay.addWidget(btn_save, 2)

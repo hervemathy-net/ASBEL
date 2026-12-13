@@ -31,7 +31,6 @@ from core.utils.session_files import read_json_file
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
-from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QCheckBox,
     QDoubleSpinBox,
@@ -42,7 +41,6 @@ from ui.qt_compat import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
-    QPushButton,
     QRadioButton,
     QScrollArea,
     QSizePolicy,
@@ -300,16 +298,8 @@ def new_fiscal_year_wizard(parent_widget):
 
     # Select all / none buttons
     btn_select_lay = QHBoxLayout()
-    btn_select_all = QPushButton("Tout sélectionner")
-    btn_select_all.setObjectName("secondaryBtn")
-    icon_select_all = get_hd_action_icon("check")
-    if icon_select_all:
-        btn_select_all.setIcon(icon_select_all)
-    btn_select_none = QPushButton("Tout désélectionner")
-    btn_select_none.setObjectName("secondaryBtn")
-    icon_select_none = get_hd_action_icon("cancel")
-    if icon_select_none:
-        btn_select_none.setIcon(icon_select_none)
+    btn_select_all = create_button("Tout sélectionner", role="secondary", icon="check")
+    btn_select_none = create_button("Tout désélectionner", role="secondary", icon="cancel")
 
     btn_select_lay.addWidget(btn_select_all)
     btn_select_lay.addWidget(btn_select_none)
@@ -522,19 +512,8 @@ def new_fiscal_year_wizard(parent_widget):
         dlg.accept()
 
     btn_lay = QHBoxLayout()
-    btn_create = QPushButton("CRÉER L'EXERCICE (.asbel)")
-    btn_create.setObjectName("primaryBtn")
-    icon_create = get_hd_action_icon("save")
-    if icon_create:
-        btn_create.setIcon(icon_create)
-    btn_create.clicked.connect(validate_and_create)
-
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_cancel = get_hd_action_icon("close")
-    if icon_cancel:
-        btn_cancel.setIcon(icon_cancel)
-    btn_cancel.clicked.connect(dlg.reject)
+    btn_create = create_button("CRÉER L'EXERCICE (.asbel)", role="primary", icon="save", on_click=validate_and_create)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay.addWidget(btn_create, 2)
     btn_lay.addWidget(btn_cancel, 1)
