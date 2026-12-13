@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.pdfgen import canvas
@@ -16,6 +17,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 from core.managers.pcmn import PCMNManager
 from core.models.journal_entry import JournalEntry
+from core.utils.pdf_fonts import get_pdf_fonts
 
 
 def _format_euro(value: Decimal, sign: str = "") -> str:
@@ -58,7 +60,7 @@ class NumberedCanvas(canvas.Canvas):
     def draw_page_decorations(self, page_count: int):
         """Draw the separator line, the footer text and the page number."""
         self.saveState()
-        self.setFont("Helvetica", 8)
+        self.setFont(get_pdf_fonts()["main"], 8)
         self.setFillColor(colors.HexColor("#64748b"))
         width, _height = self._pagesize
 
@@ -84,20 +86,35 @@ class PdfReportManager:
     def _create_styles(cls) -> dict[str, ParagraphStyle]:
         """Build the paragraph styles shared by all the reports."""
         styles = getSampleStyleSheet()
+        fonts = get_pdf_fonts()
         title_style = ParagraphStyle(
-            "DocTitle", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=16, leading=20, textColor=colors.HexColor("#047857"), spaceAfter=6
+            "DocTitle", parent=styles["Heading1"], fontName=fonts["bold"], fontSize=16, leading=20, textColor=colors.HexColor("#047857"), spaceAfter=6
         )
         subtitle_style = ParagraphStyle(
-            "DocSubTitle", parent=styles["Normal"], fontName="Helvetica-Oblique", fontSize=10, leading=13, textColor=colors.HexColor("#475569"), spaceAfter=14
+            "DocSubTitle", parent=styles["Normal"], fontName=fonts["italic"], fontSize=10, leading=13, textColor=colors.HexColor("#475569"), spaceAfter=14
         )
         header_meta_style = ParagraphStyle(
-            "HeaderMeta", parent=styles["Normal"], fontName="Helvetica", fontSize=9, leading=12, textColor=colors.HexColor("#0f172a")
+            "HeaderMeta", parent=styles["Normal"], fontName=fonts["main"], fontSize=9, leading=12, textColor=colors.HexColor("#0f172a")
         )
         table_cell_style = ParagraphStyle(
-            "TableCell", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=11, textColor=colors.HexColor("#0f172a")
+            "TableCell", parent=styles["Normal"], fontName=fonts["main"], fontSize=8.5, leading=11, textColor=colors.HexColor("#0f172a")
         )
-        table_header_style = ParagraphStyle("TableHeader", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=9, leading=12, textColor=colors.white)
-        return {"title": title_style, "subtitle": subtitle_style, "meta": header_meta_style, "cell": table_cell_style, "table_header": table_header_style}
+        mono_style = ParagraphStyle(
+            "TableMono", parent=styles["Normal"], fontName=fonts["mono"], fontSize=7.5, leading=11, textColor=colors.HexColor("#0f172a")
+        )
+        amount_style = ParagraphStyle(
+            "TableAmount", parent=mono_style, alignment=TA_RIGHT
+        )
+        table_header_style = ParagraphStyle("TableHeader", parent=styles["Normal"], fontName=fonts["bold"], fontSize=9, leading=12, textColor=colors.white)
+        return {
+            "title": title_style,
+            "subtitle": subtitle_style,
+            "meta": header_meta_style,
+            "cell": table_cell_style,
+            "mono": mono_style,
+            "amount": amount_style,
+            "table_header": table_header_style,
+        }
 
     @classmethod
     def generate_journal_pdf(cls, journal_items: list[Any], org_meta: dict[str, Any], output_path: str | Path) -> str:
@@ -145,13 +162,13 @@ class PdfReportManager:
 
             table_data.append(
                 [
-                    Paragraph(str(number or entry.entry_id or position), styles["cell"]),
-                    Paragraph(str(entry.date), styles["cell"]),
+                    Paragraph(str(number or entry.entry_id or position), styles["mono"]),
+                    Paragraph(str(entry.date), styles["mono"]),
                     Paragraph(str(entry.counterparty[:25]), styles["cell"]),
                     Paragraph(f"{entry.reason} / {entry.category}"[:35], styles["cell"]),
-                    Paragraph(str(entry.pcmn_code), styles["cell"]),
-                    Paragraph(income_text, styles["cell"]),
-                    Paragraph(expense_text, styles["cell"]),
+                    Paragraph(str(entry.pcmn_code), styles["mono"]),
+                    Paragraph(income_text, styles["amount"]),
+                    Paragraph(expense_text, styles["amount"]),
                     Paragraph(str(entry.account), styles["cell"]),
                     Paragraph(str(entry.supporting_doc), styles["cell"]),
                 ]
@@ -165,14 +182,14 @@ class PdfReportManager:
                 Paragraph("", styles["cell"]),
                 Paragraph(f"<b>Résultat Net = {_format_euro(net_result)}</b>", styles["cell"]),
                 Paragraph("", styles["cell"]),
-                Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["cell"]),
-                Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["cell"]),
+                Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["amount"]),
+                Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["amount"]),
                 Paragraph("", styles["cell"]),
                 Paragraph("", styles["cell"]),
             ]
         )
 
-        col_widths = [30, 60, 130, 210, 50, 80, 80, 60, 80]
+        col_widths = [54, 62, 130, 180, 52, 84, 84, 50, 60]
         table = Table(table_data, colWidths=col_widths, repeatRows=1)
         table.setStyle(
             TableStyle(
@@ -249,9 +266,9 @@ class PdfReportManager:
         for code in sorted(accounts.keys()):
             if code.startswith("7"):
                 value = totals_by_account.get(code, Decimal("0.00"))
-                income_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["cell"])])
+                income_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
 
-        income_rows.append([Paragraph("<b>TOTAL DES RECETTES (I)</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["cell"])])
+        income_rows.append([Paragraph("<b>TOTAL DES RECETTES (I)</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["amount"])])
 
         income_table = Table(income_rows, colWidths=[380, 140])
         income_table.setStyle(
@@ -275,9 +292,9 @@ class PdfReportManager:
         for code in sorted(accounts.keys()):
             if code.startswith("6"):
                 value = totals_by_account.get(code, Decimal("0.00"))
-                expense_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["cell"])])
+                expense_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
 
-        expense_rows.append([Paragraph("<b>TOTAL DES DÉPENSES (II)</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["cell"])])
+        expense_rows.append([Paragraph("<b>TOTAL DES DÉPENSES (II)</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["amount"])])
 
         expense_table = Table(expense_rows, colWidths=[380, 140])
         expense_table.setStyle(
@@ -355,16 +372,16 @@ class PdfReportManager:
         assets_rows = [
             [Paragraph("<b>POSTES COMPTABLES DU PATRIMOINE</b>", styles["table_header"]), Paragraph("<b>Montant au 31/12 (€)</b>", styles["table_header"])],
             [Paragraph("<b>1. ACTIF (Avoirs et Créances)</b>", styles["cell"]), Paragraph("", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Terrains, constructions & équipements", styles["cell"]), Paragraph("0,00 €", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Stocks & marchandises", styles["cell"]), Paragraph("0,00 €", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Créances membres, subsides & tiers", styles["cell"]), Paragraph("0,00 €", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Avoirs en comptes bancaires et caisse", styles["cell"]), Paragraph("3 264,50 €", styles["cell"])],
-            [Paragraph("<b>TOTAL DE L'ACTIF</b>", styles["cell"]), Paragraph("<b>3 264,50 €</b>", styles["cell"])],
+            [Paragraph("&nbsp;&nbsp;• Terrains, constructions & équipements", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Stocks & marchandises", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Créances membres, subsides & tiers", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Avoirs en comptes bancaires et caisse", styles["cell"]), Paragraph("3 264,50 €", styles["amount"])],
+            [Paragraph("<b>TOTAL DE L'ACTIF</b>", styles["cell"]), Paragraph("<b>3 264,50 €</b>", styles["amount"])],
             [Paragraph("<b>2. PASSIF (Dettes et Fonds Propres)</b>", styles["cell"]), Paragraph("", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Dettes fournisseurs, fiscales & sociales", styles["cell"]), Paragraph("0,00 €", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Emprunts & dettes financières", styles["cell"]), Paragraph("0,00 €", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Fonds social & réemploi réservé", styles["cell"]), Paragraph("3 264,50 €", styles["cell"])],
-            [Paragraph("<b>TOTAL DU PASSIF</b>", styles["cell"]), Paragraph("<b>3 264,50 €</b>", styles["cell"])],
+            [Paragraph("&nbsp;&nbsp;• Dettes fournisseurs, fiscales & sociales", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Emprunts & dettes financières", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph("&nbsp;&nbsp;• Fonds social & réemploi réservé", styles["cell"]), Paragraph("3 264,50 €", styles["amount"])],
+            [Paragraph("<b>TOTAL DU PASSIF</b>", styles["cell"]), Paragraph("<b>3 264,50 €</b>", styles["amount"])],
         ]
 
         assets_table = Table(assets_rows, colWidths=[380, 140])
@@ -420,19 +437,19 @@ class PdfReportManager:
                 Paragraph("<b>Recette Estimée (€)</b>", styles["table_header"]),
                 Paragraph("<b>Dépense Estimée (€)</b>", styles["table_header"]),
             ],
-            [Paragraph("700000 — Cotisations des membres", styles["cell"]), Paragraph("1 500,00 €", styles["cell"]), Paragraph("—", styles["cell"])],
-            [Paragraph("701000 — Buvette et Événements", styles["cell"]), Paragraph("2 500,00 €", styles["cell"]), Paragraph("—", styles["cell"])],
-            [Paragraph("730000 — Subsides Communaux", styles["cell"]), Paragraph("1 000,00 €", styles["cell"]), Paragraph("—", styles["cell"])],
-            [Paragraph("600000 — Achats fournitures et buvette", styles["cell"]), Paragraph("—", styles["cell"]), Paragraph("1 200,00 €", styles["cell"])],
-            [Paragraph("612000 — Assurances RC et Accidents", styles["cell"]), Paragraph("—", styles["cell"]), Paragraph("450,00 €", styles["cell"])],
-            [Paragraph("613000 — Publications Moniteur Belge", styles["cell"]), Paragraph("—", styles["cell"]), Paragraph("200,00 €", styles["cell"])],
-            [Paragraph("650000 — Frais bancaires", styles["cell"]), Paragraph("—", styles["cell"]), Paragraph("150,00 €", styles["cell"])],
+            [Paragraph("700000 — Cotisations des membres", styles["cell"]), Paragraph("1 500,00 €", styles["amount"]), Paragraph("—", styles["amount"])],
+            [Paragraph("701000 — Buvette et Événements", styles["cell"]), Paragraph("2 500,00 €", styles["amount"]), Paragraph("—", styles["amount"])],
+            [Paragraph("730000 — Subsides Communaux", styles["cell"]), Paragraph("1 000,00 €", styles["amount"]), Paragraph("—", styles["amount"])],
+            [Paragraph("600000 — Achats fournitures et buvette", styles["cell"]), Paragraph("—", styles["amount"]), Paragraph("1 200,00 €", styles["amount"])],
+            [Paragraph("612000 — Assurances RC et Accidents", styles["cell"]), Paragraph("—", styles["amount"]), Paragraph("450,00 €", styles["amount"])],
+            [Paragraph("613000 — Publications Moniteur Belge", styles["cell"]), Paragraph("—", styles["amount"]), Paragraph("200,00 €", styles["amount"])],
+            [Paragraph("650000 — Frais bancaires", styles["cell"]), Paragraph("—", styles["amount"]), Paragraph("150,00 €", styles["amount"])],
             [
                 Paragraph("<b>TOTAUX ESTIMATIFS</b>", styles["cell"]),
-                Paragraph("<b>5 000,00 €</b>", styles["cell"]),
-                Paragraph("<b>2 000,00 €</b>", styles["cell"]),
+                Paragraph("<b>5 000,00 €</b>", styles["amount"]),
+                Paragraph("<b>2 000,00 €</b>", styles["amount"]),
             ],
-            [Paragraph("<b>SOLDE PRÉVISIONNEL</b>", styles["cell"]), Paragraph("<b>+3 000,00 €</b>", styles["cell"]), Paragraph("", styles["cell"])],
+            [Paragraph("<b>SOLDE PRÉVISIONNEL</b>", styles["cell"]), Paragraph("<b>+3 000,00 €</b>", styles["amount"]), Paragraph("", styles["cell"])],
         ]
 
         budget_table = Table(budget_rows, colWidths=[280, 120, 120])

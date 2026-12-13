@@ -15,6 +15,7 @@ from core.managers.session import SessionManager
 from core.models.member import Member
 from core.utils.filenames import MEMBERS_FILE
 from core.utils.organization import get_organization_metadata
+from core.utils.pdf_fonts import get_pdf_fonts
 
 try:
     from reportlab.lib.colors import HexColor
@@ -174,15 +175,16 @@ class MemberManager:
         pdf.setFillColor(HexColor("#047857"))
         pdf.rect(0, page_height - 35 * mm, page_width, 35 * mm, fill=1, stroke=0)
         pdf.setFillColor(HexColor("#ffffff"))
-        pdf.setFont("Helvetica-Bold", 16)
+        fonts = get_pdf_fonts()
+        pdf.setFont(fonts["bold"], 16)
         pdf.drawString(15 * mm, page_height - 16 * mm, f"REGISTRE OFFICIEL DES MEMBRES — {org['name'].upper()}")
-        pdf.setFont("Helvetica", 9)
+        pdf.setFont(fonts["main"], 9)
         pdf.drawString(15 * mm, page_height - 24 * mm, f"N° BCE: {org['cbe_number']} | Conforme à la Loi sur les ASBL (AR/CSA)")
 
         # Meta information
         y = page_height - 45 * mm
         pdf.setFillColor(HexColor("#0f172a"))
-        pdf.setFont("Helvetica-Bold", 11)
+        pdf.setFont(fonts["bold"], 11)
         pdf.drawString(15 * mm, y, f"Registre mis à jour le : {datetime.date.today().strftime('%d/%m/%Y')} | Total : {len(members)} membre(s)")
 
         # Table header
@@ -190,22 +192,23 @@ class MemberManager:
         pdf.setFillColor(HexColor("#f1f5f9"))
         pdf.rect(15 * mm, y - 2 * mm, page_width - 30 * mm, 7 * mm, fill=1, stroke=0)
         pdf.setFillColor(HexColor("#334155"))
-        pdf.setFont("Helvetica-Bold", 9)
+        pdf.setFont(fonts["bold"], 9)
         pdf.drawString(18 * mm, y, "Nom et Prénom")
         pdf.drawString(70 * mm, y, "Qualité")
         pdf.drawString(110 * mm, y, "E-mail / Contact")
         pdf.drawString(160 * mm, y, "Admission")
 
         y -= 8 * mm
-        pdf.setFont("Helvetica", 8.5)
         for member in members:
             if y < 20 * mm:
                 pdf.showPage()
                 y = page_height - 20 * mm
 
             pdf.setFillColor(HexColor("#0f172a"))
+            pdf.setFont(fonts["main"], 8.5)
             pdf.drawString(18 * mm, y, str(member.name)[:25])
             pdf.drawString(70 * mm, y, str(member.member_type)[:20])
+            pdf.setFont(fonts["mono"], 8)
             pdf.drawString(110 * mm, y, str(member.email or member.phone or "—")[:25])
             pdf.drawString(160 * mm, y, str(member.admission_date))
 
@@ -249,24 +252,25 @@ class MemberManager:
         pdf.setFillColor(HexColor("#047857"))
         pdf.rect(0, page_height - 30 * mm, page_width, 30 * mm, fill=1, stroke=0)
         pdf.setFillColor(HexColor("#ffffff"))
-        pdf.setFont("Helvetica-Bold", 16)
+        fonts = get_pdf_fonts()
+        pdf.setFont(fonts["bold"], 16)
         pdf.drawString(15 * mm, page_height - 15 * mm, f"APPEL DE COTISATION ANNUELLE {org['year']}")
-        pdf.setFont("Helvetica", 9)
+        pdf.setFont(fonts["main"], 9)
         pdf.drawString(15 * mm, page_height - 22 * mm, f"{org['name']} — N° BCE : {org['cbe_number']}")
 
         # Addressee
         y = page_height - 50 * mm
         pdf.setFillColor(HexColor("#0f172a"))
-        pdf.setFont("Helvetica-Bold", 12)
+        pdf.setFont(fonts["bold"], 12)
         pdf.drawString(15 * mm, y, f"À l'attention de : {member.name}")
-        pdf.setFont("Helvetica", 10)
+        pdf.setFont(fonts["main"], 10)
         if member.address:
             y -= 5 * mm
             pdf.drawString(15 * mm, y, member.address)
 
         # Body of the letter
         y -= 15 * mm
-        pdf.setFont("Helvetica", 10)
+        pdf.setFont(fonts["main"], 10)
         pdf.drawString(15 * mm, y, f"Madame, Monsieur, Cher Membre ({member.member_type}),")
         y -= 8 * mm
         pdf.drawString(15 * mm, y, f"Nous vous prions de bien vouloir trouver ci-dessous le détail de votre cotisation annuelle pour l'exercice {org['year']}.")
@@ -275,9 +279,9 @@ class MemberManager:
         pdf.setFillColor(HexColor("#f8fafc"))
         pdf.rect(15 * mm, y - 10 * mm, page_width - 30 * mm, 15 * mm, fill=1, stroke=1)
         pdf.setFillColor(HexColor("#047857"))
-        pdf.setFont("Helvetica-Bold", 11)
+        pdf.setFont(fonts["mono_bold"], 11)
         pdf.drawString(20 * mm, y, f"Montant de la Cotisation : {member.dues_amount:.2f} €")
-        pdf.setFont("Helvetica", 9)
+        pdf.setFont(fonts["mono"], 9)
         pdf.setFillColor(HexColor("#334155"))
         pdf.drawString(20 * mm, y - 6 * mm, f"Compte Bancaire (IBAN) : {org['iban']}")
 

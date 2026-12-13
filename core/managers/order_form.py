@@ -20,6 +20,7 @@ from reportlab.pdfgen import canvas
 from core.managers.session import SessionManager
 from core.sepa.qr_generator import generate_sepa_qr, strip_accents_qr
 from core.utils.organization import get_organization_metadata
+from core.utils.pdf_fonts import get_pdf_fonts
 from core.utils.structured_reference import next_structured_reference
 
 try:
@@ -110,8 +111,10 @@ class OrderFormPdfExporter:
         reference = participant["reference"]
         qr_path = participant["qr_path"]
 
-        font_bold = "Helvetica-Bold"
-        font_regular = "Helvetica"
+        fonts = get_pdf_fonts()
+        font_bold = fonts["bold"]
+        font_regular = fonts["main"]
+        font_mono = fonts["mono_bold"]
 
         if mode == 1:
             # Mode 1: 2 columns on the back (cx = 74.25 mm or 222.75 mm)
@@ -134,10 +137,10 @@ class OrderFormPdfExporter:
             pdf.drawCentredString(cx, 135 * mm, "ATTENTION : Adaptez le montant à votre commande !")
 
             account_text = f"Compte bancaire : {org_name} — {org_iban}"
-            draw_wrapped_centred_text(pdf, account_text, cx, 127 * mm, 130, font_bold, 8, HexColor("#1e3a8a"), 3.2)
+            draw_wrapped_centred_text(pdf, account_text, cx, 127 * mm, 130, font_mono, 7.5, HexColor("#1e3a8a"), 3.2)
 
             reference_text = f"Communication : {reference}"
-            draw_wrapped_centred_text(pdf, reference_text, cx, 118 * mm, 130, font_bold, 8.5, HexColor("#0f172a"), 3.2)
+            draw_wrapped_centred_text(pdf, reference_text, cx, 118 * mm, 130, font_mono, 8, HexColor("#0f172a"), 3.2)
 
         else:
             # Mode 2: one form per A4 page (back, right side, cx = 222.75 mm)
@@ -160,10 +163,10 @@ class OrderFormPdfExporter:
             pdf.drawCentredString(cx, 102 * mm, "ATTENTION : Adaptez le montant à votre commande !")
 
             account_text = f"Compte bancaire : {org_name} — {org_iban}"
-            draw_wrapped_centred_text(pdf, account_text, cx, 93 * mm, 135, font_bold, 8.5, HexColor("#1e3a8a"), 3.5)
+            draw_wrapped_centred_text(pdf, account_text, cx, 93 * mm, 135, font_mono, 8, HexColor("#1e3a8a"), 3.5)
 
             reference_text = f"Communication : {reference}"
-            draw_wrapped_centred_text(pdf, reference_text, cx, 83 * mm, 135, font_bold, 9, HexColor("#0f172a"), 3.5)
+            draw_wrapped_centred_text(pdf, reference_text, cx, 83 * mm, 135, font_mono, 8.5, HexColor("#0f172a"), 3.5)
 
     @staticmethod
     def _write_qr_image(matrix: list[list[bool]], qr_path: str):

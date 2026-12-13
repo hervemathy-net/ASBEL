@@ -10,6 +10,7 @@ from typing import Any
 from core.managers.session import SessionManager
 from core.models.governance import AssemblyResolution, GeneralAssembly
 from core.utils.filenames import DOCUMENTS_DIR, GOVERNANCE_FILE
+from core.utils.pdf_fonts import get_pdf_fonts
 
 
 class GovernanceManager:
@@ -166,15 +167,16 @@ class GovernanceManager:
         pdf.setTitle(f"PV {assembly.assembly_type} - {org_info.get('name', 'ASBL')}")
 
         # Official header
-        pdf.setFont("Helvetica-Bold", 16)
+        fonts = get_pdf_fonts()
+        pdf.setFont(fonts["bold"], 16)
         pdf.setFillColor(HexColor("#047857"))
         pdf.drawString(20 * mm, 275 * mm, f"PROCÈS-VERBAL — {assembly.assembly_type.upper()}")
 
-        pdf.setFont("Helvetica-Bold", 11)
+        pdf.setFont(fonts["bold"], 11)
         pdf.setFillColor(HexColor("#0f172a"))
         pdf.drawString(20 * mm, 265 * mm, str(org_info.get("name", "Votre ASBL")))
 
-        pdf.setFont("Helvetica", 9)
+        pdf.setFont(fonts["main"], 9)
         pdf.setFillColor(HexColor("#64748b"))
         pdf.drawString(20 * mm, 259 * mm, f"BCE : {org_info.get('cbe_number', '—')} | Date séance : {assembly.meeting_date} | Lieu : {assembly.location}")
 
@@ -184,12 +186,12 @@ class GovernanceManager:
 
         # 1. Attendance and quorum
         y = 244 * mm
-        pdf.setFont("Helvetica-Bold", 11)
+        pdf.setFont(fonts["bold"], 11)
         pdf.setFillColor(HexColor("#0f172a"))
         pdf.drawString(20 * mm, y, "1. Présences et Constatation du Quorum")
         y -= 6 * mm
 
-        pdf.setFont("Helvetica", 10)
+        pdf.setFont(fonts["main"], 10)
         pdf.drawString(20 * mm, y, f"Membres présents : {assembly.members_present}  |  Membres représentés : {assembly.members_represented}")
         y -= 6 * mm
         pdf.drawString(20 * mm, y, f"Organe / Participants : {assembly.body or '—'}")
@@ -198,7 +200,7 @@ class GovernanceManager:
         y -= 12 * mm
 
         # 2. Resolutions
-        pdf.setFont("Helvetica-Bold", 11)
+        pdf.setFont(fonts["bold"], 11)
         pdf.drawString(20 * mm, y, "2. Résolutions Adoptées")
         y -= 8 * mm
 
@@ -207,19 +209,19 @@ class GovernanceManager:
                 pdf.showPage()
                 y = 270 * mm
 
-            pdf.setFont("Helvetica-Bold", 10)
+            pdf.setFont(fonts["bold"], 10)
             pdf.setFillColor(HexColor("#047857"))
             pdf.drawString(20 * mm, y, f"Résolution N°{number} : {resolution.title} ({resolution.status})")
             y -= 5 * mm
 
-            pdf.setFont("Helvetica", 9)
+            pdf.setFont(fonts["main"], 9)
             pdf.setFillColor(HexColor("#0f172a"))
             for line in resolution.description.split("\n"):
                 if line.strip():
                     pdf.drawString(24 * mm, y, f"• {line.strip()}")
                     y -= 4.5 * mm
 
-            pdf.setFont("Helvetica-Oblique", 9)
+            pdf.setFont(fonts["italic"], 9)
             pdf.setFillColor(HexColor("#64748b"))
             pdf.drawString(24 * mm, y, f"Majorité : {resolution.majority}")
             y -= 7 * mm
@@ -230,12 +232,12 @@ class GovernanceManager:
             y = 270 * mm
 
         y -= 10 * mm
-        pdf.setFont("Helvetica-Bold", 10)
+        pdf.setFont(fonts["bold"], 10)
         pdf.setFillColor(HexColor("#0f172a"))
         pdf.drawString(20 * mm, y, "Signatures des Administrateurs / Scrutateurs :")
         y -= 20 * mm
 
-        pdf.setFont("Helvetica", 9)
+        pdf.setFont(fonts["main"], 9)
         pdf.drawString(25 * mm, y, "Pour le Bureau :")
         pdf.drawString(120 * mm, y, "Pour l'Assemblée :")
 
