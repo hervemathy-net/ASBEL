@@ -20,7 +20,9 @@ from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
-from ui.managers import PrintManager, TableManager, create_button
+from ui.managers.factory import create_button
+from ui.managers.print import PrintManager
+from ui.managers.table import TableManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
 
 

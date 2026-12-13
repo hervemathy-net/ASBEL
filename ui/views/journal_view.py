@@ -27,7 +27,9 @@ from ui.dialogs.messages import (
 )
 from ui.dialogs.reasons_dialog import edit_reasons_categories_dialog
 from ui.dialogs.search_dialogs import search_journal
-from ui.managers import TableManager, ThemeManager, create_button
+from ui.managers.factory import create_button
+from ui.managers.table import TableManager
+from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QFrame,
     QHBoxLayout,
