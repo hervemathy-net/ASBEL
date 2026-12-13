@@ -460,6 +460,18 @@ class MainWindow(QMainWindow):
                 for grid in current_view.findChildren(ResponsiveGrid):
                     grid._rearrange(force=True)
 
+    def display_module(self, module_key: str):
+        """
+        Show a module by its key.
+
+        Args:
+            module_key: Key of the module in ``self.modules`` (e.g. "counter" or "campaigns").
+        """
+        for index, (key, _icon, _label, _view) in enumerate(self.modules):
+            if key == module_key:
+                self.switch_view(index)
+                return
+
     def closeEvent(self, event):
         if getattr(self, "active_asbel_file", None) and os.path.exists(self.active_asbel_file):
             try:

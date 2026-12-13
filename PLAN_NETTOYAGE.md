@@ -83,12 +83,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 - **Analyse de la cause** : Les opérations sont ajoutées à une liste locale, sans numéro d'ordre ni sauvegarde.
 - **Piste de correction** : Passer par `JournalView` (numérotation et sauvegarde), ou extraire cette logique dans un manager du `core`.
 
-### 5.2 Boutons du tableau de bord sans effet
-- **Fichiers concernés** : `ui/views/dashboard_view.py` (`_on_counter`, `_on_campaigns`), `ui/views/main_window.py`.
-- **Symptôme** : Les boutons « Comptoir » et « Campagnes » ne font rien.
-- **Analyse de la cause** : Appel de `window().display_module(...)`, méthode absente de `MainWindow`, qui expose `switch_view(index)`.
-- **Piste de correction** : Ajouter une méthode de navigation par nom dans `MainWindow`.
-
 ### 5.3 Fichiers OFX et QFX acceptés mais non analysés
 - **Fichiers concernés** : `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
 - **Symptôme** : Le journal affiche « traité avec succès » pour un fichier OFX sans importer la moindre écriture.
