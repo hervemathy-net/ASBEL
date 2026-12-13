@@ -22,7 +22,7 @@ from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.document_dialogs import assign_category, manage_categories
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
-from ui.managers.icons import get_hd_action_icon
+from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
@@ -32,7 +32,6 @@ from ui.qt_compat import (
     QHBoxLayout,
     QLabel,
     QMessageBox,
-    QPushButton,
     QVBoxLayout,
 )
 from ui.utils.assets import apply_window_icon
@@ -68,36 +67,12 @@ class DocumentsArchiveView(BaseResponsiveView):
         subtitle = QLabel("<b>Classement des Pièces, Catégories et Conteneurs .asbel :</b>")
         actions_layout.addWidget(subtitle)
 
-        btn_attach = QPushButton(I18nManager.tr("attach_doc"))
-        btn_attach.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("add")
-        if icon:
-            btn_attach.setIcon(icon)
-        btn_categories = QPushButton(I18nManager.tr("manage_categories"))
-        btn_categories.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("edit")
-        if icon:
-            btn_categories.setIcon(icon)
-        btn_save = QPushButton(I18nManager.tr("save_exercise"))
-        btn_save.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("save")
-        if icon:
-            btn_save.setIcon(icon)
-        btn_fingerprint = QPushButton(I18nManager.tr("sha256_fingerprint"))
-        btn_fingerprint.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("fingerprint")
-        if icon:
-            btn_fingerprint.setIcon(icon)
-        btn_backup = QPushButton(I18nManager.tr("cloud_backup"))
-        btn_backup.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("cloud")
-        if icon:
-            btn_backup.setIcon(icon)
-        btn_delete = QPushButton(I18nManager.tr("delete"))
-        btn_delete.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("delete")
-        if icon:
-            btn_delete.setIcon(icon)
+        btn_attach = create_button(I18nManager.tr("attach_doc"), role="secondary", icon="add")
+        btn_categories = create_button(I18nManager.tr("manage_categories"), role="secondary", icon="edit")
+        btn_save = create_button(I18nManager.tr("save_exercise"), role="secondary", icon="save")
+        btn_fingerprint = create_button(I18nManager.tr("sha256_fingerprint"), role="secondary", icon="fingerprint")
+        btn_backup = create_button(I18nManager.tr("cloud_backup"), role="secondary", icon="cloud")
+        btn_delete = create_button(I18nManager.tr("delete"), role="secondary", icon="delete")
 
         btn_attach.clicked.connect(self._attach_document_action)
         btn_categories.clicked.connect(self._manage_categories_action)
@@ -259,12 +234,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         lbl_body.setWordWrap(True)
         lay.addWidget(lbl_body)
 
-        btn_close = QPushButton(I18nManager.tr("close"))
-        btn_close.setObjectName("cancelBtn")
-        icon = get_hd_action_icon("close")
-        if icon:
-            btn_close.setIcon(icon)
-        btn_close.clicked.connect(dlg.accept)
+        btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
         lay.addWidget(btn_close)
 
         dlg.exec()

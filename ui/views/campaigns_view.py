@@ -23,14 +23,13 @@ from ui.dialogs.campaign_dialogs import (
 from ui.dialogs.detail_dialogs import show_entry_details
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
-from ui.managers.icons import get_hd_action_icon
+from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.qt_compat import (
     QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
-    QPushButton,
     QVBoxLayout,
 )
 
@@ -55,41 +54,13 @@ class CampaignsView(BaseResponsiveView):
         subtitle = QLabel("<b>Gestion des Campagnes de Vente, Bons de Commande et Rapprochements :</b>")
         actions_layout.addWidget(subtitle)
 
-        btn_launch = QPushButton(I18nManager.tr("launch_campaign"))
-        btn_launch.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("campaign")
-        if icon:
-            btn_launch.setIcon(icon)
-        btn_match = QPushButton(I18nManager.tr("reconcile_payments"))
-        btn_match.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("refresh")
-        if icon:
-            btn_match.setIcon(icon)
-        btn_summary = QPushButton(I18nManager.tr("supplier_summary"))
-        btn_summary.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("reports")
-        if icon:
-            btn_summary.setIcon(icon)
-        btn_close = QPushButton(I18nManager.tr("close_campaign"))
-        btn_close.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("lock")
-        if icon:
-            btn_close.setIcon(icon)
-        btn_delete = QPushButton(I18nManager.tr("delete_campaign"))
-        btn_delete.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("delete")
-        if icon:
-            btn_delete.setIcon(icon)
-        btn_export = QPushButton(I18nManager.tr("nomad_export"))
-        btn_export.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("export")
-        if icon:
-            btn_export.setIcon(icon)
-        btn_merge = QPushButton(I18nManager.tr("nomad_merge"))
-        btn_merge.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("import")
-        if icon:
-            btn_merge.setIcon(icon)
+        btn_launch = create_button(I18nManager.tr("launch_campaign"), role="secondary", icon="campaign")
+        btn_match = create_button(I18nManager.tr("reconcile_payments"), role="secondary", icon="refresh")
+        btn_summary = create_button(I18nManager.tr("supplier_summary"), role="secondary", icon="reports")
+        btn_close = create_button(I18nManager.tr("close_campaign"), role="secondary", icon="lock")
+        btn_delete = create_button(I18nManager.tr("delete_campaign"), role="secondary", icon="delete")
+        btn_export = create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export")
+        btn_merge = create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import")
 
         btn_launch.clicked.connect(self._launch_campaign_action)
         btn_match.clicked.connect(self._match_payments_action)

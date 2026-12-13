@@ -17,9 +17,9 @@ from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.member_dialogs import delete_member, edit_member
 from ui.dialogs.messages import show_message
-from ui.managers.icons import get_hd_action_icon
+from ui.managers.factory import create_button
 from ui.managers.table import TableManager
-from ui.qt_compat import QFrame, QLabel, QMessageBox, QPushButton, QVBoxLayout
+from ui.qt_compat import QFrame, QLabel, QMessageBox, QVBoxLayout
 
 
 class MembersDuesView(BaseResponsiveView):
@@ -42,36 +42,12 @@ class MembersDuesView(BaseResponsiveView):
         subtitle = QLabel("<b>Gestion des Membres, Registre Officiel et Cotisations :</b>")
         actions_layout.addWidget(subtitle)
 
-        btn_add = QPushButton(I18nManager.tr("add_member"))
-        btn_add.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("add")
-        if icon:
-            btn_add.setIcon(icon)
-        btn_edit = QPushButton(I18nManager.tr("edit_member"))
-        btn_edit.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("edit")
-        if icon:
-            btn_edit.setIcon(icon)
-        btn_dues_call = QPushButton(I18nManager.tr("print_dues_call"))
-        btn_dues_call.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("reports")
-        if icon:
-            btn_dues_call.setIcon(icon)
-        btn_register = QPushButton(I18nManager.tr("generate_member_register"))
-        btn_register.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("governance")
-        if icon:
-            btn_register.setIcon(icon)
-        btn_export = QPushButton(I18nManager.tr("export_contacts"))
-        btn_export.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("export")
-        if icon:
-            btn_export.setIcon(icon)
-        btn_delete = QPushButton(I18nManager.tr("delete_member"))
-        btn_delete.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("delete")
-        if icon:
-            btn_delete.setIcon(icon)
+        btn_add = create_button(I18nManager.tr("add_member"), role="secondary", icon="add")
+        btn_edit = create_button(I18nManager.tr("edit_member"), role="secondary", icon="edit")
+        btn_dues_call = create_button(I18nManager.tr("print_dues_call"), role="secondary", icon="reports")
+        btn_register = create_button(I18nManager.tr("generate_member_register"), role="secondary", icon="governance")
+        btn_export = create_button(I18nManager.tr("export_contacts"), role="secondary", icon="export")
+        btn_delete = create_button(I18nManager.tr("delete_member"), role="secondary", icon="delete")
 
         # A lambda keeps the "checked" argument of clicked() from being taken as the member.
         btn_add.clicked.connect(lambda: self._edit_member_dialog())
