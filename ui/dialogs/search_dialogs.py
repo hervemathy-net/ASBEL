@@ -4,15 +4,15 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import datetime
+from pathlib import Path
 
 from core.managers.i18n import I18nManager
 from core.managers.pdf_report import PdfReportManager
-from core.managers.session import SessionManager
-from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE
+from core.utils.filenames import JOURNAL_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
-from ui.dialogs.messages import ask_confirmation, show_message
+from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
 from ui.dialogs.reasons_dialog import load_reasons_categories
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
@@ -363,13 +363,18 @@ def search_journal(parent_widget, on_updated=None):
             show_message(dlg, "Export PDF", "Aucune écriture dans les résultats actuels à exporter.", "info")
             return
 
-        documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
-        documents_dir.mkdir(parents=True, exist_ok=True)
-        pdf_path = documents_dir / f"Rapport_Recherche_Journal_{datetime.date.today().strftime('%Y%m%d')}.pdf"
+        default_name = f"Rapport_Recherche_Journal_{datetime.date.today().strftime('%Y%m%d')}.pdf"
+        path = ask_file_path(dlg, "Exporter la sélection en PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=default_name)
+        if not path:
+            return
+
+        pdf_path = Path(path)
+        if pdf_path.suffix.lower() != ".pdf":
+            pdf_path = pdf_path.with_suffix(".pdf")
 
         PdfReportManager.generate_journal_pdf(filtered, get_organization_metadata(), pdf_path)
 
-        show_message(dlg, "Rapport PDF Généré", f"<b>Rapport PDF enregistré avec succès !</b><br><br><b>Fichier :</b> {pdf_path.name}", "success")
+        show_message(dlg, "Rapport PDF Généré", f"<b>Rapport PDF enregistré avec succès !</b><br><br><b>Fichier :</b> {pdf_path}", "success")
 
     btn_edit.clicked.connect(edit_selection)
     btn_delete.clicked.connect(delete_selection)
