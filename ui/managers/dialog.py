@@ -6,6 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import contextlib
 
+from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from ui.managers.factory import create_button, set_button_role
 from ui.managers.theme import ThemeManager
@@ -214,22 +215,25 @@ class DialogManager:
 
     @classmethod
     def configure_file_dialog(cls, dlg: QFileDialog):
-        """Translate into French and theme a non-native ``QFileDialog`` (labels, icons, navigation buttons)."""
+        """Translate (language of the application) and theme a non-native ``QFileDialog`` (labels, icons, navigation buttons)."""
         if not QT_AVAILABLE:
             return
+
+        accept_label = I18nManager.tr("validate")
+        cancel_label = I18nManager.tr("cancel")
 
         if hasattr(QFileDialog, "DialogLabel"):
             try:
                 if hasattr(QFileDialog.DialogLabel, "Accept"):
-                    dlg.setLabelText(QFileDialog.DialogLabel.Accept, "Valider")
+                    dlg.setLabelText(QFileDialog.DialogLabel.Accept, accept_label)
                 if hasattr(QFileDialog.DialogLabel, "Reject"):
-                    dlg.setLabelText(QFileDialog.DialogLabel.Reject, "Annuler")
+                    dlg.setLabelText(QFileDialog.DialogLabel.Reject, cancel_label)
                 if hasattr(QFileDialog.DialogLabel, "LookIn"):
-                    dlg.setLabelText(QFileDialog.DialogLabel.LookIn, "Dossier :")
+                    dlg.setLabelText(QFileDialog.DialogLabel.LookIn, I18nManager.tr("file_dialog_folder"))
                 if hasattr(QFileDialog.DialogLabel, "FileName"):
-                    dlg.setLabelText(QFileDialog.DialogLabel.FileName, "Nom du fichier :")
+                    dlg.setLabelText(QFileDialog.DialogLabel.FileName, I18nManager.tr("file_dialog_name"))
                 if hasattr(QFileDialog.DialogLabel, "FileType"):
-                    dlg.setLabelText(QFileDialog.DialogLabel.FileType, "Type de fichier :")
+                    dlg.setLabelText(QFileDialog.DialogLabel.FileType, I18nManager.tr("file_dialog_type"))
             except Exception as err:
                 _log_ignored(err)
 
@@ -271,44 +275,52 @@ class DialogManager:
             btn.setIconSize(QSize(20, 20))
 
             if "back" in obj_name or "back" in tooltip_cur or "back" in text_cur:
-                btn.setToolTip("Dossier précédent")
+                btn.setToolTip(I18nManager.tr("file_dialog_back"))
                 ic = get_icon("nav_back", color_hex=nav_icon_color, size=20)
                 if ic:
                     btn.setIcon(ic)
                 btn.setText("")
             elif "forward" in obj_name or "forward" in tooltip_cur or "forward" in text_cur:
-                btn.setToolTip("Dossier suivant")
+                btn.setToolTip(I18nManager.tr("file_dialog_forward"))
                 ic = get_icon("nav_forward", color_hex=nav_icon_color, size=20)
                 if ic:
                     btn.setIcon(ic)
                 btn.setText("")
             elif "parent" in obj_name or "up" in obj_name or "toparent" in obj_name or "parent" in tooltip_cur or "up" in tooltip_cur:
-                btn.setToolTip("Dossier parent (remonter)")
+                btn.setToolTip(I18nManager.tr("file_dialog_up"))
                 ic = get_icon("nav_up", color_hex=nav_icon_color, size=20)
                 if ic:
                     btn.setIcon(ic)
                 btn.setText("")
             elif "new" in obj_name or "create" in obj_name or "folder" in obj_name or "new" in tooltip_cur or "folder" in tooltip_cur:
-                btn.setToolTip("Créer un nouveau dossier")
+                btn.setToolTip(I18nManager.tr("file_dialog_new_folder"))
                 ic = get_icon("nav_new_folder", color_hex=nav_icon_color, size=20)
                 if ic:
                     btn.setIcon(ic)
                 btn.setText("")
             elif "list" in obj_name or "list" in tooltip_cur:
-                btn.setToolTip("Affichage en liste")
+                btn.setToolTip(I18nManager.tr("file_dialog_list"))
                 ic = get_icon("nav_list", color_hex=nav_icon_color, size=20)
                 if ic:
                     btn.setIcon(ic)
                 btn.setText("")
             elif "detail" in obj_name or "detail" in tooltip_cur:
-                btn.setToolTip("Affichage détaillé")
+                btn.setToolTip(I18nManager.tr("file_dialog_details"))
                 ic = get_icon("nav_details", color_hex=nav_icon_color, size=20)
                 if ic:
                     btn.setIcon(ic)
                 btn.setText("")
 
+        # The cancel button is found by its role, whatever the language of its text
+        reject_buttons = [
+            btn
+            for box in dlg.findChildren(QDialogButtonBox)
+            for btn in box.buttons()
+            if box.buttonRole(btn) == QDialogButtonBox.ButtonRole.RejectRole
+        ]
         for btn in dlg.findChildren(QPushButton):
             txt = str(btn.text() or "").lower()
-            set_button_role(btn, "cancel" if "annuler" in txt or "cancel" in txt else "primary")
+            is_cancel = btn in reject_buttons or txt == cancel_label.lower() or "cancel" in txt
+            set_button_role(btn, "cancel" if is_cancel else "primary")
 
-        cls._keep_accept_label(dlg, "Valider")
+        cls._keep_accept_label(dlg, accept_label)

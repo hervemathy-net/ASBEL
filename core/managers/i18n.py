@@ -119,6 +119,27 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "no": {"fr": "Non", "nl": "Nee", "de": "Nein", "en": "No"},
     "confirm": {"fr": "Confirmer", "nl": "Bevestigen", "de": "Bestätigen", "en": "Confirm"},
     "refresh": {"fr": "Rafraîchir", "nl": "Vernieuwen", "de": "Aktualisieren", "en": "Refresh"},
+    "validate": {"fr": "Valider", "nl": "Valideren", "de": "Bestätigen", "en": "Validate"},
+    # File picker (QFileDialog)
+    "file_dialog_folder": {"fr": "Dossier :", "nl": "Map:", "de": "Ordner:", "en": "Folder:"},
+    "file_dialog_name": {"fr": "Nom du fichier :", "nl": "Bestandsnaam:", "de": "Dateiname:", "en": "File name:"},
+    "file_dialog_type": {"fr": "Type de fichier :", "nl": "Bestandstype:", "de": "Dateityp:", "en": "File type:"},
+    "file_dialog_back": {"fr": "Dossier précédent", "nl": "Vorige map", "de": "Vorheriger Ordner", "en": "Previous folder"},
+    "file_dialog_forward": {"fr": "Dossier suivant", "nl": "Volgende map", "de": "Nächster Ordner", "en": "Next folder"},
+    "file_dialog_up": {
+        "fr": "Dossier parent (remonter)",
+        "nl": "Bovenliggende map",
+        "de": "Übergeordneter Ordner",
+        "en": "Parent folder",
+    },
+    "file_dialog_new_folder": {
+        "fr": "Créer un nouveau dossier",
+        "nl": "Nieuwe map maken",
+        "de": "Neuen Ordner erstellen",
+        "en": "Create new folder",
+    },
+    "file_dialog_list": {"fr": "Affichage en liste", "nl": "Lijstweergave", "de": "Listenansicht", "en": "List view"},
+    "file_dialog_details": {"fr": "Affichage détaillé", "nl": "Gedetailleerde weergave", "de": "Detailansicht", "en": "Detailed view"},
     # Section Headers & Actions in Views
     "quick_actions": {"fr": "Actions Rapides :", "nl": "Snelle Acties:", "de": "Schnellaktionen:", "en": "Quick Actions:"},
     "bank_account": {"fr": "Compte Bancaire (Banque)", "nl": "Bankrekening", "de": "Bankkonto", "en": "Bank Account"},

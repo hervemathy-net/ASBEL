@@ -75,7 +75,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Correction appliquée (à valider visuellement)** : `DialogManager._keep_accept_label` rétablit « Valider » après `currentChanged`, `directoryEntered` et `filterSelected`.
 - **Cause réelle constatée** : les quatre fichiers `assets/i18n/qtbase_*.qm` font 16 octets (fichiers vides, non chargeables) et le repli `app.libraryPaths()/translations` ne pointait pas vers les traductions de Qt. Aucun traducteur n'était installé : tous les textes internes de Qt (« Look in », « Detail View »...) restaient en anglais.
 - **Correction appliquée (à valider visuellement)** : `TranslatorManager` (`ui/managers/translator.py`) charge `qtbase_<langue>.qm` depuis `QLibraryInfo.TranslationsPath` (traductions livrées avec PySide6). `apply_qt_translator` est retiré de `I18nManager`, qui ne dépend plus de Qt.
-- **Reste à faire** : supprimer les `.qm` vides de `assets/i18n/` après avoir vérifié qu'aucun test ni fichier ne les référence (`git grep -n "i18n/qtbase\|assets/i18n"`).
+- **Libellés propres au dialogue** : « Valider », « Annuler », « Dossier : », « Nom du fichier : » et les info-bulles de navigation suivent maintenant la langue (clés `validate`, `cancel`, `file_dialog_*`). Le bouton d'annulation est repéré par son rôle `RejectRole`.
+- **Reste à faire** : supprimer les `.qm` vides de `assets/i18n/`. `tests/static/test_structure.py` (ligne 65) exige leur existence : adapter ce test avant de les supprimer.
 
 ---
 
