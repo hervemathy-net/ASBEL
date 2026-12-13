@@ -18,14 +18,12 @@ from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.form import FormManager
 from ui.managers.help import HelpManager
-from ui.managers.icons import get_hd_action_icon
 from ui.managers.table import TableManager
 from ui.qt_compat import (
     QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QPushButton,
     QScrollArea,
     QTextEdit,
     QVBoxLayout,
@@ -168,19 +166,8 @@ def edit_organization_details(parent_widget):
     )
     btn_lay.addWidget(btn_help_ubo)
     btn_lay.addStretch()
-    btn_save = QPushButton("Enregistrer dans le conteneur (.asbel)")
-    btn_save.setObjectName("primaryBtn")
-    icon_btn_save = get_hd_action_icon("save")
-    if icon_btn_save:
-        btn_save.setIcon(icon_btn_save)
-    btn_save.clicked.connect(save_details)
-
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel:
-        btn_cancel.setIcon(icon_btn_cancel)
-    btn_cancel.clicked.connect(dlg.reject)
+    btn_save = create_button("Enregistrer dans le conteneur (.asbel)", role="primary", icon="save", on_click=save_details)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay.addWidget(btn_save, 2)
     btn_lay.addWidget(btn_cancel, 1)

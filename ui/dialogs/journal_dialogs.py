@@ -17,8 +17,8 @@ from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.dialogs.reasons_dialog import add_or_update_reason_category, load_reasons_categories
 from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
 from ui.managers.form import FormManager
-from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QComboBox,
     QDoubleSpinBox,
@@ -26,7 +26,6 @@ from ui.qt_compat import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QPushButton,
     QVBoxLayout,
 )
 from ui.utils.assets import apply_window_icon
@@ -150,11 +149,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     txt_supporting_doc = QLineEdit(str(item_to_edit.get("supporting_doc", "")) if is_edit else "")
     txt_supporting_doc.setReadOnly(True)
 
-    btn_browse_doc = QPushButton("Joindre une Pièce...")
-    btn_browse_doc.setObjectName("secondaryBtn")
-    icon_btn_browse_doc = get_hd_action_icon("open")
-    if icon_btn_browse_doc:
-        btn_browse_doc.setIcon(icon_btn_browse_doc)
+    btn_browse_doc = create_button("Joindre une Pièce...", role="secondary", icon="open")
 
     def browse_document():
         source = ask_file_path(dlg, "Sélectionner la pièce justificative", "Documents (*.pdf *.png *.jpg *.jpeg *.csv *.txt)", mode="open")
@@ -231,19 +226,8 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         )
         dlg.accept()
 
-    btn_save = QPushButton(I18nManager.tr("save"))
-    btn_save.setObjectName("primaryBtn")
-    icon_btn_save = get_hd_action_icon("save")
-    if icon_btn_save:
-        btn_save.setIcon(icon_btn_save)
-    btn_save.clicked.connect(save_entry)
-
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel:
-        btn_cancel.setIcon(icon_btn_cancel)
-    btn_cancel.clicked.connect(dlg.reject)
+    btn_save = create_button(I18nManager.tr("save"), role="primary", icon="save", on_click=save_entry)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay = QHBoxLayout()
     btn_lay.addWidget(btn_save, 2)

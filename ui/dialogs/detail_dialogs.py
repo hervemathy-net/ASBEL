@@ -11,7 +11,6 @@ from core.utils.filenames import DOCUMENTS_DIR
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
-from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QDialog,
     QFormLayout,
@@ -19,7 +18,6 @@ from ui.qt_compat import (
     QLabel,
     QMessageBox,
     QPixmap,
-    QPushButton,
     QScrollArea,
     Qt,
     QTextEdit,
@@ -172,12 +170,7 @@ def show_supporting_document(parent_widget, doc_name_or_path: str):
         warn_lbl.setWordWrap(True)
         lay.addWidget(warn_lbl)
 
-    btn_close = QPushButton(I18nManager.tr("close"))
-    btn_close.setObjectName("cancelBtn")
-    icon_close = get_hd_action_icon("close")
-    if icon_close:
-        btn_close.setIcon(icon_close)
-    btn_close.clicked.connect(dlg.accept)
+    btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
     lay.addWidget(btn_close)
     dlg.exec()
 
@@ -234,22 +227,18 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
 
     doc_name = item_data.get("supporting_doc")
     if doc_name and str(doc_name) not in _NO_DOC_VALUES:
-        btn_doc = QPushButton("Visualiser la pièce justificative")
-        btn_doc.setObjectName("primaryBtn")
-        icon_view = get_hd_action_icon("view")
-        if icon_view:
-            btn_doc.setIcon(icon_view)
-        btn_doc.clicked.connect(lambda: show_supporting_document(dlg, str(doc_name)))
+        btn_doc = create_button(
+            "Visualiser la pièce justificative",
+            role="primary",
+            icon="view",
+            on_click=lambda: show_supporting_document(dlg, str(doc_name)),
+        )
         lay.addWidget(btn_doc)
 
     btn_lay = QHBoxLayout()
 
     if callable(on_delete):
-        btn_delete = QPushButton("Supprimer cet élément")
-        btn_delete.setObjectName("dangerBtn")
-        icon_delete = get_hd_action_icon("delete")
-        if icon_delete:
-            btn_delete.setIcon(icon_delete)
+        btn_delete = create_button("Supprimer cet élément", role="danger", icon="delete")
 
         def do_delete():
             answer = QMessageBox.question(
@@ -266,12 +255,7 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
         btn_delete.clicked.connect(do_delete)
         btn_lay.addWidget(btn_delete)
 
-    btn_close = QPushButton(I18nManager.tr("close"))
-    btn_close.setObjectName("cancelBtn")
-    icon_close = get_hd_action_icon("close")
-    if icon_close:
-        btn_close.setIcon(icon_close)
-    btn_close.clicked.connect(dlg.accept)
+    btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
     btn_lay.addWidget(btn_close)
 
     lay.addLayout(btn_lay)

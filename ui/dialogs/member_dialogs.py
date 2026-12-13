@@ -15,8 +15,8 @@ from core.utils.organization import get_organization_metadata
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
+from ui.managers.factory import create_button
 from ui.managers.form import FormManager
-from ui.managers.icons import get_hd_action_icon
 from ui.qt_compat import (
     QComboBox,
     QDoubleSpinBox,
@@ -25,7 +25,6 @@ from ui.qt_compat import (
     QLabel,
     QLineEdit,
     QMessageBox,
-    QPushButton,
     QVBoxLayout,
 )
 from ui.utils.assets import apply_window_icon
@@ -143,19 +142,8 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
         show_message(dlg, "Membre Enregistré", f"Fiche membre de <b>{name}</b> enregistrée avec succès !", "success")
         dlg.accept()
 
-    btn_save = QPushButton("Enregistrer la Fiche Membre")
-    btn_save.setObjectName("primaryBtn")
-    icon_btn_save = get_hd_action_icon("save")
-    if icon_btn_save:
-        btn_save.setIcon(icon_btn_save)
-    btn_save.clicked.connect(save_member)
-
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_btn_cancel = get_hd_action_icon("close")
-    if icon_btn_cancel:
-        btn_cancel.setIcon(icon_btn_cancel)
-    btn_cancel.clicked.connect(dlg.reject)
+    btn_save = create_button("Enregistrer la Fiche Membre", role="primary", icon="save", on_click=save_member)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay = QHBoxLayout()
     btn_lay.addWidget(btn_save, 2)

@@ -11,14 +11,13 @@ from pathlib import Path
 from core.managers.i18n import I18nManager
 from ui.dialogs.messages import ask_text, show_message
 from ui.managers.dialog import DialogManager
-from ui.managers.icons import get_hd_action_icon
+from ui.managers.factory import create_button
 from ui.qt_compat import (
     QComboBox,
     QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QPushButton,
     QVBoxLayout,
 )
 from ui.utils.assets import apply_window_icon
@@ -107,19 +106,8 @@ def assign_category(parent_widget, file_path, categories_list: list, is_new: boo
             show_message(dlg, "Document Archivé", f"<b>Fichier {file_name} archivé dans la catégorie '{combo_category.currentText()}' !</b>", "success")
         dlg.accept()
 
-    btn_save = QPushButton("Enregistrer le Classement")
-    btn_save.setObjectName("primaryBtn")
-    icon_save = get_hd_action_icon("save")
-    if icon_save:
-        btn_save.setIcon(icon_save)
-    btn_save.clicked.connect(save_category)
-
-    btn_cancel = QPushButton(I18nManager.tr("cancel"))
-    btn_cancel.setObjectName("cancelBtn")
-    icon_cancel = get_hd_action_icon("close")
-    if icon_cancel:
-        btn_cancel.setIcon(icon_cancel)
-    btn_cancel.clicked.connect(dlg.reject)
+    btn_save = create_button("Enregistrer le Classement", role="primary", icon="save", on_click=save_category)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     b_lay = QHBoxLayout()
     b_lay.addWidget(btn_save, 2)
@@ -160,11 +148,7 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
     lbl_categories.setWordWrap(True)
     lay.addWidget(lbl_categories)
 
-    btn_add = QPushButton("Ajouter une Nouvelle Catégorie")
-    btn_add.setObjectName("primaryBtn")
-    icon_add = get_hd_action_icon("add")
-    if icon_add:
-        btn_add.setIcon(icon_add)
+    btn_add = create_button("Ajouter une Nouvelle Catégorie", role="primary", icon="add")
 
     def add_new_category():
         new_category, ok = ask_text(dlg, "Nouvelle Catégorie", "Intitulé de la catégorie (ex. Subsides / Subventions) :")
@@ -181,12 +165,7 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
     btn_add.clicked.connect(add_new_category)
     lay.addWidget(btn_add)
 
-    btn_close = QPushButton(I18nManager.tr("close"))
-    btn_close.setObjectName("cancelBtn")
-    icon_close = get_hd_action_icon("close")
-    if icon_close:
-        btn_close.setIcon(icon_close)
-    btn_close.clicked.connect(dlg.accept)
+    btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
     lay.addWidget(btn_close)
 
     dlg.exec()
