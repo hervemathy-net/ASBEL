@@ -29,6 +29,7 @@ from ui.managers.factory import create_button
 from ui.managers.print import PrintManager
 from ui.managers.table import TableManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
+from ui.utils.background import run_in_background
 
 # Reports of the table: key -> (file name without year and extension, title, description)
 REPORTS = {
@@ -150,7 +151,17 @@ class ReportsView(BaseResponsiveView):
         if not target_path.lower().endswith(".pdf"):
             target_path += ".pdf"
 
-        out_file = generate(target_path)
+        # The PDF is built in a worker thread so that the interface stays responsive
+        self.actions_frame.setEnabled(False)
+        run_in_background(
+            lambda: generate(target_path),
+            lambda out_file: self._finish_export(out_file, default_name, message_title, success_text),
+            self._fail_export,
+        )
+
+    def _finish_export(self, out_file, default_name, message_title, success_text):
+        """Archive a copy of the generated PDF in the session, refresh the table and preview the report."""
+        self.actions_frame.setEnabled(True)
 
         # Copy kept in the .asbel container under the standard name, so that the table can find it
         docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
@@ -162,6 +173,11 @@ class ReportsView(BaseResponsiveView):
         self.refresh_data()
         show_message(self, message_title, f"<b>{success_text}</b><br><br><b>Emplacement :</b><br>{out_file}", "success")
         PrintManager.preview_pdf(self, out_file)
+
+    def _fail_export(self, err):
+        """Re-enable the actions and report the failure of the generation."""
+        self.actions_frame.setEnabled(True)
+        show_message(self, "Erreur", f"Impossible de générer le PDF : {err}", "error")
 
     def _journal_pdf_action(self):
         self._export_report(

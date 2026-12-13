@@ -35,6 +35,7 @@ from ui.qt_compat import (
     QVBoxLayout,
 )
 from ui.utils.assets import apply_window_icon
+from ui.utils.background import run_in_background
 
 DEFAULT_CATEGORIES = ["Pièces Justificatives", "Statuts et Moniteur", "Extraits Bancaires", "Membres et Cotisations", "Rapports et Annexes", "Documents Divers"]
 
@@ -43,6 +44,33 @@ def _log_ignored(err):
     """Log an ignored incident without ever raising an exception."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Incident ignoré dans documents_archive_view.py: {err}")
+
+
+HASHED_FILES_LIMIT = 8
+HASH_CHUNK_SIZE = 1024 * 1024  # 1 MiB
+
+
+def _hash_files(paths: list) -> list[tuple[str, str]]:
+    """
+    Compute the SHA-256 digest of each file, reading it by chunks.
+
+    Args:
+        paths: Files to hash.
+
+    Returns:
+        ``(file name, hexadecimal digest)`` pairs; unreadable files are skipped.
+    """
+    digests = []
+    for path in paths:
+        try:
+            digest = hashlib.sha256()
+            with open(path, "rb") as file:
+                for chunk in iter(lambda file=file: file.read(HASH_CHUNK_SIZE), b""):
+                    digest.update(chunk)
+            digests.append((path.name, digest.hexdigest()))
+        except Exception as err:
+            _log_ignored(err)
+    return digests
 
 
 class DocumentsArchiveView(BaseResponsiveView):
@@ -84,6 +112,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         grid = ResponsiveGrid([btn_attach, btn_categories, btn_save, btn_fingerprint, btn_backup, btn_delete], actions_frame)
         actions_layout.addWidget(grid)
         self.content_layout.addWidget(actions_frame)
+        self.actions_frame = actions_frame
 
         # Filter bar on the category
         filter_frame = QFrame()
@@ -205,17 +234,23 @@ class DocumentsArchiveView(BaseResponsiveView):
             show_message(self, "Empreinte SHA-256", "Aucun document archivé pour calculer l'empreinte.", "info")
             return
 
+        paths = self.files[:HASHED_FILES_LIMIT]
+        total = len(self.files)
+        self.actions_frame.setEnabled(False)
+        run_in_background(lambda: _hash_files(paths), lambda digests: self._show_digests(digests, total), self._fail_task)
+
+    def _show_digests(self, digests, total):
+        """Show the digests computed in the background; ``total`` is the number of archived documents."""
+        self.actions_frame.setEnabled(True)
+
         # The fingerprints are shown in the embedded monospace font (Hack).
         mono_style = f"font-family:'{ThemeManager.get_mono_font_family()}'; font-size:11px;"
 
         hashes_text = "<b>Empreintes Cryptographiques SHA-256 des Documents :</b><br><br>"
-        for file_path in self.files[:8]:
-            try:
-                with open(file_path, "rb") as file:
-                    digest = hashlib.sha256(file.read()).hexdigest()
-                hashes_text += f'• <b>{file_path.name} :</b><br><span style="{mono_style}">{digest}</span><br><br>'
-            except Exception as err:
-                _log_ignored(err)
+        for name, digest in digests:
+            hashes_text += f'• <b>{name} :</b><br><span style="{mono_style}">{digest}</span><br><br>'
+        if total > HASHED_FILES_LIMIT:
+            hashes_text += f"<i>Seuls les {HASHED_FILES_LIMIT} premiers documents sur {total} sont affichés.</i>"
 
         dlg = QDialog(self)
         dlg.setWindowTitle("ASB€L — Empreinte Cryptographique SHA-256")
@@ -255,13 +290,27 @@ class DocumentsArchiveView(BaseResponsiveView):
             target_path += ".asbel"
 
         session_dir = SessionManager.get_session_dir()
-        AsbelContainerManager.pack_asbel(target_path, str(session_dir), year=year)
+        self.actions_frame.setEnabled(False)
+        run_in_background(
+            lambda: AsbelContainerManager.pack_asbel(target_path, str(session_dir), year=year),
+            lambda _path: self._finish_backup(target_path),
+            self._fail_task,
+        )
+
+    def _finish_backup(self, target_path):
+        """Re-enable the actions and confirm that the external backup was written."""
+        self.actions_frame.setEnabled(True)
         show_message(
             self,
             "Sauvegarde Externe",
             f"<b>Sauvegarde externe du conteneur d'exercice créée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}",
             "success",
         )
+
+    def _fail_task(self, err):
+        """Re-enable the actions and report the failure of a background operation."""
+        self.actions_frame.setEnabled(True)
+        show_message(self, "Erreur", f"L'opération a échoué : {err}", "error")
 
     def _delete_selected_action(self):
         if not self.files:
