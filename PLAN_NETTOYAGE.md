@@ -93,10 +93,10 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 - **Symptôme** : Le fichier `.pdf` produit contient du texte brut et ne s'ouvre pas dans un lecteur PDF.
 - **Piste de correction** : Utiliser `PdfReportManager.generate_journal_pdf` avec les écritures filtrées.
 
-### 5.5 Calculs monétaires en `float` et formatage des montants
-- **Fichiers concernés** : `ui/views/journal_view.py`, `ui/views/dashboard_view.py`.
+### 5.5 Calculs monétaires en `float` et formatage des montants du journal
+- **Fichiers concernés** : `ui/views/journal_view.py`.
 - **Symptôme** : Non-respect de la convention `Decimal`. Le formatage `.replace(",", "")` supprime le séparateur de milliers et les virgules du texte.
-- **Piste de correction** : Un formateur commun en `Decimal`, sur le modèle de `counter_view._format_eur`.
+- **Piste de correction** : Utiliser `to_money` et `format_euro` (`core/utils/formatters.py`), comme `ui/views/dashboard_view.py` et `ui/views/counter_view.py`.
 
 ### 5.6 « PDF » des membres en texte brut
 - **Fichiers concernés** : `ui/views/members_dues_view.py` (`_print_dues_call_action`, `_register_pdf_action`).

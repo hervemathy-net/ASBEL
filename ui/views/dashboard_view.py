@@ -4,11 +4,14 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import os
+from decimal import Decimal
 
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
 from core.managers.session import SessionManager
 from core.utils.filenames import JOURNAL_FILE, META_FILE
+from core.utils.formatters import format_euro
+from core.utils.money import to_money
 from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
@@ -32,6 +35,11 @@ def _is_cash_entry(entry: dict) -> bool:
     """Tell whether a journal entry was paid in cash rather than through the bank account."""
     mode = str(entry.get("mode", ""))
     return "Espèces" in mode or "Cash" in mode
+
+
+def _net_amount(entry: dict) -> Decimal:
+    """Return the income minus the expense of a journal entry."""
+    return to_money(entry.get("income")) - to_money(entry.get("expense"))
 
 
 class DashboardView(BaseResponsiveView):
@@ -102,31 +110,21 @@ class DashboardView(BaseResponsiveView):
         self.journal_data = journal
 
         if has_fiscal_year:
-            opening_bank = float(meta.get("initial_bank_balance", 0.0))
-            opening_cash = float(meta.get("initial_cash_balance", 0.0))
+            zero = Decimal("0.00")
+            opening_bank = to_money(meta.get("initial_bank_balance"))
+            opening_cash = to_money(meta.get("initial_cash_balance"))
 
-            total_income = sum(float(entry.get("income", 0)) for entry in journal)
-            total_expense = sum(float(entry.get("expense", 0)) for entry in journal)
-            net_result = total_income - total_expense
-
-            bank_movements = sum(float(entry.get("income", 0)) - float(entry.get("expense", 0)) for entry in journal if not _is_cash_entry(entry))
-            cash_movements = sum(float(entry.get("income", 0)) - float(entry.get("expense", 0)) for entry in journal if _is_cash_entry(entry))
+            net_result = sum((_net_amount(entry) for entry in journal), zero)
+            bank_movements = sum((_net_amount(entry) for entry in journal if not _is_cash_entry(entry)), zero)
+            cash_movements = sum((_net_amount(entry) for entry in journal if _is_cash_entry(entry)), zero)
 
             bank_balance = opening_bank + bank_movements
             cash_balance = opening_cash + cash_movements
             total_balance = bank_balance + cash_balance
 
-            bank_text = f"{bank_balance:,.2f} €".replace(",", "").replace(".", ",")
-            cash_text = f"{cash_balance:,.2f} €".replace(",", "").replace(".", ",")
-            total_text = f"{total_balance:,.2f} €".replace(",", "").replace(".", ",")
-
-            opening_bank_text = f"{opening_bank:,.2f} €".replace(",", "").replace(".", ",")
-            opening_cash_text = f"{opening_cash:,.2f} €".replace(",", "").replace(".", ",")
-            net_result_text = f"{net_result:+,.2f} €".replace(",", "").replace(".", ",")
-
-            self.card_bank.update_card(bank_text, f"Initial: {opening_bank_text} | {len(journal)} ops")
-            self.card_cash.update_card(cash_text, f"Initial: {opening_cash_text} | Caisse arrêtée")
-            self.card_total.update_card(total_text, f"Résultat net exercice: {net_result_text}")
+            self.card_bank.update_card(format_euro(bank_balance), f"Initial: {format_euro(opening_bank)} | {len(journal)} ops")
+            self.card_cash.update_card(format_euro(cash_balance), f"Initial: {format_euro(opening_cash)} | Caisse arrêtée")
+            self.card_total.update_card(format_euro(total_balance), f"Résultat net exercice: {format_euro(net_result, show_sign=True)}")
 
             year = int(meta.get("year", 2026))
             deadlines = LegalCalendarManager.get_summary(year)
@@ -142,8 +140,8 @@ class DashboardView(BaseResponsiveView):
                     counterparty_item = TableManager.format_cell_item(entry.get("counterparty", "—"))
                     reason_item = TableManager.format_cell_item(entry.get("reason", "—"))
                     category_item = TableManager.format_cell_item(entry.get("category", "—"))
-                    income = float(entry.get("income", 0) or 0)
-                    expense = float(entry.get("expense", 0) or 0)
+                    income = to_money(entry.get("income"))
+                    expense = to_money(entry.get("expense"))
                     amount = income if income > 0 else -expense
                     amount_item = TableManager.format_amount_item(amount, show_sign=True)
                     note_item = TableManager.format_cell_item(entry.get("note", "—") if entry.get("note") else "—")

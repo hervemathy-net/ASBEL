@@ -8,10 +8,10 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import html
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from core.managers.i18n import I18nManager
 from core.utils.filenames import COUNTER_SESSION_FILE, COUNTER_TICKETS_FILE
+from core.utils.formatters import format_euro
 from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
@@ -31,16 +31,6 @@ from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
-
-
-def _format_eur(value) -> str:
-    """Format an amount in euros (Decimal, 2 decimals, ROUND_HALF_UP): 1 234,50 €."""
-    try:
-        amount = Decimal(str(value if value not in (None, "") else 0))
-        amount = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    except (InvalidOperation, ValueError):
-        amount = Decimal("0.00")
-    return f"{amount:,.2f} €".replace(",", " ").replace(".", ",")
 
 
 class CounterView(BaseResponsiveView):
@@ -126,7 +116,7 @@ class CounterView(BaseResponsiveView):
             )
         else:
             formula_text = "Formule Tickets / Buvette" if self.session_config.get("formula") == "tickets" else "Formule Produits / Marché"
-            float_text = _format_eur(self.session_config.get("initial_float", 100.0))
+            float_text = format_euro(self.session_config.get("initial_float", 100.0))
             self.lbl_session_info.setText(
                 f"<b>Session Active :</b> <font color='{ThemeManager.get_color_hex('success')}'>{html.escape(str(event_name))}</font>&nbsp;|&nbsp; "
                 f"<b>Formule :</b> {formula_text}&nbsp;|&nbsp; "

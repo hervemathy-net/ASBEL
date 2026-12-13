@@ -3,6 +3,8 @@ Formatters — Data conversion and import helpers
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+from core.utils.money import to_money
+
 
 def clean_float(value) -> float:
     """
@@ -37,16 +39,14 @@ def format_euro(amount, show_sign: bool = False) -> str:
     amount never wraps over two lines.
 
     Args:
-        amount: Amount to format (number, numeric string or None, taken as 0).
+        amount: Amount to format (``Decimal``, number, numeric string or None, taken as 0).
+            It is rounded to 2 decimals (ROUND_HALF_UP) by ``to_money``.
         show_sign: Prefix a positive amount with "+". A negative amount always keeps its "-".
 
     Returns:
         The formatted amount.
     """
-    try:
-        value = float(amount or 0)
-    except (TypeError, ValueError):
-        value = 0.0
+    value = to_money(amount)
     digits = f"{abs(value):,.2f}".replace(",", "\u00a0").replace(".", ",")
     if value < 0:
         sign = "-"
