@@ -278,6 +278,7 @@ class OrderFormPdfExporter:
                     progress_callback(idx + 1, len(best_df))
 
             participant_count = len(participants)
+            failure_detail = "pypdf n'est pas installé ou le modèle n'est pas un fichier PDF."
 
             if PYPDF_AVAILABLE and template_pdf_path.lower().endswith(".pdf"):
                 try:
@@ -337,8 +338,9 @@ class OrderFormPdfExporter:
 
                 except Exception as pdf_err:
                     _log_ignored(f"Vector merge with pypdf failed: {pdf_err}")
+                    failure_detail = f"{type(pdf_err).__name__} : {pdf_err}"
 
-            return False, "Impossible de traiter le modèle PDF."
+            return False, f"Impossible de traiter le modèle PDF ({failure_detail})."
 
         finally:
             shutil.rmtree(temp_dir, ignore_errors=True)
