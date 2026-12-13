@@ -175,7 +175,14 @@ Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_
 - Une centaine de boutons de `ui/dialogs/*.py` et `ui/views/*.py` reçoivent leur rôle par `setObjectName("primaryBtn")` (ou `secondaryBtn`, `dangerBtn`, `cancelBtn`) après leur création. Le filtre `IconContrastFilter` rattrape leurs icônes, mais ce mécanisme est fragile.
 - **Piste de correction** : les créer avec `create_button(role=...)`, et utiliser `set_button_role` quand le rôle change après coup. `btn_freeze` de `ui/views/main_window.py` est déjà migré. À traiter par lots de 3 à 5 fichiers.
 - **À vérifier** : un changement de thème à chaud ne recolore pas les icônes des boutons déjà affichés (le filtre ne réagit qu'à `Show` et `IconTextChange`). Contrôler dans `ui/views/settings_view.py`.
-- Repérer les restes : `git grep -nE "setObjectName\(\"(primary|danger|secondary|cancel)Btn\"\)" -- '*.py'`.
+- Repérer les restes : `git grep -nE "setObjectName\(\"(primary|danger|secondary|cancel)Btn\"\)" -- '*.py'`. Les deux occurrences de `tests/unit/test_icon_contrast.py` sont voulues (test du filtre) et restent.
+- Lots, avec `QT_QPA_PLATFORM=offscreen uv run pytest` après chaque lot :
+  - Lot A : `ui/dialogs/detail_dialogs.py`, `ui/dialogs/document_dialogs.py`, `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/journal_dialogs.py`.
+  - Lot B : `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/reasons_dialog.py`.
+  - Lot C : `ui/dialogs/campaign_dialogs.py`.
+  - Lot D : `ui/dialogs/counter_dialogs.py`, `ui/dialogs/search_dialogs.py`.
+  - Lot E : `ui/views/campaigns_view.py`, `ui/views/documents_archive_view.py`, `ui/views/members_dues_view.py`.
+  - Lot F : `ui/views/main_window.py`, `ui/views/settings_view.py` (voir aussi le point « À vérifier » sur le changement de thème à chaud).
 
 ### Prochaines tâches identifiées (à reprendre après l'étape 5)
 1. **Montants du tableau de bord (voir 5.5)** : remplacer les calculs en `float` et le formatage `.replace(",", "")` de `ui/views/dashboard_view.py` par `to_money` et un formateur commun en `Decimal`. Pour réutiliser `format_euro` au lieu de dupliquer `_format_eur` de `ui/views/counter_view.py`, ajouter `core/utils/formatters.py` au chat et vérifier que `format_euro` accepte des `Decimal`.
