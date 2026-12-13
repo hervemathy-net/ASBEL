@@ -35,7 +35,6 @@ from ui.qt_compat import (
     QLabel,
     QMainWindow,
     QPixmap,
-    QPushButton,
     QStackedWidget,
     Qt,
     QVBoxLayout,
@@ -131,59 +130,59 @@ class MainWindow(QMainWindow):
         bar_layout.setContentsMargins(8, 4, 8, 4)
         bar_layout.setSpacing(6)
 
-        self.btn_new_ex = QPushButton(f"{I18nManager.tr('new')} (.asbel)")
-        self.btn_new_ex.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("new")
-        if icon:
-            self.btn_new_ex.setIcon(icon)
-        self.btn_new_ex.setToolTip("Créer un nouvel exercice comptable annuel (.asbel)")
-        self.btn_new_ex.clicked.connect(self.new_fiscal_year)
+        self.btn_new_ex = create_button(
+            f"{I18nManager.tr('new')} (.asbel)",
+            role="secondary",
+            icon="new",
+            tooltip="Créer un nouvel exercice comptable annuel (.asbel)",
+            on_click=self.new_fiscal_year,
+        )
         bar_layout.addWidget(self.btn_new_ex)
 
-        self.btn_open_ex = QPushButton(f"{I18nManager.tr('open')} (.asbel)")
-        self.btn_open_ex.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("open")
-        if icon:
-            self.btn_open_ex.setIcon(icon)
-        self.btn_open_ex.setToolTip("Ouvrir et désarchiver un fichier d'exercice (.asbel)")
-        self.btn_open_ex.clicked.connect(self.open_fiscal_year)
+        self.btn_open_ex = create_button(
+            f"{I18nManager.tr('open')} (.asbel)",
+            role="secondary",
+            icon="open",
+            tooltip="Ouvrir et désarchiver un fichier d'exercice (.asbel)",
+            on_click=self.open_fiscal_year,
+        )
         bar_layout.addWidget(self.btn_open_ex)
 
-        self.btn_save_ex = QPushButton(I18nManager.tr("save"))
-        self.btn_save_ex.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("save")
-        if icon:
-            self.btn_save_ex.setIcon(icon)
-        self.btn_save_ex.setToolTip("Sauvegarder l'exercice en cours sous un conteneur .asbel")
-        self.btn_save_ex.clicked.connect(self.save_fiscal_year)
+        self.btn_save_ex = create_button(
+            I18nManager.tr("save"),
+            role="secondary",
+            icon="save",
+            tooltip="Sauvegarder l'exercice en cours sous un conteneur .asbel",
+            on_click=self.save_fiscal_year,
+        )
         bar_layout.addWidget(self.btn_save_ex)
 
         acronym = I18nManager.get_entity_acronym()
-        self.btn_asbel_meta = QPushButton(f"{I18nManager.tr('identity')} {acronym}")
-        self.btn_asbel_meta.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("identity")
-        if icon:
-            self.btn_asbel_meta.setIcon(icon)
-        self.btn_asbel_meta.setToolTip("Consulter et modifier le nom, le BCE et l'IBAN de l'association pour l'exercice actif")
-        self.btn_asbel_meta.clicked.connect(lambda: edit_organization_details(self))
+        self.btn_asbel_meta = create_button(
+            f"{I18nManager.tr('identity')} {acronym}",
+            role="secondary",
+            icon="identity",
+            tooltip="Consulter et modifier le nom, le BCE et l'IBAN de l'association pour l'exercice actif",
+            on_click=lambda: edit_organization_details(self),
+        )
         bar_layout.addWidget(self.btn_asbel_meta)
 
-        self.btn_echeances = QPushButton(I18nManager.tr("calendar"))
-        self.btn_echeances.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("calendar")
-        if icon:
-            self.btn_echeances.setIcon(icon)
-        self.btn_echeances.setToolTip("Consulter le calendrier des formalités et échéances légales belges (AG, Greffe, TVA, IPM, UBO)")
-        self.btn_echeances.clicked.connect(lambda: show_deadlines_calendar(self))
+        self.btn_echeances = create_button(
+            I18nManager.tr("calendar"),
+            role="secondary",
+            icon="calendar",
+            tooltip="Consulter le calendrier des formalités et échéances légales belges (AG, Greffe, TVA, IPM, UBO)",
+            on_click=lambda: show_deadlines_calendar(self),
+        )
         bar_layout.addWidget(self.btn_echeances)
 
-        self.btn_help_sc = QPushButton(f"{I18nManager.tr('help')} (F1)")
-        self.btn_help_sc.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("search")
-        if icon:
-            self.btn_help_sc.setIcon(icon)
-        self.btn_help_sc.setToolTip("Afficher le récapitulatif des raccourcis clavier et l'aide rapide (F1 ou Ctrl+H)")
-        self.btn_help_sc.clicked.connect(lambda: ShortcutManager.show_shortcuts_dialog(self))
+        self.btn_help_sc = create_button(
+            f"{I18nManager.tr('help')} (F1)",
+            role="secondary",
+            icon="search",
+            tooltip="Afficher le récapitulatif des raccourcis clavier et l'aide rapide (F1 ou Ctrl+H)",
+            on_click=lambda: ShortcutManager.show_shortcuts_dialog(self),
+        )
         bar_layout.addWidget(self.btn_help_sc)
 
         self.btn_freeze = create_button(

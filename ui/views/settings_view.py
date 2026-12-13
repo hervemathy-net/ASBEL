@@ -8,7 +8,7 @@ from core.managers.config import ConfigManager
 from core.managers.i18n import I18nManager
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.messages import show_message
-from ui.managers.factory import create_button
+from ui.managers.factory import create_button, set_button_role
 from ui.managers.icons import get_hd_action_icon
 from ui.managers.shortcut import ShortcutManager
 from ui.managers.theme import ThemeManager
@@ -21,7 +21,6 @@ from ui.qt_compat import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
-    QPushButton,
 )
 from ui.utils.assets import apply_font_scale, get_qss_font_px
 
@@ -65,11 +64,7 @@ class SettingsView(BaseResponsiveView):
 
         theme_form.addRow("Style d'interface :", self.combo_theme)
 
-        self.btn_apply = QPushButton("Appliquer")
-        self.btn_apply.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("save")
-        if icon:
-            self.btn_apply.setIcon(icon)
+        self.btn_apply = create_button("Appliquer", role="secondary", icon="save")
 
         apply_layout = QHBoxLayout()
         apply_layout.addWidget(self.btn_apply)
@@ -111,11 +106,7 @@ class SettingsView(BaseResponsiveView):
 
         language_form.addRow("Langue choisie :", self.combo_lang)
 
-        self.btn_save_lang = QPushButton("Enregistrer la Langue")
-        self.btn_save_lang.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("save")
-        if icon:
-            self.btn_save_lang.setIcon(icon)
+        self.btn_save_lang = create_button("Enregistrer la Langue", role="secondary", icon="save")
 
         language_layout = QHBoxLayout()
         language_layout.addWidget(self.btn_save_lang)
@@ -165,11 +156,7 @@ class SettingsView(BaseResponsiveView):
         display_form.addRow("Densité d'affichage :", self.combo_density)
         display_form.addRow("Rappels d'échéance :", self.chk_alerts)
 
-        self.btn_save_disp = QPushButton("Enregistrer")
-        self.btn_save_disp.setObjectName("secondaryBtn")
-        icon = get_hd_action_icon("save")
-        if icon:
-            self.btn_save_disp.setIcon(icon)
+        self.btn_save_disp = create_button("Enregistrer", role="secondary", icon="save")
 
         display_layout = QHBoxLayout()
         display_layout.addWidget(self.btn_save_disp)
@@ -238,10 +225,11 @@ class SettingsView(BaseResponsiveView):
         for name in ("btn_apply", "btn_save_lang", "btn_save_disp"):
             button = getattr(self, name, None)
             if button:
-                button.setObjectName("secondaryBtn")
                 icon = get_hd_action_icon("save")
                 if icon:
                     button.setIcon(icon)
+                # Restyles the button and adapts its icon to the active theme
+                set_button_role(button, "secondary")
 
     def refresh_data(self):
         """Reload the saved preferences into the form fields."""

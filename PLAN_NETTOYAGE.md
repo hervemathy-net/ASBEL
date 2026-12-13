@@ -156,35 +156,8 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 
 Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_QPA_PLATFORM=offscreen uv run pytest`.
 
-### Étape 2 : `get_hd_action_icon` et `get_base_dir` en double (TERMINÉE)
-- Les deux fonctions n'ont qu'une seule définition : `ui/managers/icons.py` pour `get_hd_action_icon`, `ui/utils/assets.py` pour `get_base_dir`.
-- Il restait une réexportation des icônes dans `ui/managers/__init__.py` (`IconKey`, `IconManager`, `get_icon`, `get_hd_action_icon`, `get_lucide_icon`). Elle est supprimée, et `ui/dialogs/messages.py` importe désormais `get_icon` depuis `ui.managers.icons`.
-- Commit : `2861549`. Suite de tests : 134 réussis.
-
-### Étape 3 : `create_button` en double dans `ui/managers/factory.py` (TERMINÉE)
-- `create_button` n'existe plus que comme fonction de module (forme utilisée par tous les appelants). La méthode statique `UIFactory.create_button` est supprimée.
-- Commit : `833f15f`. Suite de tests : 146 réussis.
-
-### Étape 4 : suppression de la façade `ui.managers` (TERMINÉE)
-- Les 17 importeurs (lots A à E) importent désormais chaque manager depuis son module. `ui/managers/__init__.py` ne contient plus que sa docstring.
-- Commits des lots : `d33932f`, `a2e117f`, `72db8ad`, `937e507`, `a9a35b6`. Suite de tests : 146 réussis.
-- `ui/utils/assets.py` n'importait déjà aucun nom depuis `ui.managers` : aucune modification nécessaire.
-- Documentation vérifiée : `CONVENTIONS.md` et `ARCHITECTURE.md` ne citent que des chemins de dossiers, aucune correction nécessaire.
-
-### Étape 5 : rôle des boutons créés à la main
-- Une centaine de boutons de `ui/dialogs/*.py` et `ui/views/*.py` reçoivent leur rôle par `setObjectName("primaryBtn")` (ou `secondaryBtn`, `dangerBtn`, `cancelBtn`) après leur création. Le filtre `IconContrastFilter` rattrape leurs icônes, mais ce mécanisme est fragile.
-- **Piste de correction** : les créer avec `create_button(role=...)`, et utiliser `set_button_role` quand le rôle change après coup. `btn_freeze` de `ui/views/main_window.py` est déjà migré. À traiter par lots de 3 à 5 fichiers.
-- **À vérifier** : un changement de thème à chaud ne recolore pas les icônes des boutons déjà affichés (le filtre ne réagit qu'à `Show` et `IconTextChange`). Contrôler dans `ui/views/settings_view.py`.
-- Repérer les restes : `git grep -nE "setObjectName\(\"(primary|danger|secondary|cancel)Btn\"\)" -- '*.py'`. Les deux occurrences de `tests/unit/test_icon_contrast.py` sont voulues (test du filtre) et restent.
-- Lots, avec `QT_QPA_PLATFORM=offscreen uv run pytest` après chaque lot :
-  - Lot A : `ui/dialogs/detail_dialogs.py`, `ui/dialogs/document_dialogs.py`, `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py`, `ui/dialogs/journal_dialogs.py`.
-  - Lot B : `ui/dialogs/fiscal_year_wizard.py`, `ui/dialogs/import_preset_dialogs.py`, `ui/dialogs/reasons_dialog.py`.
-  - Lot C : `ui/dialogs/campaign_dialogs.py`.
-  - Lot D : `ui/dialogs/counter_dialogs.py`, `ui/dialogs/search_dialogs.py`.
-  - Lot E : `ui/views/campaigns_view.py`, `ui/views/documents_archive_view.py`, `ui/views/members_dues_view.py`.
-  - Lot F : `ui/views/main_window.py`, `ui/views/settings_view.py` (voir aussi le point « À vérifier » sur le changement de thème à chaud).
-
-### Prochaines tâches identifiées (à reprendre après l'étape 5)
+### Prochaines tâches identifiées
 1. **Montants du tableau de bord (voir 5.5)** : remplacer les calculs en `float` et le formatage `.replace(",", "")` de `ui/views/dashboard_view.py` par `to_money` et un formateur commun en `Decimal`. Pour réutiliser `format_euro` au lieu de dupliquer `_format_eur` de `ui/views/counter_view.py`, ajouter `core/utils/formatters.py` au chat et vérifier que `format_euro` accepte des `Decimal`.
 2. **Gouvernance (voir priorité 6)** : transmettre « Organe / Participants » au PDF et bloquer la suppression d'un acte sur un exercice gelé. Fichiers à ajouter au chat : `core/managers/governance.py` et `core/models/governance.py`.
 3. **Navigation du tableau de bord (voir 5.2)** : ajouter dans `MainWindow` une méthode de navigation par nom (`display_module`), qui s'appuie sur `switch_view(index)`. Fichier à ajouter au chat : `ui/views/main_window.py`.
+4. **Changement de thème à chaud** : seuls les trois boutons de `ui/views/settings_view.py` sont recolorés explicitement (`set_button_role`). Contrôler visuellement que les autres boutons déjà affichés gardent des icônes lisibles après un changement de thème. Si ce n'est pas le cas, faire réagir `IconContrastFilter` au changement de style (`QEvent.StyleChange`).
