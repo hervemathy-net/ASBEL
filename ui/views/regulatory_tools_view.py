@@ -353,8 +353,7 @@ class RegulatoryToolsView(BaseResponsiveView):
     # ------------------------------------------------------------------
     def refresh_data(self):
         """Rebuild the table of regulatory modules from the active fiscal year (empty table when none is open)."""
-        if hasattr(self, "title_label") and self.title_label:
-            self.title_label.setText(I18nManager.tr("satellites"))
+        self.retranslate_ui()
         has_fiscal_year = SessionManager.get_path(META_FILE).exists() or SessionManager.get_path(JOURNAL_FILE).exists()
         if has_fiscal_year:
             turnover, net_assets = self._load_figures()
