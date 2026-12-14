@@ -79,7 +79,7 @@ def require_fiscal_year(widget, action_title: str = "cette action", allow_frozen
     When the fiscal year is frozen, an explanatory message is shown.
 
     Args:
-        widget: Any widget; its window must expose ``active_asbel_file`` and ``fiscal_year_frozen``.
+        widget: Any widget; its window must expose ``container_path`` and ``fiscal_year_frozen``.
         action_title: Name of the blocked action, used in the messages.
         allow_frozen: True for the read-only actions that remain possible on a frozen fiscal year.
 
@@ -87,7 +87,7 @@ def require_fiscal_year(widget, action_title: str = "cette action", allow_frozen
         True when the action can go on, False when it is blocked.
     """
     main_win = widget.window()
-    has_fiscal_year = getattr(main_win, "active_asbel_file", None) is not None
+    has_fiscal_year = getattr(main_win, "container_path", None) is not None
     if not has_fiscal_year:
         dlg = DialogManager.create_dialog(widget, "Exercice Comptable Requis")
 
@@ -161,11 +161,11 @@ def new_fiscal_year_wizard(parent_widget):
     presets, reasons and the annex documents ticked one by one.
 
     Args:
-        parent_widget: Parent widget; its window receives the new fiscal year (``active_asbel_file``,
+        parent_widget: Parent widget; its window receives the new fiscal year (``container_path``,
             ``active_year``) and is refreshed.
     """
     main_win = parent_widget.window()
-    active_asbel = getattr(main_win, "active_asbel_file", None)
+    container_path = getattr(main_win, "container_path", None)
     current_year = getattr(main_win, "active_year", 2026)
     default_new_year = int(current_year or 2026) + 1
 
@@ -278,8 +278,8 @@ def new_fiscal_year_wizard(parent_widget):
     txt_source_file = QLineEdit()
     txt_source_file.setReadOnly(True)
     txt_source_file.setMinimumHeight(36)
-    if active_asbel and os.path.exists(active_asbel):
-        txt_source_file.setText(str(active_asbel))
+    if container_path and os.path.exists(container_path):
+        txt_source_file.setText(str(container_path))
     else:
         txt_source_file.setText(_NO_FISCAL_YEAR)
 
@@ -502,8 +502,8 @@ def new_fiscal_year_wizard(parent_widget):
         """Make the new container the active fiscal year and close the wizard."""
         SessionManager.set_session_dir(tmp_dir)
 
-        if hasattr(main_win, "active_asbel_file"):
-            main_win.active_asbel_file = destination
+        if hasattr(main_win, "container_path"):
+            main_win.container_path = destination
         if hasattr(main_win, "active_year"):
             main_win.active_year = new_year
 

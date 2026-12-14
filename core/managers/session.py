@@ -59,21 +59,21 @@ class SessionManager:
         return session_dir / rel_path
 
     @classmethod
-    def create_automatic_backup(cls, active_asbel_file: str) -> Path | None:
+    def create_automatic_backup(cls, container_path: str) -> Path | None:
         """
         Copy the active container next to itself as ``<name>.asbel.bak`` before a critical operation.
 
         Args:
-            active_asbel_file: Path of the container to back up.
+            container_path: Path of the container to back up.
 
         Returns:
             The backup path, or None when there is nothing to back up or the copy failed.
         """
-        if not active_asbel_file or not os.path.exists(active_asbel_file):
+        if not container_path or not os.path.exists(container_path):
             return None
 
         try:
-            source = Path(active_asbel_file).resolve()
+            source = Path(container_path).resolve()
             backup = source.with_suffix(source.suffix + ".bak")
             shutil.copy2(source, backup)
             cls.get_logger().info(f"Safety backup created: {backup.name}")

@@ -68,7 +68,7 @@ class MainWindow(QMainWindow):
         apply_window_icon(self)
 
         self.active_year = 2026
-        self.active_asbel_file = None
+        self.container_path = None
         self.fiscal_year_frozen = False
         self._sidebar_collapsed_val = False
         self.current_index = 0
@@ -116,10 +116,10 @@ class MainWindow(QMainWindow):
 
         header_lay.addStretch()
 
-        self.lbl_ex_info = QLabel()
-        self.lbl_ex_info.setObjectName("exerciseInfo")
-        self.lbl_ex_info.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        header_lay.addWidget(self.lbl_ex_info)
+        self.fiscal_year_label = QLabel()
+        self.fiscal_year_label.setObjectName("exerciseInfo")
+        self.fiscal_year_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        header_lay.addWidget(self.fiscal_year_label)
 
         main_vbox.addWidget(header_frame)
 
@@ -131,60 +131,60 @@ class MainWindow(QMainWindow):
         bar_layout.setContentsMargins(8, 4, 8, 4)
         bar_layout.setSpacing(6)
 
-        self.btn_new_ex = create_button(
+        self.new_button = create_button(
             f"{I18nManager.tr('new')} (.asbel)",
             role="secondary",
             icon="new",
             tooltip="Créer un nouvel exercice comptable annuel (.asbel)",
             on_click=self.new_fiscal_year,
         )
-        bar_layout.addWidget(self.btn_new_ex)
+        bar_layout.addWidget(self.new_button)
 
-        self.btn_open_ex = create_button(
+        self.open_button = create_button(
             f"{I18nManager.tr('open')} (.asbel)",
             role="secondary",
             icon="open",
             tooltip="Ouvrir et désarchiver un fichier d'exercice (.asbel)",
             on_click=self.open_fiscal_year,
         )
-        bar_layout.addWidget(self.btn_open_ex)
+        bar_layout.addWidget(self.open_button)
 
-        self.btn_save_ex = create_button(
+        self.save_button = create_button(
             I18nManager.tr("save"),
             role="secondary",
             icon="save",
             tooltip="Sauvegarder l'exercice en cours sous un conteneur .asbel",
             on_click=self.save_fiscal_year,
         )
-        bar_layout.addWidget(self.btn_save_ex)
+        bar_layout.addWidget(self.save_button)
 
         acronym = I18nManager.get_entity_acronym()
-        self.btn_asbel_meta = create_button(
+        self.identity_button = create_button(
             f"{I18nManager.tr('identity')} {acronym}",
             role="secondary",
             icon="identity",
             tooltip="Consulter et modifier le nom, le BCE et l'IBAN de l'association pour l'exercice actif",
             on_click=lambda: edit_organization_details(self),
         )
-        bar_layout.addWidget(self.btn_asbel_meta)
+        bar_layout.addWidget(self.identity_button)
 
-        self.btn_echeances = create_button(
+        self.deadlines_button = create_button(
             I18nManager.tr("calendar"),
             role="secondary",
             icon="calendar",
             tooltip="Consulter le calendrier des formalités et échéances légales belges (AG, Greffe, TVA, IPM, UBO)",
             on_click=lambda: show_deadlines_calendar(self),
         )
-        bar_layout.addWidget(self.btn_echeances)
+        bar_layout.addWidget(self.deadlines_button)
 
-        self.btn_help_sc = create_button(
+        self.help_button = create_button(
             f"{I18nManager.tr('help')} (F1)",
             role="secondary",
             icon="search",
             tooltip="Afficher le récapitulatif des raccourcis clavier et l'aide rapide (F1 ou Ctrl+H)",
             on_click=lambda: ShortcutManager.show_shortcuts_dialog(self),
         )
-        bar_layout.addWidget(self.btn_help_sc)
+        bar_layout.addWidget(self.help_button)
 
         self.btn_freeze = create_button(
             "Dégelé",
@@ -294,18 +294,18 @@ class MainWindow(QMainWindow):
         else:
             self.setWindowTitle(f"ASB€L — Comptabilité et Gestion simplifiée des Nano-{acronym}")
 
-        if hasattr(self, "btn_new_ex") and self.btn_new_ex:
-            self.btn_new_ex.setText(f"{I18nManager.tr('new', lang_code)} (.asbel)")
-        if hasattr(self, "btn_open_ex") and self.btn_open_ex:
-            self.btn_open_ex.setText(f"{I18nManager.tr('open', lang_code)} (.asbel)")
-        if hasattr(self, "btn_save_ex") and self.btn_save_ex:
-            self.btn_save_ex.setText(I18nManager.tr("save", lang_code))
-        if hasattr(self, "btn_asbel_meta") and self.btn_asbel_meta:
-            self.btn_asbel_meta.setText(f"{I18nManager.tr('identity', lang_code)} {acronym}")
-        if hasattr(self, "btn_echeances") and self.btn_echeances:
-            self.btn_echeances.setText(I18nManager.tr("calendar", lang_code))
-        if hasattr(self, "btn_help_sc") and self.btn_help_sc:
-            self.btn_help_sc.setText(f"{I18nManager.tr('help', lang_code)} (F1)")
+        if hasattr(self, "new_button") and self.new_button:
+            self.new_button.setText(f"{I18nManager.tr('new', lang_code)} (.asbel)")
+        if hasattr(self, "open_button") and self.open_button:
+            self.open_button.setText(f"{I18nManager.tr('open', lang_code)} (.asbel)")
+        if hasattr(self, "save_button") and self.save_button:
+            self.save_button.setText(I18nManager.tr("save", lang_code))
+        if hasattr(self, "identity_button") and self.identity_button:
+            self.identity_button.setText(f"{I18nManager.tr('identity', lang_code)} {acronym}")
+        if hasattr(self, "deadlines_button") and self.deadlines_button:
+            self.deadlines_button.setText(I18nManager.tr("calendar", lang_code))
+        if hasattr(self, "help_button") and self.help_button:
+            self.help_button.setText(f"{I18nManager.tr('help', lang_code)} (F1)")
 
         new_modules = []
         for mod_key, icon_key, label, view_class in self.modules:
@@ -325,19 +325,19 @@ class MainWindow(QMainWindow):
         freeze_str = "GELÉ" if self.fiscal_year_frozen else "DÉGELÉ"
         is_narrow = ResponsiveManager.is_narrow(self.width())
 
-        if not self.active_asbel_file:
+        if not self.container_path:
             if is_narrow:
                 text = "<b>Aucun exercice chargé</b><br><i>[ Aucun conteneur .asbel ]</i><br><b>Statut :</b>Non chargé"
             else:
                 text = "<b>Aucun exercice chargé</b>&nbsp;|&nbsp; <i>[ Aucun conteneur .asbel ]</i>&nbsp;|&nbsp; <b>Statut :</b>Non chargé"
         else:
-            file_name = os.path.basename(self.active_asbel_file)
+            file_name = os.path.basename(self.container_path)
             if is_narrow:
                 text = f"<b>Exercice Actif :</b>{self.active_year}<br><i>[ Fichier : {file_name} ]</i><br><b>Statut :</b>{freeze_str}"
             else:
                 text = f"<b>Exercice Actif :</b>{self.active_year} &nbsp;|&nbsp; <i>[ Fichier : {file_name} ]</i>&nbsp;|&nbsp; <b>Statut :</b>{freeze_str}"
 
-        self.lbl_ex_info.setText(text)
+        self.fiscal_year_label.setText(text)
         if self.fiscal_year_frozen:
             self.btn_freeze.setText(" Exercice Gelé")
             icon_key, role = "lock", "danger"
@@ -397,7 +397,7 @@ class MainWindow(QMainWindow):
             return
 
         SessionManager.set_session_dir(temp_dir)
-        self.active_asbel_file = path
+        self.container_path = path
         self.active_year = result.get("year", 2026)
         self.update_fiscal_year_display()
         self.refresh_all_views()
@@ -433,7 +433,7 @@ class MainWindow(QMainWindow):
     def _finish_save(self, path):
         """Record the new container path once it is written, then refresh the interface."""
         self._set_busy(False)
-        self.active_asbel_file = path
+        self.container_path = path
         show_message(
             self,
             "Enregistrement Réussi",
@@ -508,10 +508,10 @@ class MainWindow(QMainWindow):
                 return
 
     def closeEvent(self, event):
-        if getattr(self, "active_asbel_file", None) and os.path.exists(self.active_asbel_file):
+        if getattr(self, "container_path", None) and os.path.exists(self.container_path):
             try:
                 session_dir = SessionManager.get_session_dir()
-                AsbelContainerManager.pack_asbel(self.active_asbel_file, str(session_dir), year=self.active_year)
+                AsbelContainerManager.pack_asbel(self.container_path, str(session_dir), year=self.active_year)
             except Exception as err:
                 _log_ignored(err)
         SessionManager.cleanup()

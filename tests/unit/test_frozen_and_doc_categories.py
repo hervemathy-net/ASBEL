@@ -14,8 +14,8 @@ from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 class DummyWindow:
     """Minimal stand-in for MainWindow exposing the attributes read by ``require_fiscal_year``."""
 
-    def __init__(self, active_asbel="fiscal_year.asbel", fiscal_year_frozen=False):
-        self.active_asbel_file = active_asbel
+    def __init__(self, container_path="fiscal_year.asbel", fiscal_year_frozen=False):
+        self.container_path = container_path
         self.fiscal_year_frozen = fiscal_year_frozen
 
 
@@ -33,12 +33,12 @@ class TestFrozenAndDocCategories(unittest.TestCase):
     def test_require_fiscal_year_frozen_warning(self):
         with patch("ui.dialogs.fiscal_year_wizard.show_message") as mock_msg:
             # 1. Unfrozen fiscal year -> True for a write action
-            win_unfrozen = DummyWindow(active_asbel="ex.asbel", fiscal_year_frozen=False)
+            win_unfrozen = DummyWindow(container_path="ex.asbel", fiscal_year_frozen=False)
             w_unfrozen = DummyWidget(win_unfrozen)
             self.assertTrue(require_fiscal_year(w_unfrozen, "Action Test", allow_frozen=False))
 
             # 2. Frozen fiscal year -> False for a write action, with a warning message
-            win_frozen = DummyWindow(active_asbel="ex.asbel", fiscal_year_frozen=True)
+            win_frozen = DummyWindow(container_path="ex.asbel", fiscal_year_frozen=True)
             w_frozen = DummyWidget(win_frozen)
             self.assertFalse(require_fiscal_year(w_frozen, "Action Test", allow_frozen=False))
             self.assertTrue(mock_msg.called)
