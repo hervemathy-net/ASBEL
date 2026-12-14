@@ -1643,6 +1643,580 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Abschluss eines Vorgangs",
         "en": "Closing of an operation",
     },
+    # Campaign dialogs — order statuses (the stored values stay in French)
+    "cp_status_delivered": {"fr": "Livré", "nl": "Geleverd", "de": "Geliefert", "en": "Delivered"},
+    "cp_status_delivered_paid": {
+        "fr": "Livré et Payé",
+        "nl": "Geleverd en Betaald",
+        "de": "Geliefert und Bezahlt",
+        "en": "Delivered and Paid",
+    },
+    "cp_status_cancelled": {"fr": "Annulé", "nl": "Geannuleerd", "de": "Storniert", "en": "Cancelled"},
+    # Campaign dialogs — order editing
+    "cp_edit_dialog": {
+        "fr": "Modification de Commande",
+        "nl": "Wijziging van Bestelling",
+        "de": "Änderung der Bestellung",
+        "en": "Order Editing",
+    },
+    "cp_edit_header": {
+        "fr": "<b>Modification des Informations de la Commande</b>",
+        "nl": "<b>Wijziging van de Gegevens van de Bestelling</b>",
+        "de": "<b>Änderung der Angaben zur Bestellung</b>",
+        "en": "<b>Editing the Order Details</b>",
+    },
+    "cp_edit_ref": {"fr": "Référence VCS :", "nl": "OGM-referentie:", "de": "VCS-Referenz:", "en": "VCS reference:"},
+    "cp_edit_name": {"fr": "Nom / Client :", "nl": "Naam / Klant:", "de": "Name / Kunde:", "en": "Name / Customer:"},
+    "cp_edit_campaign": {
+        "fr": "Campagne rattachée :",
+        "nl": "Gekoppelde campagne:",
+        "de": "Zugeordnete Aktion:",
+        "en": "Linked campaign:",
+    },
+    "cp_edit_amount": {
+        "fr": "Montant Total (€) :",
+        "nl": "Totaalbedrag (€):",
+        "de": "Gesamtbetrag (€):",
+        "en": "Total Amount (€):",
+    },
+    "cp_edit_status": {"fr": "Statut Commande :", "nl": "Status Bestelling:", "de": "Bestellstatus:", "en": "Order Status:"},
+    "cp_edit_auto_total": {
+        "fr": "<b>Calcul automatique : {amount}</b> ({count} article(s))",
+        "nl": "<b>Automatische berekening: {amount}</b> ({count} artikel(en))",
+        "de": "<b>Automatische Berechnung: {amount}</b> ({count} Artikel)",
+        "en": "<b>Automatic calculation: {amount}</b> ({count} item(s))",
+    },
+    "cp_saved_title": {"fr": "Enregistrement", "nl": "Opslag", "de": "Speicherung", "en": "Saving"},
+    "cp_saved": {
+        "fr": "Fiche de commande mise à jour avec succès !",
+        "nl": "Bestelfiche succesvol bijgewerkt!",
+        "de": "Bestellkarte erfolgreich aktualisiert!",
+        "en": "Order record updated successfully!",
+    },
+    # Campaign dialogs — launch wizard
+    "cp_wizard_dialog": {
+        "fr": "Assistant de Création de Bons de Commande",
+        "nl": "Wizard voor het Aanmaken van Bestelbonnen",
+        "de": "Assistent zur Erstellung von Bestellscheinen",
+        "en": "Order Form Creation Wizard",
+    },
+    "cp_wizard_subtitle": {
+        "fr": "<i>Préparez vos précommandes, définissez le catalogue de produits, associez votre modèle PDF et générez les bons avec bulletin et VCS unique.</i>",
+        "nl": "<i>Bereid uw voorbestellingen voor, bepaal de productcatalogus, koppel uw PDF-sjabloon en genereer de bonnen met stortingsbulletin en unieke OGM.</i>",
+        "de": "<i>Bereiten Sie Ihre Vorbestellungen vor, legen Sie den Produktkatalog fest, ordnen Sie Ihre PDF-Vorlage zu und erstellen Sie die Scheine mit Zahlschein und eindeutiger strukturierter Mitteilung.</i>",
+        "en": "<i>Prepare your pre-orders, define the product catalog, link your PDF template and generate the forms with a payment slip and a unique VCS.</i>",
+    },
+    "cp_wizard_name": {
+        "fr": "1. Nom de l'Événement / Motif :",
+        "nl": "1. Naam van het Evenement / Reden:",
+        "de": "1. Name der Veranstaltung / Motiv:",
+        "en": "1. Event Name / Reason:",
+    },
+    "cp_wizard_name_hint": {
+        "fr": "ex: SouperPrintemps2026, VenteMacarons, InscriptionsStage...",
+        "nl": "bv. LenteSouper2026, VerkoopMacarons, InschrijvingenStage...",
+        "de": "z. B. Fruehlingsessen2026, MakronenVerkauf, StageAnmeldungen...",
+        "en": "e.g. SpringDinner2026, MacaronSale, CampRegistrations...",
+    },
+    "cp_wizard_category": {
+        "fr": "Sous-catégorie comptable :",
+        "nl": "Boekhoudkundige subcategorie:",
+        "de": "Buchhalterische Unterkategorie:",
+        "en": "Accounting subcategory:",
+    },
+    "cp_wizard_category_hint": {
+        "fr": "ex: Ventes événements, Restauration, Inscriptions...",
+        "nl": "bv. Verkoop evenementen, Catering, Inschrijvingen...",
+        "de": "z. B. Veranstaltungsverkäufe, Gastronomie, Anmeldungen...",
+        "en": "e.g. Event sales, Catering, Registrations...",
+    },
+    "cp_wizard_csv": {
+        "fr": "2. Fichier CSV des participants :",
+        "nl": "2. CSV-bestand van de deelnemers:",
+        "de": "2. CSV-Datei der Teilnehmer:",
+        "en": "2. Participants CSV file:",
+    },
+    "cp_wizard_csv_hint": {
+        "fr": "Sélectionnez le fichier CSV des participants",
+        "nl": "Selecteer het CSV-bestand van de deelnemers",
+        "de": "Wählen Sie die CSV-Datei der Teilnehmer",
+        "en": "Select the participants CSV file",
+    },
+    "cp_wizard_browse_csv": {
+        "fr": "Parcourir CSV...",
+        "nl": "CSV bladeren...",
+        "de": "CSV durchsuchen...",
+        "en": "Browse CSV...",
+    },
+    "cp_wizard_pick_csv": {
+        "fr": "Sélectionner le fichier CSV des participants",
+        "nl": "Het CSV-bestand van de deelnemers selecteren",
+        "de": "Die CSV-Datei der Teilnehmer auswählen",
+        "en": "Select the participants CSV file",
+    },
+    "cp_csv_filter": {
+        "fr": "Fichiers CSV (*.csv *.txt);;Tous les fichiers (*.*)",
+        "nl": "CSV-bestanden (*.csv *.txt);;Alle bestanden (*.*)",
+        "de": "CSV-Dateien (*.csv *.txt);;Alle Dateien (*.*)",
+        "en": "CSV files (*.csv *.txt);;All files (*.*)",
+    },
+    "cp_wizard_catalog": {
+        "fr": "3. Catalogue Structuré des Produits et Prix (€)",
+        "nl": "3. Gestructureerde Catalogus van Producten en Prijzen (€)",
+        "de": "3. Strukturierter Katalog der Produkte und Preise (€)",
+        "en": "3. Structured Catalog of Products and Prices (€)",
+    },
+    "cp_wizard_product_hint": {
+        "fr": "Désignation du produit (ex. Pain saucisse, Dessert...)",
+        "nl": "Naam van het product (bv. Worstenbroodje, Dessert...)",
+        "de": "Produktbezeichnung (z. B. Wurstbrötchen, Dessert...)",
+        "en": "Product name (e.g. Sausage roll, Dessert...)",
+    },
+    "cp_wizard_add_tooltip": {
+        "fr": "Ajouter au catalogue",
+        "nl": "Aan de catalogus toevoegen",
+        "de": "Zum Katalog hinzufügen",
+        "en": "Add to the catalog",
+    },
+    "cp_wizard_col_product": {"fr": "Produit / Article", "nl": "Product / Artikel", "de": "Produkt / Artikel", "en": "Product / Item"},
+    "cp_wizard_col_price": {"fr": "Prix unitaire (€)", "nl": "Eenheidsprijs (€)", "de": "Stückpreis (€)", "en": "Unit price (€)"},
+    "cp_wizard_col_action": {"fr": "Action", "nl": "Actie", "de": "Aktion", "en": "Action"},
+    "cp_wizard_product_invalid_title": {
+        "fr": "Produit Invalide",
+        "nl": "Ongeldig Product",
+        "de": "Ungültiges Produkt",
+        "en": "Invalid Product",
+    },
+    "cp_wizard_product_invalid": {
+        "fr": "Veuillez entrer le nom du produit (ex: Pain saucisse).",
+        "nl": "Voer de naam van het product in (bv. Worstenbroodje).",
+        "de": "Geben Sie den Namen des Produkts ein (z. B. Wurstbrötchen).",
+        "en": "Please enter the product name (e.g. Sausage roll).",
+    },
+    "cp_wizard_layout": {
+        "fr": "4. Choix du Modèle de Mise en Page (PDF Recto-Verso)",
+        "nl": "4. Keuze van het Opmaaksjabloon (PDF Voor- en Achterzijde)",
+        "de": "4. Wahl der Layoutvorlage (PDF Vorder- und Rückseite)",
+        "en": "4. Choice of the Layout Template (Double-sided PDF)",
+    },
+    "cp_wizard_model1": {
+        "fr": "Modèle 1 : 2 bons par feuille A4 (A4 Paysage — 2 colonnes / découpe)",
+        "nl": "Model 1: 2 bonnen per A4-blad (A4 Liggend — 2 kolommen / uitknippen)",
+        "de": "Modell 1: 2 Scheine pro A4-Blatt (A4 Querformat — 2 Spalten / Zuschnitt)",
+        "en": "Model 1: 2 forms per A4 sheet (A4 Landscape — 2 columns / cutting)",
+    },
+    "cp_wizard_model1_tooltip": {
+        "fr": "Visualiser le Modèle 1",
+        "nl": "Model 1 bekijken",
+        "de": "Modell 1 anzeigen",
+        "en": "View Model 1",
+    },
+    "cp_wizard_model1_desc": {
+        "fr": "• <b>Face Avant (Recto) :</b> 2 bons/descriptifs placés côte à côte (colonne gauche et colonne droite).<br/>"
+        "• <b>Face Arrière (Verso) :</b> 2 colonnes d'instructions SEPA (gauche et droite) imprimées sur la moitié supérieure.",
+        "nl": "• <b>Voorzijde:</b> 2 bonnen/beschrijvingen naast elkaar (linker- en rechterkolom).<br/>"
+        "• <b>Achterzijde:</b> 2 kolommen met SEPA-instructies (links en rechts) afgedrukt op de bovenste helft.",
+        "de": "• <b>Vorderseite:</b> 2 Scheine/Beschreibungen nebeneinander (linke und rechte Spalte).<br/>"
+        "• <b>Rückseite:</b> 2 Spalten mit SEPA-Anweisungen (links und rechts), gedruckt auf der oberen Hälfte.",
+        "en": "• <b>Front (Recto):</b> 2 forms/descriptions side by side (left and right columns).<br/>"
+        "• <b>Back (Verso):</b> 2 columns of SEPA instructions (left and right) printed on the upper half.",
+    },
+    "cp_wizard_model2": {
+        "fr": "Modèle 2 : 2 zones Gauche / Droite (A4 Paysage — Découpe verticale)",
+        "nl": "Model 2: 2 zones Links / Rechts (A4 Liggend — Verticaal uitknippen)",
+        "de": "Modell 2: 2 Zonen Links / Rechts (A4 Querformat — Vertikaler Zuschnitt)",
+        "en": "Model 2: 2 Left / Right areas (A4 Landscape — Vertical cutting)",
+    },
+    "cp_wizard_model2_tooltip": {
+        "fr": "Visualiser le Modèle 2",
+        "nl": "Model 2 bekijken",
+        "de": "Modell 2 anzeigen",
+        "en": "View Model 2",
+    },
+    "cp_wizard_model2_desc": {
+        "fr": "• <b>Face Avant (Recto) :</b> Descriptif sur la partie gauche, Bon à découper sur la partie droite.<br/>"
+        "• <b>Face Arrière (Verso) :</b> Code QR SEPA et instructions placés à l'arrière droite.",
+        "nl": "• <b>Voorzijde:</b> Beschrijving links, uit te knippen bon rechts.<br/>"
+        "• <b>Achterzijde:</b> SEPA-QR-code en instructies rechts op de achterzijde.",
+        "de": "• <b>Vorderseite:</b> Beschreibung links, abzutrennender Schein rechts.<br/>"
+        "• <b>Rückseite:</b> SEPA-QR-Code und Anweisungen rechts auf der Rückseite.",
+        "en": "• <b>Front (Recto):</b> Description on the left, form to cut out on the right.<br/>"
+        "• <b>Back (Verso):</b> SEPA QR code and instructions placed at the back right.",
+    },
+    "cp_wizard_pdf": {
+        "fr": "5. Modèle PDF de fond (Créé par vos soins) :",
+        "nl": "5. PDF-achtergrondsjabloon (door uzelf gemaakt):",
+        "de": "5. PDF-Hintergrundvorlage (von Ihnen erstellt):",
+        "en": "5. Background PDF template (created by you):",
+    },
+    "cp_wizard_pdf_hint": {
+        "fr": "Sélectionnez le fichier PDF modèle de fond de l'association",
+        "nl": "Selecteer het PDF-achtergrondsjabloon van de vereniging",
+        "de": "Wählen Sie die PDF-Hintergrundvorlage der Vereinigung",
+        "en": "Select the background PDF template of the association",
+    },
+    "cp_wizard_browse_pdf": {
+        "fr": "Parcourir PDF...",
+        "nl": "PDF bladeren...",
+        "de": "PDF durchsuchen...",
+        "en": "Browse PDF...",
+    },
+    "cp_wizard_pick_pdf": {
+        "fr": "Sélectionner le fichier PDF modèle de fond",
+        "nl": "Het PDF-achtergrondsjabloon selecteren",
+        "de": "Die PDF-Hintergrundvorlage auswählen",
+        "en": "Select the background PDF template",
+    },
+    "cp_wizard_pdf_filter": {
+        "fr": "Fichiers PDF et Images (*.pdf *.png *.jpg *.jpeg);;Fichiers PDF (*.pdf);;Tous les fichiers (*.*)",
+        "nl": "PDF-bestanden en Afbeeldingen (*.pdf *.png *.jpg *.jpeg);;PDF-bestanden (*.pdf);;Alle bestanden (*.*)",
+        "de": "PDF-Dateien und Bilder (*.pdf *.png *.jpg *.jpeg);;PDF-Dateien (*.pdf);;Alle Dateien (*.*)",
+        "en": "PDF files and Images (*.pdf *.png *.jpg *.jpeg);;PDF files (*.pdf);;All files (*.*)",
+    },
+    "cp_wizard_pdf_large": {
+        "fr": "<b>Fichier PDF modèle volumineux ({size} Ko).</b> Recommandation : moins de 500 Ko.",
+        "nl": "<b>Groot PDF-sjabloonbestand ({size} kB).</b> Aanbeveling: minder dan 500 kB.",
+        "de": "<b>Große PDF-Vorlagendatei ({size} KB).</b> Empfehlung: weniger als 500 KB.",
+        "en": "<b>Large PDF template file ({size} KB).</b> Recommendation: less than 500 KB.",
+    },
+    "cp_wizard_pdf_valid": {
+        "fr": "<b>Modèle valide ({size} Ko)</b>",
+        "nl": "<b>Geldig sjabloon ({size} kB)</b>",
+        "de": "<b>Gültige Vorlage ({size} KB)</b>",
+        "en": "<b>Valid template ({size} KB)</b>",
+    },
+    "cp_wizard_generate": {
+        "fr": "Générer les bons",
+        "nl": "Bonnen genereren",
+        "de": "Scheine erstellen",
+        "en": "Generate forms",
+    },
+    "cp_wizard_generate_tooltip": {
+        "fr": "Générer et exporter les bons de commande (PDF)",
+        "nl": "De bestelbonnen genereren en exporteren (PDF)",
+        "de": "Die Bestellscheine erstellen und exportieren (PDF)",
+        "en": "Generate and export the order forms (PDF)",
+    },
+    "cp_wizard_info_required": {
+        "fr": "Information Requise",
+        "nl": "Vereiste Informatie",
+        "de": "Angabe Erforderlich",
+        "en": "Information Required",
+    },
+    "cp_wizard_name_required": {
+        "fr": "Veuillez indiquer le nom de l'événement / motif.",
+        "nl": "Geef de naam van het evenement / de reden op.",
+        "de": "Geben Sie den Namen der Veranstaltung / das Motiv an.",
+        "en": "Please enter the name of the event / reason.",
+    },
+    "cp_wizard_file_required": {"fr": "Fichier Requis", "nl": "Bestand Vereist", "de": "Datei Erforderlich", "en": "File Required"},
+    "cp_wizard_csv_required": {
+        "fr": "Veuillez sélectionner un fichier CSV valide des participants.",
+        "nl": "Selecteer een geldig CSV-bestand van de deelnemers.",
+        "de": "Wählen Sie eine gültige CSV-Datei der Teilnehmer aus.",
+        "en": "Please select a valid CSV file of the participants.",
+    },
+    "cp_wizard_template_required": {
+        "fr": "Modèle Requis",
+        "nl": "Sjabloon Vereist",
+        "de": "Vorlage Erforderlich",
+        "en": "Template Required",
+    },
+    "cp_wizard_pdf_required": {
+        "fr": "Veuillez sélectionner un fichier PDF modèle de fond.",
+        "nl": "Selecteer een PDF-achtergrondsjabloon.",
+        "de": "Wählen Sie eine PDF-Hintergrundvorlage aus.",
+        "en": "Please select a background PDF template file.",
+    },
+    "cp_wizard_save_pdf": {
+        "fr": "Sauvegarder le fichier PDF de Bons de Commande",
+        "nl": "Het PDF-bestand met Bestelbonnen opslaan",
+        "de": "Die PDF-Datei mit Bestellscheinen speichern",
+        "en": "Save the order forms PDF file",
+    },
+    "cp_progress_window": {
+        "fr": "ASB€L — Génération en cours...",
+        "nl": "ASB€L — Generatie bezig...",
+        "de": "ASB€L — Erstellung läuft...",
+        "en": "ASB€L — Generation in progress...",
+    },
+    "cp_progress_title": {
+        "fr": "<b>Génération des bons de commande en cours...</b>",
+        "nl": "<b>Generatie van de bestelbonnen bezig...</b>",
+        "de": "<b>Erstellung der Bestellscheine läuft...</b>",
+        "en": "<b>Generating the order forms...</b>",
+    },
+    "cp_progress_status": {
+        "fr": "Préparation des données et création des QR codes SEPA...",
+        "nl": "Voorbereiding van de gegevens en aanmaak van de SEPA-QR-codes...",
+        "de": "Vorbereitung der Daten und Erstellung der SEPA-QR-Codes...",
+        "en": "Preparing the data and creating the SEPA QR codes...",
+    },
+    "cp_progress_step": {
+        "fr": "Impression du bulletin {current} / {total} participant(s)...",
+        "nl": "Afdrukken van bulletin {current} / {total} deelnemer(s)...",
+        "de": "Druck des Scheins {current} / {total} Teilnehmer...",
+        "en": "Printing form {current} / {total} participant(s)...",
+    },
+    "cp_done_title": {
+        "fr": "Bons de Commande PDF Générés",
+        "nl": "PDF-bestelbonnen Gegenereerd",
+        "de": "PDF-Bestellscheine Erstellt",
+        "en": "PDF Order Forms Generated",
+    },
+    "cp_done": {
+        "fr": "{message}<br><br><b>Fichier PDF enregistré :</b> {name}",
+        "nl": "{message}<br><br><b>PDF-bestand opgeslagen:</b> {name}",
+        "de": "{message}<br><br><b>PDF-Datei gespeichert:</b> {name}",
+        "en": "{message}<br><br><b>PDF file saved:</b> {name}",
+    },
+    # Campaign dialogs — payment matching and supplier summary
+    "cp_match_done": {
+        "fr": "<b>{count} paiement(s) rapproché(s) automatiquement !</b>",
+        "nl": "<b>{count} betaling(en) automatisch afgestemd!</b>",
+        "de": "<b>{count} Zahlung(en) automatisch abgeglichen!</b>",
+        "en": "<b>{count} payment(s) reconciled automatically!</b>",
+    },
+    "cp_match_none": {
+        "fr": "Aucun nouveau paiement correspondant n'a été détecté dans les extraits bancaires importés.",
+        "nl": "In de geïmporteerde bankuittreksels is geen nieuwe overeenkomstige betaling gevonden.",
+        "de": "In den importierten Kontoauszügen wurde keine neue passende Zahlung erkannt.",
+        "en": "No new matching payment was detected in the imported bank statements.",
+    },
+    "cp_summary_none": {
+        "fr": "Aucune commande enregistrée pour générer la synthèse fournisseur.",
+        "nl": "Geen bestelling geregistreerd om het besteloverzicht te genereren.",
+        "de": "Keine Bestellung erfasst, um die Lieferantenübersicht zu erstellen.",
+        "en": "No order recorded to generate the supplier summary.",
+    },
+    "cp_summary_prompt": {
+        "fr": "Entrez la campagne à synthétiser ({names}) :",
+        "nl": "Voer de campagne in die moet worden samengevat ({names}):",
+        "de": "Geben Sie die zusammenzufassende Aktion ein ({names}):",
+        "en": "Enter the campaign to summarize ({names}):",
+    },
+    "cp_summary_title": {
+        "fr": "<b>Synthèse Fournisseur / Bon Global — {name}</b><br><br>",
+        "nl": "<b>Besteloverzicht Leverancier / Globale Bon — {name}</b><br><br>",
+        "de": "<b>Lieferantenübersicht / Gesamtschein — {name}</b><br><br>",
+        "en": "<b>Supplier Summary / Global Order — {name}</b><br><br>",
+    },
+    "cp_summary_count": {
+        "fr": "• <b>Nombre total de commandes reçues :</b> {count}<br>",
+        "nl": "• <b>Totaal aantal ontvangen bestellingen:</b> {count}<br>",
+        "de": "• <b>Gesamtzahl der eingegangenen Bestellungen:</b> {count}<br>",
+        "en": "• <b>Total number of orders received:</b> {count}<br>",
+    },
+    "cp_summary_total": {
+        "fr": "• <b>Montant total estimé des ventes :</b> {amount}<br><br>",
+        "nl": "• <b>Geschat totaalbedrag van de verkopen:</b> {amount}<br><br>",
+        "de": "• <b>Geschätzter Gesamtbetrag der Verkäufe:</b> {amount}<br><br>",
+        "en": "• <b>Estimated total amount of sales:</b> {amount}<br><br>",
+    },
+    "cp_summary_detail": {
+        "fr": "<b>Détail des destinataires et souscriptions :</b><br>",
+        "nl": "<b>Detail van de ontvangers en inschrijvingen:</b><br>",
+        "de": "<b>Details zu Empfängern und Zeichnungen:</b><br>",
+        "en": "<b>Details of the recipients and subscriptions:</b><br>",
+    },
+    "cp_summary_more": {
+        "fr": "<i>... et {count} autre(s) commande(s).</i>",
+        "nl": "<i>... en nog {count} andere bestelling(en).</i>",
+        "de": "<i>... und {count} weitere Bestellung(en).</i>",
+        "en": "<i>... and {count} other order(s).</i>",
+    },
+    # Campaign dialogs — closing
+    "cp_close_dialog_title": {
+        "fr": "Clôture de Campagne",
+        "nl": "Afsluiting van Campagne",
+        "de": "Abschluss der Aktion",
+        "en": "Campaign Closing",
+    },
+    "cp_close_none": {
+        "fr": "Aucune campagne active enregistrée à clôturer.",
+        "nl": "Geen actieve campagne geregistreerd om af te sluiten.",
+        "de": "Keine aktive Aktion zum Abschließen erfasst.",
+        "en": "No active campaign recorded to close.",
+    },
+    "cp_close_prompt": {
+        "fr": "Nom de la campagne à clôturer définitivement ({names}) :",
+        "nl": "Naam van de campagne die definitief moet worden afgesloten ({names}):",
+        "de": "Name der endgültig abzuschließenden Aktion ({names}):",
+        "en": "Name of the campaign to close permanently ({names}):",
+    },
+    "cp_close_save": {
+        "fr": "Sélectionner l'emplacement de sauvegarde du Bilan de Clôture PDF",
+        "nl": "Kies waar de Afsluitingsbalans PDF wordt opgeslagen",
+        "de": "Speicherort für die Abschlussbilanz-PDF wählen",
+        "en": "Choose where to save the Closing Report PDF",
+    },
+    "cp_closed_title": {
+        "fr": "Campagne Clôturée",
+        "nl": "Campagne Afgesloten",
+        "de": "Aktion Abgeschlossen",
+        "en": "Campaign Closed",
+    },
+    "cp_closed_done": {
+        "fr": "<b>La campagne '{name}' a été clôturée avec succès !</b><br><br>"
+        "<b>Bilan de synthèse numérique généré :</b> {report}<br>"
+        "Ce document a été automatiquement rattaché comme pièce justificative aux écritures comptables liées.",
+        "nl": "<b>De campagne '{name}' is succesvol afgesloten!</b><br><br>"
+        "<b>Digitale samenvattingsbalans gegenereerd:</b> {report}<br>"
+        "Dit document is automatisch als bewijsstuk gekoppeld aan de bijbehorende boekingen.",
+        "de": "<b>Die Aktion '{name}' wurde erfolgreich abgeschlossen!</b><br><br>"
+        "<b>Digitale Abschlussbilanz erstellt:</b> {report}<br>"
+        "Dieses Dokument wurde automatisch als Beleg den zugehörigen Buchungseinträgen zugeordnet.",
+        "en": "<b>The campaign '{name}' has been closed successfully!</b><br><br>"
+        "<b>Digital summary report generated:</b> {report}<br>"
+        "This document has been automatically attached as a supporting document to the related accounting entries.",
+    },
+    # Campaign dialogs — deletion
+    "cp_delete_title": {"fr": "Suppression", "nl": "Verwijdering", "de": "Löschen", "en": "Deletion"},
+    "cp_delete_none": {
+        "fr": "Aucune commande enregistrée à supprimer.",
+        "nl": "Geen bestelling geregistreerd om te verwijderen.",
+        "de": "Keine Bestellung zum Löschen erfasst.",
+        "en": "No order recorded to delete.",
+    },
+    "cp_delete_dialog": {
+        "fr": "Supprimer Campagne ou Bon de Commande",
+        "nl": "Campagne of Bestelbon Verwijderen",
+        "de": "Aktion oder Bestellschein Löschen",
+        "en": "Delete Campaign or Order Form",
+    },
+    "cp_delete_subtitle": {
+        "fr": "<b>Que souhaitez-vous supprimer ?</b><br>Choisissez entre la suppression de la ligne sélectionnée dans le tableau ou d'une campagne entière.",
+        "nl": "<b>Wat wilt u verwijderen?</b><br>Kies tussen het verwijderen van de geselecteerde rij in de tabel of van een volledige campagne.",
+        "de": "<b>Was möchten Sie löschen?</b><br>Wählen Sie zwischen dem Löschen der in der Tabelle ausgewählten Zeile oder einer ganzen Aktion.",
+        "en": "<b>What do you want to delete?</b><br>Choose between deleting the row selected in the table or an entire campaign.",
+    },
+    "cp_delete_order": {
+        "fr": "Supprimer commande",
+        "nl": "Bestelling wissen",
+        "de": "Bestellung löschen",
+        "en": "Delete order",
+    },
+    "cp_delete_order_tooltip": {
+        "fr": "Supprimer la commande {ref} ({name})",
+        "nl": "De bestelling {ref} ({name}) verwijderen",
+        "de": "Die Bestellung {ref} ({name}) löschen",
+        "en": "Delete the order {ref} ({name})",
+    },
+    "cp_delete_order_none_tooltip": {
+        "fr": "Sélectionnez d'abord une ligne dans le tableau des commandes",
+        "nl": "Selecteer eerst een rij in de tabel met bestellingen",
+        "de": "Wählen Sie zuerst eine Zeile in der Bestelltabelle aus",
+        "en": "First select a row in the orders table",
+    },
+    "cp_delete_campaign_tooltip": {
+        "fr": "Supprimer une campagne entière avec toutes ses commandes",
+        "nl": "Een volledige campagne met al haar bestellingen verwijderen",
+        "de": "Eine ganze Aktion mit allen Bestellungen löschen",
+        "en": "Delete an entire campaign with all its orders",
+    },
+    "cp_delete_confirm_title": {
+        "fr": "Confirmation de Suppression",
+        "nl": "Bevestiging van Verwijdering",
+        "de": "Bestätigung der Löschung",
+        "en": "Deletion Confirmation",
+    },
+    "cp_delete_order_confirm": {
+        "fr": "<b>Voulez-vous vraiment supprimer la commande {ref} ({name}) ?</b>",
+        "nl": "<b>Wilt u de bestelling {ref} ({name}) echt verwijderen?</b>",
+        "de": "<b>Möchten Sie die Bestellung {ref} ({name}) wirklich löschen?</b>",
+        "en": "<b>Do you really want to delete the order {ref} ({name})?</b>",
+    },
+    "cp_delete_campaign_title": {
+        "fr": "Supprimer une Campagne Entière",
+        "nl": "Een Volledige Campagne Verwijderen",
+        "de": "Eine Ganze Aktion Löschen",
+        "en": "Delete an Entire Campaign",
+    },
+    "cp_delete_campaign_prompt": {
+        "fr": "Nom de la campagne à supprimer intégralement ({names}) :",
+        "nl": "Naam van de campagne die volledig moet worden verwijderd ({names}):",
+        "de": "Name der vollständig zu löschenden Aktion ({names}):",
+        "en": "Name of the campaign to delete entirely ({names}):",
+    },
+    "cp_delete_campaign_confirm_title": {
+        "fr": "Confirmation de Suppression d'une Campagne",
+        "nl": "Bevestiging van de Verwijdering van een Campagne",
+        "de": "Bestätigung der Löschung einer Aktion",
+        "en": "Campaign Deletion Confirmation",
+    },
+    "cp_delete_campaign_confirm": {
+        "fr": "<b>Voulez-vous vraiment supprimer TOUTES les commandes de la campagne '{name}' ?</b>",
+        "nl": "<b>Wilt u ALLE bestellingen van de campagne '{name}' echt verwijderen?</b>",
+        "de": "<b>Möchten Sie ALLE Bestellungen der Aktion '{name}' wirklich löschen?</b>",
+        "en": "<b>Do you really want to delete ALL the orders of the campaign '{name}'?</b>",
+    },
+    "cp_delete_campaign_done_title": {
+        "fr": "Suppression de Campagne",
+        "nl": "Verwijdering van Campagne",
+        "de": "Löschung der Aktion",
+        "en": "Campaign Deletion",
+    },
+    "cp_delete_campaign_done": {
+        "fr": "La campagne '{name}' et ses commandes ont été supprimées.",
+        "nl": "De campagne '{name}' en haar bestellingen zijn verwijderd.",
+        "de": "Die Aktion '{name}' und ihre Bestellungen wurden gelöscht.",
+        "en": "The campaign '{name}' and its orders have been deleted.",
+    },
+    # Campaign dialogs — mobile export / merge
+    "cp_json_filter": {
+        "fr": "Fichiers JSON Nomades (*.json)",
+        "nl": "Mobiele JSON-bestanden (*.json)",
+        "de": "Mobile JSON-Dateien (*.json)",
+        "en": "Nomad JSON files (*.json)",
+    },
+    "cp_export_save": {
+        "fr": "Sélectionner l'emplacement d'export de la Campagne Nomade",
+        "nl": "Kies waar de Mobiele Campagne wordt geëxporteerd",
+        "de": "Speicherort für den Export der Mobilen Aktion wählen",
+        "en": "Choose where to export the Nomad Campaign",
+    },
+    "cp_export_title": {
+        "fr": "Export Campagne Nomade",
+        "nl": "Export Mobiele Campagne",
+        "de": "Export Mobile Aktion",
+        "en": "Nomad Campaign Export",
+    },
+    "cp_export_done": {
+        "fr": "<b>Campagne nomade exportée avec succès !</b><br><br><b>Emplacement :</b><br>{path}",
+        "nl": "<b>Mobiele campagne succesvol geëxporteerd!</b><br><br><b>Locatie:</b><br>{path}",
+        "de": "<b>Mobile Aktion erfolgreich exportiert!</b><br><br><b>Speicherort:</b><br>{path}",
+        "en": "<b>Nomad campaign exported successfully!</b><br><br><b>Location:</b><br>{path}",
+    },
+    "cp_export_failed": {
+        "fr": "Erreur lors de l'export nomade : {error}",
+        "nl": "Fout bij de mobiele export: {error}",
+        "de": "Fehler beim mobilen Export: {error}",
+        "en": "Error during the nomad export: {error}",
+    },
+    "cp_merge_dialog": {
+        "fr": "Fusionner Campagne Nomade",
+        "nl": "Mobiele Campagne Samenvoegen",
+        "de": "Mobile Aktion Zusammenführen",
+        "en": "Merge Nomad Campaign",
+    },
+    "cp_merge_title": {
+        "fr": "Fusion Campagne Nomade",
+        "nl": "Samenvoeging Mobiele Campagne",
+        "de": "Zusammenführung Mobile Aktion",
+        "en": "Nomad Campaign Merge",
+    },
+    "cp_merge_done": {
+        "fr": "<b>{count} commande(s) de campagne fusionnée(s) avec succès !</b>",
+        "nl": "<b>{count} campagnebestelling(en) succesvol samengevoegd!</b>",
+        "de": "<b>{count} Aktionsbestellung(en) erfolgreich zusammengeführt!</b>",
+        "en": "<b>{count} campaign order(s) merged successfully!</b>",
+    },
+    "cp_merge_failed": {
+        "fr": "Erreur lors de la fusion : {error}",
+        "nl": "Fout bij het samenvoegen: {error}",
+        "de": "Fehler beim Zusammenführen: {error}",
+        "en": "Error during the merge: {error}",
+    },
     # Counter screen
     "ct_subtitle": {
         "fr": "<b>Gestion du Comptoir Caisse, Encaissements Directs et Clôture :</b>",

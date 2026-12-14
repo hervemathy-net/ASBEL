@@ -105,6 +105,26 @@ def _format_euro(value) -> str:
     return f"{float(value or 0):,.2f} €".replace(",", " ").replace(".", ",")
 
 
+# Stored status of an order -> translation key (the stored values stay in French)
+ORDER_STATUS_KEYS = {
+    "En attente": "mb_status_pending",
+    "Livré": "cp_status_delivered",
+    "Payé": "mb_status_paid",
+    "Livré et Payé": "cp_status_delivered_paid",
+    "Annulé": "cp_status_cancelled",
+    "Payé (Virement)": "cp_status_paid_transfer",
+}
+
+# Statuses the user can pick when editing an order
+EDITABLE_STATUSES = ("En attente", "Livré", "Payé", "Livré et Payé", "Annulé")
+
+
+def _status_label(status) -> str:
+    """Return the translated label of a stored order status (unknown values are returned as is)."""
+    key = ORDER_STATUS_KEYS.get(str(status))
+    return I18nManager.tr(key) if key else str(status)
+
+
 def _campaign_names(campaigns_data: list, active_only: bool = False, default: str = "Événement") -> list:
     """Return the sorted names of the campaigns found in the orders (the open ones only when ``active_only``)."""
     names = {str(order.get("campaign", default)) for order in campaigns_data if order.get("campaign") and not (active_only and order.get("closed"))}
@@ -124,13 +144,13 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
         all_campaigns: campaigns the order can be attached to (a selector is shown when given).
         on_updated: callback called once the order has been saved.
     """
-    dlg = DialogManager.create_dialog(parent_widget, "Modification de Commande", min_width=500, min_height=450)
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_edit_dialog"), min_width=500, min_height=450)
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Modification des Informations de la Commande</b>")
+    hdr = QLabel(I18nManager.tr("cp_edit_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -152,18 +172,25 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
     spn_amount.setSuffix(" €")
 
     combo_status = QComboBox()
-    combo_status.addItems(["En attente", "Livré", "Payé", "Livré et Payé", "Annulé"])
-    combo_status.setCurrentText(str(item.get("status", "En attente")))
+    for status in EDITABLE_STATUSES:
+        combo_status.addItem(_status_label(status), status)
+    current_status = str(item.get("status", "En attente"))
+    status_index = combo_status.findData(current_status)
+    if status_index < 0:
+        # Keep a status set elsewhere (for instance "Payé (Virement)") instead of overwriting it
+        combo_status.addItem(_status_label(current_status), current_status)
+        status_index = combo_status.count() - 1
+    combo_status.setCurrentIndex(status_index)
 
     txt_note = QLineEdit(str(item.get("note", "")))
 
-    f_lay.addRow("Référence VCS :", txt_ref)
-    f_lay.addRow("Nom / Client :", txt_name)
+    f_lay.addRow(I18nManager.tr("cp_edit_ref"), txt_ref)
+    f_lay.addRow(I18nManager.tr("cp_edit_name"), txt_name)
     if all_campaigns:
-        f_lay.addRow("Campagne rattachée :", combo_campaign)
-    f_lay.addRow("Montant Total (€) :", spn_amount)
-    f_lay.addRow("Statut Commande :", combo_status)
-    f_lay.addRow("Note / Remarque :", txt_note)
+        f_lay.addRow(I18nManager.tr("cp_edit_campaign"), combo_campaign)
+    f_lay.addRow(I18nManager.tr("cp_edit_amount"), spn_amount)
+    f_lay.addRow(I18nManager.tr("cp_edit_status"), combo_status)
+    f_lay.addRow(I18nManager.tr("jr_form_note"), txt_note)
 
     lay.addLayout(f_lay)
 
@@ -174,7 +201,7 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
         products = item.get("products", [])
         if products:
             total = sum(float(p.get("quantity", 0)) * float(p.get("price", 0)) for p in products)
-            lbl_total.setText(f"<b>Calcul automatique : {_format_euro(total)}</b> ({len(products)} article(s))")
+            lbl_total.setText(I18nManager.tr("cp_edit_auto_total").format(amount=_format_euro(total), count=len(products)))
 
     update_total()
 
@@ -184,12 +211,12 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
         if all_campaigns:
             item["campaign"] = combo_campaign.currentText()
         item["amount"] = float(spn_amount.value())
-        item["status"] = combo_status.currentText()
+        item["status"] = combo_status.currentData()
         item["note"] = txt_note.text().strip()
 
         if on_updated:
             on_updated()
-        show_message(dlg, "Enregistrement", "Fiche de commande mise à jour avec succès !", "success")
+        show_message(dlg, I18nManager.tr("cp_saved_title"), I18nManager.tr("cp_saved"), "success")
         dlg.accept()
 
     btn_lay = QHBoxLayout()
@@ -215,11 +242,11 @@ def launch_campaign(parent_widget, on_updated=None):
         parent_widget: widget the dialog is attached to (its ``campaigns_data`` list is updated when it exists).
         on_updated: callback called once the orders have been created.
     """
-    if not require_fiscal_year(parent_widget, "Lancement d'une Campagne de Précommandes"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("cp_launch_title")):
         return
 
-    dlg = DialogManager.create_dialog(parent_widget, "Assistant de Création de Bons de Commande")
-    dlg.setWindowTitle("ASB€L — Assistant de Création de Bons de Commande")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_wizard_dialog"))
+    dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cp_wizard_dialog')}")
     dlg.resize(720, 580)
     dlg.setMinimumHeight(440)
     apply_window_icon(dlg)
@@ -228,12 +255,12 @@ def launch_campaign(parent_widget, on_updated=None):
     main_layout.setContentsMargins(18, 16, 18, 16)
     main_layout.setSpacing(10)
 
-    hdr = QLabel("<b>Assistant de Création de Bons de Commande</b>")
+    hdr = QLabel(f"<b>{I18nManager.tr('cp_wizard_dialog')}</b>")
     hdr.setObjectName("viewTitle")
     main_layout.addWidget(hdr)
 
     sub = QLabel(
-        "<i>Préparez vos précommandes, définissez le catalogue de produits, associez votre modèle PDF et générez les bons avec bulletin et VCS unique.</i>"
+        I18nManager.tr("cp_wizard_subtitle")
     )
     sub.setObjectName("subText")
     sub.setWordWrap(True)
@@ -252,47 +279,47 @@ def launch_campaign(parent_widget, on_updated=None):
 
     # 1. Nom de l'événement et sous-catégorie
     txt_op_name = QLineEdit()
-    txt_op_name.setPlaceholderText("ex: SouperPrintemps2026, VenteMacarons, InscriptionsStage...")
-    form_lay.addRow("1. Nom de l'Événement / Motif :", txt_op_name)
+    txt_op_name.setPlaceholderText(I18nManager.tr("cp_wizard_name_hint"))
+    form_lay.addRow(I18nManager.tr("cp_wizard_name"), txt_op_name)
 
     txt_cat = QLineEdit()
-    txt_cat.setPlaceholderText("ex: Ventes événements, Restauration, Inscriptions...")
-    form_lay.addRow("Sous-catégorie comptable :", txt_cat)
+    txt_cat.setPlaceholderText(I18nManager.tr("cp_wizard_category_hint"))
+    form_lay.addRow(I18nManager.tr("cp_wizard_category"), txt_cat)
 
     # 2. Fichier CSV Destinataires
     lay_csv = QHBoxLayout()
     txt_csv_path = QLineEdit()
     txt_csv_path.setReadOnly(True)
-    txt_csv_path.setPlaceholderText("Sélectionnez le fichier CSV des participants")
-    btn_browse_csv = create_button("Parcourir CSV...", role="secondary", icon="search")
+    txt_csv_path.setPlaceholderText(I18nManager.tr("cp_wizard_csv_hint"))
+    btn_browse_csv = create_button(I18nManager.tr("cp_wizard_browse_csv"), role="secondary", icon="search")
 
     def browse_csv():
-        selected = ask_file_path(dlg, "Sélectionner le fichier CSV des participants", "Fichiers CSV (*.csv *.txt);;Tous les fichiers (*.*)", mode="open")
+        selected = ask_file_path(dlg, I18nManager.tr("cp_wizard_pick_csv"), I18nManager.tr("cp_csv_filter"), mode="open")
         if selected:
             txt_csv_path.setText(selected)
 
     btn_browse_csv.clicked.connect(browse_csv)
     lay_csv.addWidget(txt_csv_path, 1)
     lay_csv.addWidget(btn_browse_csv)
-    form_lay.addRow("2. Fichier CSV des participants :", lay_csv)
+    form_lay.addRow(I18nManager.tr("cp_wizard_csv"), lay_csv)
 
     form_vbox.addLayout(form_lay)
 
     # 3. Catalogue Structuré de Produits et Prix
-    grp_cat = QGroupBox("3. Catalogue Structuré des Produits et Prix (€)")
+    grp_cat = QGroupBox(I18nManager.tr("cp_wizard_catalog"))
     lay_grp_cat = QVBoxLayout(grp_cat)
     lay_grp_cat.setSpacing(8)
 
     add_p_lay = QHBoxLayout()
     txt_prod_name = QLineEdit()
-    txt_prod_name.setPlaceholderText("Désignation du produit (ex. Pain saucisse, Dessert...)")
+    txt_prod_name.setPlaceholderText(I18nManager.tr("cp_wizard_product_hint"))
 
     spin_prod_price = QDoubleSpinBox()
     spin_prod_price.setRange(0.01, 999.00)
     spin_prod_price.setValue(5.00)
     spin_prod_price.setSuffix("€")
 
-    btn_add_prod = create_button("Ajouter au catalogue", role="secondary", icon="add")
+    btn_add_prod = create_button(I18nManager.tr("add"), role="secondary", icon="add", tooltip=I18nManager.tr("cp_wizard_add_tooltip"))
 
     add_p_lay.addWidget(txt_prod_name, 2)
     add_p_lay.addWidget(spin_prod_price, 1)
@@ -300,7 +327,9 @@ def launch_campaign(parent_widget, on_updated=None):
     lay_grp_cat.addLayout(add_p_lay)
 
     tbl_catalog = QTableWidget(0, 3)
-    tbl_catalog.setHorizontalHeaderLabels(["Produit / Article", "Prix unitaire (€)", "Action"])
+    tbl_catalog.setHorizontalHeaderLabels(
+        [I18nManager.tr("cp_wizard_col_product"), I18nManager.tr("cp_wizard_col_price"), I18nManager.tr("cp_wizard_col_action")]
+    )
     tbl_catalog.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
     tbl_catalog.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
     tbl_catalog.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
@@ -316,7 +345,7 @@ def launch_campaign(parent_widget, on_updated=None):
             tbl_catalog.setItem(row, 0, QTableWidgetItem(product["name"]))
             tbl_catalog.setItem(row, 1, QTableWidgetItem(_format_euro(product["price"])))
 
-            btn_delete = create_button("Supprimer", role="danger")
+            btn_delete = create_button(I18nManager.tr("delete"), role="danger")
 
             def make_delete(row_index):
                 return lambda: remove_catalog_item(row_index)
@@ -332,7 +361,7 @@ def launch_campaign(parent_widget, on_updated=None):
     def add_catalog_item():
         product_name = txt_prod_name.text().strip()
         if not product_name:
-            show_message(dlg, "Produit Invalide", "Veuillez entrer le nom du produit (ex: Pain saucisse).", "warning")
+            show_message(dlg, I18nManager.tr("cp_wizard_product_invalid_title"), I18nManager.tr("cp_wizard_product_invalid"), "warning")
             return
         product_price = float(spin_prod_price.value())
 
@@ -355,38 +384,44 @@ def launch_campaign(parent_widget, on_updated=None):
     form_vbox.addWidget(grp_cat)
 
     # 4. Choix du modèle de mise en page
-    grp_mode = QGroupBox("4. Choix du Modèle de Mise en Page (PDF Recto-Verso)")
+    grp_mode = QGroupBox(I18nManager.tr("cp_wizard_layout"))
     lay_grp_mode = QVBoxLayout(grp_mode)
     lay_grp_mode.setSpacing(10)
 
     # Modèle 1
     lay_m1_hdr = QHBoxLayout()
     lay_m1_hdr.setContentsMargins(0, 2, 0, 2)
-    radio_m1 = QRadioButton("Modèle 1 : 2 bons par feuille A4 (A4 Paysage — 2 colonnes / découpe)")
+    radio_m1 = QRadioButton(I18nManager.tr("cp_wizard_model1"))
     radio_m1.setChecked(True)
-    btn_view_m1 = create_button("Visualiser le Modèle 1", role="secondary", icon="view", on_click=lambda: show_layout_preview_dialog(1, dlg))
+    btn_view_m1 = create_button(
+        I18nManager.tr("preview"),
+        role="secondary",
+        icon="view",
+        tooltip=I18nManager.tr("cp_wizard_model1_tooltip"),
+        on_click=lambda: show_layout_preview_dialog(1, dlg),
+    )
     lay_m1_hdr.addWidget(radio_m1, 1)
     lay_m1_hdr.addWidget(btn_view_m1)
 
-    lbl_m1_desc = QLabel(
-        "• <b>Face Avant (Recto) :</b> 2 bons/descriptifs placés côte à côte (colonne gauche et colonne droite).<br/>"
-        "• <b>Face Arrière (Verso) :</b> 2 colonnes d'instructions SEPA (gauche et droite) imprimées sur la moitié supérieure."
-    )
+    lbl_m1_desc = QLabel(I18nManager.tr("cp_wizard_model1_desc"))
     lbl_m1_desc.setObjectName("subText")
     lbl_m1_desc.setWordWrap(True)
 
     # Modèle 2
     lay_m2_hdr = QHBoxLayout()
     lay_m2_hdr.setContentsMargins(0, 2, 0, 2)
-    radio_m2 = QRadioButton("Modèle 2 : 2 zones Gauche / Droite (A4 Paysage — Découpe verticale)")
-    btn_view_m2 = create_button("Visualiser le Modèle 2", role="secondary", icon="view", on_click=lambda: show_layout_preview_dialog(2, dlg))
+    radio_m2 = QRadioButton(I18nManager.tr("cp_wizard_model2"))
+    btn_view_m2 = create_button(
+        I18nManager.tr("preview"),
+        role="secondary",
+        icon="view",
+        tooltip=I18nManager.tr("cp_wizard_model2_tooltip"),
+        on_click=lambda: show_layout_preview_dialog(2, dlg),
+    )
     lay_m2_hdr.addWidget(radio_m2, 1)
     lay_m2_hdr.addWidget(btn_view_m2)
 
-    lbl_m2_desc = QLabel(
-        "• <b>Face Avant (Recto) :</b> Descriptif sur la partie gauche, Bon à découper sur la partie droite.<br/>"
-        "• <b>Face Arrière (Verso) :</b> Code QR SEPA et instructions placés à l'arrière droite."
-    )
+    lbl_m2_desc = QLabel(I18nManager.tr("cp_wizard_model2_desc"))
     lbl_m2_desc.setObjectName("subText")
     lbl_m2_desc.setWordWrap(True)
 
@@ -401,8 +436,8 @@ def launch_campaign(parent_widget, on_updated=None):
     lay_pdf = QHBoxLayout()
     txt_pdf_path = QLineEdit()
     txt_pdf_path.setReadOnly(True)
-    txt_pdf_path.setPlaceholderText("Sélectionnez le fichier PDF modèle de fond de l'association")
-    btn_browse_pdf = create_button("Parcourir PDF...", role="secondary", icon="search")
+    txt_pdf_path.setPlaceholderText(I18nManager.tr("cp_wizard_pdf_hint"))
+    btn_browse_pdf = create_button(I18nManager.tr("cp_wizard_browse_pdf"), role="secondary", icon="search")
 
     lbl_pdf_warn = QLabel("")
     lbl_pdf_warn.setWordWrap(True)
@@ -410,8 +445,8 @@ def launch_campaign(parent_widget, on_updated=None):
     def browse_pdf():
         selected = ask_file_path(
             dlg,
-            "Sélectionner le fichier PDF modèle de fond",
-            "Fichiers PDF et Images (*.pdf *.png *.jpg *.jpeg);;Fichiers PDF (*.pdf);;Tous les fichiers (*.*)",
+            I18nManager.tr("cp_wizard_pick_pdf"),
+            I18nManager.tr("cp_wizard_pdf_filter"),
             mode="open",
         )
         if selected:
@@ -419,16 +454,16 @@ def launch_campaign(parent_widget, on_updated=None):
             try:
                 size_kb = os.path.getsize(selected) / 1024.0
                 if size_kb > 500:
-                    lbl_pdf_warn.setText(f"<b>Fichier PDF modèle volumineux ({size_kb:.0f} Ko).</b> Recommandation : moins de 500 Ko.")
+                    lbl_pdf_warn.setText(I18nManager.tr("cp_wizard_pdf_large").format(size=f"{size_kb:.0f}"))
                 else:
-                    lbl_pdf_warn.setText(f"<b>Modèle valide ({size_kb:.0f} Ko)</b>")
+                    lbl_pdf_warn.setText(I18nManager.tr("cp_wizard_pdf_valid").format(size=f"{size_kb:.0f}"))
             except Exception:
                 lbl_pdf_warn.setText("")
 
     btn_browse_pdf.clicked.connect(browse_pdf)
     lay_pdf.addWidget(txt_pdf_path, 1)
     lay_pdf.addWidget(btn_browse_pdf)
-    form_pdf.addRow("5. Modèle PDF de fond (Créé par vos soins) :", lay_pdf)
+    form_pdf.addRow(I18nManager.tr("cp_wizard_pdf"), lay_pdf)
     form_vbox.addLayout(form_pdf)
     form_vbox.addWidget(lbl_pdf_warn)
 
@@ -437,7 +472,9 @@ def launch_campaign(parent_widget, on_updated=None):
 
     # Boutons d'action
     lay_action_btns = QHBoxLayout()
-    btn_gen = create_button("Générer et Exporter les Bons de Commande (PDF)...", role="primary", icon="save")
+    btn_gen = create_button(
+        I18nManager.tr("cp_wizard_generate"), role="primary", icon="save", tooltip=I18nManager.tr("cp_wizard_generate_tooltip")
+    )
     btn_close = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     lay_action_btns.addWidget(btn_gen, 2)
@@ -485,15 +522,15 @@ def launch_campaign(parent_widget, on_updated=None):
         category = txt_cat.text().strip() or "Ventes"
 
         if not operation_name:
-            show_message(dlg, "Information Requise", "Veuillez indiquer le nom de l'événement / motif.", "warning")
+            show_message(dlg, I18nManager.tr("cp_wizard_info_required"), I18nManager.tr("cp_wizard_name_required"), "warning")
             return
 
         if not csv_file or not os.path.exists(csv_file):
-            show_message(dlg, "Fichier Requis", "Veuillez sélectionner un fichier CSV valide des participants.", "warning")
+            show_message(dlg, I18nManager.tr("cp_wizard_file_required"), I18nManager.tr("cp_wizard_csv_required"), "warning")
             return
 
         if not pdf_file or not os.path.exists(pdf_file):
-            show_message(dlg, "Modèle Requis", "Veuillez sélectionner un fichier PDF modèle de fond.", "warning")
+            show_message(dlg, I18nManager.tr("cp_wizard_template_required"), I18nManager.tr("cp_wizard_pdf_required"), "warning")
             return
 
         if not catalog_items:
@@ -504,7 +541,9 @@ def launch_campaign(parent_widget, on_updated=None):
 
         slug = "".join(c if c.isalnum() else "_" for c in operation_name).strip("_") or "Campagne"
         default_name = f"bons_commande_{slug}.pdf"
-        output_path = ask_file_path(dlg, "Sauvegarder le fichier PDF de Bons de Commande", "Fichiers PDF (*.pdf)", mode="save", default_name=default_name)
+        output_path = ask_file_path(
+            dlg, I18nManager.tr("cp_wizard_save_pdf"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name
+        )
 
         if not (output_path and output_path.strip()):
             return
@@ -540,7 +579,7 @@ def launch_campaign(parent_widget, on_updated=None):
         _save_campaigns(campaigns_data)
 
         progress_dlg = QDialog(dlg)
-        progress_dlg.setWindowTitle("ASB€L — Génération en cours...")
+        progress_dlg.setWindowTitle(I18nManager.tr("cp_progress_window"))
         progress_dlg.setFixedSize(460, 160)
         progress_dlg.setWindowModality(Qt.ApplicationModal)
         apply_window_icon(progress_dlg)
@@ -549,12 +588,12 @@ def launch_campaign(parent_widget, on_updated=None):
         progress_lay.setContentsMargins(18, 16, 18, 16)
         progress_lay.setSpacing(10)
 
-        lbl_progress_title = QLabel("<b>Génération des bons de commande en cours...</b>")
+        lbl_progress_title = QLabel(I18nManager.tr("cp_progress_title"))
         lbl_progress_title.setObjectName("viewTitle")
         lbl_progress_title.setAlignment(Qt.AlignCenter)
         progress_lay.addWidget(lbl_progress_title)
 
-        lbl_progress_status = QLabel("Préparation des données et création des QR codes SEPA...")
+        lbl_progress_status = QLabel(I18nManager.tr("cp_progress_status"))
         lbl_progress_status.setObjectName("subText")
         lbl_progress_status.setAlignment(Qt.AlignCenter)
         progress_lay.addWidget(lbl_progress_status)
@@ -569,7 +608,7 @@ def launch_campaign(parent_widget, on_updated=None):
         def update_progress(current, total):
             progress_bar.setMaximum(total)
             progress_bar.setValue(current)
-            lbl_progress_status.setText(f"Impression du bulletin {current} / {total} participant(s)...")
+            lbl_progress_status.setText(I18nManager.tr("cp_progress_step").format(current=current, total=total))
             QApplication.processEvents()
 
         organization = get_organization_metadata()
@@ -598,10 +637,15 @@ def launch_campaign(parent_widget, on_updated=None):
 
             if on_updated:
                 on_updated()
-            show_message(dlg, "Bons de Commande PDF Générés", f"{message}<br><br><b>Fichier PDF enregistré :</b> {Path(output_path).name}", "success")
+            show_message(
+                dlg,
+                I18nManager.tr("cp_done_title"),
+                I18nManager.tr("cp_done").format(message=message, name=Path(output_path).name),
+                "success",
+            )
             dlg.accept()
         else:
-            show_message(dlg, "Erreur", message, "error")
+            show_message(dlg, I18nManager.tr("error"), message, "error")
 
     btn_gen.clicked.connect(generate_orders)
 
@@ -621,7 +665,7 @@ def match_payments(parent_widget, on_updated=None):
         parent_widget: widget the dialogs are attached to.
         on_updated: callback called when at least one payment has been matched.
     """
-    if not require_fiscal_year(parent_widget, "Rapprochement Automatique des Paiements"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("cp_match_title")):
         return
 
     campaigns_data = _get_campaigns_data(parent_widget)
@@ -661,11 +705,9 @@ def match_payments(parent_widget, on_updated=None):
         _save_campaigns(campaigns_data)
         if on_updated:
             on_updated()
-        show_message(parent_widget, "Rapprochement VCS", f"<b>{matches} paiement(s) rapproché(s) automatiquement !</b>", "success")
+        show_message(parent_widget, I18nManager.tr("cp_match_title"), I18nManager.tr("cp_match_done").format(count=matches), "success")
     else:
-        show_message(
-            parent_widget, "Rapprochement VCS", "Aucun nouveau paiement correspondant n'a été détecté dans les extraits bancaires importés.", "info"
-        )
+        show_message(parent_widget, I18nManager.tr("cp_match_title"), I18nManager.tr("cp_match_none"), "info")
 
 
 def show_supplier_summary(parent_widget):
@@ -677,29 +719,34 @@ def show_supplier_summary(parent_widget):
     """
     campaigns_data = _get_campaigns_data(parent_widget)
     if not campaigns_data:
-        show_message(parent_widget, "Synthèse Fournisseur", "Aucune commande enregistrée pour générer la synthèse fournisseur.", "info")
+        show_message(parent_widget, I18nManager.tr("supplier_summary"), I18nManager.tr("cp_summary_none"), "info")
         return
 
     names = _campaign_names(campaigns_data) or ["Campagne"]
 
-    campaign_name, ok = ask_text(parent_widget, "Synthèse Fournisseur", f"Entrez la campagne à synthétiser ({', '.join(names)}) :", default_value=names[0])
+    campaign_name, ok = ask_text(
+        parent_widget,
+        I18nManager.tr("supplier_summary"),
+        I18nManager.tr("cp_summary_prompt").format(names=", ".join(names)),
+        default_value=names[0],
+    )
     if not ok or not campaign_name:
         return
 
     orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
     total_amount = sum(float(x.get("amount", 0.0)) for x in orders)
 
-    summary = f"<b>Synthèse Fournisseur / Bon Global — {campaign_name}</b><br><br>"
-    summary += f"• <b>Nombre total de commandes reçues :</b> {len(orders)}<br>"
-    summary += f"• <b>Montant total estimé des ventes :</b> {_format_euro(total_amount)}<br><br>"
-    summary += "<b>Détail des destinataires et souscriptions :</b><br>"
+    summary = I18nManager.tr("cp_summary_title").format(name=campaign_name)
+    summary += I18nManager.tr("cp_summary_count").format(count=len(orders))
+    summary += I18nManager.tr("cp_summary_total").format(amount=_format_euro(total_amount))
+    summary += I18nManager.tr("cp_summary_detail")
 
     for order in orders[:10]:
-        summary += f"- {order.get('name', '—')} : {_format_euro(order.get('amount', 0))} ({order.get('form_status', '—')})<br>"
+        summary += f"- {order.get('name', '—')} : {_format_euro(order.get('amount', 0))} ({_status_label(order.get('form_status', '—'))})<br>"
     if len(orders) > 10:
-        summary += f"<i>... et {len(orders) - 10} autre(s) commande(s).</i>"
+        summary += I18nManager.tr("cp_summary_more").format(count=len(orders) - 10)
 
-    show_message(parent_widget, "Synthèse Fournisseur", summary, "info")
+    show_message(parent_widget, I18nManager.tr("supplier_summary"), summary, "info")
 
 
 def close_campaign(parent_widget, on_updated=None):
@@ -710,18 +757,21 @@ def close_campaign(parent_widget, on_updated=None):
         parent_widget: widget the dialogs are attached to.
         on_updated: callback called once the campaign has been closed.
     """
-    if not require_fiscal_year(parent_widget, "Clôture de la Campagne"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("cp_close_title")):
         return
 
     campaigns_data = _get_campaigns_data(parent_widget)
 
     names = _campaign_names(campaigns_data, active_only=True) or _campaign_names(campaigns_data)
     if not names:
-        show_message(parent_widget, "Clôture de Campagne", "Aucune campagne active enregistrée à clôturer.", "info")
+        show_message(parent_widget, I18nManager.tr("cp_close_dialog_title"), I18nManager.tr("cp_close_none"), "info")
         return
 
     campaign_name, ok = ask_text(
-        parent_widget, "Clôture de Campagne", f"Nom de la campagne à clôturer définitivement ({', '.join(names)}) :", default_value=names[0]
+        parent_widget,
+        I18nManager.tr("cp_close_dialog_title"),
+        I18nManager.tr("cp_close_prompt").format(names=", ".join(names)),
+        default_value=names[0],
     )
     if not ok or not campaign_name:
         return
@@ -737,7 +787,7 @@ def close_campaign(parent_widget, on_updated=None):
     report_name = f"{_active_year(parent_widget)}-PJ_Bilan_{slug}.pdf"
 
     target_path = ask_file_path(
-        parent_widget, "Sélectionner l'emplacement de sauvegarde du Bilan de Clôture PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=report_name
+        parent_widget, I18nManager.tr("cp_close_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=report_name
     )
     if not target_path:
         return
@@ -795,10 +845,8 @@ def close_campaign(parent_widget, on_updated=None):
 
     show_message(
         parent_widget,
-        "Campagne Clôturée",
-        f"<b>La campagne '{campaign_name}' a été clôturée avec succès !</b><br><br>"
-        f"<b>Bilan de synthèse numérique généré :</b> {report_name}<br>"
-        f"Ce document a été automatiquement rattaché comme pièce justificative aux écritures comptables liées.",
+        I18nManager.tr("cp_closed_title"),
+        I18nManager.tr("cp_closed_done").format(name=campaign_name, report=report_name),
         "success",
     )
 
@@ -816,7 +864,7 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
     """
     campaigns_data = _get_campaigns_data(parent_widget)
     if not campaigns_data:
-        show_message(parent_widget, "Suppression", "Aucune commande enregistrée à supprimer.", "info")
+        show_message(parent_widget, I18nManager.tr("cp_delete_title"), I18nManager.tr("cp_delete_none"), "info")
         return
 
     # The table of the view may be filtered: the row index refers to the displayed list.
@@ -833,8 +881,8 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
         if 0 <= current_row < len(displayed):
             selected_item = displayed[current_row]
 
-    dlg = DialogManager.create_dialog(parent_widget, "Supprimer Campagne ou Bon de Commande")
-    dlg.setWindowTitle("ASB€L — Supprimer Campagne ou Bon de Commande")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_delete_dialog"))
+    dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cp_delete_dialog')}")
     dlg.resize(500, 260)
     apply_window_icon(dlg)
 
@@ -842,11 +890,11 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
     lay.setContentsMargins(18, 16, 18, 16)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Supprimer Campagne ou Bon de Commande</b>")
+    hdr = QLabel(f"<b>{I18nManager.tr('cp_delete_dialog')}</b>")
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    sub = QLabel("<b>Que souhaitez-vous supprimer ?</b><br>Choisissez entre la suppression de la ligne sélectionnée dans le tableau ou d'une campagne entière.")
+    sub = QLabel(I18nManager.tr("cp_delete_subtitle"))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     lay.addWidget(sub)
@@ -855,14 +903,26 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
     btn_lay.setSpacing(8)
 
     if selected_item:
-        ref = selected_item.get("ref", "Ligne")
-        customer = selected_item.get("name", "Client")
-        btn_del_line = create_button(f"Supprimer la commande {ref} ({customer})", role="danger", icon="delete")
+        ref = selected_item.get("ref", "—")
+        customer = selected_item.get("name", "—")
+        btn_del_line = create_button(
+            I18nManager.tr("cp_delete_order"),
+            role="danger",
+            icon="delete",
+            tooltip=I18nManager.tr("cp_delete_order_tooltip").format(ref=ref, name=customer),
+        )
     else:
-        btn_del_line = create_button("Supprimer uniquement la commande sélectionnée", role="secondary", icon="delete")
+        btn_del_line = create_button(
+            I18nManager.tr("cp_delete_order"),
+            role="secondary",
+            icon="delete",
+            tooltip=I18nManager.tr("cp_delete_order_none_tooltip"),
+        )
         btn_del_line.setEnabled(False)
 
-    btn_del_camp = create_button("Supprimer UNE CAMPAGNE ENTIÈRE...", role="danger", icon="delete")
+    btn_del_camp = create_button(
+        I18nManager.tr("delete_campaign"), role="danger", icon="delete", tooltip=I18nManager.tr("cp_delete_campaign_tooltip")
+    )
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close")
 
     btn_lay.addWidget(btn_del_line)
@@ -890,28 +950,31 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
     if choice[0] == "line" and selected_item:
         if ask_confirmation(
             parent_widget,
-            "Confirmation de Suppression",
-            f"<b>Voulez-vous vraiment supprimer la commande {selected_item.get('ref')} ({selected_item.get('name')}) ?</b>",
+            I18nManager.tr("cp_delete_confirm_title"),
+            I18nManager.tr("cp_delete_order_confirm").format(ref=selected_item.get("ref"), name=selected_item.get("name")),
         ):
             campaigns_data.remove(selected_item)
             _save_campaigns(campaigns_data)
             if on_updated:
                 on_updated()
-            show_message(parent_widget, "Suppression", "La commande a été supprimée.", "success")
+            show_message(parent_widget, I18nManager.tr("cp_delete_title"), I18nManager.tr("cp_order_deleted"), "success")
 
     elif choice[0] == "camp":
         names = _campaign_names(campaigns_data, default="Campagne") or ["Campagne"]
 
         campaign_name, ok = ask_text(
-            parent_widget, "Supprimer une Campagne Entière", f"Nom de la campagne à supprimer intégralement ({', '.join(names)}) :", default_value=names[0]
+            parent_widget,
+            I18nManager.tr("cp_delete_campaign_title"),
+            I18nManager.tr("cp_delete_campaign_prompt").format(names=", ".join(names)),
+            default_value=names[0],
         )
         if (
             ok
             and campaign_name
             and ask_confirmation(
                 parent_widget,
-                "Confirmation de Suppression d'une Campagne",
-                f"<b>Voulez-vous vraiment supprimer TOUTES les commandes de la campagne '{campaign_name}' ?</b>",
+                I18nManager.tr("cp_delete_campaign_confirm_title"),
+                I18nManager.tr("cp_delete_campaign_confirm").format(name=campaign_name),
             )
         ):
             # In-place modification: the list is shared with the calling view
@@ -919,7 +982,12 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
             _save_campaigns(campaigns_data)
             if on_updated:
                 on_updated()
-            show_message(parent_widget, "Suppression de Campagne", f"La campagne '{campaign_name}' et ses commandes ont été supprimées.", "success")
+            show_message(
+                parent_widget,
+                I18nManager.tr("cp_delete_campaign_done_title"),
+                I18nManager.tr("cp_delete_campaign_done").format(name=campaign_name),
+                "success",
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -938,8 +1006,8 @@ def export_campaign(parent_widget):
 
     target_path = ask_file_path(
         parent_widget,
-        "Sélectionner l'emplacement d'export de la Campagne Nomade",
-        "Fichiers JSON Nomades (*.json)",
+        I18nManager.tr("cp_export_save"),
+        I18nManager.tr("cp_json_filter"),
         mode="save",
         default_name=CAMPAIGN_EXPORT_FILE,
     )
@@ -955,11 +1023,9 @@ def export_campaign(parent_widget):
 
         shutil.copy(target_path, SessionManager.get_path(CAMPAIGN_EXPORT_FILE))
 
-        show_message(
-            parent_widget, "Export Campagne Nomade", f"<b>Campagne nomade exportée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}", "success"
-        )
+        show_message(parent_widget, I18nManager.tr("cp_export_title"), I18nManager.tr("cp_export_done").format(path=target_path), "success")
     except Exception as err:
-        show_message(parent_widget, "Erreur", f"Erreur lors de l'export nomade : {err}", "error")
+        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cp_export_failed").format(error=err), "error")
 
 
 def merge_campaign(parent_widget, on_updated=None):
@@ -970,7 +1036,7 @@ def merge_campaign(parent_widget, on_updated=None):
         parent_widget: widget the dialogs are attached to.
         on_updated: callback called once the orders have been merged.
     """
-    selected = ask_file_path(parent_widget, "Fusionner Campagne Nomade", "Fichiers JSON Nomades (*.json)", mode="open")
+    selected = ask_file_path(parent_widget, I18nManager.tr("cp_merge_dialog"), I18nManager.tr("cp_json_filter"), mode="open")
     if selected and os.path.exists(selected):
         try:
             with open(selected, encoding="utf-8") as f:
@@ -982,7 +1048,10 @@ def merge_campaign(parent_widget, on_updated=None):
                 if on_updated:
                     on_updated()
                 show_message(
-                    parent_widget, "Fusion Campagne Nomade", f"<b>{len(imported_orders)} commande(s) de campagne fusionnée(s) avec succès !</b>", "success"
+                    parent_widget,
+                    I18nManager.tr("cp_merge_title"),
+                    I18nManager.tr("cp_merge_done").format(count=len(imported_orders)),
+                    "success",
                 )
         except Exception as err:
-            show_message(parent_widget, "Erreur", f"Erreur lors de la fusion : {err}", "error")
+            show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cp_merge_failed").format(error=err), "error")
