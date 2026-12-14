@@ -233,6 +233,7 @@ def offer_departure_deadline(parent_widget, member_name, member_role):
         QMessageBox.Yes,
     )
     if answer == QMessageBox.Yes:
+        # The stored deadline (title, recipient, status, month) stays in French like the legal calendar
         deadlines = LegalCalendarManager.load_deadlines(get_organization_metadata()["year"])
 
         due_date = datetime.date.today() + datetime.timedelta(days=30)
