@@ -47,7 +47,7 @@ def search_journal(parent_widget, on_updated=None):
     reasons = load_reasons_categories()
 
     dlg = QDialog(parent_widget)
-    dlg.setWindowTitle("ASB€L —  Recherche Globale et Filtres Avancés (Livre-Journal)")
+    dlg.setWindowTitle(I18nManager.tr("sr_window"))
     dlg.resize(960, 640)
     dlg.setMinimumHeight(480)
     apply_window_icon(dlg)
@@ -56,7 +56,7 @@ def search_journal(parent_widget, on_updated=None):
     main_lay.setContentsMargins(18, 16, 18, 16)
     main_lay.setSpacing(10)
 
-    hdr = QLabel("<b>Consultation et Recherche Avancée dans le Livre-Journal</b>")
+    hdr = QLabel(I18nManager.tr("sr_header"))
     hdr.setObjectName("viewTitle")
     main_lay.addWidget(hdr)
 
@@ -70,13 +70,13 @@ def search_journal(parent_widget, on_updated=None):
     # Row 1: keyword and entry type
     row_keyword = QHBoxLayout()
     row_keyword.setSpacing(8)
-    lbl_keyword = QLabel("<b>Mot-clé :</b>")
+    lbl_keyword = QLabel(I18nManager.tr("sr_keyword"))
     txt_keyword = QLineEdit()
-    txt_keyword.setPlaceholderText("Chercher dans libellé, tiers, motif, catégorie, note, N° pièce...")
+    txt_keyword.setPlaceholderText(I18nManager.tr("sr_keyword_hint"))
 
-    lbl_type = QLabel("<b>Type d'écriture :</b>")
+    lbl_type = QLabel(I18nManager.tr("sr_type"))
     combo_type = QComboBox()
-    combo_type.addItems(["Toutes les écritures", "Recettes uniquement", "Dépenses uniquement"])
+    combo_type.addItems([I18nManager.tr("sr_type_all"), I18nManager.tr("sr_type_income"), I18nManager.tr("sr_type_expense")])
 
     row_keyword.addWidget(lbl_keyword)
     row_keyword.addWidget(txt_keyword, 2)
@@ -87,23 +87,23 @@ def search_journal(parent_widget, on_updated=None):
     # Row 2: period (from / to) and quarter shortcuts
     row_period = QHBoxLayout()
     row_period.setSpacing(8)
-    row_period.addWidget(QLabel("<b>Période (Du) :</b>"))
+    row_period.addWidget(QLabel(I18nManager.tr("sr_from")))
     txt_date_from = QLineEdit()
-    txt_date_from.setPlaceholderText("AAAA-MM-JJ")
+    txt_date_from.setPlaceholderText(I18nManager.tr("sr_date_hint"))
     txt_date_from.setMaximumWidth(110)
     row_period.addWidget(txt_date_from)
 
-    row_period.addWidget(QLabel("<b>(Au) :</b>"))
+    row_period.addWidget(QLabel(I18nManager.tr("sr_to")))
     txt_date_to = QLineEdit()
-    txt_date_to.setPlaceholderText("AAAA-MM-JJ")
+    txt_date_to.setPlaceholderText(I18nManager.tr("sr_date_hint"))
     txt_date_to.setMaximumWidth(110)
     row_period.addWidget(txt_date_to)
 
-    btn_q1 = create_button("Q1 (Jan-Mar)", role="secondary", icon="calendar")
-    btn_q2 = create_button("Q2 (Avr-Juin)", role="secondary", icon="calendar")
-    btn_q3 = create_button("Q3 (Juil-Sept)", role="secondary", icon="calendar")
-    btn_q4 = create_button("Q4 (Oct-Déc)", role="secondary", icon="calendar")
-    btn_all_year = create_button("Tout l'exercice", role="secondary", icon="calendar")
+    btn_q1 = create_button(I18nManager.tr("sr_q1"), role="secondary", icon="calendar")
+    btn_q2 = create_button(I18nManager.tr("sr_q2"), role="secondary", icon="calendar")
+    btn_q3 = create_button(I18nManager.tr("sr_q3"), role="secondary", icon="calendar")
+    btn_q4 = create_button(I18nManager.tr("sr_q4"), role="secondary", icon="calendar")
+    btn_all_year = create_button(I18nManager.tr("sr_all_year"), role="secondary", icon="calendar")
 
     for button in [btn_q1, btn_q2, btn_q3, btn_q4, btn_all_year]:
         row_period.addWidget(button)
@@ -112,33 +112,33 @@ def search_journal(parent_widget, on_updated=None):
     # Row 3: amounts, reasons and categories
     row_amount = QHBoxLayout()
     row_amount.setSpacing(8)
-    row_amount.addWidget(QLabel("<b>Montant (€) entre :</b>"))
+    row_amount.addWidget(QLabel(I18nManager.tr("sr_amount_between")))
     txt_amount_min = QLineEdit()
-    txt_amount_min.setPlaceholderText("Min €")
+    txt_amount_min.setPlaceholderText(I18nManager.tr("sr_min"))
     txt_amount_min.setMaximumWidth(80)
     row_amount.addWidget(txt_amount_min)
 
-    row_amount.addWidget(QLabel("<b>et :</b>"))
+    row_amount.addWidget(QLabel(I18nManager.tr("sr_and")))
     txt_amount_max = QLineEdit()
-    txt_amount_max.setPlaceholderText("Max €")
+    txt_amount_max.setPlaceholderText(I18nManager.tr("sr_max"))
     txt_amount_max.setMaximumWidth(80)
     row_amount.addWidget(txt_amount_max)
 
-    row_amount.addWidget(QLabel("<b>Motif :</b>"))
+    row_amount.addWidget(QLabel(I18nManager.tr("sr_reason")))
     combo_reason = QComboBox()
-    combo_reason.addItems(["Tous les motifs", *sorted(reasons.keys())])
+    combo_reason.addItems([I18nManager.tr("sr_all_reasons"), *sorted(reasons.keys())])
     row_amount.addWidget(combo_reason, 1)
 
-    row_amount.addWidget(QLabel("<b>Sous-catégorie :</b>"))
+    row_amount.addWidget(QLabel(I18nManager.tr("sr_category")))
     combo_category = QComboBox()
-    combo_category.addItems(["Toutes les sous-catégories"])
+    combo_category.addItems([I18nManager.tr("sr_all_categories")])
     row_amount.addWidget(combo_category, 1)
     filter_lay.addLayout(row_amount)
 
     # Row 4: apply / reset
     row_actions = QHBoxLayout()
-    btn_search = create_button("Appliquer les Filtres", role="primary", icon="search")
-    btn_reset = create_button("Réinitialiser les filtres", role="secondary", icon="refresh")
+    btn_search = create_button(I18nManager.tr("apply"), role="primary", icon="search", tooltip=I18nManager.tr("sr_apply_tooltip"))
+    btn_reset = create_button(I18nManager.tr("sr_reset"), role="secondary", icon="refresh", tooltip=I18nManager.tr("sr_reset_tooltip"))
 
     row_actions.addWidget(btn_search)
     row_actions.addWidget(btn_reset)
@@ -152,12 +152,25 @@ def search_journal(parent_widget, on_updated=None):
     summary_frame.setObjectName("cardSoldeInit")
     summary_lay = QHBoxLayout(summary_frame)
     summary_lay.setContentsMargins(10, 6, 10, 6)
-    lbl_summary = QLabel("<b>Résultats :</b> Initialisation...")
+    lbl_summary = QLabel(I18nManager.tr("sr_summary_init"))
     summary_lay.addWidget(lbl_summary)
     main_lay.addWidget(summary_frame)
 
     # Search results table
-    results_table = MaterialTable(["N° Ordre", "Date", "Tiers / Contact", "Motif", "Sous-catégorie", "Recette (€)", "Dépense (€)", "Compte", "Note", "Statut PJ"])
+    results_table = MaterialTable(
+        [
+            I18nManager.tr("col_number"),
+            I18nManager.tr("col_date"),
+            I18nManager.tr("col_counterparty"),
+            I18nManager.tr("col_reason"),
+            I18nManager.tr("col_subcategory"),
+            I18nManager.tr("col_income"),
+            I18nManager.tr("col_expense"),
+            I18nManager.tr("col_account"),
+            I18nManager.tr("col_note"),
+            I18nManager.tr("col_doc_status"),
+        ]
+    )
     table_widget = results_table.get_widget(dlg)
     main_lay.addWidget(table_widget, 1)
 
@@ -167,7 +180,7 @@ def search_journal(parent_widget, on_updated=None):
         selected_reason = combo_reason.currentText()
         combo_category.blockSignals(True)
         combo_category.clear()
-        combo_category.addItem("Toutes les sous-catégories")
+        combo_category.addItem(I18nManager.tr("sr_all_categories"))
         if selected_reason in reasons:
             combo_category.addItems(sorted(reasons[selected_reason]))
         combo_category.blockSignals(False)
@@ -267,7 +280,7 @@ def search_journal(parent_widget, on_updated=None):
                 )
             TableManager.populate_table(results_table, rows)
         else:
-            TableManager.populate_table(results_table, [], empty_message="Aucune écriture ne correspond aux critères de recherche actuels.")
+            TableManager.populate_table(results_table, [], empty_message=I18nManager.tr("sr_empty"))
 
         net_result = total_income - total_expense
         result_color = "#059669" if net_result >= 0 else "#dc2626"
@@ -277,10 +290,13 @@ def search_journal(parent_widget, on_updated=None):
         net_text = f"{result_sign}{net_result:,.2f} €".replace(",", "").replace(".", ",")
 
         lbl_summary.setText(
-            f"<b>Résultats de la recherche :</b> {len(filtered)} écriture(s) trouvée(s) | "
-            f"Recettes : <b>{income_text}</b> | "
-            f"Dépenses : <b>{expense_text}</b> | "
-            f"Solde Sélection : <b><font color='{result_color}'>{net_text}</font></b>"
+            I18nManager.tr("sr_summary").format(
+                count=len(filtered),
+                income=income_text,
+                expense=expense_text,
+                color=result_color,
+                net=net_text,
+            )
         )
 
     # Quarter shortcuts
@@ -321,9 +337,9 @@ def search_journal(parent_widget, on_updated=None):
     # Bottom action buttons
     bottom_lay = QHBoxLayout()
 
-    btn_edit = create_button("Modifier l'écriture sélectionnée", role="primary", icon="edit")
-    btn_delete = create_button("Supprimer l'écriture", role="danger", icon="delete")
-    btn_export_pdf = create_button("Exporter la Sélection en PDF", role="secondary", icon="pdf")
+    btn_edit = create_button(I18nManager.tr("edit_transaction"), role="primary", icon="edit", tooltip=I18nManager.tr("jr_edit_tooltip"))
+    btn_delete = create_button(I18nManager.tr("delete_transaction"), role="danger", icon="delete", tooltip=I18nManager.tr("jr_delete_tooltip"))
+    btn_export_pdf = create_button(I18nManager.tr("sr_export_pdf"), role="secondary", icon="pdf", tooltip=I18nManager.tr("sr_export_selection"))
     btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
 
     bottom_lay.addWidget(btn_edit)
@@ -353,7 +369,7 @@ def search_journal(parent_widget, on_updated=None):
         row = table_widget.currentRow() if table_widget else -1
         if 0 <= row < len(filtered):
             entry = filtered[row]
-            if ask_confirmation(dlg, "Suppression", f"Voulez-vous supprimer l'écriture N° {entry.get('number', '')} ?"):
+            if ask_confirmation(dlg, I18nManager.tr("jr_delete_title"), I18nManager.tr("sr_delete_confirm").format(number=entry.get("number", ""))):
                 if entry in journal_data:
                     journal_data.remove(entry)
                     write_session_json(JOURNAL_FILE, journal_data)
@@ -364,11 +380,11 @@ def search_journal(parent_widget, on_updated=None):
 
     def export_pdf():
         if not filtered:
-            show_message(dlg, "Export PDF", "Aucune écriture dans les résultats actuels à exporter.", "info")
+            show_message(dlg, I18nManager.tr("sr_export_title"), I18nManager.tr("sr_export_empty"), "info")
             return
 
         default_name = f"Rapport_Recherche_Journal_{datetime.date.today().strftime('%Y%m%d')}.pdf"
-        path = ask_file_path(dlg, "Exporter la sélection en PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=default_name)
+        path = ask_file_path(dlg, I18nManager.tr("sr_export_selection"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name)
         if not path:
             return
 
@@ -382,11 +398,11 @@ def search_journal(parent_widget, on_updated=None):
 
         def finish(_result):
             btn_export_pdf.setEnabled(True)
-            show_message(dlg, "Rapport PDF Généré", f"<b>Rapport PDF enregistré avec succès !</b><br><br><b>Fichier :</b> {pdf_path}", "success")
+            show_message(dlg, I18nManager.tr("sr_pdf_done_title"), I18nManager.tr("sr_pdf_done").format(path=pdf_path), "success")
 
         def fail(err):
             btn_export_pdf.setEnabled(True)
-            show_message(dlg, "Erreur", f"Impossible de générer le PDF : {err}", "error")
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
 
         btn_export_pdf.setEnabled(False)
         run_in_background(lambda: PdfReportManager.generate_journal_pdf(entries, org_meta, pdf_path), finish, fail)

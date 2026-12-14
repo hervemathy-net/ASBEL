@@ -46,20 +46,18 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     presets = BankParserManager.load_import_presets()
     extracted_entries = []
 
-    dlg = DialogManager.create_dialog(parent_widget, "Modèle et Importation d'Extrait Bancaire (CSV)")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("ip_dialog"))
 
     main_lay = QVBoxLayout(dlg)
     main_lay.setContentsMargins(18, 18, 18, 18)
     main_lay.setSpacing(12)
 
     # 1. Header
-    hdr = QLabel("<b>Modèle d'Importation et Correspondance des Colonnes (CSV)</b>")
+    hdr = QLabel(I18nManager.tr("ip_header"))
     hdr.setObjectName("viewTitle")
     main_lay.addWidget(hdr)
 
-    sub = QLabel(
-        "<i>Choisissez votre banque ou ajustez directement la correspondance des colonnes ci-dessous. L'aperçu du tableau se rafraîchit en temps réel.</i>"
-    )
+    sub = QLabel(I18nManager.tr("ip_subtitle"))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     main_lay.addWidget(sub)
@@ -72,23 +70,23 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     f_file.setVerticalSpacing(10)
     f_file.setHorizontalSpacing(14)
 
-    lbl_preset = QLabel("Préréglage Banque :")
+    lbl_preset = QLabel(I18nManager.tr("ip_preset"))
     combo_preset = QComboBox()
     combo_preset.addItems(list(presets.keys()))
     combo_preset.setMinimumHeight(34)
 
-    lbl_enc = QLabel("Encodage Fichier :")
+    lbl_enc = QLabel(I18nManager.tr("ip_encoding"))
     combo_encoding = QComboBox()
-    combo_encoding.addItems(["ISO-8859-1 / Latin-1 (Banques belges)", "UTF-8 / UTF-8-SIG", "Windows-1252 / CP1252"])
+    combo_encoding.addItems([I18nManager.tr("ip_enc_latin1"), "UTF-8 / UTF-8-SIG", "Windows-1252 / CP1252"])
     combo_encoding.setMinimumHeight(34)
 
-    lbl_path = QLabel("Fichier CSV :")
+    lbl_path = QLabel(I18nManager.tr("ip_file"))
     txt_file_path = QLineEdit(file_to_import or "")
     txt_file_path.setReadOnly(True)
     txt_file_path.setMinimumHeight(34)
-    txt_file_path.setPlaceholderText("Aucun fichier CSV sélectionné...")
+    txt_file_path.setPlaceholderText(I18nManager.tr("ip_no_file_hint"))
 
-    btn_browse_csv = create_button("Parcourir / Changer de fichier...", role="secondary", icon="open")
+    btn_browse_csv = create_button(I18nManager.tr("ip_browse"), role="secondary", icon="open", tooltip=I18nManager.tr("ip_browse_tooltip"))
     btn_browse_csv.setMinimumHeight(34)
 
     f_file.addWidget(lbl_preset, 0, 0)
@@ -103,7 +101,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     main_lay.addWidget(card_file)
 
     # 3. CSV STRUCTURE AND COLUMN MAPPING GROUP (everything visible side by side)
-    grp_cols = QGroupBox("Correspondance des Colonnes du Fichier (Mise à jour en direct)")
+    grp_cols = QGroupBox(I18nManager.tr("ip_group_columns"))
     lay_cols = QGridLayout(grp_cols)
     lay_cols.setContentsMargins(14, 12, 14, 12)
     lay_cols.setVerticalSpacing(10)
@@ -111,7 +109,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
 
     # Left column: general structure of the CSV
     combo_delim = QComboBox()
-    combo_delim.addItems(["; (Point-virgule)", ", (Virgule)", "\\t (Tabulation)"])
+    combo_delim.addItems([I18nManager.tr("ip_delim_semicolon"), I18nManager.tr("ip_delim_comma"), I18nManager.tr("ip_delim_tab")])
     combo_delim.setMinimumHeight(32)
 
     spn_start = QSpinBox()
@@ -120,23 +118,26 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     spn_start.setMinimumHeight(32)
 
     combo_fmt = QComboBox()
-    combo_fmt.addItems(["JJ/MM/AAAA", "AAAA-MM-JJ", "JJ-MM-AAAA"])
+    # The stored value stays the French code (preset ``date_format``), only the displayed label is translated
+    combo_fmt.addItem(I18nManager.tr("ip_fmt_dmy_slash"), "JJ/MM/AAAA")
+    combo_fmt.addItem(I18nManager.tr("ip_fmt_ymd_dash"), "AAAA-MM-JJ")
+    combo_fmt.addItem(I18nManager.tr("ip_fmt_dmy_dash"), "JJ-MM-AAAA")
     combo_fmt.setMinimumHeight(32)
 
     combo_mode = QComboBox()
-    combo_mode.addItems(["Deux colonnes (Débit / Crédit)", "Colonne unique (Montant signé +/-)"])
+    combo_mode.addItems([I18nManager.tr("ip_mode_double"), I18nManager.tr("ip_mode_single")])
     combo_mode.setMinimumHeight(32)
 
-    lay_cols.addWidget(QLabel("Délimiteur CSV :"), 0, 0)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_delimiter")), 0, 0)
     lay_cols.addWidget(combo_delim, 0, 1)
 
-    lay_cols.addWidget(QLabel("Ligne départ données :"), 1, 0)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_start_line")), 1, 0)
     lay_cols.addWidget(spn_start, 1, 1)
 
-    lay_cols.addWidget(QLabel("Format Date :"), 2, 0)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_date_format")), 2, 0)
     lay_cols.addWidget(combo_fmt, 2, 1)
 
-    lay_cols.addWidget(QLabel("Structure Montant :"), 3, 0)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_amount_mode")), 3, 0)
     lay_cols.addWidget(combo_mode, 3, 1)
 
     # Right column: numbers of the columns in the CSV (1-based)
@@ -175,35 +176,44 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     spn_balance.setValue(0)
     spn_balance.setMinimumHeight(32)
 
-    lay_cols.addWidget(QLabel("N° Colonne Date :"), 0, 2)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_col_date")), 0, 2)
     lay_cols.addWidget(spn_date, 0, 3)
 
-    lay_cols.addWidget(QLabel("N° Colonne Tiers / Nom :"), 1, 2)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_col_counterparty")), 1, 2)
     lay_cols.addWidget(spn_counterparty, 1, 3)
 
-    lay_cols.addWidget(QLabel("N° Colonne Motif / Comm. :"), 2, 2)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_col_reason")), 2, 2)
     lay_cols.addWidget(spn_reason, 2, 3)
 
-    lay_cols.addWidget(QLabel("N° Débit (€) :"), 3, 2)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_col_debit")), 3, 2)
     lay_cols.addWidget(spn_debit, 3, 3)
 
-    lay_cols.addWidget(QLabel("N° Crédit (€) :"), 4, 2)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_col_credit")), 4, 2)
     lay_cols.addWidget(spn_credit, 4, 3)
 
-    lay_cols.addWidget(QLabel("N° Montant Unique (€) :"), 5, 2)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_col_amount")), 5, 2)
     lay_cols.addWidget(spn_amount, 5, 3)
 
-    lay_cols.addWidget(QLabel("N° Solde (€) [0 = Ignoré] :"), 6, 2)
+    lay_cols.addWidget(QLabel(I18nManager.tr("ip_col_balance")), 6, 2)
     lay_cols.addWidget(spn_balance, 6, 3)
 
     main_lay.addWidget(grp_cols)
 
     # 4. LIVE PREVIEW PANEL
-    lbl_prev_status = QLabel("<b>Aperçu dynamique du test d'importation :</b>")
+    lbl_prev_status = QLabel(I18nManager.tr("ip_preview_title"))
     lbl_prev_status.setObjectName("viewTitle")
     main_lay.addWidget(lbl_prev_status)
 
-    preview_table = MaterialTable(["Date", "Tiers / Nom", "Motif", "Recette (€)", "Dépense (€)", "Solde (€)"])
+    preview_table = MaterialTable(
+        [
+            I18nManager.tr("col_date"),
+            I18nManager.tr("col_counterparty"),
+            I18nManager.tr("col_reason"),
+            I18nManager.tr("col_income"),
+            I18nManager.tr("col_expense"),
+            I18nManager.tr("col_balance"),
+        ]
+    )
     preview_widget = preview_table.get_widget(dlg)
     preview_widget.setMinimumHeight(180)
     main_lay.addWidget(preview_widget, 1)
@@ -225,12 +235,12 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         if not file_path or not os.path.exists(file_path):
             preview_table.setRowCount(1)
             preview_table.setItem(0, 0, QTableWidgetItem("—"))
-            preview_table.setItem(0, 1, QTableWidgetItem("Aucun fichier CSV sélectionné. Cliquez sur 'Parcourir / Changer de fichier'."))
+            preview_table.setItem(0, 1, QTableWidgetItem(I18nManager.tr("ip_no_file_row").format(button=I18nManager.tr("ip_browse"))))
             preview_table.setItem(0, 2, QTableWidgetItem("—"))
             preview_table.setItem(0, 3, QTableWidgetItem("0,00 €"))
             preview_table.setItem(0, 4, QTableWidgetItem("0,00 €"))
             preview_table.setItem(0, 5, QTableWidgetItem("0,00 €"))
-            lbl_prev_status.setText("<i>Aucun fichier d'extrait chargé actuellement.</i>")
+            lbl_prev_status.setText(I18nManager.tr("ip_no_file_status"))
             return
 
         enc_idx = combo_encoding.currentIndex()
@@ -238,7 +248,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
 
         delimiter = ";" if combo_delim.currentIndex() == 0 else ("," if combo_delim.currentIndex() == 1 else "\t")
         start_line = spn_start.value()
-        fmt_date = combo_fmt.currentText()
+        fmt_date = combo_fmt.currentData()
         is_double = combo_mode.currentIndex() == 0
 
         cfg_mapping = {
@@ -273,13 +283,17 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
                     rows.append([date_item, counterparty_item, reason_item, income_item, expense_item, balance_item])
                 TableManager.populate_table(preview_table, rows)
                 lbl_prev_status.setText(
-                    f"<b>Aperçu dynamique : <font color='{ThemeManager.get_color_hex('success')}'>{len(extracted_entries)} opération(s) extraite(s)</font></b> de <code>{os.path.basename(file_path)}</code>"
+                    I18nManager.tr("ip_preview_done").format(
+                        color=ThemeManager.get_color_hex("success"),
+                        count=len(extracted_entries),
+                        file=os.path.basename(file_path),
+                    )
                 )
             else:
-                TableManager.populate_table(preview_table, [], empty_message="Aucune ligne valide extraite. Vérifiez les numéros de colonnes.")
-                lbl_prev_status.setText(f"<font color='{ThemeManager.get_color_hex('warning')}'>Aucune donnée extraite avec les colonnes actuelles.</font>")
+                TableManager.populate_table(preview_table, [], empty_message=I18nManager.tr("ip_no_valid_rows"))
+                lbl_prev_status.setText(I18nManager.tr("ip_no_data").format(color=ThemeManager.get_color_hex("warning")))
         except Exception as err:
-            lbl_prev_status.setText(f"<font color='{ThemeManager.get_color_hex('danger')}'>Erreur de lecture : {err}</font>")
+            lbl_prev_status.setText(I18nManager.tr("ip_read_error").format(color=ThemeManager.get_color_hex("danger"), error=err))
 
     def load_preset_into_form(preset_name):
         cfg = presets.get(preset_name, BankParserManager.DEFAULT_IMPORT_PRESETS.get(CUSTOM_PRESET_NAME))
@@ -296,7 +310,9 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         spn_start.blockSignals(False)
 
         combo_fmt.blockSignals(True)
-        combo_fmt.setCurrentText(cfg.get("date_format", "JJ/MM/AAAA"))
+        fmt_index = combo_fmt.findData(cfg.get("date_format", "JJ/MM/AAAA"))
+        if fmt_index >= 0:
+            combo_fmt.setCurrentIndex(fmt_index)
         combo_fmt.blockSignals(False)
 
         enc_cfg = cfg.get("encoding", "ISO-8859-1")
@@ -345,7 +361,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     combo_fmt.currentIndexChanged.connect(lambda _: refresh_live_preview())
 
     def browse_file():
-        selected_path = ask_file_path(dlg, "Sélectionner un fichier CSV de test", "Fichiers CSV (*.csv *.txt)", mode="open")
+        selected_path = ask_file_path(dlg, I18nManager.tr("ip_pick_csv"), I18nManager.tr("ip_csv_filter"), mode="open")
         if selected_path and os.path.exists(selected_path):
             current_file[0] = selected_path
             txt_file_path.setText(selected_path)
@@ -373,7 +389,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         presets[preset_name] = {
             "delimiter": delimiter,
             "start_line": spn_start.value(),
-            "date_format": combo_fmt.currentText(),
+            "date_format": combo_fmt.currentData(),
             "encoding": encoding,
             "amount_mode": "double" if combo_mode.currentIndex() == 0 else "single",
             "col_date": spn_date.value(),
@@ -385,13 +401,15 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
             "col_balance": spn_balance.value(),
         }
         BankParserManager.save_import_presets(presets)
-        show_message(dlg, "Modèle Enregistré", f"Configuration sauvegardée pour <b>'{preset_name}'</b>!", "success")
+        show_message(dlg, I18nManager.tr("ip_saved_title"), I18nManager.tr("ip_saved").format(name=preset_name), "success")
 
     # 5. FIXED FOOTER
-    btn_save_preset = create_button("Enregistrer ce Modèle", role="secondary", icon="save", on_click=save_preset)
+    btn_save_preset = create_button(
+        I18nManager.tr("ip_save_preset"), role="secondary", icon="save", tooltip=I18nManager.tr("ip_save_preset_tooltip"), on_click=save_preset
+    )
     btn_save_preset.setMinimumHeight(36)
 
-    btn_import_now = create_button("Valider et Importer les données", role="primary", icon="import")
+    btn_import_now = create_button(I18nManager.tr("import"), role="primary", icon="import", tooltip=I18nManager.tr("ip_import_tooltip"))
     btn_import_now.setMinimumHeight(36)
 
     def validate_and_import():
@@ -401,7 +419,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
             save_preset()
             dlg.accept()
         else:
-            show_message(dlg, "Importation", "Aucune donnée extraite. Veuillez vérifier le fichier et la configuration des colonnes.", "warning")
+            show_message(dlg, I18nManager.tr("ip_import_title"), I18nManager.tr("ip_import_empty"), "warning")
 
     btn_import_now.clicked.connect(validate_and_import)
 

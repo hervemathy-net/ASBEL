@@ -126,60 +126,58 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
     """
     local_reasons = load_reasons_categories()
 
-    dlg = DialogManager.create_dialog(parent_widget, "Gestionnaire des Motifs et Sous-catégories")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("rs_dialog"))
 
     main_lay = QVBoxLayout(dlg)
     main_lay.setContentsMargins(18, 18, 18, 18)
     main_lay.setSpacing(12)
 
-    hdr = QLabel("<b>Gestionnaire des Motifs et Sous-catégories d'Opérations</b>")
+    hdr = QLabel(I18nManager.tr("rs_header"))
     hdr.setObjectName("viewTitle")
     main_lay.addWidget(hdr)
 
-    sub = QLabel(
-        "<i>Définissez les motifs principaux (natures d'opérations) et associez-y leurs sous-catégories. Lors de la saisie d'une écriture, le choix du motif adaptera automatiquement la liste des sous-catégories.</i>"
-    )
+    sub = QLabel(I18nManager.tr("rs_subtitle"))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     main_lay.addWidget(sub)
 
-    group = QGroupBox("Motifs et Sous-catégories associées")
+    group = QGroupBox(I18nManager.tr("rs_group"))
     group_lay = QHBoxLayout(group)
     group_lay.setSpacing(14)
 
     # Left: list of reasons
     left_lay = QVBoxLayout()
-    left_lay.addWidget(QLabel("<b>Motifs d'opérations (Natures) :</b>"))
+    left_lay.addWidget(QLabel(I18nManager.tr("rs_reasons_label")))
 
     reasons_list = QListWidget()
     left_lay.addWidget(reasons_list, 1)
 
     reason_btn_lay = QHBoxLayout()
-    btn_add_reason = create_button("Ajouter", role="primary", icon="add")
-    btn_rename_reason = create_button("Renommer", role="secondary", icon="edit")
-    btn_delete_reason = create_button("Supprimer", role="secondary", icon="delete")
+    btn_add_reason = create_button(I18nManager.tr("add"), role="primary", icon="add")
+    btn_rename_reason = create_button(I18nManager.tr("rename"), role="secondary", icon="edit")
+    btn_delete_reason = create_button(I18nManager.tr("delete"), role="secondary", icon="delete")
 
     reason_btn_lay.addWidget(btn_add_reason)
     reason_btn_lay.addWidget(btn_rename_reason)
     reason_btn_lay.addWidget(btn_delete_reason)
     left_lay.addLayout(reason_btn_lay)
 
-    btn_preset = create_button("Charger un modèle prédéfini...", role="secondary", icon="import")
+    btn_preset = create_button(I18nManager.tr("rs_load_preset"), role="secondary", icon="import", tooltip=I18nManager.tr("rs_load_preset_tooltip"))
     left_lay.addWidget(btn_preset)
 
     group_lay.addLayout(left_lay, 1)
 
     # Right: list of sub-categories
     right_lay = QVBoxLayout()
-    right_lay.addWidget(QLabel("<b>Sous-catégories rattachées :</b>"))
+    right_lay.addWidget(QLabel(I18nManager.tr("rs_categories_label")))
 
     categories_list = QListWidget()
     right_lay.addWidget(categories_list, 1)
 
     category_btn_lay = QHBoxLayout()
-    btn_add_category = create_button("Ajouter", role="primary", icon="add")
-    btn_rename_category = create_button("Renommer", role="secondary", icon="edit")
-    btn_delete_category = create_button("Supprimer", role="secondary", icon="delete")
+    btn_add_category = create_button(I18nManager.tr("add"), role="primary", icon="add")
+    btn_rename_category = create_button(I18nManager.tr("rename"), role="secondary", icon="edit")
+    btn_delete_category = create_button(I18nManager.tr("delete"), role="secondary", icon="delete")
 
     category_btn_lay.addWidget(btn_add_category)
     category_btn_lay.addWidget(btn_rename_category)
@@ -207,7 +205,7 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
     reasons_list.itemSelectionChanged.connect(refresh_categories)
 
     def add_reason():
-        value, ok = QInputDialog.getText(dlg, "Nouveau Motif", "Intitulé du motif principal (ex. Événements et Fêtes) :")
+        value, ok = QInputDialog.getText(dlg, I18nManager.tr("rs_new_reason"), I18nManager.tr("rs_new_reason_prompt"))
         if ok and value.strip():
             reason = value.strip()
             if reason not in local_reasons:
@@ -219,7 +217,9 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
         if not selected:
             return
         old_name = selected[0].text()
-        value, ok = QInputDialog.getText(dlg, "Renommer Motif", f"Nouveau nom pour '{old_name}' :", QLineEdit.Normal, old_name)
+        value, ok = QInputDialog.getText(
+            dlg, I18nManager.tr("rs_rename_reason"), I18nManager.tr("rs_new_name").format(name=old_name), QLineEdit.Normal, old_name
+        )
         if ok and value.strip() and value.strip() != old_name:
             local_reasons[value.strip()] = local_reasons.pop(old_name)
             refresh_reasons()
@@ -230,7 +230,11 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
             return
         reason = selected[0].text()
         answer = QMessageBox.question(
-            dlg, "Suppression Motif", f"Supprimer le motif '{reason}' et ses sous-catégories ?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+            dlg,
+            I18nManager.tr("rs_delete_reason"),
+            I18nManager.tr("rs_delete_reason_confirm").format(reason=reason),
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
         )
         if answer == QMessageBox.Yes:
             local_reasons.pop(reason, None)
@@ -239,10 +243,10 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
     def add_category():
         selected = reasons_list.selectedItems()
         if not selected:
-            show_message(dlg, "Sélection requise", "Veuillez d'abord sélectionner un motif dans la liste de gauche.", "info")
+            show_message(dlg, I18nManager.tr("jr_select_title"), I18nManager.tr("rs_select_reason"), "info")
             return
         reason = selected[0].text()
-        value, ok = QInputDialog.getText(dlg, "Nouvelle Sous-catégorie", f"Sous-catégorie à ajouter sous '{reason}' :")
+        value, ok = QInputDialog.getText(dlg, I18nManager.tr("rs_new_category"), I18nManager.tr("rs_new_category_prompt").format(reason=reason))
         if ok and value.strip():
             category = value.strip()
             if category not in local_reasons[reason]:
@@ -256,7 +260,9 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
             return
         reason = selected_reason[0].text()
         old_name = selected_category[0].text()
-        value, ok = QInputDialog.getText(dlg, "Renommer Sous-catégorie", f"Nouveau nom pour '{old_name}' :", QLineEdit.Normal, old_name)
+        value, ok = QInputDialog.getText(
+            dlg, I18nManager.tr("rs_rename_category"), I18nManager.tr("rs_new_name").format(name=old_name), QLineEdit.Normal, old_name
+        )
         if ok and value.strip() and value.strip() != old_name:
             index = local_reasons[reason].index(old_name)
             local_reasons[reason][index] = value.strip()
@@ -275,7 +281,7 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
 
     def load_preset():
         preset_names = list(REASON_PRESETS.keys())
-        name, ok = QInputDialog.getItem(dlg, "Modèle de Motifs", "Choisir un modèle d'activité prédéfini :", preset_names, 0, False)
+        name, ok = QInputDialog.getItem(dlg, I18nManager.tr("rs_preset_title"), I18nManager.tr("rs_preset_prompt"), preset_names, 0, False)
         if ok and name in REASON_PRESETS:
             for reason, categories in REASON_PRESETS[name].items():
                 if reason not in local_reasons:
@@ -285,7 +291,7 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
                         if category not in local_reasons[reason]:
                             local_reasons[reason].append(category)
             refresh_reasons()
-            show_message(dlg, "Modèle Appliqué", f"Le modèle <b>'{name}'</b> a été importé avec succès !", "success")
+            show_message(dlg, I18nManager.tr("rs_preset_done_title"), I18nManager.tr("rs_preset_done").format(name=name), "success")
 
     btn_add_reason.clicked.connect(add_reason)
     btn_rename_reason.clicked.connect(rename_reason)
@@ -299,11 +305,11 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
 
     refresh_reasons()
 
-    btn_save = create_button("Enregistrer la Structure", role="primary", icon="save")
+    btn_save = create_button(I18nManager.tr("save"), role="primary", icon="save", tooltip=I18nManager.tr("rs_save_tooltip"))
 
     def save_structure():
         save_reasons_categories(local_reasons)
-        show_message(dlg, "Motifs Enregistrés", "Structure des Motifs et Sous-catégories enregistrée avec succès !", "success")
+        show_message(dlg, I18nManager.tr("rs_saved_title"), I18nManager.tr("rs_saved"), "success")
         dlg.accept()
 
     btn_save.clicked.connect(save_structure)
