@@ -3,9 +3,10 @@ Tests unitaires pour I18nManager (FR / NL / DE / EN)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import re
 import unittest
 
-from core.managers.i18n import I18nManager
+from core.managers.i18n import TRANSLATIONS, I18nManager
 
 
 class TestI18nManager(unittest.TestCase):
@@ -36,6 +37,23 @@ class TestI18nManager(unittest.TestCase):
 
         self.assertEqual(I18nManager.tr("income", "fr"), "Recette")
         self.assertEqual(I18nManager.tr("income", "nl"), "Ontvangst")
+
+    def test_every_key_has_the_four_languages(self):
+        for key, texts in TRANSLATIONS.items():
+            for lang in ("fr", "nl", "de", "en"):
+                self.assertTrue(texts.get(lang, "").strip(), f"The key '{key}' has no text in '{lang}'")
+
+    def test_placeholders_are_the_same_in_every_language(self):
+        pattern = re.compile(r"\{(\w+)\}")
+        for key, texts in TRANSLATIONS.items():
+            expected = set(pattern.findall(texts["fr"]))
+            for lang, text in texts.items():
+                self.assertEqual(set(pattern.findall(text)), expected, f"Placeholders of '{key}' differ in '{lang}'")
+
+    def test_settings_message_with_placeholder(self):
+        for lang in ("fr", "nl", "de", "en"):
+            self.assertIn("Sombre", I18nManager.tr("theme_applied", "fr").format(theme="Sombre"))
+            self.assertIn("X1", I18nManager.tr("theme_applied", lang).format(theme="X1"))
 
     def test_set_and_get_language(self):
         orig_lang = I18nManager.get_current_language()

@@ -30,10 +30,24 @@ _LANGUAGE_CODES = ["fr", "nl", "de", "en"]
 _FONT_CODES = ["normal", "large", "xlarge"]
 _DENSITY_CODES = ["comfortable", "compact"]
 
+# Translation keys of the combo box entries, in the same order as the codes above.
+_THEME_KEYS = ["theme_light", "theme_dark", "theme_contrast"]
+_FONT_KEYS = ["font_normal", "font_large", "font_xlarge"]
+_DENSITY_KEYS = ["density_comfortable", "density_compact"]
+
+# Each language is written in its own language, so these names are never translated.
+_LANGUAGE_NAMES = ["Français (Belgique — ASBL)", "Nederlands (België — VZW)", "Deutsch (Belgien — WBO)", "English (International — NPO)"]
+
 
 def _index_of(codes: list[str], value: str) -> int:
     """Return the position of a configuration value in its list, or 0 when it is unknown."""
     return codes.index(value) if value in codes else 0
+
+
+def _translate_items(combo: QComboBox, keys: list[str]) -> None:
+    """Write the translated labels into the entries of a combo box, keeping its selection."""
+    for position, key in enumerate(keys):
+        combo.setItemText(position, I18nManager.tr(key))
 
 
 class SettingsView(BaseResponsiveView):
@@ -46,25 +60,27 @@ class SettingsView(BaseResponsiveView):
     def _build_contents(self):
         self.content_layout.setSpacing(16)
 
-        self.title_label = QLabel(I18nManager.tr("settings"))
+        # The texts of every widget are written by retranslate_ui, called at the end.
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
         config = ConfigManager.load()
 
         # 1. Visual theme group
-        theme_group = QGroupBox("Thème Visuel de l'Application")
-        theme_form = QFormLayout(theme_group)
+        self.theme_group = QGroupBox()
+        theme_form = QFormLayout(self.theme_group)
         theme_form.setVerticalSpacing(12)
         theme_form.setHorizontalSpacing(16)
 
         self.combo_theme = QComboBox()
-        self.combo_theme.addItems(["Clair (Slate Material)", "Sombre (Dark Mode)", "Haute Lisibilité (Contrast)"])
+        self.combo_theme.addItems(_THEME_KEYS)
         self.combo_theme.setCurrentIndex(_index_of(_THEME_CODES, config.get("theme", "light")))
 
-        theme_form.addRow("Style d'interface :", self.combo_theme)
+        self.style_label = QLabel()
+        theme_form.addRow(self.style_label, self.combo_theme)
 
-        self.btn_apply = create_button("Appliquer", role="secondary", icon="save")
+        self.btn_apply = create_button(I18nManager.tr("apply"), role="secondary", icon="save")
 
         apply_layout = QHBoxLayout()
         apply_layout.addWidget(self.btn_apply)
@@ -88,25 +104,31 @@ class SettingsView(BaseResponsiveView):
                 if app:
                     app.setStyleSheet(qss)
             self.update_button_styles()
-            show_message(self, "Thème Visuel", f"Thème <b>'{self.combo_theme.currentText()}'</b> enregistré et appliqué avec succès !", "success")
+            show_message(
+                self,
+                I18nManager.tr("theme"),
+                I18nManager.tr("theme_applied").format(theme=self.combo_theme.currentText()),
+                "success",
+            )
 
         self.btn_apply.clicked.connect(apply_theme)
 
-        self.content_layout.addWidget(theme_group)
+        self.content_layout.addWidget(self.theme_group)
 
         # 2. Language and localization group
-        language_group = QGroupBox("Langue de l'Interface et Localisation (FR / NL / DE / EN)")
-        language_form = QFormLayout(language_group)
+        self.language_group = QGroupBox()
+        language_form = QFormLayout(self.language_group)
         language_form.setVerticalSpacing(12)
         language_form.setHorizontalSpacing(16)
 
         self.combo_lang = QComboBox()
-        self.combo_lang.addItems(["Français (Belgique — ASBL)", "Nederlands (België — VZW)", "Deutsch (Belgien — WBO)", "English (International — NPO)"])
+        self.combo_lang.addItems(_LANGUAGE_NAMES)
         self.combo_lang.setCurrentIndex(_index_of(_LANGUAGE_CODES, config.get("language", "fr")))
 
-        language_form.addRow("Langue choisie :", self.combo_lang)
+        self.language_label = QLabel()
+        language_form.addRow(self.language_label, self.combo_lang)
 
-        self.btn_save_lang = create_button("Enregistrer la Langue", role="secondary", icon="save")
+        self.btn_save_lang = create_button(I18nManager.tr("save_language"), role="secondary", icon="save")
 
         language_layout = QHBoxLayout()
         language_layout.addWidget(self.btn_save_lang)
@@ -128,35 +150,38 @@ class SettingsView(BaseResponsiveView):
                 self,
                 I18nManager.tr("language_saved"),
                 f"<b>{I18nManager.tr('language')} : {self.combo_lang.currentText()}</b><br>"
-                f"Dénomination légale : <b>{acronym}</b> ({I18nManager.get_entity_full_name(language_code)})",
+                f"{I18nManager.tr('legal_name')} <b>{acronym}</b> ({I18nManager.get_entity_full_name(language_code)})",
                 "success",
             )
 
         self.btn_save_lang.clicked.connect(save_language)
-        self.content_layout.addWidget(language_group)
+        self.content_layout.addWidget(self.language_group)
 
         # 3. Global display options group
-        display_group = QGroupBox("Options d'Affichage et Personnalisation Globales")
-        display_form = QFormLayout(display_group)
+        self.display_group = QGroupBox()
+        display_form = QFormLayout(self.display_group)
         display_form.setVerticalSpacing(12)
         display_form.setHorizontalSpacing(16)
 
         self.combo_font = QComboBox()
-        self.combo_font.addItems(["Taille Normale (10 pt)", "Grande Taille (11.5 pt)", "Très Grande (13 pt)"])
+        self.combo_font.addItems(_FONT_KEYS)
         self.combo_font.setCurrentIndex(_index_of(_FONT_CODES, config.get("font_scale", "normal")))
 
         self.combo_density = QComboBox()
-        self.combo_density.addItems(["Confortable (Espacement standard)", "Compacte (Gain de place vertical)"])
+        self.combo_density.addItems(_DENSITY_KEYS)
         self.combo_density.setCurrentIndex(_index_of(_DENSITY_CODES, config.get("density", "comfortable")))
 
-        self.chk_alerts = QCheckBox("Afficher un rappel des échéances")
+        self.chk_alerts = QCheckBox()
         self.chk_alerts.setChecked(config.get("show_legal_reminders", True))
 
-        display_form.addRow("Echelle des polices :", self.combo_font)
-        display_form.addRow("Densité d'affichage :", self.combo_density)
-        display_form.addRow("Rappels d'échéance :", self.chk_alerts)
+        self.font_label = QLabel()
+        self.density_label = QLabel()
+        self.reminders_label = QLabel()
+        display_form.addRow(self.font_label, self.combo_font)
+        display_form.addRow(self.density_label, self.combo_density)
+        display_form.addRow(self.reminders_label, self.chk_alerts)
 
-        self.btn_save_disp = create_button("Enregistrer", role="secondary", icon="save")
+        self.btn_save_disp = create_button(I18nManager.tr("save"), role="secondary", icon="save")
 
         display_layout = QHBoxLayout()
         display_layout.addWidget(self.btn_save_disp)
@@ -186,28 +211,24 @@ class SettingsView(BaseResponsiveView):
                 main_window.switch_view(main_window.current_index)
                 main_window.update_fiscal_year_display()
 
-            show_message(
-                self, "Préférences d'Affichage", "<b>Vos préférences d'affichage et d'ergonomie ont été enregistrées sur le disque !</b>", "success"
-            )
+            show_message(self, I18nManager.tr("display_saved_title"), I18nManager.tr("display_saved"), "success")
 
         self.btn_save_disp.clicked.connect(save_display)
 
-        self.content_layout.addWidget(display_group)
+        self.content_layout.addWidget(self.display_group)
 
         # 4. Help and keyboard shortcuts group
-        shortcuts_group = QGroupBox("Aide et Raccourcis Clavier (Navigation Rapide)")
-        shortcuts_form = QFormLayout(shortcuts_group)
+        self.shortcuts_group = QGroupBox()
+        shortcuts_form = QFormLayout(self.shortcuts_group)
         shortcuts_form.setVerticalSpacing(12)
         shortcuts_form.setHorizontalSpacing(16)
 
-        shortcuts_info = QLabel(
-            "<b>Aide mémoire des raccourcis clavier :</b><br>Accédez à tout moment au récapitulatif des raccourcis clavier (F1 ou Ctrl+H) pour accélérer la saisie."
-        )
-        shortcuts_info.setWordWrap(True)
-        shortcuts_form.addRow("", shortcuts_info)
+        self.shortcuts_info = QLabel()
+        self.shortcuts_info.setWordWrap(True)
+        shortcuts_form.addRow("", self.shortcuts_info)
 
         self.btn_show_sc = create_button(
-            "Afficher les Raccourcis Clavier (F1)", role="primary", icon="eye", on_click=lambda: ShortcutManager.show_shortcuts_dialog(self)
+            I18nManager.tr("show_shortcuts"), role="primary", icon="eye", on_click=lambda: ShortcutManager.show_shortcuts_dialog(self)
         )
 
         shortcuts_layout = QHBoxLayout()
@@ -218,7 +239,35 @@ class SettingsView(BaseResponsiveView):
         self.content_layout.addWidget(shortcuts_group)
 
         self.content_layout.addStretch()
+        self.retranslate_ui()
         self.update_button_styles()
+
+    def retranslate_ui(self):
+        """Write the texts of the active language into every label, button and combo box entry."""
+        tr = I18nManager.tr
+        self.title_label.setText(tr("settings"))
+
+        self.theme_group.setTitle(tr("visual_theme"))
+        self.style_label.setText(tr("interface_style"))
+        _translate_items(self.combo_theme, _THEME_KEYS)
+        self.btn_apply.setText(tr("apply"))
+
+        self.language_group.setTitle(f"{tr('interface_language')} (FR / NL / DE / EN)")
+        self.language_label.setText(tr("language_choice"))
+        self.btn_save_lang.setText(tr("save_language"))
+
+        self.display_group.setTitle(tr("display_options"))
+        self.font_label.setText(tr("font_scale_label"))
+        self.density_label.setText(tr("density_label"))
+        self.reminders_label.setText(tr("reminders_label"))
+        _translate_items(self.combo_font, _FONT_KEYS)
+        _translate_items(self.combo_density, _DENSITY_KEYS)
+        self.chk_alerts.setText(tr("reminders_check"))
+        self.btn_save_disp.setText(tr("save"))
+
+        self.shortcuts_group.setTitle(tr("help_and_shortcuts"))
+        self.shortcuts_info.setText(tr("shortcuts_info"))
+        self.btn_show_sc.setText(tr("show_shortcuts"))
 
     def update_button_styles(self):
         """Re-apply the style and the icon of the save buttons (needed after a theme change)."""
@@ -234,8 +283,7 @@ class SettingsView(BaseResponsiveView):
     def refresh_data(self):
         """Reload the saved preferences into the form fields."""
         config = ConfigManager.load()
-        if hasattr(self, "title_label"):
-            self.title_label.setText(I18nManager.tr("settings"))
+        self.retranslate_ui()
         if hasattr(self, "combo_theme"):
             self.combo_theme.setCurrentIndex(_index_of(_THEME_CODES, config.get("theme", "light")))
         if hasattr(self, "combo_lang"):

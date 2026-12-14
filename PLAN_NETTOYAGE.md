@@ -16,7 +16,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ### 4.1 Couverture incomplète du dictionnaire `TRANSLATIONS`
 - **Fichiers concernés** : `core/managers/i18n.py`, `ui/dialogs/*.py`, `ui/views/*.py`.
 - **Symptôme** : Plusieurs sous-dialogues et étiquettes de formulaires affichent encore du texte en français brut.
-- **Piste de correction** : Étendre le dictionnaire `TRANSLATIONS` (passer de 60 à ~250 clés) et raccorder systématiquement les étiquettes via `I18nManager.tr()`.
+- **Piste de correction** : Étendre le dictionnaire `TRANSLATIONS` (passer de 60 à ~250 clés) et raccorder systématiquement les étiquettes via `I18nManager.tr()`. Une vue ou un dialogue par lot, avec une méthode `retranslate_ui()` pour que l'écran suive le changement de langue.
+- **Avancement** : `settings_view.py` est terminé (à relire en NL et DE). Reste : les autres vues, puis les dialogues. À la fin du chantier, mettre à jour le chapitre 4 de `CONVENTIONS.md` (« les textes restent en français dans le code »).
 
 ---
 
@@ -39,7 +40,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | Fichier | Problème | Gravité |
 |---|---|---|
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Toutes les résolutions sont « Approuvée » avec le titre « Décision AG », car le dialogue n'a pas de vote par résolution. À décider : garder ce choix (le champ liste les résolutions adoptées) ou ajouter un statut par résolution. | Basse |
-| `ui/views/settings_view.py` | Les libellés des listes (thèmes, langues, tailles de police) sont en français brut et la taille « 10 pt » n'est pas liée à `get_qss_font_px`. À traiter avec la priorité 4. | Basse |
 
 ### Dépendances à vérifier
 - `ask_file_path` (`ui/dialogs/messages.py`) doit accepter les paramètres `mode` et `default_name`.
