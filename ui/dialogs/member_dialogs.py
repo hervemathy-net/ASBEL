@@ -29,7 +29,38 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import apply_window_icon
 
-MEMBER_ROLES = ["Membre Effectif", "Administrateur", "Président", "Trésorier", "Secrétaire", "Membre Adhérent", "Membre d'Honneur"]
+# The stored values stay in French, only the displayed labels are translated
+MEMBER_ROLE_KEYS = {
+    "Membre Effectif": "mb_role_effective",
+    "Administrateur": "mb_role_director",
+    "Président": "mb_role_chair",
+    "Trésorier": "mb_role_treasurer",
+    "Secrétaire": "mb_role_secretary",
+    "Membre Adhérent": "mb_role_associate",
+    "Membre d'Honneur": "mb_role_honorary",
+}
+MEMBER_ROLES = list(MEMBER_ROLE_KEYS)
+
+DUES_STATUS_KEYS = {
+    "Payé": "mb_status_paid",
+    "En attente": "mb_status_pending",
+    "À payer": "mb_status_due",
+    "Sans objet": "mb_status_none",
+}
+
+
+def get_role_label(role: str) -> str:
+    """
+    Return the translated label of a stored member role.
+
+    Args:
+        role: the role as stored in the register (French).
+
+    Returns:
+        The label in the current language, or the role itself when unknown.
+    """
+    key = MEMBER_ROLE_KEYS.get(role)
+    return I18nManager.tr(key) if key else str(role)
 
 
 def edit_member(parent_widget, members_data: list, item: dict | None = None, on_updated=None):
@@ -43,11 +74,11 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
         on_updated: callback called once the register has been modified.
     """
     is_edit = item is not None
-    if not require_fiscal_year(parent_widget, "Édition du registre des membres"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("mb_register_title")):
         return
 
-    dlg = DialogManager.create_dialog(parent_widget, "Fiche Membre")
-    dlg.setWindowTitle("ASB€L — Modifier une Fiche Membre" if is_edit else "ASB€L — Ajouter un Membre au Registre")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("mb_form_dialog"))
+    dlg.setWindowTitle(I18nManager.tr("mb_form_title_edit" if is_edit else "mb_form_title_new"))
     dlg.resize(520, 480)
     apply_window_icon(dlg)
 
@@ -55,7 +86,7 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Modification de la Fiche Membre</b>" if is_edit else "<b>Saisie d'un Nouveau Membre au Registre Officiel</b>")
+    hdr = QLabel(I18nManager.tr("mb_form_header_edit" if is_edit else "mb_form_header_new"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -63,21 +94,24 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
     f_lay.setVerticalSpacing(10)
 
     txt_name = QLineEdit(str(item.get("name", "")) if is_edit else "")
-    txt_name.setPlaceholderText("ex. Dupont Marc")
+    txt_name.setPlaceholderText(I18nManager.tr("mb_form_name_hint"))
 
     combo_role = QComboBox()
-    combo_role.addItems(MEMBER_ROLES)
-    if is_edit and item.get("member_type") in MEMBER_ROLES:
-        combo_role.setCurrentText(str(item.get("member_type")))
+    for role in MEMBER_ROLES:
+        combo_role.addItem(get_role_label(role), role)
+    if is_edit:
+        role_index = combo_role.findData(item.get("member_type"))
+        if role_index >= 0:
+            combo_role.setCurrentIndex(role_index)
 
     txt_email = QLineEdit(str(item.get("email", "")) if is_edit else "")
-    txt_email.setPlaceholderText("ex. marc.dupont@email.be")
+    txt_email.setPlaceholderText(I18nManager.tr("mb_form_email_hint"))
 
     txt_phone = QLineEdit(str(item.get("phone", "")) if is_edit else "")
-    txt_phone.setPlaceholderText("ex. 0470 12 34 56")
+    txt_phone.setPlaceholderText(I18nManager.tr("mb_form_phone_hint"))
 
     txt_address = QLineEdit(str(item.get("address", "")) if is_edit else "")
-    txt_address.setPlaceholderText("ex. Rue de la Station 15, 1000 Bruxelles")
+    txt_address.setPlaceholderText(I18nManager.tr("mb_form_address_hint"))
 
     today_text = datetime.date.today().strftime("%Y-%m-%d")
     txt_admission_date = QLineEdit(str(item.get("admission_date", today_text)) if is_edit else today_text)
@@ -88,9 +122,12 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
     spn_dues.setSuffix("€")
 
     combo_dues_status = QComboBox()
-    combo_dues_status.addItems(["Payé", "En attente", "À payer", "Sans objet"])
+    for status, status_key in DUES_STATUS_KEYS.items():
+        combo_dues_status.addItem(I18nManager.tr(status_key), status)
     if is_edit and item.get("dues_status"):
-        combo_dues_status.setCurrentText(str(item.get("dues_status")))
+        status_index = combo_dues_status.findData(item.get("dues_status"))
+        if status_index >= 0:
+            combo_dues_status.setCurrentIndex(status_index)
 
     lbl_email_feedback = QLabel()
     lbl_email_feedback.setObjectName("subText")
@@ -100,34 +137,34 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
     FormManager.validate_email_field(txt_email, lbl_email_feedback, required=False)
     FormManager.validate_date_field(txt_admission_date, lbl_date_feedback, required=False)
 
-    f_lay.addRow("Nom et Prénom :", txt_name)
-    f_lay.addRow("Qualité / Statut :", combo_role)
-    f_lay.addRow("Adresse E-mail :", txt_email)
+    f_lay.addRow(I18nManager.tr("mb_form_name"), txt_name)
+    f_lay.addRow(I18nManager.tr("mb_form_role"), combo_role)
+    f_lay.addRow(I18nManager.tr("mb_form_email"), txt_email)
     f_lay.addRow("", lbl_email_feedback)
-    f_lay.addRow("Numéro Téléphone :", txt_phone)
-    f_lay.addRow("Adresse Postale :", txt_address)
-    f_lay.addRow("Date d'Admission :", txt_admission_date)
+    f_lay.addRow(I18nManager.tr("mb_form_phone"), txt_phone)
+    f_lay.addRow(I18nManager.tr("mb_form_address"), txt_address)
+    f_lay.addRow(I18nManager.tr("mb_form_admission"), txt_admission_date)
     f_lay.addRow("", lbl_date_feedback)
-    f_lay.addRow("Montant Cotisation (€) :", spn_dues)
-    f_lay.addRow("Statut Cotisation :", combo_dues_status)
+    f_lay.addRow(I18nManager.tr("mb_form_dues_amount"), spn_dues)
+    f_lay.addRow(I18nManager.tr("mb_form_dues_status"), combo_dues_status)
 
     lay.addLayout(f_lay)
 
     def save_member():
         name = txt_name.text().strip()
         if not name:
-            show_message(dlg, "Champ Requis", "Le nom du membre est obligatoire.", "error")
+            show_message(dlg, I18nManager.tr("mb_form_required_title"), I18nManager.tr("mb_form_name_required"), "error")
             return
 
         member = Member(
             name=name,
-            member_type=combo_role.currentText(),
+            member_type=combo_role.currentData(),
             email=txt_email.text().strip(),
             phone=txt_phone.text().strip(),
             address=txt_address.text().strip(),
             admission_date=txt_admission_date.text().strip(),
             dues_amount=Decimal(str(spn_dues.value())).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
-            dues_status=combo_dues_status.currentText(),
+            dues_status=combo_dues_status.currentData(),
         )
         member_data = member.to_dict()
 
@@ -139,10 +176,12 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
 
         if on_updated:
             on_updated()
-        show_message(dlg, "Membre Enregistré", f"Fiche membre de <b>{name}</b> enregistrée avec succès !", "success")
+        show_message(dlg, I18nManager.tr("mb_form_saved_title"), I18nManager.tr("mb_form_saved").format(name=name), "success")
         dlg.accept()
 
-    btn_save = create_button("Enregistrer la Fiche Membre", role="primary", icon="save", on_click=save_member)
+    btn_save = create_button(
+        I18nManager.tr("save"), role="primary", icon="save", tooltip=I18nManager.tr("mb_form_save_tooltip"), on_click=save_member
+    )
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay = QHBoxLayout()
@@ -168,12 +207,12 @@ def delete_member(parent_widget, members_data: list, item: dict, on_updated=None
     if item not in members_data:
         return
 
-    member_name = item.get("name", "le membre")
-    member_role = item.get("member_type", "Membre")
+    member_name = item.get("name") or I18nManager.tr("mb_unnamed")
+    member_role = item.get("member_type", "")
     members_data.remove(item)
     if on_updated:
         on_updated()
-    show_message(parent_widget, "Suppression", f"Le membre <b>{member_name}</b> a été supprimé du registre.", "success")
+    show_message(parent_widget, I18nManager.tr("jr_delete_title"), I18nManager.tr("mb_deleted").format(name=member_name), "success")
     offer_departure_deadline(parent_widget, member_name, member_role)
 
 
@@ -184,17 +223,12 @@ def offer_departure_deadline(parent_widget, member_name, member_role):
     Args:
         parent_widget: widget the dialogs are attached to.
         member_name: name of the member who left.
-        member_role: role of the member who left.
+        member_role: role of the member who left, as stored in the register.
     """
     answer = QMessageBox.question(
         parent_widget,
-        "ASB€L — Démarches Réglementaires (Moniteur et UBO)",
-        f"<b>Démarches légales requises ?</b><br><br>"
-        f"Vous venez de supprimer le membre <b>{member_name}</b> ({member_role}).<br>"
-        f"S'il s'agissait d'un administrateur ou d'un membre effectif, ce départ exige généralement :<br>"
-        f"• La publication des modifications aux annexes du <b>Moniteur Belge</b> (Greffe du Tribunal).<br>"
-        f"• La mise à jour du <b>Registre UBO</b> (SPF Finances).<br><br>"
-        f"<b>Voulez-vous ajouter automatiquement un rappel dans votre Échéancier légal ?</b>",
+        I18nManager.tr("mb_leave_title"),
+        I18nManager.tr("mb_leave_text").format(name=member_name, role=get_role_label(member_role)),
         QMessageBox.Yes | QMessageBox.No,
         QMessageBox.Yes,
     )
@@ -217,9 +251,9 @@ def offer_departure_deadline(parent_widget, member_name, member_role):
         if LegalCalendarManager.save_deadlines(deadlines):
             show_message(
                 parent_widget,
-                "Échéance Légale Ajoutée",
-                f"<b>Rappel d'échéance légale ajouté à votre Échéancier !</b><br><br>• Formalité : Publication Moniteur et Registre UBO (Départ de {member_name})",
+                I18nManager.tr("mb_leave_added_title"),
+                I18nManager.tr("mb_leave_added").format(name=member_name),
                 "success",
             )
         else:
-            show_message(parent_widget, "Erreur", "Impossible d'enregistrer l'échéance.", "error")
+            show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("mb_leave_failed"), "error")

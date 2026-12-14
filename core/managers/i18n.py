@@ -1377,6 +1377,158 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Keine Mitglieder in diesem Geschäftsjahr erfasst.",
         "en": "No member recorded in this fiscal year.",
     },
+    # Member dialogs
+    "mb_form_dialog": {"fr": "Fiche Membre", "nl": "Ledenfiche", "de": "Mitgliedskarte", "en": "Member Record"},
+    "mb_form_title_edit": {
+        "fr": "ASB€L — Modifier une Fiche Membre",
+        "nl": "ASB€L — Een Ledenfiche Wijzigen",
+        "de": "ASB€L — Eine Mitgliedskarte Ändern",
+        "en": "ASB€L — Edit a Member Record",
+    },
+    "mb_form_title_new": {
+        "fr": "ASB€L — Ajouter un Membre au Registre",
+        "nl": "ASB€L — Een Lid aan het Register Toevoegen",
+        "de": "ASB€L — Ein Mitglied zum Register Hinzufügen",
+        "en": "ASB€L — Add a Member to the Register",
+    },
+    "mb_form_header_edit": {
+        "fr": "<b>Modification de la Fiche Membre</b>",
+        "nl": "<b>Wijziging van de Ledenfiche</b>",
+        "de": "<b>Änderung der Mitgliedskarte</b>",
+        "en": "<b>Editing the Member Record</b>",
+    },
+    "mb_form_header_new": {
+        "fr": "<b>Saisie d'un Nouveau Membre au Registre Officiel</b>",
+        "nl": "<b>Invoer van een Nieuw Lid in het Officiële Register</b>",
+        "de": "<b>Erfassung eines Neuen Mitglieds im Offiziellen Register</b>",
+        "en": "<b>Entering a New Member in the Official Register</b>",
+    },
+    "mb_form_name_hint": {"fr": "ex. Dupont Marc", "nl": "bv. Dupont Marc", "de": "z. B. Dupont Marc", "en": "e.g. Dupont Marc"},
+    "mb_form_email_hint": {
+        "fr": "ex. marc.dupont@email.be",
+        "nl": "bv. marc.dupont@email.be",
+        "de": "z. B. marc.dupont@email.be",
+        "en": "e.g. marc.dupont@email.be",
+    },
+    "mb_form_phone_hint": {"fr": "ex. 0470 12 34 56", "nl": "bv. 0470 12 34 56", "de": "z. B. 0470 12 34 56", "en": "e.g. 0470 12 34 56"},
+    "mb_form_address_hint": {
+        "fr": "ex. Rue de la Station 15, 1000 Bruxelles",
+        "nl": "bv. Stationsstraat 15, 1000 Brussel",
+        "de": "z. B. Bahnhofstraße 15, 1000 Brüssel",
+        "en": "e.g. 15 Station Street, 1000 Brussels",
+    },
+    "mb_form_name": {"fr": "Nom et Prénom :", "nl": "Naam en Voornaam:", "de": "Name und Vorname:", "en": "Name and First name:"},
+    "mb_form_role": {"fr": "Qualité / Statut :", "nl": "Hoedanigheid / Status:", "de": "Eigenschaft / Status:", "en": "Status / Capacity:"},
+    "mb_form_email": {"fr": "Adresse E-mail :", "nl": "E-mailadres:", "de": "E-Mail-Adresse:", "en": "E-mail address:"},
+    "mb_form_phone": {"fr": "Numéro Téléphone :", "nl": "Telefoonnummer:", "de": "Telefonnummer:", "en": "Phone number:"},
+    "mb_form_address": {"fr": "Adresse Postale :", "nl": "Postadres:", "de": "Postanschrift:", "en": "Postal address:"},
+    "mb_form_admission": {"fr": "Date d'Admission :", "nl": "Datum van Toelating:", "de": "Aufnahmedatum:", "en": "Admission date:"},
+    "mb_form_dues_amount": {
+        "fr": "Montant Cotisation (€) :",
+        "nl": "Bedrag Bijdrage (€):",
+        "de": "Beitragsbetrag (€):",
+        "en": "Dues amount (€):",
+    },
+    "mb_form_dues_status": {
+        "fr": "Statut Cotisation :",
+        "nl": "Status Bijdrage:",
+        "de": "Beitragsstatus:",
+        "en": "Dues status:",
+    },
+    "mb_form_save_tooltip": {
+        "fr": "Enregistrer la fiche du membre",
+        "nl": "De ledenfiche opslaan",
+        "de": "Die Mitgliedskarte speichern",
+        "en": "Save the member record",
+    },
+    "mb_form_required_title": {"fr": "Champ Requis", "nl": "Verplicht Veld", "de": "Pflichtfeld", "en": "Required Field"},
+    "mb_form_name_required": {
+        "fr": "Le nom du membre est obligatoire.",
+        "nl": "De naam van het lid is verplicht.",
+        "de": "Der Name des Mitglieds ist erforderlich.",
+        "en": "The member name is required.",
+    },
+    "mb_form_saved_title": {"fr": "Membre Enregistré", "nl": "Lid Opgeslagen", "de": "Mitglied Gespeichert", "en": "Member Saved"},
+    "mb_form_saved": {
+        "fr": "Fiche membre de <b>{name}</b> enregistrée avec succès !",
+        "nl": "Ledenfiche van <b>{name}</b> succesvol opgeslagen!",
+        "de": "Mitgliedskarte von <b>{name}</b> erfolgreich gespeichert!",
+        "en": "Member record of <b>{name}</b> saved successfully!",
+    },
+    "mb_role_effective": {"fr": "Membre Effectif", "nl": "Werkend Lid", "de": "Ordentliches Mitglied", "en": "Effective Member"},
+    "mb_role_director": {"fr": "Administrateur", "nl": "Bestuurder", "de": "Verwalter", "en": "Director"},
+    "mb_role_chair": {"fr": "Président", "nl": "Voorzitter", "de": "Vorsitzender", "en": "Chairperson"},
+    "mb_role_treasurer": {"fr": "Trésorier", "nl": "Penningmeester", "de": "Schatzmeister", "en": "Treasurer"},
+    "mb_role_secretary": {"fr": "Secrétaire", "nl": "Secretaris", "de": "Schriftführer", "en": "Secretary"},
+    "mb_role_associate": {
+        "fr": "Membre Adhérent",
+        "nl": "Toegetreden Lid",
+        "de": "Beitretendes Mitglied",
+        "en": "Associate Member",
+    },
+    "mb_role_honorary": {"fr": "Membre d'Honneur", "nl": "Erelid", "de": "Ehrenmitglied", "en": "Honorary Member"},
+    "mb_status_due": {"fr": "À payer", "nl": "Te betalen", "de": "Zu zahlen", "en": "To pay"},
+    "mb_unnamed": {"fr": "(sans nom)", "nl": "(zonder naam)", "de": "(ohne Namen)", "en": "(unnamed)"},
+    "mb_deleted": {
+        "fr": "Le membre <b>{name}</b> a été supprimé du registre.",
+        "nl": "Het lid <b>{name}</b> is uit het register verwijderd.",
+        "de": "Das Mitglied <b>{name}</b> wurde aus dem Register gelöscht.",
+        "en": "The member <b>{name}</b> has been deleted from the register.",
+    },
+    "mb_leave_title": {
+        "fr": "ASB€L — Démarches Réglementaires (Moniteur et UBO)",
+        "nl": "ASB€L — Wettelijke Formaliteiten (Staatsblad en UBO)",
+        "de": "ASB€L — Gesetzliche Formalitäten (Staatsblatt und UBO)",
+        "en": "ASB€L — Regulatory Formalities (Gazette and UBO)",
+    },
+    "mb_leave_text": {
+        "fr": "<b>Démarches légales requises ?</b><br><br>"
+        "Vous venez de supprimer le membre <b>{name}</b> ({role}).<br>"
+        "S'il s'agissait d'un administrateur ou d'un membre effectif, ce départ exige généralement :<br>"
+        "• La publication des modifications aux annexes du <b>Moniteur Belge</b> (Greffe du Tribunal).<br>"
+        "• La mise à jour du <b>Registre UBO</b> (SPF Finances).<br><br>"
+        "<b>Voulez-vous ajouter automatiquement un rappel dans votre Échéancier légal ?</b>",
+        "nl": "<b>Wettelijke stappen vereist?</b><br><br>"
+        "U hebt zopas het lid <b>{name}</b> ({role}) verwijderd.<br>"
+        "Was het een bestuurder of een werkend lid, dan vereist dit vertrek meestal:<br>"
+        "• De publicatie van de wijzigingen in de bijlagen van het <b>Belgisch Staatsblad</b> (Griffie van de Rechtbank).<br>"
+        "• De bijwerking van het <b>UBO-register</b> (FOD Financiën).<br><br>"
+        "<b>Wilt u automatisch een herinnering toevoegen aan uw wettelijke kalender?</b>",
+        "de": "<b>Gesetzliche Schritte erforderlich?</b><br><br>"
+        "Sie haben soeben das Mitglied <b>{name}</b> ({role}) gelöscht.<br>"
+        "War es ein Verwalter oder ein ordentliches Mitglied, erfordert dieser Austritt in der Regel:<br>"
+        "• Die Veröffentlichung der Änderungen in den Anlagen des <b>Belgischen Staatsblatts</b> (Kanzlei des Gerichts).<br>"
+        "• Die Aktualisierung des <b>UBO-Registers</b> (FÖD Finanzen).<br><br>"
+        "<b>Möchten Sie automatisch eine Erinnerung in Ihrem gesetzlichen Fristenkalender hinzufügen?</b>",
+        "en": "<b>Legal formalities required?</b><br><br>"
+        "You have just deleted the member <b>{name}</b> ({role}).<br>"
+        "If this was a director or an effective member, this departure generally requires:<br>"
+        "• The publication of the changes in the annexes of the <b>Belgian Official Gazette</b> (Court Registry).<br>"
+        "• The update of the <b>UBO Register</b> (FPS Finance).<br><br>"
+        "<b>Do you want to automatically add a reminder to your legal calendar?</b>",
+    },
+    "mb_leave_added_title": {
+        "fr": "Échéance Légale Ajoutée",
+        "nl": "Wettelijke Deadline Toegevoegd",
+        "de": "Gesetzliche Frist Hinzugefügt",
+        "en": "Legal Deadline Added",
+    },
+    "mb_leave_added": {
+        "fr": "<b>Rappel d'échéance légale ajouté à votre Échéancier !</b><br><br>"
+        "• Formalité : Publication Moniteur et Registre UBO (Départ de {name})",
+        "nl": "<b>Herinnering aan wettelijke deadline toegevoegd aan uw kalender!</b><br><br>"
+        "• Formaliteit: Publicatie Staatsblad en UBO-register (Vertrek van {name})",
+        "de": "<b>Erinnerung an gesetzliche Frist zu Ihrem Kalender hinzugefügt!</b><br><br>"
+        "• Formalität: Veröffentlichung Staatsblatt und UBO-Register (Austritt von {name})",
+        "en": "<b>Legal deadline reminder added to your calendar!</b><br><br>"
+        "• Formality: Gazette publication and UBO Register (Departure of {name})",
+    },
+    "mb_leave_failed": {
+        "fr": "Impossible d'enregistrer l'échéance.",
+        "nl": "De deadline kon niet worden opgeslagen.",
+        "de": "Die Frist konnte nicht gespeichert werden.",
+        "en": "Unable to save the deadline.",
+    },
     # Campaigns screen
     "cp_subtitle": {
         "fr": "<b>Gestion des Campagnes de Vente, Bons de Commande et Rapprochements :</b>",
