@@ -10,6 +10,9 @@ import unittest
 from core.managers.governance import GovernanceManager
 from core.managers.session import SessionManager
 from core.models.governance import (
+    MAJORITY_SIMPLE,
+    MAJORITY_TWO_THIRDS,
+    MAJORITY_UNANIMITY,
     REGISTRY_FILED,
     REGISTRY_NOT_REQUIRED,
     REGISTRY_TO_FILE,
@@ -99,6 +102,25 @@ class TestGovernanceManager(unittest.TestCase):
             path = os.path.join(self.tmp_dir, f"pv_{index}.pdf")
             pdf_path = GovernanceManager.generate_pv_pdf(assembly, resolutions, org_info, output_path=path)
             self.assertTrue(os.path.getsize(pdf_path) > 0)
+
+    def test_majority_code_default_and_round_trip(self):
+        self.assertEqual(AssemblyResolution(title="x").majority, MAJORITY_UNANIMITY)
+        self.assertEqual(AssemblyResolution.from_dict({}).majority, MAJORITY_UNANIMITY)
+
+        resolution = AssemblyResolution(title="x", majority=MAJORITY_TWO_THIRDS)
+        self.assertEqual(resolution.to_dict()["majority"], "two_thirds")
+        self.assertEqual(AssemblyResolution.from_dict(resolution.to_dict()).majority, "two_thirds")
+
+    def test_generate_pv_pdf_with_every_majority_code(self):
+        org_info = {"name": "Test ASBL", "cbe_number": "0123.456.789"}
+        resolutions = [
+            AssemblyResolution(title="A", description="Texte", majority=majority)
+            for majority in (MAJORITY_UNANIMITY, MAJORITY_SIMPLE, MAJORITY_TWO_THIRDS, "inconnue")
+        ]
+        assembly = GeneralAssembly(meeting_date="2026-06-15")
+        path = os.path.join(self.tmp_dir, "pv_majority.pdf")
+        pdf_path = GovernanceManager.generate_pv_pdf(assembly, resolutions, org_info, output_path=path)
+        self.assertTrue(os.path.getsize(pdf_path) > 0)
 
     def test_load_and_save_governance_acts(self):
         acts = [{"kind": "ago", "date": "2026-06-15", "status": "signed"}]

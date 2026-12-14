@@ -9,6 +9,9 @@ from typing import Any
 
 from core.managers.session import SessionManager
 from core.models.governance import (
+    MAJORITY_SIMPLE,
+    MAJORITY_TWO_THIRDS,
+    MAJORITY_UNANIMITY,
     REGISTRY_FILED,
     REGISTRY_NOT_REQUIRED,
     REGISTRY_TO_FILE,
@@ -32,6 +35,11 @@ _RESOLUTION_STATUS_TEXTS = {
     RESOLUTION_APPROVED: "Approuvée",
     RESOLUTION_REJECTED: "Rejetée",
     RESOLUTION_POSTPONED: "Reportée",
+}
+_MAJORITY_TEXTS = {
+    MAJORITY_UNANIMITY: "Unanimité",
+    MAJORITY_SIMPLE: "Majorité simple",
+    MAJORITY_TWO_THIRDS: "Deux tiers",
 }
 
 
@@ -247,7 +255,8 @@ class GovernanceManager:
 
             pdf.setFont(fonts["italic"], 9)
             pdf.setFillColor(HexColor("#64748b"))
-            pdf.drawString(24 * mm, y, f"Majorité : {resolution.majority}")
+            majority_text = _MAJORITY_TEXTS.get(resolution.majority, resolution.majority)
+            pdf.drawString(24 * mm, y, f"Majorité : {majority_text}")
             y -= 7 * mm
 
         # Signatures

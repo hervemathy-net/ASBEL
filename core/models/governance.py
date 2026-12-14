@@ -17,6 +17,11 @@ RESOLUTION_APPROVED = "approved"
 RESOLUTION_REJECTED = "rejected"
 RESOLUTION_POSTPONED = "postponed"
 
+# Language-independent codes of the majority obtained by a resolution.
+MAJORITY_UNANIMITY = "unanimity"
+MAJORITY_SIMPLE = "simple"
+MAJORITY_TWO_THIRDS = "two_thirds"
+
 
 @dataclass
 class AssemblyResolution:
@@ -27,13 +32,13 @@ class AssemblyResolution:
         title: Short title of the resolution.
         description: Full text of the resolution.
         status: Outcome code (``approved``, ``rejected`` or ``postponed``).
-        majority: Majority obtained (e.g. "Unanimité").
+        majority: Majority code (``unanimity``, ``simple`` or ``two_thirds``).
     """
 
     title: str
     description: str = ""
     status: str = RESOLUTION_APPROVED
-    majority: str = "Unanimité"
+    majority: str = MAJORITY_UNANIMITY
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the resolution to a JSON-compatible dictionary."""
@@ -46,7 +51,7 @@ class AssemblyResolution:
             title=str(data.get("title", "Résolution")),
             description=str(data.get("description", "")),
             status=str(data.get("status", RESOLUTION_APPROVED)),
-            majority=str(data.get("majority", "Unanimité")),
+            majority=str(data.get("majority", MAJORITY_UNANIMITY)),
         )
 
 
