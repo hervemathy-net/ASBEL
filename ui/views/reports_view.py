@@ -268,7 +268,7 @@ class ReportsView(BaseResponsiveView):
                     "date": datetime.date.fromtimestamp(pdf_path.stat().st_mtime).strftime("%Y-%m-%d"),
                     "description": I18nManager.tr(description_key),
                     "amount": float(self._key_amount(key)),
-                    "status": "À jour" if is_current else "À régénérer",
+                    "status": "current" if is_current else "outdated",
                     "file_name": file_name,
                 }
             )
@@ -284,7 +284,11 @@ class ReportsView(BaseResponsiveView):
                         TableManager.format_cell_item(report.get("date", "—"), align="center"),
                         TableManager.format_cell_item(report.get("description", "—")),
                         TableManager.format_amount_item(report.get("amount", 0)),
-                        TableManager.format_status_item(report.get("status", "—"), align="center"),
+                        TableManager.format_status_item(
+                            I18nManager.tr(f"report_status_{report['status']}"),
+                            status_type="success" if report["status"] == "current" else "warning",
+                            align="center",
+                        ),
                     ]
                 )
             TableManager.populate_table(self.material_table, rows)
