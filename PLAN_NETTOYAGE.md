@@ -55,3 +55,13 @@ Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_
 
 ### Prochaines tâches identifiées
 1. **Changement de thème à chaud** : `IconContrastFilter` (`ui/managers/icons.py`) réagit maintenant aussi à `QEvent.StyleChange`. **À valider visuellement** : changer de thème (clair, sombre, contraste) depuis les réglages et contrôler que les icônes des boutons déjà affichés restent lisibles. Supprimer cette tâche une fois le contrôle fait.
+
+---
+
+## 📘 Priorité 8 : DOCUMENTATION (README MULTILINGUE)
+
+### 8.1 Réécrire `README.md` et le traduire en 4 langues
+- **Symptôme** : `README.md` est très ancien : architecture dépassée (`core/storage/`, 9 vues), lancement des tests par `python main.py --test` (remplacé par `QT_QPA_PLATFORM=offscreen uv run pytest`), nombre de tests faux, police Noto Emoji citée, aucun crédit pour les polices et les icônes.
+- **Piste de correction** : un README par langue (`README.md` en anglais, `README.fr.md`, `README.nl.md`, `README.de.md`) avec, en tête de chaque fichier, une ligne de liens pour passer d'une langue à l'autre. Reprendre l'architecture du chapitre 2 de `CONVENTIONS.md` et les modules actuels.
+- **Crédits à ajouter** : polices Hack et Andika, icônes Lucide, avec un lien vers leur fichier de licence déjà présent dans le dépôt.
+- **À faire après** la relecture NL et DE de `i18n.py`, pour réutiliser le même vocabulaire que l'interface.
