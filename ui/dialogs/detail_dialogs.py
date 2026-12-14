@@ -8,6 +8,8 @@ from pathlib import Path
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR
+from ui.dialogs.campaign_dialogs import ORDER_STATUS_KEYS, get_order_status_label
+from ui.dialogs.counter_dialogs import get_ticket_status_label
 from ui.dialogs.member_dialogs import get_dues_status_label, get_role_label
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
@@ -76,10 +78,30 @@ _FIELD_LABELS = {
     "form_status": "dt_field_form_status",
 }
 
+
+def get_status_label(status: str) -> str:
+    """
+    Return the translated label of a stored order or ticket status code.
+
+    Other values (for instance the status of a governance act) are returned as stored.
+
+    Args:
+        status: the status as stored in the record.
+
+    Returns:
+        The label in the current language, or the status itself when it is not a known code.
+    """
+    if status in ORDER_STATUS_KEYS:
+        return get_order_status_label(status)
+    return get_ticket_status_label(status)
+
+
 # Stored values that are codes: function giving their label in the current language.
 _VALUE_LABELS = {
     "dues_status": get_dues_status_label,
     "member_type": get_role_label,
+    "status": get_status_label,
+    "form_status": get_order_status_label,
 }
 
 
