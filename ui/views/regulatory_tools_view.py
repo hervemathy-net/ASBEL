@@ -51,7 +51,7 @@ class RegulatoryToolsView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.title_label = QLabel("Fiscalité et Satellites Métier")
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
@@ -59,25 +59,61 @@ class RegulatoryToolsView(BaseResponsiveView):
         actions_frame.setProperty("class", "card-frame")
         actions_layout = QVBoxLayout(actions_frame)
 
-        subtitle = QLabel("<b>Calculateurs Réglementaires Belges :</b>")
-        actions_layout.addWidget(subtitle)
+        self.subtitle_label = QLabel()
+        actions_layout.addWidget(self.subtitle_label)
 
-        btn_vat = create_button(I18nManager.tr("vat_franchise_calc"), role="secondary", icon="calculator", on_click=self._vat_dialog)
-        btn_heritage = create_button(I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_dialog)
-        btn_volunteers = create_button(I18nManager.tr("volunteers_calc"), role="secondary", icon="members", on_click=self._volunteer_dialog)
-        btn_depreciation = create_button(I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_dialog)
+        self.vat_button = create_button(
+            I18nManager.tr("vat_franchise_calc"), role="secondary", icon="calculator", on_click=self._vat_dialog
+        )
+        self.heritage_button = create_button(
+            I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_dialog
+        )
+        self.volunteer_button = create_button(
+            I18nManager.tr("volunteers_calc"), role="secondary", icon="members", on_click=self._volunteer_dialog
+        )
+        self.depreciation_button = create_button(
+            I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_dialog
+        )
 
-        grid = ResponsiveGrid([btn_vat, btn_heritage, btn_volunteers, btn_depreciation], actions_frame)
-        actions_layout.addWidget(grid)
+        buttons = [self.vat_button, self.heritage_button, self.volunteer_button, self.depreciation_button]
+        actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
         self.content_layout.addWidget(actions_frame)
 
-        self.material_table = MaterialTable(
-            ["Module / Outil Réglementaire", "Plafond Légitime", "Description / Base de calcul", "Seuil / Montant (€)", "Conformité Légale"]
-        )
+        self.material_table = MaterialTable(self._get_headers())
         table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
+
+    def _get_headers(self) -> list[str]:
+        """Return the translated column headers of the regulatory modules table."""
+        keys = ("rt_col_module", "rt_col_ceiling", "rt_col_description", "rt_col_amount", "rt_col_status")
+        return [I18nManager.tr(key) for key in keys]
+
+    def _per_year(self, value) -> str:
+        """Return an amount followed by the translated "per year" mention."""
+        return I18nManager.tr("rt_per_year").format(amount=_format_eur(value))
+
+    def _get_vat_status(self, exceeded: bool) -> str:
+        """Return the translated status of the VAT franchise threshold."""
+        return I18nManager.tr("rt_vat_exceeded" if exceeded else "rt_vat_ok")
+
+    def retranslate_ui(self):
+        """Apply the active language to the static texts of the view."""
+        self.title_label.setText(I18nManager.tr("satellites"))
+        self.subtitle_label.setText(I18nManager.tr("rt_subtitle"))
+
+        buttons = (
+            (self.vat_button, "vat_franchise_calc", "rt_vat_tooltip"),
+            (self.heritage_button, "patrimony_tax_calc", "rt_heritage_tooltip"),
+            (self.volunteer_button, "volunteers_calc", "rt_volunteer_tooltip"),
+            (self.depreciation_button, "depreciation_calc", "rt_depreciation_tooltip"),
+        )
+        for button, label_key, tooltip_key in buttons:
+            button.setText(I18nManager.tr(label_key))
+            button.setToolTip(I18nManager.tr(tooltip_key))
+
+        self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
     def _on_cell_double_clicked(self, row, col):
         if not self.tools_data or row < 0 or row >= len(self.tools_data):
@@ -138,7 +174,9 @@ class RegulatoryToolsView(BaseResponsiveView):
     # ------------------------------------------------------------------
     def _vat_dialog(self):
         turnover, _ = self._load_figures()
-        dlg, lay = self._create_dialog("Calculateur Régime Franchise TVA (Art. 56bis)", "Seuil de Franchise TVA Petite Entreprise", 500, 360)
+        dlg, lay = self._create_dialog(
+            I18nManager.tr("rt_vat_window"), I18nManager.tr("rt_vat_header"), 500, 360
+        )
 
         f_lay = QFormLayout()
         spn_turnover = QDoubleSpinBox()
@@ -146,31 +184,39 @@ class RegulatoryToolsView(BaseResponsiveView):
         spn_turnover.setValue(float(turnover))
         spn_turnover.setSuffix(" €")
 
-        f_lay.addRow("Chiffre d'affaires annuel soumis :", spn_turnover)
+        f_lay.addRow(I18nManager.tr("rt_vat_turnover"), spn_turnover)
         lay.addLayout(f_lay)
 
         lbl_res = QLabel()
         lbl_res.setWordWrap(True)
         lay.addWidget(lbl_res)
 
+        result_title = I18nManager.tr("rt_result_title")
+        ceiling_label = I18nManager.tr("rt_legal_ceiling")
+        status_label = I18nManager.tr("rt_status_label")
+        ceiling_text = self._per_year(VATCalculator.VAT_EXEMPTION_THRESHOLD)
+
         def recompute():
             res = VATCalculator.check_threshold(spn_turnover.value())
             status_color = ThemeManager.get_color_hex("danger" if res["exceeded"] else "success")
+            status_text = self._get_vat_status(res["exceeded"])
             lbl_res.setText(
-                f"<b>Résultat de la vérification :</b><br><br>"
-                f"• Plafond légal : <b>{_format_eur(VATCalculator.VAT_EXEMPTION_THRESHOLD)} / an</b><br>"
-                f"• Statut : <b><font color='{status_color}'>{res['status']}</font></b>"
+                f"<b>{result_title}</b><br><br>"
+                f"• {ceiling_label} <b>{ceiling_text}</b><br>"
+                f"• {status_label} <b><font color='{status_color}'>{status_text}</font></b>"
             )
 
         spn_turnover.valueChanged.connect(recompute)
         recompute()
 
-        self._add_footer(dlg, lay, "tva", "Guide TVA", "Consulter le guide du régime de franchise TVA")
+        self._add_footer(dlg, lay, "tva", I18nManager.tr("rt_help_vat"), I18nManager.tr("rt_help_vat_tooltip"))
         dlg.exec()
 
     def _heritage_tax_dialog(self):
         _, net_assets = self._load_figures()
-        dlg, lay = self._create_dialog("Calculateur Taxe sur le Patrimoine (IPM)", "Simulation Taxe sur le Patrimoine des ASBL (IPM)", 500, 360)
+        dlg, lay = self._create_dialog(
+            I18nManager.tr("rt_heritage_window"), I18nManager.tr("rt_heritage_header"), 500, 360
+        )
 
         f_lay = QFormLayout()
         spn_assets = QDoubleSpinBox()
@@ -178,7 +224,7 @@ class RegulatoryToolsView(BaseResponsiveView):
         spn_assets.setValue(float(max(net_assets, Decimal(0))))
         spn_assets.setSuffix(" €")
 
-        f_lay.addRow("Avoir net global au 31/12 :", spn_assets)
+        f_lay.addRow(I18nManager.tr("rt_heritage_assets"), spn_assets)
         lay.addLayout(f_lay)
 
         lbl_res = QLabel()
@@ -186,29 +232,34 @@ class RegulatoryToolsView(BaseResponsiveView):
         lay.addWidget(lbl_res)
 
         threshold_str = _format_eur(HeritageTaxCalculator.EXEMPTION_THRESHOLD)
+        status_label = I18nManager.tr("rt_heritage_status")
+        exempt_text = I18nManager.tr("rt_heritage_exempt").format(threshold=threshold_str)
+        due_label = I18nManager.tr("rt_tax_due_label")
+        rate_text = I18nManager.tr("rt_tax_rate").format(threshold=threshold_str)
 
         def recompute():
             res = HeritageTaxCalculator.calculate_tax(spn_assets.value())
             if res["is_exempt"]:
                 lbl_res.setText(
-                    f"<b>Statut IPM :</b> <font color='{ThemeManager.get_color_hex('success')}'>"
-                    f"Exonéré de Taxe sur le Patrimoine (Avoir inférieur à {threshold_str})</font>"
+                    f"<b>{status_label}</b> <font color='{ThemeManager.get_color_hex('success')}'>"
+                    f"{exempt_text}</font>"
                 )
             else:
                 lbl_res.setText(
-                    f"<b>Statut IPM :</b> Taxe due = <b><font color='{ThemeManager.get_color_hex('danger')}'>"
-                    f"{_format_eur(res['tax_due'])}</font></b> "
-                    f"(taux de 0,15 % sur la tranche au-delà de {threshold_str})"
+                    f"<b>{status_label}</b> {due_label} <b><font color='{ThemeManager.get_color_hex('danger')}'>"
+                    f"{_format_eur(res['tax_due'])}</font></b> {rate_text}"
                 )
 
         spn_assets.valueChanged.connect(recompute)
         recompute()
 
-        self._add_footer(dlg, lay, "ipm", "Guide IPM", "Consulter le guide de la taxe sur le patrimoine des ASBL")
+        self._add_footer(dlg, lay, "ipm", I18nManager.tr("rt_help_ipm"), I18nManager.tr("rt_help_ipm_tooltip"))
         dlg.exec()
 
     def _volunteer_dialog(self):
-        dlg, lay = self._create_dialog("Suivi des Plafonds d'Indemnités Volontaires", "Vérification des Plafonds Légaux pour Volontaires", 520, 380)
+        dlg, lay = self._create_dialog(
+            I18nManager.tr("rt_volunteer_window"), I18nManager.tr("rt_volunteer_header"), 520, 380
+        )
 
         f_lay = QFormLayout()
         spn_daily = QDoubleSpinBox()
@@ -221,8 +272,8 @@ class RegulatoryToolsView(BaseResponsiveView):
         spn_annual.setValue(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE)
         spn_annual.setSuffix(" €")
 
-        f_lay.addRow("Montant forfaitaire journalier (€) :", spn_daily)
-        f_lay.addRow("Total cumulé annuel (€) :", spn_annual)
+        f_lay.addRow(I18nManager.tr("rt_volunteer_daily"), spn_daily)
+        f_lay.addRow(I18nManager.tr("rt_volunteer_annual"), spn_annual)
         lay.addLayout(f_lay)
 
         lbl_res = QLabel()
@@ -231,29 +282,36 @@ class RegulatoryToolsView(BaseResponsiveView):
 
         max_daily = _format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)
         max_annual = _format_eur(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE)
+        compliance_label = I18nManager.tr("rt_compliance_label")
+        ok_text = I18nManager.tr("rt_volunteer_ok").format(daily=max_daily, annual=max_annual)
+        exceeded_text = I18nManager.tr("rt_volunteer_exceeded")
 
         def recompute():
             res = VolunteerExpenseCalculator.validate_allowance(spn_daily.value(), spn_annual.value())
             if res["compliant"]:
                 lbl_res.setText(
-                    f"<b>Conformité Légale :</b> <font color='{ThemeManager.get_color_hex('success')}'>"
-                    f"Total conforme aux plafonds ONSS/Fisc (max {max_daily} par jour et {max_annual} par an)</font>"
+                    f"<b>{compliance_label}</b> <font color='{ThemeManager.get_color_hex('success')}'>"
+                    f"{ok_text}</font>"
                 )
             else:
                 lbl_res.setText(
-                    f"<b>Conformité Légale :</b> <font color='{ThemeManager.get_color_hex('danger')}'>"
-                    f"Plafond légal dépassé ! Soumis aux cotisations sociales ONSS.</font>"
+                    f"<b>{compliance_label}</b> <font color='{ThemeManager.get_color_hex('danger')}'>"
+                    f"{exceeded_text}</font>"
                 )
 
         spn_daily.valueChanged.connect(recompute)
         spn_annual.valueChanged.connect(recompute)
         recompute()
 
-        self._add_footer(dlg, lay, "volontaires", "Guide Volontaires", "Consulter les plafonds légaux des défraiements de volontaires")
+        self._add_footer(
+            dlg, lay, "volontaires", I18nManager.tr("rt_help_volunteer"), I18nManager.tr("rt_help_volunteer_tooltip")
+        )
         dlg.exec()
 
     def _depreciation_dialog(self):
-        dlg, lay = self._create_dialog("Calculateur d'Amortissements Linéaires", "Tableau d'Amortissement du Matériel et Équipements", 500, 360)
+        dlg, lay = self._create_dialog(
+            I18nManager.tr("rt_depreciation_window"), I18nManager.tr("rt_depreciation_header"), 500, 360
+        )
 
         f_lay = QFormLayout()
         spn_value = QDoubleSpinBox()
@@ -264,20 +322,23 @@ class RegulatoryToolsView(BaseResponsiveView):
         spn_duration = QSpinBox()
         spn_duration.setRange(1, 30)
         spn_duration.setValue(5)
-        spn_duration.setSuffix(" ans")
+        spn_duration.setSuffix(I18nManager.tr("rt_years_suffix"))
 
-        f_lay.addRow("Valeur d'acquisition (€) :", spn_value)
-        f_lay.addRow("Durée d'amortissement :", spn_duration)
+        f_lay.addRow(I18nManager.tr("rt_dep_value"), spn_value)
+        f_lay.addRow(I18nManager.tr("rt_dep_duration"), spn_duration)
         lay.addLayout(f_lay)
 
         lbl_res = QLabel()
         lbl_res.setWordWrap(True)
         lay.addWidget(lbl_res)
 
+        result_label = I18nManager.tr("rt_dep_result")
+
         def recompute():
             annual = DepreciationCalculator.linear_annual(spn_value.value(), spn_duration.value())
             lbl_res.setText(
-                f"<b>Dotation annuelle aux amortissements :</b> <font color='{ThemeManager.get_color_hex('info')}'><b>{_format_eur(annual)} / an</b></font>"
+                f"<b>{result_label}</b> <font color='{ThemeManager.get_color_hex('info')}'>"
+                f"<b>{self._per_year(annual)}</b></font>"
             )
 
         spn_value.valueChanged.connect(recompute)
@@ -301,29 +362,34 @@ class RegulatoryToolsView(BaseResponsiveView):
             heritage = HeritageTaxCalculator.calculate_tax(float(max(net_assets, Decimal(0))))
 
             heritage_threshold = _format_eur(HeritageTaxCalculator.EXEMPTION_THRESHOLD)
-            heritage_status = f"Exonéré (Avoir inférieur à {heritage_threshold})" if heritage["is_exempt"] else f"Taxe due : {_format_eur(heritage['tax_due'])}"
+            if heritage["is_exempt"]:
+                heritage_status = I18nManager.tr("rt_status_exempt").format(threshold=heritage_threshold)
+            else:
+                heritage_status = I18nManager.tr("rt_status_tax_due").format(amount=_format_eur(heritage["tax_due"]))
 
             tools = [
                 {
-                    "name": "Régime Franchise TVA (Art. 56bis)",
-                    "ceiling": f"{_format_eur(VATCalculator.VAT_EXEMPTION_THRESHOLD)} / an",
-                    "description": "Chiffre d'affaires annuel soumis (recettes de l'exercice)",
+                    "name": I18nManager.tr("rt_tool_vat"),
+                    "ceiling": self._per_year(VATCalculator.VAT_EXEMPTION_THRESHOLD),
+                    "description": I18nManager.tr("rt_desc_vat"),
                     "amount": float(turnover),
-                    "status": vat["status"],
+                    "status": self._get_vat_status(vat["exceeded"]),
                 },
                 {
-                    "name": "Taxe sur le Patrimoine (IPM)",
-                    "ceiling": f"{heritage_threshold} exonéré",
-                    "description": "Avoir net global (soldes initiaux + résultat de l'exercice)",
+                    "name": I18nManager.tr("rt_tool_heritage"),
+                    "ceiling": I18nManager.tr("rt_exempt_ceiling").format(amount=heritage_threshold),
+                    "description": I18nManager.tr("rt_desc_heritage"),
                     "amount": float(net_assets),
                     "status": heritage_status,
                 },
                 {
-                    "name": "Plafond Indemnités Volontaires",
-                    "ceiling": f"{_format_eur(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE)} / an",
-                    "description": "Maximum journalier par volontaire",
+                    "name": I18nManager.tr("rt_tool_volunteer"),
+                    "ceiling": self._per_year(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE),
+                    "description": I18nManager.tr("rt_desc_volunteer"),
                     "amount": VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE,
-                    "status": f"Plafond : {_format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)} / jour",
+                    "status": I18nManager.tr("rt_status_daily_cap").format(
+                        amount=_format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)
+                    ),
                 },
             ]
             self.tools_data = tools
@@ -341,4 +407,4 @@ class RegulatoryToolsView(BaseResponsiveView):
             TableManager.populate_table(self.material_table, rows)
         else:
             self.tools_data = []
-            TableManager.populate_table(self.material_table, [], empty_message="Aucun exercice ouvert. Ouvrez un exercice .asbel pour afficher les calculs.")
+            TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("rt_empty_table"))
