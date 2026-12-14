@@ -154,9 +154,6 @@ class CampaignsView(BaseResponsiveView):
         if visible_data:
             rows = []
             for order in visible_data:
-                client_text = str(order.get("name", "—"))
-                if order.get("classe"):
-                    client_text += f" ({order.get('classe')})"
                 status_text = str(order.get("status", "En attente"))
                 if order.get("closed"):
                     status_text += " (Clôturée)"
@@ -164,7 +161,7 @@ class CampaignsView(BaseResponsiveView):
                     [
                         TableManager.format_cell_item(order.get("ref", "—"), align="center"),
                         TableManager.format_cell_item(order.get("date", "—"), align="center"),
-                        TableManager.format_cell_item(client_text),
+                        TableManager.format_cell_item(str(order.get("name", "—"))),
                         TableManager.format_cell_item(order.get("campaign", "—")),
                         TableManager.format_amount_item(order.get("amount", 0)),
                         TableManager.format_status_item(order.get("form_status", "En attente"), align="center"),
