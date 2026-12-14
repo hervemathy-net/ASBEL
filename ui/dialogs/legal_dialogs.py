@@ -78,7 +78,7 @@ def edit_organization_details(parent_widget):
         except Exception as err:
             _log_ignored(err)
 
-    dlg = DialogManager.create_dialog(parent_widget, "Coordonnées Officielles de l'ASBL")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("ld_org_dialog"))
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
@@ -92,11 +92,11 @@ def edit_organization_details(parent_widget):
     s_lay.setContentsMargins(0, 0, 0, 0)
     s_lay.setSpacing(14)
 
-    hdr = QLabel("<b>Coordonnées Officielles de l'Association</b>")
+    hdr = QLabel(I18nManager.tr("ld_org_header"))
     hdr.setObjectName("viewTitle")
     s_lay.addWidget(hdr)
 
-    sub = QLabel("<i>Ces informations figurent sur l'Annexe 8 PDF, les reçus et les extraits officiels de l'exercice.</i>")
+    sub = QLabel(I18nManager.tr("ld_org_subtitle"))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     s_lay.addWidget(sub)
@@ -107,11 +107,11 @@ def edit_organization_details(parent_widget):
 
     org_info = get_organization_metadata()
     txt_name = QLineEdit(org_info["name"])
-    txt_name.setPlaceholderText("ex. Votre ASBL")
+    txt_name.setPlaceholderText(I18nManager.tr("ld_org_name_hint"))
     txt_cbe = QLineEdit(org_info["cbe_number"])
-    txt_cbe.setPlaceholderText("ex. 0123.456.789")
+    txt_cbe.setPlaceholderText(I18nManager.tr("ld_org_cbe_hint"))
     txt_iban = QLineEdit(org_info["iban"])
-    txt_iban.setPlaceholderText("ex. BE68 0000 0000 0000")
+    txt_iban.setPlaceholderText(I18nManager.tr("ld_org_iban_hint"))
     txt_description = QTextEdit()
     txt_description.setMaximumHeight(90)
     txt_description.setText(str(meta_data.get("description", "Exercice comptable de démonstration")))
@@ -124,12 +124,12 @@ def edit_organization_details(parent_widget):
     FormManager.validate_cbe_field(txt_cbe, lbl_cbe_feedback, required=False)
     FormManager.validate_iban_field(txt_iban, lbl_iban_feedback, required=False)
 
-    f_lay.addRow("Nom de l'ASBL :", txt_name)
-    f_lay.addRow("N° BCE / BCE :", txt_cbe)
+    f_lay.addRow(I18nManager.tr("ld_org_field_name"), txt_name)
+    f_lay.addRow(I18nManager.tr("ld_org_field_cbe"), txt_cbe)
     f_lay.addRow("", lbl_cbe_feedback)
-    f_lay.addRow("IBAN Bancaire :", txt_iban)
+    f_lay.addRow(I18nManager.tr("ld_org_field_iban"), txt_iban)
     f_lay.addRow("", lbl_iban_feedback)
-    f_lay.addRow("Objet / Description :", txt_description)
+    f_lay.addRow(I18nManager.tr("ld_org_field_purpose"), txt_description)
 
     s_lay.addLayout(f_lay)
     s_lay.addStretch()
@@ -155,18 +155,24 @@ def edit_organization_details(parent_widget):
             if hasattr(main_win, "refresh_all_views"):
                 main_win.refresh_all_views()
 
-            show_message(dlg, "Enregistrement", "Coordonnées de l'ASBL enregistrées avec succès dans le conteneur d'exercice !", "success")
+            show_message(dlg, I18nManager.tr("ld_org_saved_title"), I18nManager.tr("ld_org_saved"), "success")
             dlg.accept()
         except Exception as err:
-            show_message(dlg, "Erreur", f"Erreur lors de la sauvegarde : {err}", "error")
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("ld_org_save_failed").format(error=err), "error")
 
     btn_lay = QHBoxLayout()
     btn_help_ubo = HelpManager.create_help_button(
-        dlg, "ubo", text="Guide UBO / Moniteur", tooltip="Consulter les règles relatives au Registre UBO et Moniteur Belge"
+        dlg, "ubo", text=I18nManager.tr("ld_help_ubo"), tooltip=I18nManager.tr("ld_help_ubo_tooltip")
     )
     btn_lay.addWidget(btn_help_ubo)
     btn_lay.addStretch()
-    btn_save = create_button("Enregistrer dans le conteneur (.asbel)", role="primary", icon="save", on_click=save_details)
+    btn_save = create_button(
+        I18nManager.tr("save"),
+        role="primary",
+        icon="save",
+        tooltip=I18nManager.tr("ld_org_save_tooltip"),
+        on_click=save_details,
+    )
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay.addWidget(btn_save, 2)
@@ -191,24 +197,29 @@ def show_deadlines_calendar(parent_widget):
     active_year = _active_year()
     deadlines = LegalCalendarManager.load_deadlines(active_year)
 
-    dlg = DialogManager.create_dialog(parent_widget, "Calendrier et Échéancier Réglementaire Belge")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("ld_cal_dialog"))
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Calendrier et Échéancier des Formalités Légales et Fiscales</b>")
+    hdr = QLabel(I18nManager.tr("ld_cal_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    sub = QLabel(
-        "<i>Suivi des obligations réglementaires belges pour Nano-ASBL (Assemblées, Greffe, TVA, IPM, UBO). Double-cliquez sur une ligne pour basculer son statut.</i>"
-    )
+    sub = QLabel(I18nManager.tr("ld_cal_subtitle"))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     lay.addWidget(sub)
 
-    tbl = MaterialTable(["Date Limite", "Formalité / Obligation Légale", "Destinataire / Organisme", "Statut Réglementaire"])
+    tbl = MaterialTable(
+        [
+            I18nManager.tr("ld_col_due"),
+            I18nManager.tr("ld_col_title"),
+            I18nManager.tr("ld_col_recipient"),
+            I18nManager.tr("ld_col_status"),
+        ]
+    )
     tbl_w = tbl.get_widget(dlg)
     lay.addWidget(tbl_w, 1)
 
@@ -225,7 +236,7 @@ def show_deadlines_calendar(parent_widget):
                 rows.append([date_item, title_item, recipient_item, status_item])
             TableManager.populate_table(tbl, rows)
         else:
-            TableManager.populate_table(tbl, [], empty_message="Aucune échéance réglementaire définie.")
+            TableManager.populate_table(tbl, [], empty_message=I18nManager.tr("ld_cal_empty"))
 
     refresh_table()
 
@@ -238,16 +249,22 @@ def show_deadlines_calendar(parent_widget):
     tbl_w.cellDoubleClicked.connect(toggle_status)
 
     btn_lay = QHBoxLayout()
-    btn_add = create_button("Ajouter une Échéance Personnalisée", role="primary", icon="add")
+    btn_add = create_button(
+        I18nManager.tr("ld_add_button"),
+        role="primary",
+        icon="add",
+        tooltip=I18nManager.tr("ld_add_tooltip"),
+    )
 
     def add_deadline():
-        title, ok_title = ask_text(dlg, "Nouvelle Échéance", "Intitulé de la formalité / obligation :")
+        add_title = I18nManager.tr("ld_add_title")
+        title, ok_title = ask_text(dlg, add_title, I18nManager.tr("ld_add_prompt_title"))
         if not ok_title or not title.strip():
             return
-        due_date, ok_date = ask_text(dlg, "Nouvelle Échéance", "Date limite (ex. 15 Octobre) :")
+        due_date, ok_date = ask_text(dlg, add_title, I18nManager.tr("ld_add_prompt_date"))
         if not ok_date or not due_date.strip():
             return
-        recipient, ok_recipient = ask_text(dlg, "Nouvelle Échéance", "Destinataire / Organisme (ex. Commune, Bailleur) :")
+        recipient, ok_recipient = ask_text(dlg, add_title, I18nManager.tr("ld_add_prompt_recipient"))
         if not ok_recipient:
             recipient = "Administration"
 
@@ -283,24 +300,29 @@ def show_overdue_reminder(parent_widget):
     if not overdue:
         return
 
-    dlg = DialogManager.create_dialog(parent_widget, "Rappel des Échéances Légales en Retard")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("ld_overdue_dialog"))
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr = QLabel(f"<b>Rappel des Échéances Légales en Retard — Exercice {active_year}</b>")
+    hdr = QLabel(I18nManager.tr("ld_overdue_header").format(year=active_year))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    sub = QLabel(
-        f"<i>Attention : <b>{len(overdue)} formalité(s) réglementaire(s)</b> présente(nt) une date dépassée et n'a/ont pas été marquée(s) comme effectuée(s).</i>"
-    )
+    sub = QLabel(I18nManager.tr("ld_overdue_subtitle").format(count=len(overdue)))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     lay.addWidget(sub)
 
-    tbl = MaterialTable(["Date Limite", "Formalité / Obligation Légale", "Destinataire / Organisme", "Statut"])
+    tbl = MaterialTable(
+        [
+            I18nManager.tr("ld_col_due"),
+            I18nManager.tr("ld_col_title"),
+            I18nManager.tr("ld_col_recipient"),
+            I18nManager.tr("ld_col_status_short"),
+        ]
+    )
     tbl_w = tbl.get_widget(dlg)
     lay.addWidget(tbl_w, 1)
 
@@ -312,7 +334,12 @@ def show_overdue_reminder(parent_widget):
         tbl.set_cell_item(row, 3, str(item.status or "À réaliser"))
 
     btn_lay = QHBoxLayout()
-    btn_open_full = create_button("Ouvrir le Calendrier Complet", role="primary", icon="view")
+    btn_open_full = create_button(
+        I18nManager.tr("ld_open_calendar"),
+        role="primary",
+        icon="view",
+        tooltip=I18nManager.tr("ld_open_calendar_tooltip"),
+    )
 
     def open_full_calendar():
         dlg.accept()
@@ -321,7 +348,12 @@ def show_overdue_reminder(parent_widget):
     btn_open_full.clicked.connect(open_full_calendar)
     btn_lay.addWidget(btn_open_full)
 
-    btn_close = create_button("Ignorer pour l'instant", role="cancel", icon="close")
+    btn_close = create_button(
+        I18nManager.tr("ld_ignore"),
+        role="cancel",
+        icon="close",
+        tooltip=I18nManager.tr("ld_ignore_tooltip"),
+    )
     btn_close.clicked.connect(dlg.accept)
     btn_lay.addWidget(btn_close)
 
