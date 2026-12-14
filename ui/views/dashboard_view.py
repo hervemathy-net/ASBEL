@@ -40,17 +40,31 @@ class DashboardView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.title_label = QLabel("Tableau de Bord Général")
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
         # KPI row
         success_color = ThemeManager.get_color_hex("success")
-        self.card_bank = StatCard("Compte Bancaire (Banque)", "0,00 €", "Aucun extrait chargé", "building", success_color)
-        self.card_cash = StatCard("Caisse Espèces", "0,00 €", "Comptage initial", "banknote", success_color)
-        self.card_total = StatCard("Trésorerie Totale", "0,00 €", "Solde d'exercice", "pie-chart", ThemeManager.get_color_hex("info"))
+        self.card_bank = StatCard(
+            I18nManager.tr("bank_account"), "0,00 €", I18nManager.tr("dash_no_year_loaded"), "building", success_color
+        )
+        self.card_cash = StatCard(
+            I18nManager.tr("cash_account"), "0,00 €", I18nManager.tr("dash_initial_count"), "banknote", success_color
+        )
+        self.card_total = StatCard(
+            I18nManager.tr("total_treasury"),
+            "0,00 €",
+            I18nManager.tr("dash_year_balance"),
+            "pie-chart",
+            ThemeManager.get_color_hex("info"),
+        )
         self.card_deadline = StatCard(
-            "Prochaine Échéance", "—", "Aucun exercice ouvert", "calendar", ThemeManager.get_color_hex("warning")
+            I18nManager.tr("next_deadline"),
+            "—",
+            I18nManager.tr("dash_no_year_open"),
+            "calendar",
+            ThemeManager.get_color_hex("warning"),
         )
 
         self.kpi_grid = ResponsiveGrid([self.card_bank, self.card_cash, self.card_total, self.card_deadline], self.container)
@@ -61,25 +75,62 @@ class DashboardView(BaseResponsiveView):
         act_frame.setProperty("class", "card-frame")
         act_layout = QVBoxLayout(act_frame)
 
-        act_layout.addWidget(QLabel("<b>Actions Rapides :</b>"))
+        self.quick_actions_label = QLabel()
+        act_layout.addWidget(self.quick_actions_label)
 
-        buttons = [
-            create_button(I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._on_import),
-            create_button(I18nManager.tr("counter"), role="secondary", icon="counter", on_click=self._on_counter),
-            create_button(I18nManager.tr("campaigns"), role="secondary", icon="campaign", on_click=self._on_campaigns),
-            create_button(I18nManager.tr("calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self)),
-        ]
+        self.import_button = create_button(
+            I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._on_import
+        )
+        self.counter_button = create_button(
+            I18nManager.tr("nav_counter"), role="secondary", icon="counter", on_click=self._on_counter
+        )
+        self.campaigns_button = create_button(
+            I18nManager.tr("nav_campaigns"), role="secondary", icon="campaign", on_click=self._on_campaigns
+        )
+        self.calendar_button = create_button(
+            I18nManager.tr("calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self)
+        )
+        buttons = [self.import_button, self.counter_button, self.campaigns_button, self.calendar_button]
         act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
 
         # Recent entries table
-        self.content_layout.addWidget(QLabel("<b>Dernières Écritures du Livre-Journal :</b>"))
+        self.recent_label = QLabel()
+        self.content_layout.addWidget(self.recent_label)
 
-        self.material_table = MaterialTable(["Date", "Tiers / Contact", "Motif", "Sous-catégorie", "Montant (€)", "Note", "Statut PJ"])
+        self.material_table = MaterialTable(self._get_headers())
         tbl_w = self.material_table.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(tbl_w)
         self.refresh_data()
+
+    def _get_headers(self) -> list[str]:
+        """Return the translated column headers of the recent entries table."""
+        keys = ("col_date", "col_counterparty", "col_reason", "col_subcategory", "col_amount", "col_note", "col_doc_status")
+        return [I18nManager.tr(key) for key in keys]
+
+    def retranslate_ui(self):
+        """Apply the active language to the static texts of the view."""
+        self.title_label.setText(I18nManager.tr("dashboard"))
+        self.quick_actions_label.setText(f"<b>{I18nManager.tr('quick_actions')}</b>")
+        self.recent_label.setText(f"<b>{I18nManager.tr('recent_transactions')}</b>")
+
+        self.card_bank.update_card(title=I18nManager.tr("bank_account"))
+        self.card_cash.update_card(title=I18nManager.tr("cash_account"))
+        self.card_total.update_card(title=I18nManager.tr("total_treasury"))
+        self.card_deadline.update_card(title=I18nManager.tr("next_deadline"))
+
+        buttons = (
+            (self.import_button, "import_statement", "dash_import_tooltip"),
+            (self.counter_button, "nav_counter", "counter"),
+            (self.campaigns_button, "nav_campaigns", "campaigns"),
+            (self.calendar_button, "calendar", "legal_calendar"),
+        )
+        for button, label_key, tooltip_key in buttons:
+            button.setText(I18nManager.tr(label_key))
+            button.setToolTip(I18nManager.tr(tooltip_key))
+
+        self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
     def _on_cell_double_clicked(self, row, col):
         if not self.journal_data or row < 0 or row >= len(self.journal_data):
@@ -95,8 +146,7 @@ class DashboardView(BaseResponsiveView):
             self.material_table.clear_cell_focus()
 
     def refresh_data(self):
-        if hasattr(self, "title_label") and self.title_label:
-            self.title_label.setText(I18nManager.tr("dashboard"))
+        self.retranslate_ui()
         journal = read_session_json(JOURNAL_FILE, [])
         meta = read_session_json(META_FILE, {})
 
@@ -109,19 +159,25 @@ class DashboardView(BaseResponsiveView):
             )
 
             self.card_bank.update_card(
-                format_euro(totals["final_bank"]), f"Initial: {format_euro(totals['initial_bank'])} | {len(journal)} ops"
+                format_euro(totals["final_bank"]),
+                I18nManager.tr("dash_bank_detail").format(initial=format_euro(totals["initial_bank"]), count=len(journal)),
             )
             self.card_cash.update_card(
-                format_euro(totals["final_cash"]), f"Initial: {format_euro(totals['initial_cash'])} | Caisse arrêtée"
+                format_euro(totals["final_cash"]),
+                I18nManager.tr("dash_cash_detail").format(initial=format_euro(totals["initial_cash"])),
             )
             self.card_total.update_card(
-                format_euro(totals["total_treasury"]), f"Résultat net exercice: {format_euro(totals['net_result'], show_sign=True)}"
+                format_euro(totals["total_treasury"]),
+                I18nManager.tr("dash_net_result").format(result=format_euro(totals["net_result"], show_sign=True)),
             )
 
             year = int(meta.get("year", 2026))
             deadlines = LegalCalendarManager.get_summary(year)
             if deadlines["has_overdue"]:
-                self.card_deadline.update_card(deadlines["next_date"], f"RETARD ({deadlines['overdue_count']}): {deadlines['next_title']}")
+                self.card_deadline.update_card(
+                    deadlines["next_date"],
+                    I18nManager.tr("dash_overdue").format(count=deadlines["overdue_count"], title=deadlines["next_title"]),
+                )
             else:
                 self.card_deadline.update_card(deadlines["next_date"], deadlines["next_title"])
 
@@ -143,21 +199,21 @@ class DashboardView(BaseResponsiveView):
                     rows.append([date_item, counterparty_item, reason_item, category_item, amount_item, note_item, doc_item])
                 TableManager.populate_table(self.material_table, rows)
             else:
-                TableManager.populate_table(self.material_table, [], empty_message="Exercice ouvert, aucune écriture enregistrée pour le moment.")
+                TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("dash_empty_open"))
         else:
-            self.card_bank.update_card("0,00 €", "Aucun exercice chargé")
-            self.card_cash.update_card("0,00 €", "Comptage initial")
-            self.card_total.update_card("0,00 €", "Solde d'exercice")
-            self.card_deadline.update_card("—", "Aucun exercice ouvert")
-            TableManager.populate_table(
-                self.material_table, [], empty_message="Aucune écriture enregistrée dans cet exercice. Ouvrez un exercice .asbel ou créez-en un nouveau."
-            )
+            self.card_bank.update_card("0,00 €", I18nManager.tr("dash_no_year_loaded"))
+            self.card_cash.update_card("0,00 €", I18nManager.tr("dash_initial_count"))
+            self.card_total.update_card("0,00 €", I18nManager.tr("dash_year_balance"))
+            self.card_deadline.update_card("—", I18nManager.tr("dash_no_year_open"))
+            TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("dash_empty_closed"))
 
     def _on_import(self):
-        if not require_fiscal_year(self, "Import d'extrait bancaire"):
+        if not require_fiscal_year(self, I18nManager.tr("dash_import_title")):
             return
 
-        path = ask_file_path(self, "Importer Extrait Bancaire (CSV)", "Extraits Bancaires (*.csv *.txt)", mode="open")
+        path = ask_file_path(
+            self, I18nManager.tr("dash_import_dialog"), I18nManager.tr("dash_import_filter"), mode="open"
+        )
         if path and os.path.exists(path):
             if path.lower().endswith((".csv", ".txt")):
                 entries, accepted = edit_import_preset(self, file_to_import=path)
@@ -171,10 +227,13 @@ class DashboardView(BaseResponsiveView):
                         write_session_json(JOURNAL_FILE, journal)
                         self.refresh_data()
                         show_message(
-                            self, "Import Extrait CSV", f"<b>{len(new_entries)} opération(s) importée(s)</b> dans le Livre-Journal !", "success"
+                            self,
+                            I18nManager.tr("dash_import_title"),
+                            I18nManager.tr("dash_import_done").format(count=len(new_entries)),
+                            "success",
                         )
             else:
-                show_message(self, "Import Extrait", "Format non pris en charge : seuls les fichiers CSV et TXT peuvent être importés.", "warning")
+                show_message(self, I18nManager.tr("dash_import_title"), I18nManager.tr("dash_import_unsupported"), "warning")
 
     def _on_counter(self):
         if hasattr(self.window(), "display_module"):
