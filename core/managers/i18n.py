@@ -216,15 +216,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "sha256_fingerprint": {"fr": "Empreinte SHA-256", "nl": "SHA-256 Vingerafdruk", "de": "SHA-256 Fingerabdruck", "en": "SHA-256 Fingerprint"},
     "cloud_backup": {"fr": "Sauvegarde Cloud", "nl": "Cloud Back-up", "de": "Cloud-Sicherung", "en": "Cloud Backup"},
     # Governance
-    "draft_ag_minutes": {"fr": "Rédaction PV d'AG", "nl": "AV-Notulen Opstellen", "de": "GV-Protokoll Erstellen", "en": "Draft AG Minutes"},
+    "draft_ag_minutes": {"fr": "Rédaction PV d'AG", "nl": "AV-notulen opstellen", "de": "GV-Protokoll", "en": "Draft AG minutes"},
     "publish_gazette": {
-        "fr": "Publier au Moniteur Belge",
-        "nl": "Publiceren in Staatsblad",
-        "de": "Im Staatsblatt Veröffentlichen",
+        "fr": "Publier Moniteur",
+        "nl": "Naar Staatsblad",
+        "de": "Im Staatsblatt",
         "en": "Publish in Gazette",
     },
-    "legal_calendar": {"fr": "Calendrier Échéances Légales", "nl": "Wettelijke Kalender", "de": "Gesetzlicher Kalender", "en": "Legal Deadlines Calendar"},
-    "ubo_administrators": {"fr": "Registre Administrateurs UBO", "nl": "UBO-Bestuurdersregister", "de": "UBO-Verwalterregister", "en": "UBO Register"},
+    "legal_calendar": {"fr": "Échéances légales", "nl": "Wettelijke kalender", "de": "Gesetzl. Kalender", "en": "Legal calendar"},
+    "ubo_administrators": {"fr": "Administrateurs UBO", "nl": "UBO-bestuurders", "de": "UBO-Verwalter", "en": "UBO directors"},
     # Satellites
     "vat_franchise_calc": {"fr": "Calculateur Franchise TVA", "nl": "Btw-Kleine Onderneming", "de": "MwSt.-Kleinunternehmer", "en": "VAT Franchise Calculator"},
     "patrimony_tax_calc": {
@@ -1069,6 +1069,297 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Kasafsluiting",
         "de": "Kassenabschluss und Schließung",
         "en": "Cash count and closing",
+    },
+    # Governance screen
+    "gov_subtitle": {
+        "fr": "<b>Actes de Gouvernance et Assemblées Générales :</b>",
+        "nl": "<b>Bestuursakten en Algemene Vergaderingen:</b>",
+        "de": "<b>Governance-Akten und Generalversammlungen:</b>",
+        "en": "<b>Governance Acts and General Assemblies:</b>",
+    },
+    "gov_draft_tooltip": {
+        "fr": "Rédiger et enregistrer le procès-verbal d'une assemblée ou d'un conseil",
+        "nl": "De notulen van een vergadering of een raad opstellen en opslaan",
+        "de": "Das Protokoll einer Versammlung oder eines Rates verfassen und speichern",
+        "en": "Draft and save the minutes of an assembly or a board meeting",
+    },
+    "gov_publish_tooltip": {
+        "fr": "Guide de publication aux annexes du Moniteur Belge",
+        "nl": "Gids voor de publicatie in de bijlagen van het Belgisch Staatsblad",
+        "de": "Leitfaden zur Veröffentlichung in den Anlagen des Belgischen Staatsblatts",
+        "en": "Guide to publication in the annexes of the Belgian Official Gazette",
+    },
+    "gov_calendar_tooltip": {
+        "fr": "Calendrier des échéances légales de l'association",
+        "nl": "Kalender van de wettelijke deadlines van de vereniging",
+        "de": "Kalender der gesetzlichen Fristen der Vereinigung",
+        "en": "Calendar of the legal deadlines of the association",
+    },
+    "gov_ubo_tooltip": {
+        "fr": "Registre UBO des administrateurs et bénéficiaires effectifs",
+        "nl": "UBO-register van de bestuurders en uiteindelijke begunstigden",
+        "de": "UBO-Register der Verwalter und wirtschaftlichen Eigentümer",
+        "en": "UBO register of the directors and beneficial owners",
+    },
+    "gov_delete_tooltip": {
+        "fr": "Supprimer l'acte sélectionné et son procès-verbal archivé",
+        "nl": "De geselecteerde akte en de gearchiveerde notulen verwijderen",
+        "de": "Den ausgewählten Akt und das archivierte Protokoll löschen",
+        "en": "Delete the selected act and its archived minutes",
+    },
+    "gov_col_kind": {"fr": "Nature de l'Acte", "nl": "Aard van de Akte", "de": "Art des Aktes", "en": "Nature of the Act"},
+    "gov_col_date": {"fr": "Date Séance", "nl": "Datum Zitting", "de": "Sitzungsdatum", "en": "Meeting Date"},
+    "gov_col_body": {"fr": "Organe / Décision", "nl": "Orgaan / Beslissing", "de": "Organ / Beschluss", "en": "Body / Decision"},
+    "gov_col_file": {"fr": "Fichier PV", "nl": "Notulenbestand", "de": "Protokolldatei", "en": "Minutes File"},
+    "gov_col_status": {"fr": "Statut Publicité", "nl": "Publicatiestatus", "de": "Veröffentlichungsstatus", "en": "Publication Status"},
+    "gov_kind_ago": {
+        "fr": "AG Ordinaire Annuelle",
+        "nl": "Gewone Jaarlijkse AV",
+        "de": "Ordentliche Jahres-GV",
+        "en": "Annual Ordinary AG",
+    },
+    "gov_kind_age": {"fr": "AG Extraordinaire", "nl": "Buitengewone AV", "de": "Außerordentliche GV", "en": "Extraordinary AG"},
+    "gov_kind_ca": {"fr": "Conseil d'Administration", "nl": "Raad van Bestuur", "de": "Verwaltungsrat", "en": "Board of Directors"},
+    "gov_kind_bureau": {
+        "fr": "Conseil de Gestion / Bureau",
+        "nl": "Beheerraad / Bureau",
+        "de": "Geschäftsführung / Büro",
+        "en": "Management Board / Bureau",
+    },
+    "gov_status_signed": {
+        "fr": "Signé et Approuvé",
+        "nl": "Ondertekend en Goedgekeurd",
+        "de": "Unterzeichnet und Genehmigt",
+        "en": "Signed and Approved",
+    },
+    "gov_status_pending": {
+        "fr": "En attente de signature",
+        "nl": "In afwachting van handtekening",
+        "de": "Unterschrift ausstehend",
+        "en": "Awaiting signature",
+    },
+    "gov_status_publish": {
+        "fr": "À publier au Moniteur Belge",
+        "nl": "Te publiceren in het Belgisch Staatsblad",
+        "de": "Im Belgischen Staatsblatt zu veröffentlichen",
+        "en": "To be published in the Belgian Official Gazette",
+    },
+    "gov_draft_title": {
+        "fr": "Rédaction de Procès-Verbal",
+        "nl": "Opstellen van Notulen",
+        "de": "Erstellung eines Protokolls",
+        "en": "Drafting of Minutes",
+    },
+    "gov_minutes_dialog": {
+        "fr": "Saisie d'un Procès-Verbal d'AG / CA",
+        "nl": "Invoer van Notulen van AV / RvB",
+        "de": "Erfassung eines Protokolls der GV / des VR",
+        "en": "Entry of AG / Board Minutes",
+    },
+    "gov_minutes_header": {
+        "fr": "<b>Rédaction et Enregistrement d'un Procès-Verbal</b>",
+        "nl": "<b>Opstellen en Registreren van Notulen</b>",
+        "de": "<b>Verfassen und Speichern eines Protokolls</b>",
+        "en": "<b>Drafting and Recording of Minutes</b>",
+    },
+    "gov_default_organ": {
+        "fr": "Membres Effectifs et Administrateurs",
+        "nl": "Effectieve Leden en Bestuurders",
+        "de": "Ordentliche Mitglieder und Verwalter",
+        "en": "Effective Members and Directors",
+    },
+    "gov_resolutions_placeholder": {
+        "fr": "Résolutions adoptées, approbation des comptes, nomination d'administrateurs...",
+        "nl": "Goedgekeurde besluiten, goedkeuring van de rekeningen, benoeming van bestuurders...",
+        "de": "Angenommene Beschlüsse, Genehmigung der Konten, Ernennung von Verwaltern...",
+        "en": "Adopted resolutions, approval of the accounts, appointment of directors...",
+    },
+    "gov_default_resolutions": {
+        "fr": "1. Approbation des comptes annuels de l'exercice.\n2. Décharge accordée aux administrateurs.\n3. Adoption du budget prévisionnel.",
+        "nl": "1. Goedkeuring van de jaarrekening van het boekjaar.\n2. Kwijting verleend aan de bestuurders.\n3. Goedkeuring van de begroting.",
+        "de": "1. Genehmigung des Jahresabschlusses des Geschäftsjahres.\n2. Entlastung der Verwalter.\n3. Annahme des Haushaltsplans.",
+        "en": "1. Approval of the annual accounts of the fiscal year.\n2. Discharge granted to the directors.\n3. Adoption of the forecast budget.",
+    },
+    "gov_field_kind": {"fr": "Nature de la séance :", "nl": "Aard van de zitting:", "de": "Art der Sitzung:", "en": "Nature of the meeting:"},
+    "gov_field_date": {"fr": "Date de la réunion :", "nl": "Datum van de vergadering:", "de": "Datum der Sitzung:", "en": "Meeting date:"},
+    "gov_field_organ": {
+        "fr": "Organe / Participants :",
+        "nl": "Orgaan / Deelnemers:",
+        "de": "Organ / Teilnehmer:",
+        "en": "Body / Participants:",
+    },
+    "gov_field_present": {"fr": "Membres présents :", "nl": "Aanwezige leden:", "de": "Anwesende Mitglieder:", "en": "Members present:"},
+    "gov_field_represented": {
+        "fr": "Membres représentés :",
+        "nl": "Vertegenwoordigde leden:",
+        "de": "Vertretene Mitglieder:",
+        "en": "Members represented:",
+    },
+    "gov_field_resolutions": {
+        "fr": "Décisions et Résolutions :",
+        "nl": "Beslissingen en Besluiten:",
+        "de": "Entscheidungen und Beschlüsse:",
+        "en": "Decisions and Resolutions:",
+    },
+    "gov_field_status": {"fr": "Statut de la séance :", "nl": "Status van de zitting:", "de": "Status der Sitzung:", "en": "Meeting status:"},
+    "gov_date_invalid_title": {"fr": "Date invalide", "nl": "Ongeldige datum", "de": "Ungültiges Datum", "en": "Invalid date"},
+    "gov_date_invalid": {
+        "fr": "Saisissez la date de la réunion au format AAAA-MM-JJ.",
+        "nl": "Voer de datum van de vergadering in als JJJJ-MM-DD.",
+        "de": "Geben Sie das Datum der Sitzung im Format JJJJ-MM-TT ein.",
+        "en": "Enter the meeting date in the YYYY-MM-DD format.",
+    },
+    "gov_count_invalid_title": {
+        "fr": "Effectifs invalides",
+        "nl": "Ongeldige aantallen",
+        "de": "Ungültige Anzahlen",
+        "en": "Invalid headcounts",
+    },
+    "gov_count_invalid": {
+        "fr": "Les membres présents (au moins 1) et représentés (0 ou plus) doivent être des nombres entiers.",
+        "nl": "De aanwezige (minstens 1) en vertegenwoordigde (0 of meer) leden moeten gehele getallen zijn.",
+        "de": "Die anwesenden (mindestens 1) und vertretenen (0 oder mehr) Mitglieder müssen ganze Zahlen sein.",
+        "en": "Members present (at least 1) and represented (0 or more) must be whole numbers.",
+    },
+    "gov_save_dialog": {
+        "fr": "Enregistrer le procès-verbal en PDF",
+        "nl": "De notulen opslaan als PDF",
+        "de": "Das Protokoll als PDF speichern",
+        "en": "Save the minutes as a PDF",
+    },
+    "gov_pv_failed": {
+        "fr": "Impossible de générer le procès-verbal : {error}",
+        "nl": "De notulen konden niet worden gegenereerd: {error}",
+        "de": "Das Protokoll konnte nicht erstellt werden: {error}",
+        "en": "Unable to generate the minutes: {error}",
+    },
+    "gov_pv_saved_title": {"fr": "PV Enregistré", "nl": "Notulen Opgeslagen", "de": "Protokoll Gespeichert", "en": "Minutes Saved"},
+    "gov_pv_saved": {
+        "fr": "<b>Procès-Verbal enregistré et généré avec succès !</b><br><br><b>Fichier :</b> {path}",
+        "nl": "<b>Notulen succesvol opgeslagen en gegenereerd!</b><br><br><b>Bestand:</b> {path}",
+        "de": "<b>Protokoll erfolgreich gespeichert und erstellt!</b><br><br><b>Datei:</b> {path}",
+        "en": "<b>Minutes saved and generated successfully!</b><br><br><b>File:</b> {path}",
+    },
+    "gov_save_pv": {"fr": "Enregistrer le PV", "nl": "Notulen opslaan", "de": "Protokoll speichern", "en": "Save the minutes"},
+    "gov_save_pv_tooltip": {
+        "fr": "Enregistrer le procès-verbal et générer le PDF",
+        "nl": "De notulen opslaan en de PDF genereren",
+        "de": "Das Protokoll speichern und das PDF erstellen",
+        "en": "Save the minutes and generate the PDF",
+    },
+    "gov_gazette_title": {
+        "fr": "Publication aux Annexes du Moniteur Belge",
+        "nl": "Publicatie in de Bijlagen van het Belgisch Staatsblad",
+        "de": "Veröffentlichung in den Anlagen des Belgischen Staatsblatts",
+        "en": "Publication in the Annexes of the Belgian Official Gazette",
+    },
+    "gov_gazette_header": {
+        "fr": "<b>Guide de Publication aux Annexes du Moniteur Belge</b>",
+        "nl": "<b>Gids voor de Publicatie in de Bijlagen van het Belgisch Staatsblad</b>",
+        "de": "<b>Leitfaden zur Veröffentlichung in den Anlagen des Belgischen Staatsblatts</b>",
+        "en": "<b>Guide to Publication in the Annexes of the Belgian Official Gazette</b>",
+    },
+    "gov_gazette_guide": {
+        "fr": "<b>Procédure de publication officielle pour Nano-ASBL (Loi CSA) :</b><br><br>"
+        "1. <b>Formulaire I :</b> Pour la création, les modifications de statuts ou la dissolution.<br>"
+        "2. <b>Formulaire II :</b> Pour les nominations, démissions ou changements de sièges.<br>"
+        "3. <b>Droits de Greffe :</b> Le paiement des droits de publication s'effectue auprès du Moniteur Belge.<br>"
+        "4. <b>Pièces à joindre :</b> Le PV signé de l'AG ou du CA + la preuve de virement.<br><br>"
+        "<i>Conseil : ASB€L génère automatiquement les PVs au format requis par le Greffe du Tribunal de l'Entreprise.</i>",
+        "nl": "<b>Officiële publicatieprocedure voor Nano-VZW's (WVV):</b><br><br>"
+        "1. <b>Formulier I:</b> Voor de oprichting, statutenwijzigingen of ontbinding.<br>"
+        "2. <b>Formulier II:</b> Voor benoemingen, ontslagen of verplaatsing van de zetel.<br>"
+        "3. <b>Griffierechten:</b> De publicatierechten worden betaald aan het Belgisch Staatsblad.<br>"
+        "4. <b>Bij te voegen stukken:</b> De ondertekende notulen van de AV of de RvB + het bewijs van overschrijving.<br><br>"
+        "<i>Tip: ASB€L genereert automatisch de notulen in het formaat dat de Griffie van de Ondernemingsrechtbank vereist.</i>",
+        "de": "<b>Offizielles Veröffentlichungsverfahren für Nano-WBO (GVG):</b><br><br>"
+        "1. <b>Formular I:</b> Für die Gründung, Satzungsänderungen oder die Auflösung.<br>"
+        "2. <b>Formular II:</b> Für Ernennungen, Rücktritte oder Sitzverlegungen.<br>"
+        "3. <b>Kanzleigebühren:</b> Die Veröffentlichungsgebühren werden beim Belgischen Staatsblatt entrichtet.<br>"
+        "4. <b>Beizufügende Unterlagen:</b> Das unterzeichnete Protokoll der GV oder des VR + der Überweisungsnachweis.<br><br>"
+        "<i>Tipp: ASB€L erstellt die Protokolle automatisch im von der Kanzlei des Unternehmensgerichts verlangten Format.</i>",
+        "en": "<b>Official publication procedure for Nano-NPOs (CSA Act):</b><br><br>"
+        "1. <b>Form I:</b> For incorporation, amendments of the articles or dissolution.<br>"
+        "2. <b>Form II:</b> For appointments, resignations or changes of registered office.<br>"
+        "3. <b>Registry Fees:</b> The publication fees are paid to the Belgian Official Gazette.<br>"
+        "4. <b>Documents to attach:</b> The signed minutes of the AG or the Board + the proof of transfer.<br><br>"
+        "<i>Tip: ASB€L automatically generates the minutes in the format required by the Registry of the Enterprise Court.</i>",
+    },
+    "gov_ubo_title": {
+        "fr": "Registre des Bénéficiaires Effectifs (UBO)",
+        "nl": "Register van de Uiteindelijke Begunstigden (UBO)",
+        "de": "Register der Wirtschaftlichen Eigentümer (UBO)",
+        "en": "Register of Ultimate Beneficial Owners (UBO)",
+    },
+    "gov_ubo_header": {
+        "fr": "<b>Confirmation Annuelle Registre UBO (SPF Finances)</b>",
+        "nl": "<b>Jaarlijkse Bevestiging UBO-register (FOD Financiën)</b>",
+        "de": "<b>Jährliche Bestätigung UBO-Register (FÖD Finanzen)</b>",
+        "en": "<b>Annual Confirmation of the UBO Register (FPS Finance)</b>",
+    },
+    "gov_ubo_text": {
+        "fr": "<b>Obligation réglementaire annuelle Registre UBO :</b><br><br>"
+        "Toute ASBL belge doit confirmer ou mettre à jour annuellement la liste de ses bénéficiaires effectifs "
+        "(administrateurs et personnes chargées de la gestion journalière) sur le portail MyMinfin du SPF Finances.<br><br>"
+        "• <b>Échéance :</b> Annuelle (avant le 31 décembre)<br>"
+        "• <b>Statut :</b> à confirmer par l'association sur MyMinfin (ASB€L ne vérifie pas cette conformité).",
+        "nl": "<b>Jaarlijkse wettelijke verplichting UBO-register:</b><br><br>"
+        "Elke Belgische VZW moet jaarlijks de lijst van haar uiteindelijke begunstigden bevestigen of bijwerken "
+        "(bestuurders en personen belast met het dagelijks bestuur) op het portaal MyMinfin van de FOD Financiën.<br><br>"
+        "• <b>Termijn:</b> Jaarlijks (vóór 31 december)<br>"
+        "• <b>Status:</b> te bevestigen door de vereniging op MyMinfin (ASB€L controleert deze naleving niet).",
+        "de": "<b>Jährliche gesetzliche Pflicht zum UBO-Register:</b><br><br>"
+        "Jede belgische WBO muss jährlich die Liste ihrer wirtschaftlichen Eigentümer bestätigen oder aktualisieren "
+        "(Verwalter und mit der Tagesgeschäftsführung beauftragte Personen), und zwar auf dem Portal MyMinfin des FÖD Finanzen.<br><br>"
+        "• <b>Frist:</b> Jährlich (vor dem 31. Dezember)<br>"
+        "• <b>Status:</b> von der Vereinigung auf MyMinfin zu bestätigen (ASB€L prüft diese Konformität nicht).",
+        "en": "<b>Annual regulatory obligation for the UBO register:</b><br><br>"
+        "Every Belgian NPO must confirm or update every year the list of its beneficial owners "
+        "(directors and persons in charge of day-to-day management) on the MyMinfin portal of the FPS Finance.<br><br>"
+        "• <b>Deadline:</b> Annual (before 31 December)<br>"
+        "• <b>Status:</b> to be confirmed by the association on MyMinfin (ASB€L does not check this compliance).",
+    },
+    "gov_delete_title_req": {
+        "fr": "Suppression d'un acte de gouvernance",
+        "nl": "Verwijdering van een bestuursakte",
+        "de": "Löschen eines Governance-Aktes",
+        "en": "Deletion of a governance act",
+    },
+    "gov_act_deleted": {
+        "fr": "L'acte de gouvernance a été supprimé.",
+        "nl": "De bestuursakte is verwijderd.",
+        "de": "Der Governance-Akt wurde gelöscht.",
+        "en": "The governance act has been deleted.",
+    },
+    "gov_none_to_delete": {
+        "fr": "Aucun acte de gouvernance enregistré à supprimer.",
+        "nl": "Er is geen bestuursakte geregistreerd om te verwijderen.",
+        "de": "Kein Governance-Akt zum Löschen erfasst.",
+        "en": "No governance act recorded to delete.",
+    },
+    "gov_delete_confirm_title": {
+        "fr": "Confirmation de Suppression",
+        "nl": "Bevestiging van Verwijdering",
+        "de": "Bestätigung der Löschung",
+        "en": "Deletion Confirmation",
+    },
+    "gov_delete_confirm": {
+        "fr": "<b>Voulez-vous supprimer l'acte sélectionné :</b><br><br>• {kind} ({date}) ?<br><br>Le procès-verbal archivé (PDF) sera aussi supprimé.",
+        "nl": "<b>Wilt u de geselecteerde akte verwijderen:</b><br><br>• {kind} ({date}) ?<br><br>De gearchiveerde notulen (PDF) worden ook verwijderd.",
+        "de": "<b>Möchten Sie den ausgewählten Akt löschen:</b><br><br>• {kind} ({date}) ?<br><br>Das archivierte Protokoll (PDF) wird ebenfalls gelöscht.",
+        "en": "<b>Do you want to delete the selected act:</b><br><br>• {kind} ({date}) ?<br><br>The archived minutes (PDF) will also be deleted.",
+    },
+    "gov_select_to_delete": {
+        "fr": "Veuillez cliquer sur un acte dans le tableau pour le sélectionner avant de supprimer.",
+        "nl": "Klik op een akte in de tabel om ze te selecteren vóór het verwijderen.",
+        "de": "Klicken Sie vor dem Löschen auf einen Akt in der Tabelle, um ihn auszuwählen.",
+        "en": "Click an act in the table to select it before deleting.",
+    },
+    "gov_empty_table": {
+        "fr": "Aucun acte de gouvernance ou PV enregistré.",
+        "nl": "Geen bestuursakte of notulen geregistreerd.",
+        "de": "Kein Governance-Akt oder Protokoll erfasst.",
+        "en": "No governance act or minutes recorded.",
     },
     # Reports screen
     "reports_subtitle": {
