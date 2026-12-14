@@ -21,12 +21,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
   - Les valeurs par défaut « Participant 1 », « Souscription Événement », « Bar / Buvette » et « Votre ASBL », le nom des articles du catalogue du comptoir, les valeurs par défaut de `meta.json` (« Votre Nano-ASBL », « Exercice comptable AAAA ») et le nom de fichier proposé « exercice_AAAA.asbel ».
 - **Limite du contrôle de longueur des boutons** : `tests/unit/test_factory.py` ne voit que les clés passées directement à `create_button`, pas celles passées par variable (la règle elle-même figure au chapitre 4 de `CONVENTIONS.md`).
 
-### 4.2 Codes indépendants de la langue pour les valeurs stockées
-- **Symptôme** : quelques valeurs des fichiers de l'exercice restent des textes français, comparés tels quels dans le code ou imprimés tels quels. Les statuts de cotisation, de commande et de ticket, le mode d'encaissement, la qualité des membres, la nature et le statut des actes de gouvernance, le statut de dépôt des assemblées, le statut et la majorité des résolutions, les catégories de documents par défaut et le compte `bank` / `cash` du livre-journal sont déjà des codes, traduits à l'affichage par les fonctions `get_*_label` des dialogues (qui laissent passer les valeurs inconnues).
-- **Piste de correction** : stocker un code stable (`"paid"`, `"pending"`, `"not_applicable"`...) dans le fichier et dans les comparaisons, et traduire à l'affichage par une clé `I18nManager.tr()`. Aucune lecture de repli : les anciens conteneurs ne sont plus pris en charge (chapitre 6 de `CONVENTIONS.md`). Un domaine par lot, avec test unitaire du modèle ou du manager à chaque fois.
-- **Reste à faire** : valeurs encore stockées et affichées en français : le format de date « JJ/MM/AAAA » des modèles d'import et les noms de banques des modèles d'import. Les échéances du calendrier légal sont converties (date `MM-JJ`, statut et échéances standard en codes). Les catégories de documents ajoutées par l'utilisateur, les motifs de `reasons.json`, les échéances personnalisées et le titre de l'échéance créée au départ d'un membre (traduits à la création, dans la langue active) restent stockés tels que saisis.
-- **Fin du chantier** : retirer l'exception provisoire du chapitre 4 de `CONVENTIONS.md` pour chaque domaine converti.
-
 ---
 
 ## 🔍 Priorité 6 : AUTRES PROBLÈMES CONSTATÉS (À VÉRIFIER)

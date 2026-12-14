@@ -870,6 +870,28 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "ip_fmt_dmy_slash": {"fr": "JJ/MM/AAAA", "nl": "DD/MM/JJJJ", "de": "TT/MM/JJJJ", "en": "DD/MM/YYYY"},
     "ip_fmt_ymd_dash": {"fr": "AAAA-MM-JJ", "nl": "JJJJ-MM-DD", "de": "JJJJ-MM-TT", "en": "YYYY-MM-DD"},
     "ip_fmt_dmy_dash": {"fr": "JJ-MM-AAAA", "nl": "DD-MM-JJJJ", "de": "TT-MM-JJJJ", "en": "DD-MM-YYYY"},
+    "ip_preset_beobank": {"fr": "Beobank CSV", "nl": "Beobank CSV", "de": "Beobank CSV", "en": "Beobank CSV"},
+    "ip_preset_belfius": {"fr": "Belfius CSV", "nl": "Belfius CSV", "de": "Belfius CSV", "en": "Belfius CSV"},
+    "ip_preset_bnp_paribas_fortis": {
+        "fr": "BNP Paribas Fortis CSV",
+        "nl": "BNP Paribas Fortis CSV",
+        "de": "BNP Paribas Fortis CSV",
+        "en": "BNP Paribas Fortis CSV",
+    },
+    "ip_preset_kbc_cbc": {"fr": "KBC / CBC CSV", "nl": "KBC / CBC CSV", "de": "KBC / CBC CSV", "en": "KBC / CBC CSV"},
+    "ip_preset_ing_belgium": {
+        "fr": "ING Belgique CSV",
+        "nl": "ING België CSV",
+        "de": "ING Belgien CSV",
+        "en": "ING Belgium CSV",
+    },
+    "ip_preset_argenta": {"fr": "Argenta CSV", "nl": "Argenta CSV", "de": "Argenta CSV", "en": "Argenta CSV"},
+    "ip_preset_custom": {
+        "fr": "Modèle personnalisé",
+        "nl": "Aangepast sjabloon",
+        "de": "Benutzerdefinierte Vorlage",
+        "en": "Custom preset",
+    },
     "ip_mode_double": {
         "fr": "Deux colonnes (Débit / Crédit)",
         "nl": "Twee kolommen (Debet / Credit)",

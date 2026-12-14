@@ -9,18 +9,30 @@ import tempfile
 import unittest
 from decimal import Decimal
 
-from core.managers.bank_parser import BankParserManager
+from core.managers.bank_parser import DATE_FORMAT_DMY_DASH, DATE_FORMAT_DMY_SLASH, DATE_FORMAT_YMD_DASH, BankParserManager
+from core.managers.i18n import I18nManager
 from core.models.journal_entry import JournalEntry
 
 
 class TestBankParserManager(unittest.TestCase):
     def test_default_presets(self):
         presets = BankParserManager.load_import_presets()
-        self.assertIn("Beobank CSV", presets)
-        self.assertIn("Belfius CSV", presets)
-        self.assertIn("ING Belgique CSV", presets)
-        self.assertIn("BNP Paribas Fortis CSV", presets)
-        self.assertIn("KBC / CBC CSV", presets)
+        self.assertIn("beobank", presets)
+        self.assertIn("belfius", presets)
+        self.assertIn("ing_belgium", presets)
+        self.assertIn("bnp_paribas_fortis", presets)
+        self.assertIn("kbc_cbc", presets)
+
+    def test_presets_use_language_independent_codes(self):
+        date_formats = {DATE_FORMAT_DMY_SLASH, DATE_FORMAT_YMD_DASH, DATE_FORMAT_DMY_DASH}
+        for code, preset in BankParserManager.DEFAULT_IMPORT_PRESETS.items():
+            self.assertIn(preset["date_format"], date_formats)
+            key = f"ip_preset_{code}"
+            self.assertNotEqual(I18nManager.tr(key), key, f"Missing label for the preset {code}")
+
+    def test_preset_label(self):
+        self.assertEqual(BankParserManager.get_preset_label("beobank"), "Beobank CSV")
+        self.assertEqual(BankParserManager.get_preset_label("unknown_code"), "unknown_code")
 
     def test_date_normalization(self):
         d1 = BankParserManager.normalize_date("15/04/2026")
@@ -28,6 +40,9 @@ class TestBankParserManager(unittest.TestCase):
 
         d2 = BankParserManager.normalize_date("2026-04-15")
         self.assertEqual(d2, "2026-04-15")
+
+        d3 = BankParserManager.normalize_date("15-04-2026", DATE_FORMAT_DMY_DASH)
+        self.assertEqual(d3, "2026-04-15")
 
     def test_auto_detect_config(self):
         with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="iso-8859-1") as f:

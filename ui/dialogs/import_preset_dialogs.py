@@ -5,7 +5,13 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import os
 
-from core.managers.bank_parser import CUSTOM_PRESET_NAME, BankParserManager
+from core.managers.bank_parser import (
+    CUSTOM_PRESET,
+    DATE_FORMAT_DMY_DASH,
+    DATE_FORMAT_DMY_SLASH,
+    DATE_FORMAT_YMD_DASH,
+    BankParserManager,
+)
 from core.managers.i18n import I18nManager
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
@@ -72,7 +78,9 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
 
     lbl_preset = QLabel(I18nManager.tr("ip_preset"))
     combo_preset = QComboBox()
-    combo_preset.addItems(list(presets.keys()))
+    # The stored value is the preset code, only the displayed label is translated
+    for preset_code in presets:
+        combo_preset.addItem(BankParserManager.get_preset_label(preset_code), preset_code)
     combo_preset.setMinimumHeight(34)
 
     lbl_enc = QLabel(I18nManager.tr("ip_encoding"))
@@ -118,10 +126,10 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     spn_start.setMinimumHeight(32)
 
     combo_fmt = QComboBox()
-    # The stored value stays the French code (preset ``date_format``), only the displayed label is translated
-    combo_fmt.addItem(I18nManager.tr("ip_fmt_dmy_slash"), "JJ/MM/AAAA")
-    combo_fmt.addItem(I18nManager.tr("ip_fmt_ymd_dash"), "AAAA-MM-JJ")
-    combo_fmt.addItem(I18nManager.tr("ip_fmt_dmy_dash"), "JJ-MM-AAAA")
+    # The stored value is the language-independent code (preset ``date_format``), only the displayed label is translated
+    combo_fmt.addItem(I18nManager.tr("ip_fmt_dmy_slash"), DATE_FORMAT_DMY_SLASH)
+    combo_fmt.addItem(I18nManager.tr("ip_fmt_ymd_dash"), DATE_FORMAT_YMD_DASH)
+    combo_fmt.addItem(I18nManager.tr("ip_fmt_dmy_dash"), DATE_FORMAT_DMY_DASH)
     combo_fmt.setMinimumHeight(32)
 
     combo_mode = QComboBox()
@@ -252,7 +260,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         is_double = combo_mode.currentIndex() == 0
 
         cfg_mapping = {
-            "preset": combo_preset.currentText(),
+            "preset": combo_preset.currentData(),
             "delimiter": delimiter,
             "start_line": start_line,
             "date_format": fmt_date,
@@ -295,8 +303,8 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         except Exception as err:
             lbl_prev_status.setText(I18nManager.tr("ip_read_error").format(color=ThemeManager.get_color_hex("danger"), error=err))
 
-    def load_preset_into_form(preset_name):
-        cfg = presets.get(preset_name, BankParserManager.DEFAULT_IMPORT_PRESETS.get(CUSTOM_PRESET_NAME))
+    def load_preset_into_form(preset_code):
+        cfg = presets.get(preset_code, BankParserManager.DEFAULT_IMPORT_PRESETS.get(CUSTOM_PRESET))
         if not cfg:
             return
 
@@ -310,7 +318,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         spn_start.blockSignals(False)
 
         combo_fmt.blockSignals(True)
-        fmt_index = combo_fmt.findData(cfg.get("date_format", "JJ/MM/AAAA"))
+        fmt_index = combo_fmt.findData(cfg.get("date_format", DATE_FORMAT_DMY_SLASH))
         if fmt_index >= 0:
             combo_fmt.setCurrentIndex(fmt_index)
         combo_fmt.blockSignals(False)
@@ -346,7 +354,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         on_mode_changed()
 
     # Direct live connections
-    combo_preset.currentTextChanged.connect(load_preset_into_form)
+    combo_preset.currentIndexChanged.connect(lambda _: load_preset_into_form(combo_preset.currentData()))
     combo_encoding.currentIndexChanged.connect(lambda _: refresh_live_preview())
     combo_delim.currentIndexChanged.connect(lambda _: refresh_live_preview())
     spn_start.valueChanged.connect(lambda _: refresh_live_preview())
@@ -383,10 +391,10 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     btn_browse_csv.clicked.connect(browse_file)
 
     def save_preset():
-        preset_name = combo_preset.currentText().strip() or CUSTOM_PRESET_NAME
+        preset_code = combo_preset.currentData() or CUSTOM_PRESET
         delimiter = ";" if combo_delim.currentIndex() == 0 else ("," if combo_delim.currentIndex() == 1 else "\t")
         encoding = "ISO-8859-1" if combo_encoding.currentIndex() == 0 else ("UTF-8" if combo_encoding.currentIndex() == 1 else "CP1252")
-        presets[preset_name] = {
+        presets[preset_code] = {
             "delimiter": delimiter,
             "start_line": spn_start.value(),
             "date_format": combo_fmt.currentData(),
@@ -401,7 +409,9 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
             "col_balance": spn_balance.value(),
         }
         BankParserManager.save_import_presets(presets)
-        show_message(dlg, I18nManager.tr("ip_saved_title"), I18nManager.tr("ip_saved").format(name=preset_name), "success")
+        show_message(
+            dlg, I18nManager.tr("ip_saved_title"), I18nManager.tr("ip_saved").format(name=BankParserManager.get_preset_label(preset_code)), "success"
+        )
 
     # 5. FIXED FOOTER
     btn_save_preset = create_button(
@@ -433,28 +443,34 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     b_lay.addWidget(btn_cancel)
     main_lay.addLayout(b_lay)
 
+    def select_preset(code):
+        """Select a preset in the combo box when it exists."""
+        index = combo_preset.findData(code)
+        if index >= 0:
+            combo_preset.setCurrentIndex(index)
+
     # Initialization
     if file_to_import and os.path.exists(file_to_import):
         current_file[0] = file_to_import
         txt_file_path.setText(file_to_import)
         fn_lower = os.path.basename(file_to_import).lower()
-        if "beobank" in fn_lower and "Beobank CSV" in presets:
-            combo_preset.setCurrentText("Beobank CSV")
+        if "beobank" in fn_lower:
+            select_preset("beobank")
         elif "fortis" in fn_lower or "bnp" in fn_lower:
-            combo_preset.setCurrentText("BNP Paribas Fortis CSV")
+            select_preset("bnp_paribas_fortis")
         elif "belfius" in fn_lower:
-            combo_preset.setCurrentText("Belfius CSV")
+            select_preset("belfius")
         elif "kbc" in fn_lower or "cbc" in fn_lower:
-            combo_preset.setCurrentText("KBC / CBC CSV")
+            select_preset("kbc_cbc")
         elif "ing" in fn_lower:
-            combo_preset.setCurrentText("ING Belgique CSV")
+            select_preset("ing_belgium")
         elif "argenta" in fn_lower:
-            combo_preset.setCurrentText("Argenta CSV")
+            select_preset("argenta")
         else:
             auto_cfg = BankParserManager.auto_detect_config(file_to_import)
-            if auto_cfg and auto_cfg.get("preset") in presets:
-                combo_preset.setCurrentText(auto_cfg.get("preset"))
+            if auto_cfg:
+                select_preset(auto_cfg.get("preset"))
 
-    load_preset_into_form(combo_preset.currentText())
+    load_preset_into_form(combo_preset.currentData())
 
     return (extracted_entries if dlg.exec() == QDialog.Accepted else []), (dlg.result() == QDialog.Accepted)

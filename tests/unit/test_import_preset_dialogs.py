@@ -15,17 +15,17 @@ from ui.dialogs.import_preset_dialogs import edit_import_preset
 class TestImportPresets(unittest.TestCase):
     def test_default_import_presets_exist(self):
         presets = BankParserManager.load_import_presets()
-        self.assertIn("Beobank CSV", presets)
-        self.assertIn("Belfius CSV", presets)
-        self.assertIn("ING Belgique CSV", presets)
-        self.assertIn("BNP Paribas Fortis CSV", presets)
-        self.assertIn("KBC / CBC CSV", presets)
-        self.assertIn("Argenta CSV", presets)
-        self.assertEqual(presets["Beobank CSV"]["delimiter"], ";")
+        self.assertIn("beobank", presets)
+        self.assertIn("belfius", presets)
+        self.assertIn("ing_belgium", presets)
+        self.assertIn("bnp_paribas_fortis", presets)
+        self.assertIn("kbc_cbc", presets)
+        self.assertIn("argenta", presets)
+        self.assertEqual(presets["beobank"]["delimiter"], ";")
 
     def test_beobank_csv_structure_and_detection(self):
         presets = BankParserManager.load_import_presets()
-        beobank_cfg = presets["Beobank CSV"]
+        beobank_cfg = presets["beobank"]
         self.assertEqual(beobank_cfg["delimiter"], ";")
         self.assertEqual(beobank_cfg["amount_mode"], "double")
         self.assertEqual(beobank_cfg["col_date"], 1)

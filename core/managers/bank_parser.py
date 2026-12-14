@@ -21,11 +21,16 @@ from core.utils.money import quantize_money
 
 logger = logging.getLogger("ASBEL.BankParserManager")
 
-# Date format labels (stored in the presets and shown in the UI) that write the day first.
-_DAY_FIRST_DATE_FORMATS = ("JJ/MM/AAAA", "JJ-MM-AAAA")
+# Language-independent codes of the date formats stored in the presets (translated by the UI through ``ip_fmt_*``).
+DATE_FORMAT_DMY_SLASH = "dmy_slash"
+DATE_FORMAT_YMD_DASH = "ymd_dash"
+DATE_FORMAT_DMY_DASH = "dmy_dash"
 
-# Name of the generic preset: displayed to the user (hence in French) and kept as saved when the presets are loaded.
-CUSTOM_PRESET_NAME = "Modèle Personnalisé"
+# Date format codes that write the day first.
+_DAY_FIRST_DATE_FORMATS = (DATE_FORMAT_DMY_SLASH, DATE_FORMAT_DMY_DASH)
+
+# Code of the generic preset: kept as saved when the presets are loaded (its label is the ``ip_preset_custom`` key).
+CUSTOM_PRESET = "custom"
 
 
 class BankParserManager:
@@ -34,17 +39,18 @@ class BankParserManager:
     classified with a PCMN account.
 
     A column mapping (preset) is a dictionary with the keys ``delimiter``, ``start_line`` (1-based line
-    of the first data row), ``date_format``, ``encoding``, ``amount_mode`` ("single" = one signed amount
+    of the first data row), ``date_format`` (``dmy_slash``, ``ymd_dash`` or ``dmy_dash``), ``encoding``,
+    ``amount_mode`` ("single" = one signed amount
     column, "double" = separate debit and credit columns) and the 1-based column numbers ``col_date``,
     ``col_counterparty``, ``col_reason``, ``col_amount``, ``col_debit``, ``col_credit`` and ``col_balance``
     (0 = column not used).
     """
 
     DEFAULT_IMPORT_PRESETS: ClassVar[dict[str, dict[str, Any]]] = {
-        "Beobank CSV": {
+        "beobank": {
             "delimiter": ";",
             "start_line": 2,
-            "date_format": "JJ/MM/AAAA",
+            "date_format": DATE_FORMAT_DMY_SLASH,
             "encoding": "ISO-8859-1",
             "amount_mode": "double",
             "col_date": 1,
@@ -55,10 +61,10 @@ class BankParserManager:
             "col_reason": 7,
             "col_amount": 0,
         },
-        "Belfius CSV": {
+        "belfius": {
             "delimiter": ";",
             "start_line": 2,
-            "date_format": "JJ/MM/AAAA",
+            "date_format": DATE_FORMAT_DMY_SLASH,
             "encoding": "ISO-8859-1",
             "amount_mode": "single",
             "col_date": 2,
@@ -69,10 +75,10 @@ class BankParserManager:
             "col_credit": 0,
             "col_balance": 0,
         },
-        "BNP Paribas Fortis CSV": {
+        "bnp_paribas_fortis": {
             "delimiter": ";",
             "start_line": 2,
-            "date_format": "JJ/MM/AAAA",
+            "date_format": DATE_FORMAT_DMY_SLASH,
             "encoding": "ISO-8859-1",
             "amount_mode": "single",
             "col_date": 2,
@@ -83,10 +89,10 @@ class BankParserManager:
             "col_credit": 0,
             "col_balance": 0,
         },
-        "KBC / CBC CSV": {
+        "kbc_cbc": {
             "delimiter": ";",
             "start_line": 2,
-            "date_format": "JJ/MM/AAAA",
+            "date_format": DATE_FORMAT_DMY_SLASH,
             "encoding": "ISO-8859-1",
             "amount_mode": "double",
             "col_date": 6,
@@ -97,10 +103,10 @@ class BankParserManager:
             "col_reason": 18,
             "col_amount": 0,
         },
-        "ING Belgique CSV": {
+        "ing_belgium": {
             "delimiter": ";",
             "start_line": 2,
-            "date_format": "JJ/MM/AAAA",
+            "date_format": DATE_FORMAT_DMY_SLASH,
             "encoding": "ISO-8859-1",
             "amount_mode": "single",
             "col_date": 5,
@@ -111,10 +117,10 @@ class BankParserManager:
             "col_credit": 0,
             "col_balance": 0,
         },
-        "Argenta CSV": {
+        "argenta": {
             "delimiter": ";",
             "start_line": 2,
-            "date_format": "JJ/MM/AAAA",
+            "date_format": DATE_FORMAT_DMY_SLASH,
             "encoding": "ISO-8859-1",
             "amount_mode": "single",
             "col_date": 2,
@@ -125,10 +131,10 @@ class BankParserManager:
             "col_credit": 0,
             "col_balance": 0,
         },
-        CUSTOM_PRESET_NAME: {
+        CUSTOM_PRESET: {
             "delimiter": ";",
             "start_line": 2,
-            "date_format": "JJ/MM/AAAA",
+            "date_format": DATE_FORMAT_DMY_SLASH,
             "encoding": "UTF-8",
             "amount_mode": "single",
             "col_date": 1,
@@ -157,7 +163,7 @@ class BankParserManager:
                     if isinstance(data, dict):
                         merged = dict(data)
                         for name, preset in cls.DEFAULT_IMPORT_PRESETS.items():
-                            if name == CUSTOM_PRESET_NAME:
+                            if name == CUSTOM_PRESET:
                                 merged.setdefault(name, preset)
                             else:
                                 merged[name] = preset
@@ -176,14 +182,21 @@ class BankParserManager:
         except Exception as err:
             logger.error(f"Cannot save {IMPORT_PRESETS_FILE}: {err}")
 
+    @staticmethod
+    def get_preset_label(code: str) -> str:
+        """Return the translated label of a preset code (the code itself when it has no label)."""
+        key = f"ip_preset_{code}"
+        label = I18nManager.tr(key)
+        return code if label == key else label
+
     @classmethod
-    def normalize_date(cls, date_str: str, date_format: str = "JJ/MM/AAAA") -> str:
+    def normalize_date(cls, date_str: str, date_format: str = DATE_FORMAT_DMY_SLASH) -> str:
         """
         Convert a date written in a bank export to ISO format (YYYY-MM-DD).
 
         Args:
             date_str: Raw date (``31/12/2026``, ``31-12-2026``, ``2026-12-31``...).
-            date_format: Format label of the preset; day-first formats are read as DD/MM/YYYY.
+            date_format: Format code of the preset; day-first formats are read as DD/MM/YYYY.
 
         Returns:
             The ISO date, or the input unchanged when it cannot be interpreted.
@@ -290,22 +303,22 @@ class BankParserManager:
         header_text = "".join(header_row)
 
         if "beobank" in file_name or ("débit" in header_row and "crédit" in header_row and "libellé" in header_row):
-            return cls._preset_config("Beobank CSV", best_encoding)
+            return cls._preset_config("beobank", best_encoding)
         elif "fortis" in file_name or "bnp" in file_name or "numéro de séquence" in header_text or "date d'exécution" in header_text:
-            return cls._preset_config("BNP Paribas Fortis CSV", best_encoding)
+            return cls._preset_config("bnp_paribas_fortis", best_encoding)
         elif "belfius" in file_name or "date de comptabilisation" in header_text or "nom contrepartie" in header_text:
-            return cls._preset_config("Belfius CSV", best_encoding, start_line=start_line)
+            return cls._preset_config("belfius", best_encoding, start_line=start_line)
         elif (
             "kbc" in file_name
             or "cbc" in file_name
             or "nom de la rubrique" in header_text
             or ("crédit" in header_text and "débit" in header_text and "contrepartie" in header_text)
         ):
-            return cls._preset_config("KBC / CBC CSV", best_encoding)
+            return cls._preset_config("kbc_cbc", best_encoding)
         elif "ing" in file_name or ("date comptable" in header_text and "détails du mouvement" in header_text):
-            return cls._preset_config("ING Belgique CSV", best_encoding)
+            return cls._preset_config("ing_belgium", best_encoding)
         elif "argenta" in file_name or "date de l'opération" in header_text or "communication 1" in header_text:
-            return cls._preset_config("Argenta CSV", best_encoding)
+            return cls._preset_config("argenta", best_encoding)
 
         col_date = 1
         col_counterparty = 2
@@ -336,7 +349,7 @@ class BankParserManager:
                     col_balance = index
 
         return {
-            "preset": CUSTOM_PRESET_NAME,
+            "preset": CUSTOM_PRESET,
             "delimiter": best_delimiter,
             "start_line": start_line,
             "encoding": best_encoding,
@@ -376,7 +389,7 @@ class BankParserManager:
 
         delimiter = config.get("delimiter", ";")
         start_line = int(config.get("start_line", 2))
-        date_format = config.get("date_format", "JJ/MM/AAAA")
+        date_format = config.get("date_format", DATE_FORMAT_DMY_SLASH)
         encoding = config.get("encoding", "ISO-8859-1")
         is_double = config.get("amount_mode", "single") == "double"
 
@@ -455,7 +468,7 @@ class BankParserManager:
                         expense=expense,
                         balance=balance,
                         account=ACCOUNT_BANK,
-                        note=I18nManager.tr("jr_import_note").format(preset=config.get("preset", "CSV")),
+                        note=I18nManager.tr("jr_import_note").format(preset=cls.get_preset_label(config.get("preset", "CSV"))),
                         supporting_doc="—",
                     )
                 )
