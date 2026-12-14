@@ -298,7 +298,7 @@ class PdfReportManager:
                 value = totals_by_account.get(code, Decimal("0.00"))
                 income_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
 
-        income_rows.append([Paragraph("<b>TOTAL DES RECETTES (I)</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["amount"])])
+        income_rows.append([Paragraph(f"<b>{I18nManager.tr('pr_a8_income_total')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["amount"])])
 
         income_table = Table(income_rows, colWidths=[380, 140])
         income_table.setStyle(
@@ -327,7 +327,7 @@ class PdfReportManager:
                 value = totals_by_account.get(code, Decimal("0.00"))
                 expense_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
 
-        expense_rows.append([Paragraph("<b>TOTAL DES DÉPENSES (II)</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["amount"])])
+        expense_rows.append([Paragraph(f"<b>{I18nManager.tr('pr_a8_expense_total')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["amount"])])
 
         expense_table = Table(expense_rows, colWidths=[380, 140])
         expense_table.setStyle(
@@ -508,7 +508,7 @@ class PdfReportManager:
                 budget_rows.append([title, Paragraph("—", styles["amount"]), Paragraph(_format_euro(value), styles["amount"])])
 
         if not budget:
-            budget_rows.append([Paragraph("Aucun montant budgété", styles["cell"]), Paragraph("", styles["cell"]), Paragraph("", styles["cell"])])
+            budget_rows.append([Paragraph(I18nManager.tr("pr_bd_none"), styles["cell"]), Paragraph("", styles["cell"]), Paragraph("", styles["cell"])])
 
         balance = total_income - total_expense
         budget_rows.append(
