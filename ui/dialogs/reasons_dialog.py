@@ -22,49 +22,67 @@ from ui.qt_compat import (
     QVBoxLayout,
 )
 
-DEFAULT_REASONS = {
-    "Cotisations": ["Cotisation membre effectif", "Adhésion membre adhérent", "Cotisation de soutien", "Appel annuel"],
-    "Événements et Fêtes": [
-        "Achat fournitures et denrées",
-        "Recette bar et buvette",
-        "Entrée et Billetterie",
-        "Commande traiteur",
-        "Vente boissons et snacks",
-        "Location de salle",
-    ],
-    "Fournitures et Fonctionnement": [
-        "Papeterie et Imprimerie",
-        "Petit équipement",
-        "Achats divers",
-        "Abonnement internet et téléphone",
-        "Fournitures de bureau",
-    ],
-    "Assurances et Administration": [
-        "Assurance RC et Accident",
-        "Frais de publication Moniteur Belge",
-        "Frais postaux et timbres",
-        "Honoraires et Greffe",
-        "Registre UBO",
-    ],
-    "Frais bancaires": ["Carte de débit", "Forfait mensuel de compte", "Frais d'extrait et tenues de compte"],
-}
+# Structure of the reasons: the translation key of each reason, then those of its sub-categories.
+_DEFAULT_STRUCTURE = (
+    ("rr_dues", ("rr_dues_effective", "rr_dues_associate", "rr_dues_support", "rr_dues_annual")),
+    (
+        "rr_events",
+        ("rr_events_supplies", "rr_events_bar", "rr_events_tickets", "rr_events_catering", "rr_events_drinks", "rr_events_hall"),
+    ),
+    (
+        "rr_supplies",
+        ("rr_supplies_stationery", "rr_supplies_equipment", "rr_supplies_misc", "rr_supplies_internet", "rr_supplies_office"),
+    ),
+    ("rr_admin", ("rr_admin_insurance", "rr_admin_gazette", "rr_admin_postage", "rr_admin_registry", "rr_admin_ubo")),
+    ("rr_bank", ("rr_bank_card", "rr_bank_monthly", "rr_bank_statement")),
+)
 
-REASON_PRESETS = {
-    "Nano-ASBL Générale / École / Parents d'élèves": DEFAULT_REASONS,
-    "ASBL Sportive et Loisirs": {
-        "Cotisations et Licences": ["Cotisation membre", "Licence fédération", "Assurance sportive"],
-        "Frais bancaires": ["Carte de débit", "Forfait mensuel"],
-        "Compétitions et Stages": ["Frais d'inscription", "Arbitrage et Officiels", "Stage vacances", "Vente équipements"],
-        "Infrastructures et Matériel": ["Location salle et terrain", "Achat matériel sportif", "Entretien"],
-        "Événements et Buvette": ["Vente boissons et snacks", "Tournoi annuel", "Sponsors"],
-    },
-    "ASBL Culturelle et Artistique": {
-        "Cotisations et Stages": ["Cotisation membre", "Frais d'atelier et stage"],
-        "Frais bancaires": ["Carte de débit", "Forfait mensuel"],
-        "Spectacles et Expositions": ["Billetterie", "Droits d'auteur et SABAM", "Cachets et Remboursements", "Location matériel"],
-        "Communication et Admin": ["Impression affiches et flyers", "Site web et domaine", "Subsides et Subventions"],
-    },
-}
+_SPORT_STRUCTURE = (
+    ("rr_sport_dues", ("rr_member_dues", "rr_sport_license", "rr_sport_insurance")),
+    ("rr_bank", ("rr_bank_card", "rr_bank_monthly_short")),
+    ("rr_sport_competition", ("rr_sport_entry", "rr_sport_referee", "rr_sport_camp", "rr_sport_sales")),
+    ("rr_sport_facilities", ("rr_sport_rent", "rr_sport_gear", "rr_sport_upkeep")),
+    ("rr_sport_events", ("rr_events_drinks", "rr_sport_tournament", "rr_sport_sponsors")),
+)
+
+_CULTURE_STRUCTURE = (
+    ("rr_culture_dues", ("rr_member_dues", "rr_culture_workshop")),
+    ("rr_bank", ("rr_bank_card", "rr_bank_monthly_short")),
+    ("rr_culture_shows", ("rr_culture_ticketing", "rr_culture_rights", "rr_culture_fees", "rr_culture_rental")),
+    ("rr_culture_comms", ("rr_culture_print", "rr_culture_web", "rr_culture_grants")),
+)
+
+# Name of each preset (translation key) and its structure.
+_PRESET_STRUCTURES = (
+    ("rr_preset_general", _DEFAULT_STRUCTURE),
+    ("rr_preset_sport", _SPORT_STRUCTURE),
+    ("rr_preset_culture", _CULTURE_STRUCTURE),
+)
+
+
+def _build_reasons(structure: tuple) -> dict[str, list[str]]:
+    """Translate a structure of keys into ``{reason: [category, ...]}`` in the active language."""
+    return {I18nManager.tr(reason): [I18nManager.tr(category) for category in categories] for reason, categories in structure}
+
+
+def get_default_reasons() -> dict[str, list[str]]:
+    """
+    Return the default reasons and their sub-categories, written in the active language.
+
+    Returns:
+        A dictionary ``{reason: [category, ...]}``.
+    """
+    return _build_reasons(_DEFAULT_STRUCTURE)
+
+
+def get_reason_presets() -> dict[str, dict[str, list[str]]]:
+    """
+    Return the activity presets of reasons, written in the active language.
+
+    Returns:
+        A dictionary ``{preset name: {reason: [category, ...]}}``.
+    """
+    return {I18nManager.tr(name): _build_reasons(structure) for name, structure in _PRESET_STRUCTURES}
 
 
 def load_reasons_categories() -> dict:
@@ -72,14 +90,14 @@ def load_reasons_categories() -> dict:
     Load the reasons and their sub-categories.
 
     Returns:
-        A dictionary ``{reason: [category, ...]}``. The default reasons are returned when
-        the active fiscal year has no (or an invalid) reasons file.
+        A dictionary ``{reason: [category, ...]}``. The default reasons (in the active language) are
+        returned when the active fiscal year has no (or an invalid) reasons file.
     """
     data = read_session_json(REASONS_CATEGORIES_FILE)
     if isinstance(data, dict) and data:
         return data
 
-    return {reason: list(categories) for reason, categories in DEFAULT_REASONS.items()}
+    return get_default_reasons()
 
 
 def save_reasons_categories(reasons: dict):
@@ -280,10 +298,10 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
             refresh_categories()
 
     def load_preset():
-        preset_names = list(REASON_PRESETS.keys())
-        name, ok = QInputDialog.getItem(dlg, I18nManager.tr("rs_preset_title"), I18nManager.tr("rs_preset_prompt"), preset_names, 0, False)
-        if ok and name in REASON_PRESETS:
-            for reason, categories in REASON_PRESETS[name].items():
+        presets = get_reason_presets()
+        name, ok = QInputDialog.getItem(dlg, I18nManager.tr("rs_preset_title"), I18nManager.tr("rs_preset_prompt"), list(presets), 0, False)
+        if ok and name in presets:
+            for reason, categories in presets[name].items():
                 if reason not in local_reasons:
                     local_reasons[reason] = list(categories)
                 else:
