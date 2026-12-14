@@ -19,7 +19,13 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_supporting_document
-from ui.dialogs.document_dialogs import assign_category, manage_categories
+from ui.dialogs.document_dialogs import (
+    DEFAULT_CATEGORIES,
+    FALLBACK_CATEGORY,
+    assign_category,
+    get_category_label,
+    manage_categories,
+)
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.factory import create_button
@@ -36,9 +42,6 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import apply_window_icon
 from ui.utils.background import run_in_background
-
-DEFAULT_CATEGORIES = ["Pièces Justificatives", "Statuts et Moniteur", "Extraits Bancaires", "Membres et Cotisations", "Rapports et Annexes", "Documents Divers"]
-
 
 def _log_ignored(err):
     """Log an ignored incident without ever raising an exception."""
@@ -173,6 +176,8 @@ class DocumentsArchiveView(BaseResponsiveView):
         # The first entry of the filter always stands for "all the categories".
         if self.combo_filter.count() > 0:
             self.combo_filter.setItemText(0, I18nManager.tr("da_filter_all"))
+        for index in range(1, self.combo_filter.count()):
+            self.combo_filter.setItemText(index, get_category_label(self.combo_filter.itemData(index)))
 
         self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
@@ -221,7 +226,7 @@ class DocumentsArchiveView(BaseResponsiveView):
                     today = datetime.date.today().strftime("%Y-%m-%d")
                     files_dict = self.meta_data.get("files", {})
                     files_dict[target.name] = {
-                        "category": "Documents Divers",
+                        "category": FALLBACK_CATEGORY,
                         "date": today,
                         "note": I18nManager.tr("da_dropped_note"),
                     }
@@ -405,13 +410,13 @@ class DocumentsArchiveView(BaseResponsiveView):
             self._fill_table(self.files)
             return
 
-        selected_category = self.combo_filter.currentText()
+        selected_category = self.combo_filter.currentData()
 
         files_dict = self.meta_data.get("files", {})
         filtered = []
         for file_path in self.files:
             file_meta = files_dict.get(file_path.name, {})
-            if file_meta.get("category", "Documents Divers") == selected_category:
+            if file_meta.get("category", FALLBACK_CATEGORY) == selected_category:
                 filtered.append(file_path)
 
         self._fill_table(filtered)
@@ -429,7 +434,7 @@ class DocumentsArchiveView(BaseResponsiveView):
                     [
                         TableManager.format_cell_item(file_path.name),
                         TableManager.format_cell_item(file_meta.get("date", "2026-01-01"), align="center"),
-                        TableManager.format_cell_item(file_meta.get("category", "Documents Divers")),
+                        TableManager.format_cell_item(get_category_label(file_meta.get("category", FALLBACK_CATEGORY))),
                         TableManager.format_cell_item(file_meta.get("note", I18nManager.tr("da_default_note"))),
                         TableManager.format_cell_item(f"{size_kb:.1f} {I18nManager.tr('da_size_unit')}", align="right"),
                         TableManager.format_status_item(I18nManager.tr("da_status_archived"), align="center"),
@@ -446,13 +451,14 @@ class DocumentsArchiveView(BaseResponsiveView):
 
         categories = self.meta_data.get("categories", DEFAULT_CATEGORIES)
         # Index 0 is the "all the categories" entry, so only the other entries name a category.
-        current_filter = self.combo_filter.currentText() if self.combo_filter.currentIndex() > 0 else ""
+        current_filter = self.combo_filter.currentData() if self.combo_filter.currentIndex() > 0 else ""
         self.combo_filter.blockSignals(True)
         self.combo_filter.clear()
         self.combo_filter.addItem(I18nManager.tr("da_filter_all"))
-        self.combo_filter.addItems(categories)
+        for category in categories:
+            self.combo_filter.addItem(get_category_label(category), category)
         if current_filter in categories:
-            self.combo_filter.setCurrentText(current_filter)
+            self.combo_filter.setCurrentIndex(self.combo_filter.findData(current_filter))
         self.combo_filter.blockSignals(False)
 
         docs_dir = SessionManager.get_path(DOCUMENTS_DIR)

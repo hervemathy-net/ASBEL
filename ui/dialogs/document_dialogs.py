@@ -22,8 +22,34 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import apply_window_icon
 
-# Fallback category when neither the calling view nor the caller provides a list.
-_FALLBACK_CATEGORIES = ["Documents Divers"]
+# Translation key of the label of each default category, per stored category code.
+# Categories added by the user are stored (and shown) as typed.
+DEFAULT_CATEGORY_KEYS = {
+    "supporting_docs": "da_cat_supporting_docs",
+    "statutes_gazette": "da_cat_statutes_gazette",
+    "bank_statements": "da_cat_bank_statements",
+    "members_dues": "da_cat_members_dues",
+    "reports_annexes": "da_cat_reports_annexes",
+    "miscellaneous": "da_cat_miscellaneous",
+}
+DEFAULT_CATEGORIES = tuple(DEFAULT_CATEGORY_KEYS)
+
+# Category of a document filed without an explicit choice, and fallback when no list is available.
+FALLBACK_CATEGORY = "miscellaneous"
+
+
+def get_category_label(category: str) -> str:
+    """
+    Return the translated label of a stored document category.
+
+    Args:
+        category: the category as stored (a default category code, or a name typed by the user).
+
+    Returns:
+        The label in the current language, or the category itself when it is not a default code.
+    """
+    key = DEFAULT_CATEGORY_KEYS.get(category)
+    return I18nManager.tr(key) if key else category
 
 
 def _get_meta(parent_widget) -> dict:
@@ -42,7 +68,7 @@ def _resolve_categories(meta: dict, categories_list) -> list:
     """Return the (mutable) list of categories, attaching it to ``meta`` when it was missing."""
     categories = meta.get("categories")
     if not isinstance(categories, list) or not categories:
-        categories = categories_list if isinstance(categories_list, list) and categories_list else list(_FALLBACK_CATEGORIES)
+        categories = categories_list if isinstance(categories_list, list) and categories_list else [FALLBACK_CATEGORY]
         meta["categories"] = categories
     return categories
 
@@ -83,10 +109,11 @@ def assign_category(parent_widget, file_path, categories_list: list, is_new: boo
     f_lay.setVerticalSpacing(10)
 
     combo_category = QComboBox()
-    combo_category.addItems(categories)
-    current_category = file_info.get("category", "Documents Divers")
-    if current_category in categories:
-        combo_category.setCurrentText(current_category)
+    for category in categories:
+        combo_category.addItem(get_category_label(category), category)
+    current_index = combo_category.findData(file_info.get("category", FALLBACK_CATEGORY))
+    if current_index >= 0:
+        combo_category.setCurrentIndex(current_index)
 
     txt_note = QLineEdit(str(file_info.get("note", "")))
     txt_note.setPlaceholderText(I18nManager.tr("dd_note_hint"))
@@ -98,7 +125,7 @@ def assign_category(parent_widget, file_path, categories_list: list, is_new: boo
 
     def save_category():
         filing_date = file_info.get("date", datetime.date.today().strftime("%Y-%m-%d"))
-        files_dict[file_name] = {"category": combo_category.currentText(), "date": filing_date, "note": txt_note.text().strip()}
+        files_dict[file_name] = {"category": combo_category.currentData(), "date": filing_date, "note": txt_note.text().strip()}
         meta["files"] = files_dict
         if on_updated:
             on_updated()
@@ -155,7 +182,9 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    lbl_categories = QLabel(I18nManager.tr("dd_existing") + "<br>" + "<br>".join(f"• {c}" for c in categories))
+    lbl_categories = QLabel(
+        I18nManager.tr("dd_existing") + "<br>" + "<br>".join(f"• {get_category_label(c)}" for c in categories)
+    )
     lbl_categories.setWordWrap(True)
     lay.addWidget(lbl_categories)
 
@@ -170,7 +199,8 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
         new_category, ok = ask_text(dlg, I18nManager.tr("dd_new_title"), I18nManager.tr("dd_new_prompt"))
         if ok and new_category.strip():
             clean_category = new_category.strip()
-            if clean_category not in categories:
+            known = categories + [get_category_label(c) for c in categories]
+            if clean_category not in known:
                 categories.append(clean_category)
                 meta["categories"] = categories
                 if on_updated:
