@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import contextlib
 import json
+import re
 from pathlib import Path
 
 from core.managers.session import SessionManager
@@ -14,6 +15,38 @@ def _log_ignored(err):
     """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Ignored incident in pcmn.py: {err}")
+
+
+# Keywords of each account in the 4 languages of the application (FR, NL, DE, EN), matched in lower case.
+# The first matching rule wins.
+_INCOME_RULES = tuple(
+    (code, re.compile(pattern))
+    for code, pattern in (
+        ("700000", r"cotisation|adhésion|membre|member|contribution|bijdrage|lidgeld|lidmaatschap|beitrag|mitglied"),
+        ("730000", r"subside|subvention|aide|subsid|grant|toelage|zuschuss|zuschüss"),
+        ("740000", r"\bdon|mécénat|legs|gift|schenking|nalatenschap|spende|schenkung|vermächtnis|bequest"),
+        (
+            "701000",
+            r"buvette|comptoir|vente|fête|billet|verkoop|kassa|drankstand|feest|ticket|verkauf|getränkestand|kasse|fest|eintritt|sale|counter|refreshment|party",
+        ),
+    )
+)
+
+_EXPENSE_RULES = tuple(
+    (code, re.compile(pattern))
+    for code, pattern in (
+        ("650000", r"bancaire|carte|compte|bank|kaart|rekening|konto|karte|card|account"),
+        ("612000", r"assurance|verzekering|versicherung|insurance|\brc\b"),
+        (
+            "613000",
+            r"moniteur|greffe|ubo|publication|staatsblad|griffie|publicatie|staatsblatt|kanzlei|veröffentlichung|gazette|registry",
+        ),
+        ("614000", r"timbre|post|télécom|internet|postzegel|porto|briefmarke|telefo|phone|stamp"),
+        ("620000", r"volontaire|indemnité|défraiement|salaire|vrijwilliger|vergoeding|freiwillig|entschädigung|gehalt|volunteer|allowance|salary|wage"),
+        ("600000", r"achat|fourniture|marchandise|aankoop|inkoop|benodigdheden|goederen|einkauf|bedarf|waren|lieferung|purchase|supplies|goods"),
+        ("660000", r"amortissement|afschrijving|abschreibung|depreciation"),
+    )
+)
 
 
 class PCMNManager:
@@ -93,30 +126,9 @@ class PCMNManager:
         Returns:
             An account code (fallback: 750000 for an income, 610000 for an expense).
         """
-        text = (str(reason) + " " + str(category)).lower()
-        if is_income:
-            if "cotisation" in text or "adhésion" in text or "membre" in text:
-                return "700000"
-            if "subside" in text or "subvention" in text or "aide" in text:
-                return "730000"
-            if "don" in text or "mécénat" in text or "legs" in text:
-                return "740000"
-            if "buvette" in text or "comptoir" in text or "vente" in text or "fête" in text or "billet" in text:
-                return "701000"
-            return "750000"
-        else:
-            if "bancaire" in text or "carte" in text or "compte" in text or "frais de compte" in text:
-                return "650000"
-            if "assurance" in text or "rc" in text:
-                return "612000"
-            if "moniteur" in text or "greffe" in text or "ubo" in text or "publication" in text:
-                return "613000"
-            if "timbre" in text or "post" in text or "télécom" in text or "internet" in text:
-                return "614000"
-            if "volontaire" in text or "indemnité" in text or "défraiement" in text or "salaire" in text:
-                return "620000"
-            if "achat" in text or "fourniture" in text or "marchandise" in text:
-                return "600000"
-            if "amortissement" in text:
-                return "660000"
-            return "610000"
+        text = f"{reason} {category}".lower()
+        rules, fallback = (_INCOME_RULES, "750000") if is_income else (_EXPENSE_RULES, "610000")
+        for code, pattern in rules:
+            if pattern.search(text):
+                return code
+        return fallback
