@@ -11,16 +11,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 3. **Prévention de la dérive (Anti-Scope Creep) :** N'ajoute de nouvelles tâches ou idées que si elles apportent une valeur directe et mesurable aux objectifs actuels des modules. Évite la sur-ingénierie, les optimisations prématurées ou les fonctionnalités secondaires non demandées.
 4. **Format des ajouts :** Toute nouvelle entrée ajoutée ici doit être concise, actionnable et justifiée par un besoin réel constaté dans le code. Reformule éventuellement le contenu déjà présent.
 
-## 🌐 Priorité 4 : DÉPLOIEMENT TRADUCTION MULTILINGUE (FR / NL / DE / EN)
-
-### 4.1 Textes encore en français
-- **État** : toutes les vues et tous les dialogues passent par `I18nManager.tr()`, le contrôle par `grep` des textes en dur de `ui/` est terminé et le chapitre 4 de `CONVENTIONS.md` est à jour. Les clés NL et DE n'ont pas été relues par un locuteur de ces langues (relecture jugée acceptée).
-- **Reste en français** (hors messages de journalisation, volontairement en français) :
-  - Les libellés des comptes de `core/regulatory/pcmn_asbel.json`, imprimés tels quels dans l'annexe 8 et le budget.
-  - Les mots-clés français que `check_publication_requirements` cherche dans les résolutions saisies.
-- **Limite du contrôle de longueur des boutons** : `tests/unit/test_factory.py` ne voit que les clés passées directement à `create_button`, pas celles passées par variable (la règle elle-même figure au chapitre 4 de `CONVENTIONS.md`).
-
----
 
 ## 🔍 Priorité 6 : AUTRES PROBLÈMES CONSTATÉS (À VÉRIFIER)
 
