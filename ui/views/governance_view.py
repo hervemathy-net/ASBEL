@@ -18,7 +18,13 @@ from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
-from ui.dialogs.detail_dialogs import show_entry_details
+from ui.dialogs.detail_dialogs import (
+    GOVERNANCE_KIND_KEYS,
+    GOVERNANCE_STATUS_KEYS,
+    get_governance_kind_label,
+    get_governance_status_label,
+    show_entry_details,
+)
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.legal_dialogs import show_deadlines_calendar
 from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
@@ -35,17 +41,6 @@ from ui.qt_compat import (
     QTextEdit,
     QVBoxLayout,
 )
-
-
-# Translation key of each kind of act, with its code stored in the minutes PDF.
-KIND_CODES = {
-    "gov_kind_ago": "AGO",
-    "gov_kind_age": "AGE",
-    "gov_kind_ca": "CA",
-    "gov_kind_bureau": "BUREAU",
-}
-KIND_KEYS = tuple(KIND_CODES)
-STATUS_KEYS = ("gov_status_signed", "gov_status_pending", "gov_status_publish")
 
 
 class GovernanceView(BaseResponsiveView):
@@ -96,13 +91,6 @@ class GovernanceView(BaseResponsiveView):
         keys = ("gov_col_kind", "gov_col_date", "gov_col_body", "gov_col_file", "gov_col_status")
         return [I18nManager.tr(key) for key in keys]
 
-    def _get_label(self, value: str, keys: tuple[str, ...]) -> str:
-        """Return the translation of a stored French value (unknown values are returned unchanged)."""
-        for key in keys:
-            if I18nManager.tr(key, "fr") == value:
-                return I18nManager.tr(key)
-        return value
-
     def retranslate_ui(self):
         """Apply the active language to the static texts of the view."""
         self.title_label.setText(I18nManager.tr("governance"))
@@ -148,8 +136,8 @@ class GovernanceView(BaseResponsiveView):
         form.setVerticalSpacing(10)
 
         combo_kind = QComboBox()
-        for kind_key in KIND_KEYS:
-            combo_kind.addItem(I18nManager.tr(kind_key), kind_key)
+        for kind_code, kind_key in GOVERNANCE_KIND_KEYS.items():
+            combo_kind.addItem(I18nManager.tr(kind_key), kind_code)
 
         txt_date = QLineEdit(datetime.date.today().strftime("%Y-%m-%d"))
 
@@ -168,8 +156,8 @@ class GovernanceView(BaseResponsiveView):
         txt_resolutions.setText(I18nManager.tr("gov_default_resolutions"))
 
         combo_status = QComboBox()
-        for status_key in STATUS_KEYS:
-            combo_status.addItem(I18nManager.tr(status_key), status_key)
+        for status_code, status_key in GOVERNANCE_STATUS_KEYS.items():
+            combo_status.addItem(I18nManager.tr(status_key), status_code)
 
         form.addRow(I18nManager.tr("gov_field_kind"), combo_kind)
         form.addRow(I18nManager.tr("gov_field_date"), txt_date)
@@ -182,11 +170,9 @@ class GovernanceView(BaseResponsiveView):
         layout.addLayout(form)
 
         def save_minutes():
-            # The stored values stay in French, whatever the language of the interface.
-            kind_key = str(combo_kind.currentData())
-            kind = I18nManager.tr(kind_key, "fr")
-            kind_code = KIND_CODES[kind_key]
-            status = I18nManager.tr(str(combo_status.currentData()), "fr")
+            # The act stores language-independent codes; only the content of the PDF stays in French.
+            kind = str(combo_kind.currentData())
+            status = str(combo_status.currentData())
 
             try:
                 date_text = datetime.date.fromisoformat(txt_date.text().strip()).isoformat()
@@ -209,12 +195,12 @@ class GovernanceView(BaseResponsiveView):
                 return
 
             assembly = GeneralAssembly(
-                assembly_type=kind_code,
+                assembly_type=kind.upper(),
                 meeting_date=date_text,
                 location="Siège Social",
                 members_present=present,
                 members_represented=represented,
-                registry_status=status,
+                registry_status=I18nManager.tr(GOVERNANCE_STATUS_KEYS[status], "fr"),
                 body=txt_organ.text().strip(),
             )
 
@@ -371,7 +357,7 @@ class GovernanceView(BaseResponsiveView):
                 self,
                 I18nManager.tr("gov_delete_confirm_title"),
                 I18nManager.tr("gov_delete_confirm").format(
-                    kind=self._get_label(str(act.get("kind", "—")), KIND_KEYS), date=act.get("date", "—")
+                    kind=get_governance_kind_label(str(act.get("kind", "—"))), date=act.get("date", "—")
                 ),
             ):
                 self._remove_act(act)
@@ -386,12 +372,12 @@ class GovernanceView(BaseResponsiveView):
         if self.governance_data:
             rows = []
             for act in self.governance_data:
-                kind_item = TableManager.format_cell_item(self._get_label(str(act.get("kind", "—")), KIND_KEYS))
+                kind_item = TableManager.format_cell_item(get_governance_kind_label(str(act.get("kind", "—"))))
                 date_item = TableManager.format_cell_item(act.get("date", "—"), align="center")
                 body_item = TableManager.format_cell_item(act.get("body", "—"))
                 file_item = TableManager.format_cell_item(act.get("file_name", "PV_AG.pdf"), align="center")
                 status_item = TableManager.format_status_item(
-                    self._get_label(str(act.get("status", "—")), STATUS_KEYS), align="center"
+                    get_governance_status_label(str(act.get("status", "—"))), align="center"
                 )
                 rows.append([kind_item, date_item, body_item, file_item, status_item])
             TableManager.populate_table(self.material_table, rows)

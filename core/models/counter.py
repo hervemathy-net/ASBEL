@@ -1,5 +1,5 @@
 """
-Counter models — Typed models of the cash counter (products, tickets and sessions)
+Counter models — Typed model of the cash counter session
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -7,96 +7,6 @@ import datetime
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
-
-
-@dataclass
-class CatalogProduct:
-    """
-    Product of the counter catalog.
-
-    Attributes:
-        name: Product label.
-        price: Unit price (``Decimal``, 2 decimals).
-        category: Catalog category (e.g. "Boissons").
-    """
-
-    name: str
-    price: Decimal = Decimal("0.00")
-    category: str = "Général"
-
-    def __post_init__(self):
-        """Coerce the price to ``Decimal`` quantized to 2 decimals (0.00 when invalid)."""
-        if not isinstance(self.price, Decimal):
-            try:
-                self.price = Decimal(str(self.price or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            except Exception:
-                self.price = Decimal("0.00")
-
-    def to_dict(self) -> dict[str, Any]:
-        """Serialize the product to a JSON-compatible dictionary (price as float)."""
-        return {"name": self.name, "price": float(self.price), "category": self.category}
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "CatalogProduct":
-        """Build a product from a dictionary produced by ``to_dict``."""
-        return cls(
-            name=str(data.get("name", "Article")),
-            price=Decimal(str(data.get("price", 0.0) or 0.0)).quantize(Decimal("0.01")),
-            category=str(data.get("category", "Général")),
-        )
-
-
-@dataclass
-class SaleTicket:
-    """
-    One sale registered at the counter.
-
-    Attributes:
-        ticket_id: Ticket number (e.g. "TK-0001").
-        timestamp: Sale date and time, format "YYYY-MM-DD HH:MM:SS".
-        mode: Payment mode ("Cash" or "QR SEPA").
-        total: Amount of the sale (``Decimal``, 2 decimals).
-        detail: Description of what was sold.
-        ticket_count: Number of tickets (or items) sold in this sale.
-    """
-
-    ticket_id: str = ""
-    timestamp: str = field(default_factory=lambda: datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
-    mode: str = "Cash"
-    total: Decimal = Decimal("0.00")
-    detail: str = ""
-    ticket_count: int = 1
-
-    def __post_init__(self):
-        """Coerce the total to ``Decimal`` quantized to 2 decimals (0.00 when invalid)."""
-        if not isinstance(self.total, Decimal):
-            try:
-                self.total = Decimal(str(self.total or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            except Exception:
-                self.total = Decimal("0.00")
-
-    def to_dict(self) -> dict[str, Any]:
-        """Serialize the ticket to a JSON-compatible dictionary (total as float)."""
-        return {
-            "ticket_id": self.ticket_id,
-            "timestamp": self.timestamp,
-            "mode": self.mode,
-            "total": float(self.total),
-            "detail": self.detail,
-            "ticket_count": self.ticket_count,
-        }
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "SaleTicket":
-        """Build a ticket from a dictionary produced by ``to_dict``; missing keys use the defaults."""
-        return cls(
-            ticket_id=str(data.get("ticket_id", "")),
-            timestamp=str(data.get("timestamp", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))),
-            mode=str(data.get("mode", "Cash")),
-            total=Decimal(str(data.get("total", 0.0) or 0.0)).quantize(Decimal("0.01")),
-            detail=str(data.get("detail", "")),
-            ticket_count=int(data.get("ticket_count", 1)),
-        )
 
 
 @dataclass

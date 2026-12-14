@@ -251,7 +251,8 @@ class GovernanceManager:
         Load the register of governance acts of the active container.
 
         An act is a dictionary with the keys ``kind``, ``date``, ``body``, ``file_name``, ``status``
-        and ``resolutions``.
+        and ``resolutions``. The ``kind`` is a code (``ago``, ``age``, ``ca`` or ``bureau``) and the
+        ``status`` is a code (``signed``, ``awaiting_signature`` or ``to_publish``).
         """
         path = SessionManager.get_path(GOVERNANCE_FILE)
         if path.exists():

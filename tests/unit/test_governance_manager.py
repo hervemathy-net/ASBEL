@@ -69,13 +69,14 @@ class TestGovernanceManager(unittest.TestCase):
         self.assertTrue(os.path.getsize(pdf_path) > 0)
 
     def test_load_and_save_governance_acts(self):
-        acts = [{"kind": "AG Ordinaire", "date": "2026-06-15", "status": "Signé"}]
+        acts = [{"kind": "ago", "date": "2026-06-15", "status": "signed"}]
         saved = GovernanceManager.save_governance_acts(acts)
         self.assertTrue(saved)
 
         loaded = GovernanceManager.load_governance_acts()
         self.assertEqual(len(loaded), 1)
-        self.assertEqual(loaded[0]["kind"], "AG Ordinaire")
+        self.assertEqual(loaded[0]["kind"], "ago")
+        self.assertEqual(loaded[0]["status"], "signed")
 
 
 if __name__ == "__main__":

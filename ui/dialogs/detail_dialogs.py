@@ -80,11 +80,53 @@ _FIELD_LABELS = {
 }
 
 
+# Translation key of the label of each stored code of a governance act.
+GOVERNANCE_KIND_KEYS = {
+    "ago": "gov_kind_ago",
+    "age": "gov_kind_age",
+    "ca": "gov_kind_ca",
+    "bureau": "gov_kind_bureau",
+}
+GOVERNANCE_STATUS_KEYS = {
+    "signed": "gov_status_signed",
+    "awaiting_signature": "gov_status_pending",
+    "to_publish": "gov_status_publish",
+}
+
+
+def get_governance_kind_label(kind: str) -> str:
+    """
+    Return the translated label of the kind code of a governance act.
+
+    Args:
+        kind: the kind as stored in the act (``ago``, ``age``, ``ca`` or ``bureau``).
+
+    Returns:
+        The label in the current language, or the kind itself when it is not a known code.
+    """
+    key = GOVERNANCE_KIND_KEYS.get(kind)
+    return I18nManager.tr(key) if key else kind
+
+
+def get_governance_status_label(status: str) -> str:
+    """
+    Return the translated label of the status code of a governance act.
+
+    Args:
+        status: the status as stored in the act (``signed``, ``awaiting_signature`` or ``to_publish``).
+
+    Returns:
+        The label in the current language, or the status itself when it is not a known code.
+    """
+    key = GOVERNANCE_STATUS_KEYS.get(status)
+    return I18nManager.tr(key) if key else status
+
+
 def get_status_label(status: str) -> str:
     """
-    Return the translated label of a stored order or ticket status code.
+    Return the translated label of a stored order, ticket or governance act status code.
 
-    Other values (for instance the status of a governance act) are returned as stored.
+    Other values are returned as stored.
 
     Args:
         status: the status as stored in the record.
@@ -94,6 +136,8 @@ def get_status_label(status: str) -> str:
     """
     if status in ORDER_STATUS_KEYS:
         return get_order_status_label(status)
+    if status in GOVERNANCE_STATUS_KEYS:
+        return get_governance_status_label(status)
     return get_ticket_status_label(status)
 
 
@@ -103,6 +147,7 @@ _VALUE_LABELS = {
     "member_type": get_role_label,
     "status": get_status_label,
     "form_status": get_order_status_label,
+    "kind": get_governance_kind_label,
     "mode": get_payment_mode_label,
 }
 
