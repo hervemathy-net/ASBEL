@@ -52,7 +52,7 @@ class JournalView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.title_label = QLabel("Livre-Journal des Recettes et Dépenses")
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
@@ -61,18 +61,49 @@ class JournalView(BaseResponsiveView):
         act_frame.setProperty("class", "card-frame")
         act_layout = QVBoxLayout(act_frame)
 
-        act_layout.addWidget(QLabel("<b>Encodage et Opérations du Journal :</b>"))
+        self.operations_label = QLabel()
+        act_layout.addWidget(self.operations_label)
 
+        self.entry_button = create_button(
+            I18nManager.tr("entry_cash_bank"), role="secondary", icon="cash", on_click=lambda: self._edit_entry_action()
+        )
+        self.import_button = create_button(
+            I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._import_statement_action
+        )
+        self.presets_button = create_button(
+            I18nManager.tr("import_presets"), role="secondary", icon="settings", on_click=self._edit_presets_action
+        )
+        self.reasons_button = create_button(
+            I18nManager.tr("motifs_and_categories"), role="secondary", icon="edit", on_click=self._edit_reasons_action
+        )
+        self.search_button = create_button(
+            I18nManager.tr("search_and_filters"), role="secondary", icon="search", on_click=self._search_action
+        )
+        self.missing_button = create_button(
+            I18nManager.tr("missing_vouchers"), role="secondary", icon="refresh", on_click=self._missing_docs_action
+        )
+        self.renumber_button = create_button(
+            I18nManager.tr("renumber_journal"),
+            role="secondary",
+            icon="refresh",
+            on_click=lambda: self._renumber_journal(interactive=True),
+        )
+        self.edit_button = create_button(
+            I18nManager.tr("edit_transaction"), role="secondary", icon="edit", on_click=self._edit_selected_action
+        )
+        self.delete_button = create_button(
+            I18nManager.tr("delete_transaction"), role="secondary", icon="delete", on_click=self._delete_selected_action
+        )
         buttons = [
-            create_button("Saisie Caisse / Banque", role="secondary", icon="cash", on_click=lambda: self._edit_entry_action()),
-            create_button("Importer Extrait (CSV)", role="secondary", icon="import", on_click=self._import_statement_action),
-            create_button("Modèles d'Importation", role="secondary", icon="settings", on_click=self._edit_presets_action),
-            create_button("Motifs et Catégories", role="secondary", icon="edit", on_click=self._edit_reasons_action),
-            create_button("Recherche et Filtres", role="secondary", icon="search", on_click=self._search_action),
-            create_button("Suivi Pièces Manquantes", role="secondary", icon="refresh", on_click=self._missing_docs_action),
-            create_button("Renuméroter le Journal", role="secondary", icon="refresh", on_click=lambda: self._renumber_journal(interactive=True)),
-            create_button("Modifier une écriture", role="secondary", icon="edit", on_click=self._edit_selected_action),
-            create_button("Supprimer une écriture", role="secondary", icon="delete", on_click=self._delete_selected_action),
+            self.entry_button,
+            self.import_button,
+            self.presets_button,
+            self.reasons_button,
+            self.search_button,
+            self.missing_button,
+            self.renumber_button,
+            self.edit_button,
+            self.delete_button,
         ]
         act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
@@ -84,7 +115,7 @@ class JournalView(BaseResponsiveView):
         search_layout.setContentsMargins(10, 6, 10, 6)
 
         self.txt_quick_search = QLineEdit()
-        self.txt_quick_search.setPlaceholderText("Filtrer rapidement le journal par tiers, motif, montant, note...")
+        self.txt_quick_search.setPlaceholderText(I18nManager.tr("quick_search_placeholder"))
         self.txt_quick_search.setMinimumHeight(34)
         self.txt_quick_search.textChanged.connect(self._filter_quick_search)
         search_layout.addWidget(self.txt_quick_search)
@@ -106,9 +137,7 @@ class JournalView(BaseResponsiveView):
         self.content_layout.addWidget(self.card_opening)
 
         # 4. Main table of the journal entries
-        self.material_table = MaterialTable(
-            ["N° Ordre", "Date", "Tiers / Contact", "Motif", "Sous-catégorie", "Recette (€)", "Dépense (€)", "Compte", "Note", "Statut PJ"]
-        )
+        self.material_table = MaterialTable(self._get_headers())
         self.material_table.set_file_drop_callback(self._on_files_dropped)
         tbl_w = self.material_table.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
@@ -129,6 +158,46 @@ class JournalView(BaseResponsiveView):
         self.content_layout.addWidget(self.card_summary)
 
         self.refresh_data()
+
+    def _get_headers(self) -> list[str]:
+        """Return the translated column headers of the journal table."""
+        keys = (
+            "col_number",
+            "col_date",
+            "col_counterparty",
+            "col_reason",
+            "col_subcategory",
+            "col_income",
+            "col_expense",
+            "col_account",
+            "col_note",
+            "col_doc_status",
+        )
+        return [I18nManager.tr(key) for key in keys]
+
+    def retranslate_ui(self):
+        """Apply the active language to the static texts of the view."""
+        self.title_label.setText(I18nManager.tr("journal"))
+        self.operations_label.setText(f"<b>{I18nManager.tr('journal_operations')}</b>")
+        self.txt_quick_search.setPlaceholderText(I18nManager.tr("quick_search_placeholder"))
+
+        buttons = (
+            (self.entry_button, "entry_cash_bank", None),
+            (self.import_button, "import_statement", "dash_import_tooltip"),
+            (self.presets_button, "import_presets", None),
+            (self.reasons_button, "motifs_and_categories", None),
+            (self.search_button, "search_and_filters", None),
+            (self.missing_button, "missing_vouchers", "jr_missing_tooltip"),
+            (self.renumber_button, "renumber_journal", "jr_renumber_tooltip"),
+            (self.edit_button, "edit_transaction", "jr_edit_tooltip"),
+            (self.delete_button, "delete_transaction", "jr_delete_tooltip"),
+        )
+        for button, label_key, tooltip_key in buttons:
+            button.setText(I18nManager.tr(label_key))
+            if tooltip_key:
+                button.setToolTip(I18nManager.tr(tooltip_key))
+
+        self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
     def _filter_quick_search(self, text):
         keyword = str(text or "").strip().lower()
@@ -157,7 +226,7 @@ class JournalView(BaseResponsiveView):
     def _edit_selected_action(self):
         entries = self.shown_entries
         if not entries:
-            show_message(self, "Modification", "Aucune écriture à modifier dans le journal.", "info")
+            show_message(self, I18nManager.tr("jr_edit_title"), I18nManager.tr("jr_none_to_edit"), "info")
             return
         if hasattr(self, "material_table") and self.material_table:
             table = self.material_table.get_widget(self.container)
@@ -165,12 +234,12 @@ class JournalView(BaseResponsiveView):
             if 0 <= current_row < len(entries):
                 self._edit_entry_action(item_to_edit=entries[current_row])
                 return
-        show_message(self, "Sélection requise", "Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de modifier.", "info")
+        show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("jr_select_to_edit"), "info")
 
     def _delete_selected_action(self):
         entries = self.shown_entries
         if not entries:
-            show_message(self, "Suppression", "Aucune écriture à supprimer dans le journal.", "info")
+            show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("jr_none_to_delete"), "info")
             return
         if hasattr(self, "material_table") and self.material_table:
             table = self.material_table.get_widget(self.container)
@@ -179,19 +248,23 @@ class JournalView(BaseResponsiveView):
                 entry = entries[current_row]
                 if ask_confirmation(
                     self,
-                    "Supprimer l'écriture",
-                    f"Voulez-vous vraiment supprimer l'écriture '{entry.get('counterparty', '—')} - {entry.get('reason', '—')}' du {entry.get('date', '—')} ?",
+                    I18nManager.tr("jr_delete_confirm_title"),
+                    I18nManager.tr("jr_delete_confirm").format(
+                        counterparty=entry.get("counterparty", "—"),
+                        reason=entry.get("reason", "—"),
+                        date=entry.get("date", "—"),
+                    ),
                 ):
                     if entry in self.journal_data:
                         self.journal_data.remove(entry)
                     self._renumber_journal(interactive=False)
                     self.refresh_data()
-                    show_message(self, "Suppression", "L'écriture a été supprimée du Livre-Journal.", "success")
+                    show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("jr_deleted"), "success")
                 return
-        show_message(self, "Sélection requise", "Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de supprimer.", "info")
+        show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("jr_select_to_delete"), "info")
 
     def _edit_presets_action(self):
-        if not require_fiscal_year(self, "Édition des modèles d'importation"):
+        if not require_fiscal_year(self, I18nManager.tr("jr_presets_title")):
             return
         entries, accepted = edit_import_preset(self)
         if accepted and entries:
@@ -200,16 +273,21 @@ class JournalView(BaseResponsiveView):
                 self.journal_data.extend(new_entries)
                 self._renumber_journal(interactive=False)
                 self.refresh_data()
-                show_message(self, "Import Réussi", f"<b>{len(new_entries)} écriture(s) importée(s)</b> dans le Livre-Journal !", "success")
+                show_message(
+                    self,
+                    I18nManager.tr("jr_import_ok_title"),
+                    I18nManager.tr("jr_presets_done").format(count=len(new_entries)),
+                    "success",
+                )
 
     def _edit_reasons_action(self):
-        if not require_fiscal_year(self, "Gestion des motifs et catégories"):
+        if not require_fiscal_year(self, I18nManager.tr("jr_reasons_title")):
             return
         if edit_reasons_categories_dialog(self):
             self.refresh_data()
 
     def _search_action(self):
-        if not require_fiscal_year(self, "Recherche et filtres dans le journal"):
+        if not require_fiscal_year(self, I18nManager.tr("jr_search_title")):
             return
         search_journal(self, on_updated=self._apply_search_changes)
         self.refresh_data()
@@ -220,7 +298,7 @@ class JournalView(BaseResponsiveView):
         self._renumber_journal(interactive=False)
 
     def _edit_entry_action(self, item_to_edit=None):
-        if not require_fiscal_year(self, "Encodage du Livre-Journal"):
+        if not require_fiscal_year(self, I18nManager.tr("jr_entry_title")):
             return
         edit_journal_entry(
             self,
@@ -230,10 +308,12 @@ class JournalView(BaseResponsiveView):
         )
 
     def _import_statement_action(self):
-        if not require_fiscal_year(self, "Import d'extrait de compte"):
+        if not require_fiscal_year(self, I18nManager.tr("dash_import_title")):
             return
 
-        path = ask_file_path(self, "Importer Extrait Bancaire (CSV)", "Fichiers Extrait (*.csv *.txt)", mode="open")
+        path = ask_file_path(
+            self, I18nManager.tr("dash_import_dialog"), I18nManager.tr("dash_import_filter"), mode="open"
+        )
         if path and os.path.exists(path):
             if path.lower().endswith((".csv", ".txt")):
                 entries, accepted = edit_import_preset(self, file_to_import=path)
@@ -244,31 +324,32 @@ class JournalView(BaseResponsiveView):
                         self._renumber_journal(interactive=False)
                         self.refresh_data()
                         show_message(
-                            self, "Import Extrait CSV", f"<b>{len(new_entries)} opération(s) importée(s)</b> dans le Livre-Journal !", "success"
+                            self,
+                            I18nManager.tr("dash_import_title"),
+                            I18nManager.tr("dash_import_done").format(count=len(new_entries)),
+                            "success",
                         )
             else:
-                show_message(self, "Import Extrait", "Format non pris en charge : seuls les fichiers CSV et TXT peuvent être importés.", "warning")
+                show_message(self, I18nManager.tr("dash_import_title"), I18nManager.tr("dash_import_unsupported"), "warning")
 
     def _missing_docs_action(self):
         missing = [entry for entry in self.journal_data if not entry.get("supporting_doc") or str(entry.get("supporting_doc")) in ["—", "-", "None", "null"]]
         if not missing:
-            show_message(
-                self, "Pièces Justificatives", "<b>Toutes les écritures du journal possèdent une pièce justificative rattachée !</b>", "success"
-            )
+            show_message(self, I18nManager.tr("jr_vouchers_title"), I18nManager.tr("jr_vouchers_all"), "success")
             return
 
-        message = f"<b>{len(missing)} écriture(s) sans pièce justificative rattachée :</b><br><br>"
+        message = I18nManager.tr("jr_vouchers_missing").format(count=len(missing)) + "<br><br>"
         for entry in missing[:8]:
             amount = to_money(entry.get("income")) or to_money(entry.get("expense"))
             message += f"• <b>{entry.get('date', '—')} :</b> {entry.get('counterparty', '—')} ({entry.get('reason', '—')}) — {format_euro(amount)}<br>"
         if len(missing) > 8:
-            message += f"<br><i>... et {len(missing) - 8} autre(s) écriture(s).</i>"
+            message += f"<br><i>{I18nManager.tr('jr_vouchers_more').format(count=len(missing) - 8)}</i>"
 
-        show_message(self, "Suivi Pièces Manquantes", message, "warning")
+        show_message(self, I18nManager.tr("missing_vouchers"), message, "warning")
 
     def _renumber_journal(self, interactive=True):
         if not self.journal_data and interactive:
-            show_message(self, "Renumérotation", "Le Livre-Journal est vide.", "info")
+            show_message(self, I18nManager.tr("jr_renumber_title"), I18nManager.tr("jr_journal_empty"), "info")
             return
 
         year = read_session_json(META_FILE, {}).get("year", 2026)
@@ -280,8 +361,8 @@ class JournalView(BaseResponsiveView):
         if interactive:
             show_message(
                 self,
-                "Renumérotation Chronologique",
-                f"<b>{len(self.journal_data)} écriture(s) renumérotée(s)</b> par ordre chronologique pour l'exercice {year} !",
+                I18nManager.tr("jr_renumber_done_title"),
+                I18nManager.tr("jr_renumber_done").format(count=len(self.journal_data), year=year),
                 "success",
             )
 
@@ -289,8 +370,7 @@ class JournalView(BaseResponsiveView):
         write_session_json(JOURNAL_FILE, self.journal_data)
 
     def refresh_data(self):
-        if hasattr(self, "title_label") and self.title_label:
-            self.title_label.setText(I18nManager.tr("journal"))
+        self.retranslate_ui()
         journal = read_session_json(JOURNAL_FILE, [])
         self.journal_data = journal if isinstance(journal, list) else []
 
@@ -326,7 +406,7 @@ class JournalView(BaseResponsiveView):
                 rows.append([number_item, date_item, counterparty_item, reason_item, category_item, income_item, expense_item, account_item, note_item, doc_item])
             TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.material_table, [], empty_message="Aucune écriture enregistrée dans cet exercice.")
+            TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("jr_empty_table"))
 
         # Opening balance
         meta = read_session_json(META_FILE, {})
@@ -336,11 +416,13 @@ class JournalView(BaseResponsiveView):
         opening_total = opening_bank + opening_cash
 
         if hasattr(self, "lbl_opening") and self.lbl_opening:
+            tr = I18nManager.tr
             self.lbl_opening.setText(
-                f"<b>Solde de Départ au 01/01/{year} :</b> "
-                f"Compte Banque = <b>{format_euro(opening_bank)}</b>&nbsp;|&nbsp; "
-                f"Caisse Espèces = <b>{format_euro(opening_cash)}</b>&nbsp;|&nbsp; "
-                f"<b>Trésorerie Initiale Totale = <font color='{ThemeManager.get_color_hex('success')}'>{format_euro(opening_total)}</font></b>"
+                f"<b>{tr('jr_opening_title').format(year=year)}</b> "
+                f"{tr('bank')} = <b>{format_euro(opening_bank)}</b>&nbsp;|&nbsp; "
+                f"{tr('cash')} = <b>{format_euro(opening_cash)}</b>&nbsp;|&nbsp; "
+                f"<b>{tr('jr_opening_total')} = "
+                f"<font color='{ThemeManager.get_color_hex('success')}'>{format_euro(opening_total)}</font></b>"
             )
 
         # Summary
@@ -357,16 +439,20 @@ class JournalView(BaseResponsiveView):
         separator = f"&nbsp; <font color='{separator_color}'>|</font>&nbsp; "
 
         if hasattr(self, "lbl_summary") and self.lbl_summary:
+            tr = I18nManager.tr
             self.lbl_summary.setText(
-                f"<span style='white-space: nowrap;'><b>Écritures :</b> {len(entries)}</span>{separator}"
-                f"<span style='white-space: nowrap;'>Recettes : <b><font color='{success_color}'>+{format_euro(total_income)}</font></b></span>{separator}"
-                f"<span style='white-space: nowrap;'>Dépenses : <b><font color='{danger_color}'>-{format_euro(total_expense)}</font></b></span>{separator}"
-                f"<span style='white-space: nowrap;'>Résultat Net : <b><font color='{result_color}'>{result_text}</font></b></span>{separator}"
-                f"<span style='white-space: nowrap;'>Trésorerie Finale au 31/12 : <b>{format_euro(final_balance)}</b></span>"
+                f"<span style='white-space: nowrap;'><b>{tr('jr_sum_entries')}</b> {len(entries)}</span>{separator}"
+                f"<span style='white-space: nowrap;'>{tr('jr_sum_income')} "
+                f"<b><font color='{success_color}'>+{format_euro(total_income)}</font></b></span>{separator}"
+                f"<span style='white-space: nowrap;'>{tr('jr_sum_expense')} "
+                f"<b><font color='{danger_color}'>-{format_euro(total_expense)}</font></b></span>{separator}"
+                f"<span style='white-space: nowrap;'>{tr('jr_sum_result')} "
+                f"<b><font color='{result_color}'>{result_text}</font></b></span>{separator}"
+                f"<span style='white-space: nowrap;'>{tr('jr_sum_final')} <b>{format_euro(final_balance)}</b></span>"
             )
 
     def _on_files_dropped(self, file_paths, row=-1, col=-1):
-        if not require_fiscal_year(self, "Ajout de pièce par glisser-déposer"):
+        if not require_fiscal_year(self, I18nManager.tr("jr_drop_title")):
             return
         entries = self.shown_entries
         if row >= 0 and row < len(entries):
@@ -378,11 +464,21 @@ class JournalView(BaseResponsiveView):
                             path, entry.get("number", ""), entry.get("counterparty", ""), SessionManager.get_path(DOCUMENTS_DIR)
                         )
                     except OSError as err:
-                        show_message(self, "Pièce non attachée", f"La pièce justificative n'a pas pu être copiée : {err}", "warning")
+                        show_message(
+                            self,
+                            I18nManager.tr("jr_attach_fail_title"),
+                            I18nManager.tr("jr_attach_fail").format(error=err),
+                            "warning",
+                        )
                         break
                     self._save_journal()
                     self.refresh_data()
-                    show_message(self, "Pièce Attachée", f"Pièce justificative <b>{entry['supporting_doc']}</b> rattachée à l'écriture !", "success")
+                    show_message(
+                        self,
+                        I18nManager.tr("jr_attached_title"),
+                        I18nManager.tr("jr_attached").format(name=entry["supporting_doc"]),
+                        "success",
+                    )
                     break
         else:
             if file_paths:
