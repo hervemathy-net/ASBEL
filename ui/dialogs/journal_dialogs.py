@@ -111,8 +111,8 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         combo_type.setCurrentIndex(1)
 
     combo_pcmn = QComboBox()
-    for code, info in sorted(PCMNManager.load_accounts().items()):
-        combo_pcmn.addItem(f"{code} — {info['label']}", code)
+    for code in sorted(PCMNManager.load_accounts()):
+        combo_pcmn.addItem(PCMNManager.get_account_label(code), code)
 
     def select_pcmn_code(code):
         for index in range(combo_pcmn.count()):

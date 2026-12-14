@@ -54,7 +54,8 @@ L'application respecte une séparation stricte des responsabilités :
 - **Codes stockés** : une valeur stockée qui décrit un état (statut d'une commande, d'une campagne, d'un ticket...) est un code indépendant de la langue, traduit uniquement à l'affichage.
 - **Mots-clés de détection** : `check_publication_requirements` cherche des mots-clés dans les 4 langues dans le texte saisi des résolutions. Ajouter une langue implique d'ajouter ses mots-clés.
 - **Journal** : les messages de journalisation sont écrits en anglais et ne sont pas traduits.
-- **Exceptions** : les libellés des comptes de `core/regulatory/pcmn_asbel.json` (imprimés tels quels dans les PDF) restent pour l'instant en français. Les textes saisis par l'utilisateur (catégories de documents, motifs, échéances personnalisées) sont stockés tels que saisis.
+- **Libellés du PCMN** : `core/regulatory/pcmn_asbel.json` ne porte pas de libellé. Chaque compte a une clé `pcmn_<code>` dans `TRANSLATIONS` (4 langues), lue par `PCMNManager.get_account_name()`.
+- **Exceptions** : les textes saisis par l'utilisateur (catégories de documents, motifs, échéances personnalisées) sont stockés tels que saisis.
 
 ---
 
@@ -101,7 +102,7 @@ L'application respecte une séparation stricte des responsabilités :
 | `SESSION_LOG_FILE` | `asbel_session.log` |
 | `BUDGET_FILE` | `budget.json` |
 
-Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée).
+Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée, qui ne contient que `account_class` par compte).
 
 ---
 

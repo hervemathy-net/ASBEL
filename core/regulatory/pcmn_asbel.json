@@ -1,72 +1,44 @@
 {
   "600000": {
-    "label": "Achats de marchandises, denrées et fournitures",
-    "type": "Dépense",
     "account_class": "60"
   },
   "610000": {
-    "label": "Services et biens divers (Loyer, Énergie, Entretien)",
-    "type": "Dépense",
     "account_class": "61"
   },
   "612000": {
-    "label": "Assurances (RC, Incendie, Accidents)",
-    "type": "Dépense",
     "account_class": "61"
   },
   "613000": {
-    "label": "Publications Moniteur Belge, Greffe et Honoraires",
-    "type": "Dépense",
     "account_class": "61"
   },
   "614000": {
-    "label": "Frais postaux, Télécom et Internet",
-    "type": "Dépense",
     "account_class": "61"
   },
   "615000": {
-    "label": "Impression, Papeterie et Communication",
-    "type": "Dépense",
     "account_class": "61"
   },
   "620000": {
-    "label": "Rémunérations et Indemnités Volontaires",
-    "type": "Dépense",
     "account_class": "62"
   },
   "650000": {
-    "label": "Frais financiers et bancaires",
-    "type": "Dépense",
     "account_class": "65"
   },
   "660000": {
-    "label": "Dotations aux amortissements et Charges exceptionnelles",
-    "type": "Dépense",
     "account_class": "66"
   },
   "700000": {
-    "label": "Cotisations et adhésions des membres",
-    "type": "Recette",
     "account_class": "70"
   },
   "701000": {
-    "label": "Ventes, Buvette, Comptoir et Billetterie",
-    "type": "Recette",
     "account_class": "70"
   },
   "730000": {
-    "label": "Subsides, Subventions et Aides publiques",
-    "type": "Recette",
     "account_class": "73"
   },
   "740000": {
-    "label": "Dons, Legs et Mécénat",
-    "type": "Recette",
     "account_class": "74"
   },
   "750000": {
-    "label": "Produits financiers et divers",
-    "type": "Recette",
     "account_class": "75"
   }
 }

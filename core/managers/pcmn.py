@@ -8,6 +8,7 @@ import json
 import re
 from pathlib import Path
 
+from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 
 
@@ -53,7 +54,8 @@ class PCMNManager:
     """
     Loads the accounts of the PCMN and suggests the account matching an operation.
 
-    An account is described by ``{"label": ..., "type": "Recette" | "Dépense", "account_class": "70"}``.
+    An account is described by ``{"account_class": "70"}``. Its label is the ``pcmn_<code>`` key of
+    ``TRANSLATIONS``, so that it follows the active language.
     """
 
     _cached_pcmn = None
@@ -87,31 +89,36 @@ class PCMNManager:
                 _log_ignored(err)
 
         default_pcmn = {
-            "600000": {"label": "Achats de marchandises et fournitures", "type": "Dépense", "account_class": "60"},
-            "610000": {"label": "Services et biens divers (Loyer, Énergie)", "type": "Dépense", "account_class": "61"},
-            "612000": {"label": "Assurances (RC, Incendie)", "type": "Dépense", "account_class": "61"},
-            "613000": {"label": "Publications Moniteur Belge et Greffe", "type": "Dépense", "account_class": "61"},
-            "614000": {"label": "Frais postaux et Télécom", "type": "Dépense", "account_class": "61"},
-            "615000": {"label": "Impression et Communication", "type": "Dépense", "account_class": "61"},
-            "620000": {"label": "Rémunérations et Indemnités Volontaires", "type": "Dépense", "account_class": "62"},
-            "650000": {"label": "Frais financiers et bancaires", "type": "Dépense", "account_class": "65"},
-            "660000": {"label": "Dotations aux amortissements", "type": "Dépense", "account_class": "66"},
-            "700000": {"label": "Cotisations et adhésions des membres", "type": "Recette", "account_class": "70"},
-            "701000": {"label": "Ventes, Buvette, Comptoir et Événements", "type": "Recette", "account_class": "70"},
-            "730000": {"label": "Subsides et Subventions publiques", "type": "Recette", "account_class": "73"},
-            "740000": {"label": "Dons, Legs et Mécénat", "type": "Recette", "account_class": "74"},
-            "750000": {"label": "Produits financiers et divers", "type": "Recette", "account_class": "75"},
+            "600000": {"account_class": "60"},
+            "610000": {"account_class": "61"},
+            "612000": {"account_class": "61"},
+            "613000": {"account_class": "61"},
+            "614000": {"account_class": "61"},
+            "615000": {"account_class": "61"},
+            "620000": {"account_class": "62"},
+            "650000": {"account_class": "65"},
+            "660000": {"account_class": "66"},
+            "700000": {"account_class": "70"},
+            "701000": {"account_class": "70"},
+            "730000": {"account_class": "73"},
+            "740000": {"account_class": "74"},
+            "750000": {"account_class": "75"},
         }
         cls._cached_pcmn = default_pcmn
         return dict(default_pcmn)
 
     @classmethod
+    def get_account_name(cls, code: str) -> str:
+        """Return the label of an account in the active language, or an empty string for an unknown code."""
+        if code not in cls.load_accounts():
+            return ""
+        return I18nManager.tr(f"pcmn_{code}")
+
+    @classmethod
     def get_account_label(cls, code: str) -> str:
         """Return ``"<code> — <label>"`` for a known account, or the code itself otherwise."""
-        accounts = cls.load_accounts()
-        if code in accounts:
-            return f"{code} — {accounts[code]['label']}"
-        return str(code)
+        name = cls.get_account_name(code)
+        return f"{code} — {name}" if name else str(code)
 
     @classmethod
     def detect_pcmn_code(cls, reason: str, category: str = "", is_income: bool = False) -> str:

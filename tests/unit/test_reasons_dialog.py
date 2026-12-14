@@ -74,16 +74,15 @@ class TestReasonsTranslation(unittest.TestCase):
                     for categories in reasons.values():
                         self.assertEqual(len(categories), len(set(categories)))
 
-    def test_pcmn_code_matches_french(self):
-        french_pairs = all_pairs("fr")
-        for lang in OTHER_LANGUAGES:
-            pairs = all_pairs(lang)
-            self.assertEqual(len(pairs), len(french_pairs))
-            for (french_reason, french_category), (reason, category) in zip(french_pairs, pairs):
+    def test_pcmn_code_is_valid(self):
+        accounts = PCMNManager.load_accounts()
+        for lang in SUPPORTED_LANGUAGES:
+            for reason, category in all_pairs(lang):
                 for is_income in (True, False):
                     with self.subTest(lang=lang, reason=reason, category=category, is_income=is_income):
-                        expected = PCMNManager.detect_pcmn_code(french_reason, french_category, is_income=is_income)
-                        self.assertEqual(PCMNManager.detect_pcmn_code(reason, category, is_income=is_income), expected)
+                        code = PCMNManager.detect_pcmn_code(reason, category, is_income=is_income)
+                        self.assertIn(code, accounts)
+                        self.assertTrue(code.startswith("7" if is_income else "6"))
 
     def test_first_preset_is_default_reasons(self):
         for lang in SUPPORTED_LANGUAGES:

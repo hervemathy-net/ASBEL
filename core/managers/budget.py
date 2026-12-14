@@ -25,7 +25,7 @@ class BudgetManager:
         """
         accounts = PCMNManager.load_accounts()
         return [
-            {"code": code, "label": str(accounts[code].get("label", "")), "kind": "income" if code.startswith("7") else "expense"}
+            {"code": code, "label": PCMNManager.get_account_name(code), "kind": "income" if code.startswith("7") else "expense"}
             for code in sorted(accounts)
             if code[:1] in ("6", "7")
         ]

@@ -1503,6 +1503,91 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Zuschüsse und Subventionen",
         "en": "Grants and subsidies",
     },
+    # Labels of the PCMN accounts (core/regulatory/pcmn_asbel.json)
+    "pcmn_600000": {
+        "fr": "Achats de marchandises, denrées et fournitures",
+        "nl": "Aankoop van goederen, levensmiddelen en benodigdheden",
+        "de": "Einkauf von Waren, Lebensmitteln und Bedarf",
+        "en": "Purchases of goods, foodstuffs and supplies",
+    },
+    "pcmn_610000": {
+        "fr": "Services et biens divers (Loyer, Énergie, Entretien)",
+        "nl": "Diensten en diverse goederen (Huur, Energie, Onderhoud)",
+        "de": "Dienstleistungen und verschiedene Güter (Miete, Energie, Instandhaltung)",
+        "en": "Services and miscellaneous goods (Rent, Energy, Maintenance)",
+    },
+    "pcmn_612000": {
+        "fr": "Assurances (RC, Incendie, Accidents)",
+        "nl": "Verzekeringen (BA, Brand, Ongevallen)",
+        "de": "Versicherungen (Haftpflicht, Brand, Unfall)",
+        "en": "Insurance (Liability, Fire, Accidents)",
+    },
+    "pcmn_613000": {
+        "fr": "Publications Moniteur Belge, Greffe et Honoraires",
+        "nl": "Publicaties Belgisch Staatsblad, Griffie en Erelonen",
+        "de": "Veröffentlichungen Belgisches Staatsblatt, Kanzlei und Honorare",
+        "en": "Belgian Official Gazette publications, Registry and Fees",
+    },
+    "pcmn_614000": {
+        "fr": "Frais postaux, Télécom et Internet",
+        "nl": "Postkosten, Telecom en Internet",
+        "de": "Porto-, Telekom- und Internetkosten",
+        "en": "Postage, Telecom and Internet fees",
+    },
+    "pcmn_615000": {
+        "fr": "Impression, Papeterie et Communication",
+        "nl": "Drukwerk, Papierwaren en Communicatie",
+        "de": "Druck, Schreibwaren und Kommunikation",
+        "en": "Printing, Stationery and Communication",
+    },
+    "pcmn_620000": {
+        "fr": "Rémunérations et Indemnités Volontaires",
+        "nl": "Vergoedingen en Onkostenvergoedingen voor Vrijwilligers",
+        "de": "Vergütungen und Aufwandsentschädigungen für Freiwillige",
+        "en": "Volunteer Remuneration and Allowances",
+    },
+    "pcmn_650000": {
+        "fr": "Frais financiers et bancaires",
+        "nl": "Financiële en bankkosten",
+        "de": "Finanz- und Bankkosten",
+        "en": "Financial and bank charges",
+    },
+    "pcmn_660000": {
+        "fr": "Dotations aux amortissements et Charges exceptionnelles",
+        "nl": "Afschrijvingen en uitzonderlijke kosten",
+        "de": "Abschreibungen und außerordentlicher Aufwand",
+        "en": "Depreciation and exceptional charges",
+    },
+    "pcmn_700000": {
+        "fr": "Cotisations et adhésions des membres",
+        "nl": "Bijdragen en toetredingen van leden",
+        "de": "Mitgliedsbeiträge und Aufnahmegebühren",
+        "en": "Member dues and membership fees",
+    },
+    "pcmn_701000": {
+        "fr": "Ventes, Buvette, Comptoir et Billetterie",
+        "nl": "Verkoop, Drankstand, Kassa en Ticketverkoop",
+        "de": "Verkauf, Getränkestand, Kasse und Ticketverkauf",
+        "en": "Sales, Refreshment bar, Counter and Ticketing",
+    },
+    "pcmn_730000": {
+        "fr": "Subsides, Subventions et Aides publiques",
+        "nl": "Subsidies, Toelagen en Overheidssteun",
+        "de": "Zuschüsse, Subventionen und öffentliche Beihilfen",
+        "en": "Grants, Subsidies and Public aid",
+    },
+    "pcmn_740000": {
+        "fr": "Dons, Legs et Mécénat",
+        "nl": "Giften, Legaten en Mecenaat",
+        "de": "Spenden, Vermächtnisse und Mäzenatentum",
+        "en": "Donations, Bequests and Patronage",
+    },
+    "pcmn_750000": {
+        "fr": "Produits financiers et divers",
+        "nl": "Financiële en diverse opbrengsten",
+        "de": "Finanz- und sonstige Erträge",
+        "en": "Financial and miscellaneous income",
+    },
     # Members screen
     "mb_subtitle": {
         "fr": "<b>Gestion des Membres, Registre Officiel et Cotisations :</b>",

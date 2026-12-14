@@ -296,7 +296,7 @@ class PdfReportManager:
         for code in sorted(accounts.keys()):
             if code.startswith("7"):
                 value = totals_by_account.get(code, Decimal("0.00"))
-                income_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
+                income_rows.append([Paragraph(f"<b>{code}</b> — {PCMNManager.get_account_name(code)}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
 
         income_rows.append([Paragraph(f"<b>{I18nManager.tr('pr_a8_income_total')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["amount"])])
 
@@ -325,7 +325,7 @@ class PdfReportManager:
         for code in sorted(accounts.keys()):
             if code.startswith("6"):
                 value = totals_by_account.get(code, Decimal("0.00"))
-                expense_rows.append([Paragraph(f"<b>{code}</b> — {accounts[code]['label']}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
+                expense_rows.append([Paragraph(f"<b>{code}</b> — {PCMNManager.get_account_name(code)}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
 
         expense_rows.append([Paragraph(f"<b>{I18nManager.tr('pr_a8_expense_total')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["amount"])])
 
@@ -492,7 +492,6 @@ class PdfReportManager:
         elements.append(Paragraph(I18nManager.tr("pr_bd_title").format(year=year), styles["title"]))
         elements.append(Paragraph(I18nManager.tr("pr_bd_subtitle"), styles["subtitle"]))
 
-        accounts = PCMNManager.load_accounts()
         budget = {code: value for code, value in (amounts or {}).items() if value}
 
         budget_rows = [
@@ -507,7 +506,7 @@ class PdfReportManager:
         total_expense = Decimal("0.00")
         for code in sorted(budget):
             value = budget[code]
-            title = Paragraph(f"{code} — {accounts.get(code, {}).get('label', '')}", styles["cell"])
+            title = Paragraph(f"{code} — {PCMNManager.get_account_name(code)}", styles["cell"])
             if code.startswith("7"):
                 total_income += value
                 budget_rows.append([title, Paragraph(_format_euro(value), styles["amount"]), Paragraph("—", styles["amount"])])
