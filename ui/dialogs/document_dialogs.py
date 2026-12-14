@@ -66,8 +66,8 @@ def assign_category(parent_widget, file_path, categories_list: list, is_new: boo
     file_info = files_dict.get(file_name, {})
     categories = _resolve_categories(meta, categories_list)
 
-    dlg = DialogManager.create_dialog(parent_widget, "Catégories de Documents")
-    dlg.setWindowTitle(f"ASB€L — Classement de : {file_name}")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("dd_dialog"))
+    dlg.setWindowTitle(I18nManager.tr("dd_classify_window").format(name=file_name))
     dlg.resize(480, 280)
     apply_window_icon(dlg)
 
@@ -75,7 +75,7 @@ def assign_category(parent_widget, file_path, categories_list: list, is_new: boo
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Classement et Catégorie de Document</b>")
+    hdr = QLabel(I18nManager.tr("dd_classify_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -89,11 +89,11 @@ def assign_category(parent_widget, file_path, categories_list: list, is_new: boo
         combo_category.setCurrentText(current_category)
 
     txt_note = QLineEdit(str(file_info.get("note", "")))
-    txt_note.setPlaceholderText("ex. Facture traiteur du souper / Reçu cotisation")
+    txt_note.setPlaceholderText(I18nManager.tr("dd_note_hint"))
 
-    f_lay.addRow("Fichier :", QLabel(f"<b>{file_name}</b>"))
-    f_lay.addRow("Catégorie :", combo_category)
-    f_lay.addRow("Description / Note :", txt_note)
+    f_lay.addRow(I18nManager.tr("dd_field_file"), QLabel(f"<b>{file_name}</b>"))
+    f_lay.addRow(I18nManager.tr("dd_field_category"), combo_category)
+    f_lay.addRow(I18nManager.tr("dd_field_note"), txt_note)
     lay.addLayout(f_lay)
 
     def save_category():
@@ -103,10 +103,21 @@ def assign_category(parent_widget, file_path, categories_list: list, is_new: boo
         if on_updated:
             on_updated()
         if is_new:
-            show_message(dlg, "Document Archivé", f"<b>Fichier {file_name} archivé dans la catégorie '{combo_category.currentText()}' !</b>", "success")
+            show_message(
+                dlg,
+                I18nManager.tr("dd_archived_title"),
+                I18nManager.tr("dd_archived").format(name=file_name, category=combo_category.currentText()),
+                "success",
+            )
         dlg.accept()
 
-    btn_save = create_button("Enregistrer le Classement", role="primary", icon="save", on_click=save_category)
+    btn_save = create_button(
+        I18nManager.tr("dd_save_button"),
+        role="primary",
+        icon="save",
+        tooltip=I18nManager.tr("dd_save_tooltip"),
+        on_click=save_category,
+    )
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     b_lay = QHBoxLayout()
@@ -131,8 +142,8 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
     meta = _get_meta(parent_widget)
     categories = _resolve_categories(meta, categories_list)
 
-    dlg = DialogManager.create_dialog(parent_widget, "Catégories de Documents")
-    dlg.setWindowTitle("ASB€L — Gestionnaire des Catégories de Documents")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("dd_dialog"))
+    dlg.setWindowTitle(I18nManager.tr("dd_manage_window"))
     dlg.resize(480, 320)
     apply_window_icon(dlg)
 
@@ -140,18 +151,23 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Catégories de Classement des Documents</b>")
+    hdr = QLabel(I18nManager.tr("dd_manage_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    lbl_categories = QLabel("<b>Catégories de classement existantes :</b><br>" + "<br>".join(f"• {c}" for c in categories))
+    lbl_categories = QLabel(I18nManager.tr("dd_existing") + "<br>" + "<br>".join(f"• {c}" for c in categories))
     lbl_categories.setWordWrap(True)
     lay.addWidget(lbl_categories)
 
-    btn_add = create_button("Ajouter une Nouvelle Catégorie", role="primary", icon="add")
+    btn_add = create_button(
+        I18nManager.tr("dd_add_button"),
+        role="primary",
+        icon="add",
+        tooltip=I18nManager.tr("dd_add_tooltip"),
+    )
 
     def add_new_category():
-        new_category, ok = ask_text(dlg, "Nouvelle Catégorie", "Intitulé de la catégorie (ex. Subsides / Subventions) :")
+        new_category, ok = ask_text(dlg, I18nManager.tr("dd_new_title"), I18nManager.tr("dd_new_prompt"))
         if ok and new_category.strip():
             clean_category = new_category.strip()
             if clean_category not in categories:
@@ -159,7 +175,12 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
                 meta["categories"] = categories
                 if on_updated:
                     on_updated()
-                show_message(dlg, "Catégorie Ajoutée", f"Catégorie <b>'{clean_category}'</b> ajoutée avec succès !", "success")
+                show_message(
+                    dlg,
+                    I18nManager.tr("dd_added_title"),
+                    I18nManager.tr("dd_added").format(name=clean_category),
+                    "success",
+                )
                 dlg.accept()
 
     btn_add.clicked.connect(add_new_category)
