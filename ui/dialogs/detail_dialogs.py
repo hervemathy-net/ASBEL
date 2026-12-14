@@ -8,6 +8,7 @@ from pathlib import Path
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR
+from ui.dialogs.member_dialogs import get_dues_status_label
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
