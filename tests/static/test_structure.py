@@ -60,9 +60,6 @@ class TestStaticStructure(unittest.TestCase):
         self.assertTrue(os.path.exists(fonts_dir), "The assets/fonts folder must exist")
         ttf_files = [f for f in os.listdir(fonts_dir) if f.lower().endswith((".ttf", ".otf"))]
         self.assertGreater(len(ttf_files), 0, "The assets/fonts folder must contain at least one TTF file")
-        for lang in ["fr", "nl", "de", "en"]:
-            i18n_file = os.path.join(base, "assets", "i18n", f"qtbase_{lang}.qm")
-            self.assertTrue(os.path.exists(i18n_file), f"The translation file assets/i18n/qtbase_{lang}.qm must exist")
 
     def test_window_icon(self):
         from ui.utils.assets import get_icon_path, get_qicon

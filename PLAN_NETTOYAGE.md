@@ -23,10 +23,9 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Symptôme** : le bouton « Valider » devient « Open » dès qu'une sélection change dans le dialogue « Ouvrir ». D'autres textes internes de Qt peuvent aussi rester en anglais.
 - **Analyse de la cause** : le traducteur est installé à temps (`main.py`, avant `MainWindow`). Mais Qt réécrit le texte du bouton avec son propre libellé « &Open » à chaque changement de sélection, alors que `setLabelText(Accept, "Valider")` n'était appliqué qu'une fois, à l'ouverture.
 - **Correction appliquée (à valider visuellement)** : `DialogManager._keep_accept_label` rétablit « Valider » après `currentChanged`, `directoryEntered` et `filterSelected`.
-- **Cause réelle constatée** : les quatre fichiers `assets/i18n/qtbase_*.qm` font 16 octets (fichiers vides, non chargeables) et le repli `app.libraryPaths()/translations` ne pointait pas vers les traductions de Qt. Aucun traducteur n'était installé : tous les textes internes de Qt (« Look in », « Detail View »...) restaient en anglais.
+- **Cause réelle constatée** : les anciens fichiers `assets/i18n/qtbase_*.qm` faisaient 16 octets (vides, non chargeables, supprimés) et le repli `app.libraryPaths()/translations` ne pointait pas vers les traductions de Qt. Aucun traducteur n'était installé : tous les textes internes de Qt (« Look in », « Detail View »...) restaient en anglais.
 - **Correction appliquée (à valider visuellement)** : `TranslatorManager` (`ui/managers/translator.py`) charge `qtbase_<langue>.qm` depuis `QLibraryInfo.TranslationsPath` (traductions livrées avec PySide6). `apply_qt_translator` est retiré de `I18nManager`, qui ne dépend plus de Qt.
 - **Libellés propres au dialogue** : « Valider », « Annuler », « Dossier : », « Nom du fichier : » et les info-bulles de navigation suivent maintenant la langue (clés `validate`, `cancel`, `file_dialog_*`). Le bouton d'annulation est repéré par son rôle `RejectRole`.
-- **Reste à faire** : supprimer les `.qm` vides de `assets/i18n/`. `tests/static/test_structure.py` (ligne 65) exige leur existence : adapter ce test avant de les supprimer.
 
 ---
 
