@@ -92,11 +92,17 @@ class ReportsView(BaseResponsiveView):
         """Write the texts of the active language into the title, the buttons and the table headers."""
         self.title_label.setText(I18nManager.tr("reports"))
         self.subtitle.setText(I18nManager.tr("reports_subtitle"))
-        self.btn_journal.setText(I18nManager.tr("full_journal_pdf"))
-        self.btn_annex_8.setText(I18nManager.tr("annex_8_pdf"))
-        self.btn_annex_7.setText(I18nManager.tr("annex_7_pdf"))
+        # The label stays short (see CONVENTIONS.md); the detail goes into the tooltip.
+        buttons = (
+            (self.btn_journal, "full_journal_pdf", "report_desc_journal"),
+            (self.btn_annex_8, "annex_8_pdf", "report_desc_annex_8"),
+            (self.btn_annex_7, "annex_7_pdf", "report_desc_annex_7"),
+            (self.btn_budget, "budget_pdf", "report_desc_budget"),
+        )
+        for button, text_key, tooltip_key in buttons:
+            button.setText(I18nManager.tr(text_key))
+            button.setToolTip(I18nManager.tr(tooltip_key))
         self.btn_budget_edit.setText(I18nManager.tr("budget_enter"))
-        self.btn_budget.setText(I18nManager.tr("budget_pdf"))
         self.material_table.setHorizontalHeaderLabels(self._column_titles())
 
     def _on_cell_double_clicked(self, row, col):
