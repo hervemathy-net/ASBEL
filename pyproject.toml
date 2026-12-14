@@ -32,7 +32,7 @@ dependencies = [
     "reportlab>=3.6.12",
     "pypdf>=3.10.0",
     "Pillow>=9.5.0",
-    "pandas>=2.0.0",
+    "openpyxl>=3.1.0",
 ]
 
 [project.optional-dependencies]

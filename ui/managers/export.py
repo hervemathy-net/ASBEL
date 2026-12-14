@@ -60,7 +60,9 @@ class ExportManager:
     @classmethod
     def export_to_excel(cls, parent_widget, data: list[dict[str, Any]], target_path: str) -> bool:
         """
-        Exporte les données vers un classeur Excel (.xlsx).
+        Export the data to an Excel workbook (.xlsx) using openpyxl.
+
+        Falls back on the CSV export when the workbook cannot be written (for example when openpyxl is missing).
         """
         if not data:
             NotificationManager.show_warning(parent_widget, I18nManager.tr("ex_excel_title"), I18nManager.tr("ex_none"))
@@ -70,15 +72,22 @@ class ExportManager:
             p = Path(target_path).resolve()
             p.parent.mkdir(parents=True, exist_ok=True)
 
-            import pandas as pd
+            from openpyxl import Workbook
 
-            df = pd.DataFrame(data)
-            df.to_excel(p, index=False, engine="openpyxl")
+            headers = list(dict.fromkeys(key for item in data for key in item))
+
+            workbook = Workbook()
+            sheet = workbook.active
+            sheet.append(headers)
+            for item in data:
+                sheet.append([item.get(header) for header in headers])
+            workbook.save(p)
+            workbook.close()
 
             NotificationManager.show_toast(parent_widget, I18nManager.tr("ex_excel_done").format(name=p.name), type_msg="success")
             return True
         except Exception as err:
-            logger.warning(f"Pandas/Openpyxl unavailable, falling back on CSV: {err}")
+            logger.warning(f"Openpyxl unavailable, falling back on CSV: {err}")
             return cls.export_to_csv(parent_widget, data, target_path)
 
     @classmethod
