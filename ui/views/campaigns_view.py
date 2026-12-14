@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from core.managers.i18n import I18nManager
-from core.utils.filenames import CAMPAIGN_SALES_FILE, CAMPAIGNS_FILE
+from core.utils.filenames import CAMPAIGNS_FILE
 from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
@@ -135,10 +135,7 @@ class CampaignsView(BaseResponsiveView):
         if hasattr(self, "title_label") and self.title_label:
             self.title_label.setText(I18nManager.tr("campaigns"))
 
-        data = read_session_json(CAMPAIGNS_FILE)
-        if data is None:
-            data = read_session_json(CAMPAIGN_SALES_FILE, [])
-
+        data = read_session_json(CAMPAIGNS_FILE, [])
         self.campaigns_data = data
 
         filter_index = self.combo_status_filter.currentIndex() if hasattr(self, "combo_status_filter") else 0
