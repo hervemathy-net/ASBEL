@@ -18,15 +18,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Symptôme** : Plusieurs sous-dialogues et étiquettes de formulaires affichent encore du texte en français brut.
 - **Piste de correction** : Étendre le dictionnaire `TRANSLATIONS` (passer de 60 à ~250 clés) et raccorder systématiquement les étiquettes via `I18nManager.tr()`.
 
-### 4.2 Libellés anglais dans le sélecteur de fichiers (`QFileDialog`)
-- **Fichiers concernés** : `main.py` (chargement du `QTranslator`), `ui/managers/dialog.py` (`configure_file_dialog`), `ui/dialogs/messages.py` (`ask_file_path`).
-- **Symptôme** : le bouton « Valider » devient « Open » dès qu'une sélection change dans le dialogue « Ouvrir ». D'autres textes internes de Qt peuvent aussi rester en anglais.
-- **Analyse de la cause** : le traducteur est installé à temps (`main.py`, avant `MainWindow`). Mais Qt réécrit le texte du bouton avec son propre libellé « &Open » à chaque changement de sélection, alors que `setLabelText(Accept, "Valider")` n'était appliqué qu'une fois, à l'ouverture.
-- **Correction appliquée (à valider visuellement)** : `DialogManager._keep_accept_label` rétablit « Valider » après `currentChanged`, `directoryEntered` et `filterSelected`.
-- **Cause réelle constatée** : les anciens fichiers `assets/i18n/qtbase_*.qm` faisaient 16 octets (vides, non chargeables, supprimés) et le repli `app.libraryPaths()/translations` ne pointait pas vers les traductions de Qt. Aucun traducteur n'était installé : tous les textes internes de Qt (« Look in », « Detail View »...) restaient en anglais.
-- **Correction appliquée (à valider visuellement)** : `TranslatorManager` (`ui/managers/translator.py`) charge `qtbase_<langue>.qm` depuis `QLibraryInfo.TranslationsPath` (traductions livrées avec PySide6). `apply_qt_translator` est retiré de `I18nManager`, qui ne dépend plus de Qt.
-- **Libellés propres au dialogue** : « Valider », « Annuler », « Dossier : », « Nom du fichier : » et les info-bulles de navigation suivent maintenant la langue (clés `validate`, `cancel`, `file_dialog_*`). Le bouton d'annulation est repéré par son rôle `RejectRole`.
-
 ---
 
 ## 🔧 Priorité 5 : PROBLÈMES FONCTIONNELS CONSTATÉS PENDANT LE RENOMMAGE
