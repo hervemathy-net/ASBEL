@@ -110,17 +110,14 @@ class GovernanceManager:
                 "required_percentage": required,
                 "total_votes": total_votes,
                 "total_effective": 0,
-                "message": "Aucun membre effectif enregistré (Quorum réputé atteint).",
+                "message": I18nManager.tr("gov_quorum_none"),
             }
 
         percentage = (total_votes / total_effective) * 100.0
         valid = percentage >= required
 
-        message = (
-            f"Quorum atteint ({percentage:.1f}% des membres effectifs présents ou représentés)."
-            if valid
-            else f"Quorum insuffisant ({percentage:.1f}% présents/représentés sur {required:.1f}% requis)."
-        )
+        key = "gov_quorum_reached" if valid else "gov_quorum_missing"
+        message = I18nManager.tr(key).format(percentage=f"{percentage:.1f}", required=f"{required:.1f}")
 
         return {
             "valid": valid,
@@ -143,32 +140,33 @@ class GovernanceManager:
                 resignation, registered office...).
 
         Returns:
-            A dictionary with ``gazette_required``, ``form`` (name of the form to file, "Aucun" if none),
+            A dictionary with ``gazette_required``, ``form`` (translated name of the form to file, or the translated "None"),
             ``ubo_required`` and ``reasons`` (list of messages).
         """
+        no_form = I18nManager.tr("gov_form_none")
         gazette_required = False
-        form = "Aucun"
+        form = no_form
         ubo_required = False
         reasons = []
 
         if assembly_type.upper() == "AGE":
             gazette_required = True
-            form = "Formulaire I (Statuts / Siège / Dissolution)"
-            reasons.append("Modification des statuts ou objet de l'ASBL")
+            form = I18nManager.tr("gov_form_statutes")
+            reasons.append(I18nManager.tr("gov_reason_statutes"))
 
         for resolution in resolutions:
             text = (resolution.title + " " + resolution.description).lower()
             if any(keyword in text for keyword in ["administrateur", "nomination", "démission", "demission", "conseil"]):
                 gazette_required = True
-                if form == "Aucun":
-                    form = "Formulaire II (Administrateurs / Représentation)"
+                if form == no_form:
+                    form = I18nManager.tr("gov_form_directors")
                 ubo_required = True
-                reasons.append("Changement dans la composition du Conseil d'Administration")
+                reasons.append(I18nManager.tr("gov_reason_board"))
             if any(keyword in text for keyword in ["siège", "siege", "adresse"]):
                 gazette_required = True
-                if form == "Aucun":
-                    form = "Formulaire I (Modification de siège)"
-                reasons.append("Modification de l'adresse du siège social")
+                if form == no_form:
+                    form = I18nManager.tr("gov_form_seat")
+                reasons.append(I18nManager.tr("gov_reason_seat"))
 
         return {"gazette_required": gazette_required, "form": form, "ubo_required": ubo_required, "reasons": reasons}
 

@@ -16,8 +16,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ### 4.1 Textes encore en français
 - **État** : toutes les vues et tous les dialogues passent par `I18nManager.tr()`, le contrôle par `grep` des textes en dur de `ui/` est terminé et le chapitre 4 de `CONVENTIONS.md` est à jour. Les clés NL et DE n'ont pas été relues par un locuteur de ces langues (relecture jugée acceptée).
 - **Reste en français** (hors messages de journalisation, volontairement en français) :
-  - Le contenu des PDF de `PdfReportManager` (journal, annexes, budget) et les messages de `GovernanceManager` (`verify_quorum`, `check_publication_requirements`).
-  - Les valeurs par défaut des classes de `core/models` (« Siège Social », « Résolution »), les valeurs stockées « Ventes », « Campagne », « Clôturée » et les noms de fichiers proposés `..-PJ_Bilan_...` et `..-PJ_Feuille_Caisse_...`.
+  - Les libellés des comptes de `core/regulatory/pcmn_asbel.json`, imprimés tels quels dans l'annexe 8 et le budget.
+  - Les mots-clés français que `check_publication_requirements` cherche dans les résolutions saisies.
 - **Limite du contrôle de longueur des boutons** : `tests/unit/test_factory.py` ne voit que les clés passées directement à `create_button`, pas celles passées par variable (la règle elle-même figure au chapitre 4 de `CONVENTIONS.md`).
 
 ---

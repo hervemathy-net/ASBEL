@@ -48,7 +48,7 @@ class AssemblyResolution:
     def from_dict(cls, data: dict[str, Any]) -> "AssemblyResolution":
         """Build a resolution from a dictionary produced by ``to_dict``; missing keys use the defaults."""
         return cls(
-            title=str(data.get("title", "Résolution")),
+            title=str(data.get("title", "")),
             description=str(data.get("description", "")),
             status=str(data.get("status", RESOLUTION_APPROVED)),
             majority=str(data.get("majority", MAJORITY_UNANIMITY)),
@@ -63,7 +63,7 @@ class GeneralAssembly:
     Attributes:
         assembly_type: "AGO" (ordinary general assembly) or "AGE" (extraordinary general assembly).
         meeting_date: Meeting date, ISO format (YYYY-MM-DD).
-        location: Place of the meeting.
+        location: Place of the meeting (empty by default: the dialogs fill it in the active language).
         members_present: Number of members attending.
         members_represented: Number of members represented by proxy.
         registry_status: Filing status code at the registry (``to_file``, ``filed`` or ``not_required``).
@@ -72,7 +72,7 @@ class GeneralAssembly:
 
     assembly_type: str = "AGO"
     meeting_date: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
-    location: str = "Siège Social"
+    location: str = ""
     members_present: int = 0
     members_represented: int = 0
     registry_status: str = REGISTRY_TO_FILE
@@ -96,7 +96,7 @@ class GeneralAssembly:
         return cls(
             assembly_type=str(data.get("assembly_type", "AGO")),
             meeting_date=str(data.get("meeting_date", datetime.date.today().strftime("%Y-%m-%d"))),
-            location=str(data.get("location", "Siège Social")),
+            location=str(data.get("location", "")),
             members_present=int(data.get("members_present", 0)),
             members_represented=int(data.get("members_represented", 0)),
             registry_status=str(data.get("registry_status", REGISTRY_TO_FILE)),

@@ -642,7 +642,7 @@ def close_counter(parent_widget):
         event_name = parent_widget.session_config.get("event_name", I18nManager.tr("cd_default_counter"))
         date_text = datetime.date.today().strftime("%d/%m/%Y")
         slug = event_name.replace(" ", "_").replace("'", "_")
-        file_name = f"{_fiscal_year()}-PJ_Feuille_Caisse_{slug}.pdf"
+        file_name = I18nManager.tr("cd_report_filename").format(year=_fiscal_year(), slug=slug)
 
         target_path = ask_file_path(
             dlg, I18nManager.tr("cd_report_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=file_name

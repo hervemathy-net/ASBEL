@@ -54,7 +54,7 @@ def _org_fields(org_meta: dict[str, Any]) -> tuple[str, str, str, int]:
 
 
 class NumberedCanvas(canvas.Canvas):
-    """ReportLab canvas adding the footer and the "Page X sur Y" numbering to every page."""
+    """ReportLab canvas adding the footer and the "Page X of Y" numbering to every page."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -85,8 +85,8 @@ class NumberedCanvas(canvas.Canvas):
         self.setLineWidth(0.5)
         self.line(30, 30, width - 30, 30)
 
-        self.drawString(30, 18, "ASB€L — Logiciel Libre de Gestion Comptable pour Nano-ASBL Belges")
-        self.drawRightString(width - 30, 18, f"Page {self._pageNumber} sur {page_count}")
+        self.drawString(30, 18, I18nManager.tr("pr_footer"))
+        self.drawRightString(width - 30, 18, I18nManager.tr("pr_page").format(page=self._pageNumber, total=page_count))
         self.restoreState()
 
 
@@ -156,13 +156,23 @@ class PdfReportManager:
 
         name, cbe_number, iban, year = _org_fields(org_meta)
 
-        elements.append(Paragraph(f"<b>{name}</b> &nbsp;|&nbsp; N° BCE : {cbe_number} &nbsp;|&nbsp; Compte IBAN : {iban}", styles["meta"]))
+        elements.append(Paragraph(I18nManager.tr("pr_org_line_journal").format(name=name, cbe=cbe_number, iban=iban), styles["meta"]))
         elements.append(Spacer(1, 8))
 
-        elements.append(Paragraph(f"Livre-Journal des Recettes et Dépenses (Exercice {year})", styles["title"]))
-        elements.append(Paragraph("Conforme à l'Arrêté Royal d'exécution du Code des Sociétés et des Associations (AR CSA) pour Nano-ASBL", styles["subtitle"]))
+        elements.append(Paragraph(I18nManager.tr("pr_journal_title").format(year=year), styles["title"]))
+        elements.append(Paragraph(I18nManager.tr("pr_journal_subtitle"), styles["subtitle"]))
 
-        headers = ["N°", "Date", "Tiers / Contact", "Motif et Sous-catégorie", "PCMN", "Recette (€)", "Dépense (€)", "Compte", "PJ"]
+        headers = [
+            I18nManager.tr("pr_col_number"),
+            I18nManager.tr("col_date"),
+            I18nManager.tr("col_counterparty"),
+            I18nManager.tr("pr_col_reason"),
+            I18nManager.tr("pr_col_pcmn"),
+            I18nManager.tr("col_income"),
+            I18nManager.tr("col_expense"),
+            I18nManager.tr("col_account"),
+            I18nManager.tr("pr_col_doc"),
+        ]
         table_data = [[Paragraph(f"<b>{h}</b>", styles["table_header"]) for h in headers]]
 
         total_income = Decimal("0.00")
@@ -194,10 +204,10 @@ class PdfReportManager:
         net_result = total_income - total_expense
         table_data.append(
             [
-                Paragraph("<b>TOTAUX</b>", styles["cell"]),
+                Paragraph(f"<b>{I18nManager.tr('pr_totals')}</b>", styles["cell"]),
                 Paragraph("", styles["cell"]),
                 Paragraph("", styles["cell"]),
-                Paragraph(f"<b>Résultat Net = {_format_euro(net_result)}</b>", styles["cell"]),
+                Paragraph(f"<b>{I18nManager.tr('pr_net_result').format(amount=_format_euro(net_result))}</b>", styles["cell"]),
                 Paragraph("", styles["cell"]),
                 Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["amount"]),
                 Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["amount"]),
@@ -251,11 +261,11 @@ class PdfReportManager:
 
         name, cbe_number, _iban, year = _org_fields(org_meta)
 
-        elements.append(Paragraph(f"<b>{name}</b> (N° BCE : {cbe_number})", styles["meta"]))
+        elements.append(Paragraph(I18nManager.tr("pr_org_line").format(name=name, cbe=cbe_number), styles["meta"]))
         elements.append(Spacer(1, 6))
 
-        elements.append(Paragraph("Compte de Résultats — Recettes et Dépenses (Annexe 8 AR CSA)", styles["title"]))
-        elements.append(Paragraph(f"Modèle légal abrégé d'état des recettes et dépenses pour l'Exercice {year}", styles["subtitle"]))
+        elements.append(Paragraph(I18nManager.tr("pr_a8_title"), styles["title"]))
+        elements.append(Paragraph(I18nManager.tr("pr_a8_subtitle").format(year=year), styles["subtitle"]))
 
         # Breakdown by PCMN account
         totals_by_account: dict[str, Decimal] = {}
@@ -278,7 +288,10 @@ class PdfReportManager:
 
         # Income table (class 7)
         income_rows = [
-            [Paragraph("<b>I. RECETTES (PRODUITS) — CLASSE 7 PCMN</b>", styles["table_header"]), Paragraph("<b>Montant (€)</b>", styles["table_header"])]
+            [
+                Paragraph(f"<b>{I18nManager.tr('pr_a8_income_header')}</b>", styles["table_header"]),
+                Paragraph(f"<b>{I18nManager.tr('col_amount')}</b>", styles["table_header"]),
+            ]
         ]
         for code in sorted(accounts.keys()):
             if code.startswith("7"):
@@ -304,7 +317,10 @@ class PdfReportManager:
 
         # Expense table (class 6)
         expense_rows = [
-            [Paragraph("<b>II. DÉPENSES (CHARGES) — CLASSE 6 PCMN</b>", styles["table_header"]), Paragraph("<b>Montant (€)</b>", styles["table_header"])]
+            [
+                Paragraph(f"<b>{I18nManager.tr('pr_a8_expense_header')}</b>", styles["table_header"]),
+                Paragraph(f"<b>{I18nManager.tr('col_amount')}</b>", styles["table_header"]),
+            ]
         ]
         for code in sorted(accounts.keys()):
             if code.startswith("6"):
@@ -330,13 +346,13 @@ class PdfReportManager:
 
         # Net result: surplus or deficit
         net_result = total_income - total_expense
-        result_label = "EXCÉDENT DE L'EXERCICE (Bénéfice)" if net_result >= Decimal(0) else "DÉFICIT DE L'EXERCICE (Perte)"
+        result_label = I18nManager.tr("pr_a8_surplus" if net_result >= Decimal(0) else "pr_a8_deficit")
         result_color = "#059669" if net_result >= Decimal(0) else "#dc2626"
 
         result_table = Table(
             [
                 [
-                    Paragraph(f"<b>RÉSULTAT NET COMPTABLE (I - II) : {result_label}</b>", styles["table_header"]),
+                    Paragraph(f"<b>{I18nManager.tr('pr_a8_result').format(label=result_label)}</b>", styles["table_header"]),
                     Paragraph(f"<b>{_format_euro(net_result)}</b>", styles["table_header"]),
                 ]
             ],
@@ -392,31 +408,32 @@ class PdfReportManager:
 
         name, cbe_number, _iban, year = _org_fields(org_meta)
 
-        elements.append(Paragraph(f"<b>{name}</b> (N° BCE : {cbe_number})", styles["meta"]))
+        elements.append(Paragraph(I18nManager.tr("pr_org_line").format(name=name, cbe=cbe_number), styles["meta"]))
         elements.append(Spacer(1, 6))
 
-        elements.append(Paragraph("État du Patrimoine — Bilan Simplifié (Annexe 7 AR CSA)", styles["title"]))
-        elements.append(Paragraph(f"Synthèse des avoirs, créances, dettes et engagements au 31/12/{year}", styles["subtitle"]))
+        elements.append(Paragraph(I18nManager.tr("pr_a7_title"), styles["title"]))
+        elements.append(Paragraph(I18nManager.tr("pr_a7_subtitle").format(year=year), styles["subtitle"]))
 
         entries = [item.to_dict() if isinstance(item, JournalEntry) else item for item in journal_items or []]
         totals = FiscalYearManager.calculate_totals_and_carryover(entries, initial_bank, initial_cash)
         carryover = initial_bank + initial_cash
 
+        tr = I18nManager.tr
         assets_rows = [
-            [Paragraph("<b>POSTES COMPTABLES DU PATRIMOINE</b>", styles["table_header"]), Paragraph("<b>Montant au 31/12 (€)</b>", styles["table_header"])],
-            [Paragraph("<b>1. ACTIF (Avoirs et Créances)</b>", styles["cell"]), Paragraph("", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Terrains, constructions & équipements", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Stocks & marchandises", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Créances membres, subsides & tiers", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Avoirs en comptes bancaires", styles["cell"]), Paragraph(_format_euro(totals["final_bank"]), styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Avoirs en caisse", styles["cell"]), Paragraph(_format_euro(totals["final_cash"]), styles["amount"])],
-            [Paragraph("<b>TOTAL DE L'ACTIF</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(totals['total_treasury'])}</b>", styles["amount"])],
-            [Paragraph("<b>2. PASSIF (Dettes et Fonds Propres)</b>", styles["cell"]), Paragraph("", styles["cell"])],
-            [Paragraph("&nbsp;&nbsp;• Dettes fournisseurs, fiscales & sociales", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Emprunts & dettes financières", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Report à nouveau (fonds propres au 01/01)", styles["cell"]), Paragraph(_format_euro(carryover), styles["amount"])],
-            [Paragraph("&nbsp;&nbsp;• Résultat de l'exercice (excédent ou déficit)", styles["cell"]), Paragraph(_format_euro(totals["net_result"]), styles["amount"])],
-            [Paragraph("<b>TOTAL DU PASSIF</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(carryover + totals['net_result'])}</b>", styles["amount"])],
+            [Paragraph(f"<b>{tr('pr_a7_items_header')}</b>", styles["table_header"]), Paragraph(f"<b>{tr('pr_a7_amount_header')}</b>", styles["table_header"])],
+            [Paragraph(f"<b>{tr('pr_a7_assets')}</b>", styles["cell"]), Paragraph("", styles["cell"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_fixed')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_stocks')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_receivables')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_bank')}", styles["cell"]), Paragraph(_format_euro(totals["final_bank"]), styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_cash')}", styles["cell"]), Paragraph(_format_euro(totals["final_cash"]), styles["amount"])],
+            [Paragraph(f"<b>{tr('pr_a7_total_assets')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(totals['total_treasury'])}</b>", styles["amount"])],
+            [Paragraph(f"<b>{tr('pr_a7_liabilities')}</b>", styles["cell"]), Paragraph("", styles["cell"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_debts')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_loans')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_carryover')}", styles["cell"]), Paragraph(_format_euro(carryover), styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_result')}", styles["cell"]), Paragraph(_format_euro(totals["net_result"]), styles["amount"])],
+            [Paragraph(f"<b>{tr('pr_a7_total_liabilities')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(carryover + totals['net_result'])}</b>", styles["amount"])],
         ]
 
         assets_table = Table(assets_rows, colWidths=[380, 140])
@@ -461,20 +478,20 @@ class PdfReportManager:
 
         name, cbe_number, _iban, year = _org_fields(org_meta)
 
-        elements.append(Paragraph(f"<b>{name}</b> (N° BCE : {cbe_number})", styles["meta"]))
+        elements.append(Paragraph(I18nManager.tr("pr_org_line").format(name=name, cbe=cbe_number), styles["meta"]))
         elements.append(Spacer(1, 6))
 
-        elements.append(Paragraph(f"Budget Prévisionnel de l'Exercice {year}", styles["title"]))
-        elements.append(Paragraph("Estimations budgétaires des recettes et dépenses soumises à l'Assemblée Générale", styles["subtitle"]))
+        elements.append(Paragraph(I18nManager.tr("pr_bd_title").format(year=year), styles["title"]))
+        elements.append(Paragraph(I18nManager.tr("pr_bd_subtitle"), styles["subtitle"]))
 
         accounts = PCMNManager.load_accounts()
         budget = {code: value for code, value in (amounts or {}).items() if value}
 
         budget_rows = [
             [
-                Paragraph("<b>POSTE BUDGETAIRE</b>", styles["table_header"]),
-                Paragraph("<b>Recette Estimée (€)</b>", styles["table_header"]),
-                Paragraph("<b>Dépense Estimée (€)</b>", styles["table_header"]),
+                Paragraph(f"<b>{I18nManager.tr('pr_bd_item')}</b>", styles["table_header"]),
+                Paragraph(f"<b>{I18nManager.tr('pr_bd_income')}</b>", styles["table_header"]),
+                Paragraph(f"<b>{I18nManager.tr('pr_bd_expense')}</b>", styles["table_header"]),
             ]
         ]
 
@@ -496,14 +513,14 @@ class PdfReportManager:
         balance = total_income - total_expense
         budget_rows.append(
             [
-                Paragraph("<b>TOTAUX ESTIMATIFS</b>", styles["cell"]),
+                Paragraph(f"<b>{I18nManager.tr('pr_bd_totals')}</b>", styles["cell"]),
                 Paragraph(f"<b>{_format_euro(total_income)}</b>", styles["amount"]),
                 Paragraph(f"<b>{_format_euro(total_expense)}</b>", styles["amount"]),
             ]
         )
         budget_rows.append(
             [
-                Paragraph("<b>SOLDE PRÉVISIONNEL</b>", styles["cell"]),
+                Paragraph(f"<b>{I18nManager.tr('pr_bd_balance')}</b>", styles["cell"]),
                 Paragraph(f"<b>{_format_euro(balance, '+' if balance >= Decimal(0) else '')}</b>", styles["amount"]),
                 Paragraph("", styles["cell"]),
             ]

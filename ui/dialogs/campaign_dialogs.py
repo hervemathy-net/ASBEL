@@ -127,6 +127,9 @@ ORDER_STATUS_KEYS = {
 # Statuses the user can pick when editing an order
 EDITABLE_STATUSES = (ORDER_PENDING, ORDER_DELIVERED, ORDER_PAID, ORDER_DELIVERED_PAID, ORDER_CANCELLED)
 
+# Stored code of the status of a closed campaign (language independent)
+CAMPAIGN_CLOSED = "closed"
+
 
 def get_order_status_label(status) -> str:
     """
@@ -142,9 +145,9 @@ def get_order_status_label(status) -> str:
     return I18nManager.tr(key) if key else str(status)
 
 
-def _campaign_names(campaigns_data: list, active_only: bool = False, default: str = "Événement") -> list:
+def _campaign_names(campaigns_data: list, active_only: bool = False) -> list:
     """Return the sorted names of the campaigns found in the orders (the open ones only when ``active_only``)."""
-    names = {str(order.get("campaign", default)) for order in campaigns_data if order.get("campaign") and not (active_only and order.get("closed"))}
+    names = {str(order["campaign"]) for order in campaigns_data if order.get("campaign") and not (active_only and order.get("closed"))}
     return sorted(names)
 
 
@@ -536,7 +539,7 @@ def launch_campaign(parent_widget, on_updated=None):
         operation_name = txt_op_name.text().strip()
         csv_file = txt_csv_path.text().strip()
         pdf_file = txt_pdf_path.text().strip()
-        category = txt_cat.text().strip() or "Ventes"
+        category = txt_cat.text().strip() or I18nManager.tr("cp_default_category")
 
         if not operation_name:
             show_message(dlg, I18nManager.tr("cp_wizard_info_required"), I18nManager.tr("cp_wizard_name_required"), "warning")
@@ -556,7 +559,7 @@ def launch_campaign(parent_widget, on_updated=None):
 
         catalog = {product["name"]: float(product["price"]) for product in catalog_items}
 
-        slug = "".join(c if c.isalnum() else "_" for c in operation_name).strip("_") or "Campagne"
+        slug = "".join(c if c.isalnum() else "_" for c in operation_name).strip("_") or I18nManager.tr("cp_default_campaign")
         default_name = f"bons_commande_{slug}.pdf"
         output_path = ask_file_path(
             dlg, I18nManager.tr("cp_wizard_save_pdf"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name
@@ -739,7 +742,7 @@ def show_supplier_summary(parent_widget):
         show_message(parent_widget, I18nManager.tr("supplier_summary"), I18nManager.tr("cp_summary_none"), "info")
         return
 
-    names = _campaign_names(campaigns_data) or ["Campagne"]
+    names = _campaign_names(campaigns_data) or [I18nManager.tr("cp_default_campaign")]
 
     campaign_name, ok = ask_text(
         parent_widget,
@@ -796,12 +799,12 @@ def close_campaign(parent_widget, on_updated=None):
     orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
     for order in orders:
         order["closed"] = True
-        order["campaign_status"] = "Clôturée"
+        order["campaign_status"] = CAMPAIGN_CLOSED
     _save_campaigns(campaigns_data)
 
     today = datetime.date.today().strftime("%d/%m/%Y")
     slug = campaign_name.replace(" ", "_").replace("'", "_")
-    report_name = f"{_active_year(parent_widget)}-PJ_Bilan_{slug}.pdf"
+    report_name = I18nManager.tr("cp_close_filename").format(year=_active_year(parent_widget), slug=slug)
 
     target_path = ask_file_path(
         parent_widget, I18nManager.tr("cp_close_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=report_name
@@ -961,7 +964,7 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
             show_message(parent_widget, I18nManager.tr("cp_delete_title"), I18nManager.tr("cp_order_deleted"), "success")
 
     elif choice[0] == "camp":
-        names = _campaign_names(campaigns_data, default="Campagne") or ["Campagne"]
+        names = _campaign_names(campaigns_data) or [I18nManager.tr("cp_default_campaign")]
 
         campaign_name, ok = ask_text(
             parent_widget,
