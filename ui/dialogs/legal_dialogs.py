@@ -66,7 +66,7 @@ def edit_organization_details(parent_widget):
         parent_widget: widget the dialog is attached to.
     """
     main_win = parent_widget.window()
-    if not require_fiscal_year(parent_widget, "modification des coordonnées de l'ASBL"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("ld_action_org")):
         return
 
     meta_path = SessionManager.get_path("meta.json")
@@ -114,7 +114,8 @@ def edit_organization_details(parent_widget):
     txt_iban.setPlaceholderText(I18nManager.tr("ld_org_iban_hint"))
     txt_description = QTextEdit()
     txt_description.setMaximumHeight(90)
-    txt_description.setText(str(meta_data.get("description", "Exercice comptable de démonstration")))
+    txt_description.setPlaceholderText(I18nManager.tr("ld_org_purpose_hint"))
+    txt_description.setText(str(meta_data.get("description", "")))
 
     lbl_cbe_feedback = QLabel()
     lbl_cbe_feedback.setObjectName("subText")
@@ -191,7 +192,7 @@ def show_deadlines_calendar(parent_widget):
     Args:
         parent_widget: widget the dialog is attached to.
     """
-    if not require_fiscal_year(parent_widget, "consultation de l'échéancier"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("ld_action_calendar")):
         return
 
     active_year = _active_year()

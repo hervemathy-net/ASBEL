@@ -3611,6 +3611,24 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Diese Erinnerung vorerst ignorieren",
         "en": "Ignore this reminder for now",
     },
+    "ld_org_purpose_hint": {
+        "fr": "ex. Organisation d'activités culturelles et sportives",
+        "nl": "bv. Organisatie van culturele en sportieve activiteiten",
+        "de": "z. B. Organisation kultureller und sportlicher Aktivitäten",
+        "en": "e.g. Organization of cultural and sports activities",
+    },
+    "ld_action_org": {
+        "fr": "modification des coordonnées de l'ASBL",
+        "nl": "wijziging van de gegevens van de VZW",
+        "de": "Änderung der Angaben der WBO",
+        "en": "editing the details of the NPO",
+    },
+    "ld_action_calendar": {
+        "fr": "consultation de l'échéancier",
+        "nl": "raadpleging van de kalender",
+        "de": "Einsicht in den Fristenplan",
+        "en": "viewing the legal calendar",
+    },
     # Fiscal year wizard and fiscal year requirement dialog
     "fw_default_action": {"fr": "cette action", "nl": "deze actie", "de": "diese Aktion", "en": "this action"},
     "fw_required_dialog": {

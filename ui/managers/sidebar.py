@@ -85,7 +85,7 @@ class SidebarManager(QWidget):
 
         self.btn_toggle = QPushButton()
         self.btn_toggle.setObjectName("sidebarToggleBtn")
-        self.btn_toggle.setToolTip(I18nManager.tr("collapse_sidebar") or "Réduire la barre latérale (icônes uniquement)")
+        self.btn_toggle.setToolTip(I18nManager.tr("collapse_sidebar"))
         self.btn_toggle.setFixedSize(26, 24)
         if hasattr(Qt, "PointingHandCursor"):
             self.btn_toggle.setCursor(Qt.PointingHandCursor)
@@ -143,9 +143,9 @@ class SidebarManager(QWidget):
         mod_title = I18nManager.tr("modules")
         if not self.collapsed:
             self.lbl_title.setText(f"<b>{mod_title}</b>")
-            self.btn_toggle.setToolTip(I18nManager.tr("collapse_sidebar") or "Réduire la barre latérale (icônes uniquement)")
+            self.btn_toggle.setToolTip(I18nManager.tr("collapse_sidebar"))
         else:
-            self.btn_toggle.setToolTip(I18nManager.tr("expand_sidebar") or "Développer la barre latérale (avec libellés)")
+            self.btn_toggle.setToolTip(I18nManager.tr("expand_sidebar"))
 
         self.update_toggle_icon()
         self.select_module(self.current_index)
