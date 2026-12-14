@@ -11,7 +11,13 @@ from pathlib import Path
 from core.managers.governance import GovernanceManager
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
-from core.models.governance import AssemblyResolution, GeneralAssembly
+from core.models.governance import (
+    REGISTRY_NOT_REQUIRED,
+    REGISTRY_TO_FILE,
+    RESOLUTION_APPROVED,
+    AssemblyResolution,
+    GeneralAssembly,
+)
 from core.utils.filenames import DOCUMENTS_DIR, MEMBERS_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json
@@ -200,16 +206,24 @@ class GovernanceView(BaseResponsiveView):
                 location="Siège Social",
                 members_present=present,
                 members_represented=represented,
-                registry_status=I18nManager.tr(GOVERNANCE_STATUS_KEYS[status], "fr"),
+                registry_status=REGISTRY_TO_FILE if status == "to_publish" else REGISTRY_NOT_REQUIRED,
                 body=txt_organ.text().strip(),
             )
 
             lines = txt_resolutions.toPlainText().strip().split("\n")
-            resolutions = [AssemblyResolution(title="Décision AG", description=line.strip(), status="Approuvée") for line in lines if line.strip()]
+            resolutions = [
+                AssemblyResolution(title="Décision AG", description=line.strip(), status=RESOLUTION_APPROVED)
+                for line in lines
+                if line.strip()
+            ]
 
             if not resolutions:
                 resolutions.append(
-                    AssemblyResolution(title="Approbation générale", description="Acceptation des rapports d'activité et de comptabilité.", status="Approuvée")
+                    AssemblyResolution(
+                        title="Approbation générale",
+                        description="Acceptation des rapports d'activité et de comptabilité.",
+                        status=RESOLUTION_APPROVED,
+                    )
                 )
 
             default_name = f"{date_text[:4]}-PV_{assembly.assembly_type}_{date_text}.pdf"

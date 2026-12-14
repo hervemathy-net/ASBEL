@@ -9,7 +9,16 @@ import unittest
 
 from core.managers.governance import GovernanceManager
 from core.managers.session import SessionManager
-from core.models.governance import AssemblyResolution, GeneralAssembly
+from core.models.governance import (
+    REGISTRY_FILED,
+    REGISTRY_NOT_REQUIRED,
+    REGISTRY_TO_FILE,
+    RESOLUTION_APPROVED,
+    RESOLUTION_POSTPONED,
+    RESOLUTION_REJECTED,
+    AssemblyResolution,
+    GeneralAssembly,
+)
 
 
 class TestGovernanceManager(unittest.TestCase):
@@ -67,6 +76,29 @@ class TestGovernanceManager(unittest.TestCase):
         pdf_path = GovernanceManager.generate_pv_pdf(assembly, resolutions, org_info)
         self.assertTrue(os.path.exists(pdf_path))
         self.assertTrue(os.path.getsize(pdf_path) > 0)
+
+    def test_status_codes_defaults_and_round_trip(self):
+        self.assertEqual(GeneralAssembly().registry_status, REGISTRY_TO_FILE)
+        self.assertEqual(GeneralAssembly.from_dict({}).registry_status, REGISTRY_TO_FILE)
+        self.assertEqual(AssemblyResolution(title="x").status, RESOLUTION_APPROVED)
+        self.assertEqual(AssemblyResolution.from_dict({}).status, RESOLUTION_APPROVED)
+
+        assembly = GeneralAssembly(registry_status=REGISTRY_FILED)
+        self.assertEqual(GeneralAssembly.from_dict(assembly.to_dict()).registry_status, "filed")
+        resolution = AssemblyResolution(title="x", status=RESOLUTION_REJECTED)
+        self.assertEqual(AssemblyResolution.from_dict(resolution.to_dict()).status, "rejected")
+
+    def test_generate_pv_pdf_with_every_status_code(self):
+        org_info = {"name": "Test ASBL", "cbe_number": "0123.456.789"}
+        resolutions = [
+            AssemblyResolution(title="A", description="Texte", status=status)
+            for status in (RESOLUTION_APPROVED, RESOLUTION_REJECTED, RESOLUTION_POSTPONED)
+        ]
+        for index, registry_status in enumerate((REGISTRY_TO_FILE, REGISTRY_FILED, REGISTRY_NOT_REQUIRED)):
+            assembly = GeneralAssembly(meeting_date="2026-06-15", registry_status=registry_status)
+            path = os.path.join(self.tmp_dir, f"pv_{index}.pdf")
+            pdf_path = GovernanceManager.generate_pv_pdf(assembly, resolutions, org_info, output_path=path)
+            self.assertTrue(os.path.getsize(pdf_path) > 0)
 
     def test_load_and_save_governance_acts(self):
         acts = [{"kind": "ago", "date": "2026-06-15", "status": "signed"}]

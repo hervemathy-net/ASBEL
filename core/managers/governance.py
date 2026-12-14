@@ -8,10 +8,31 @@ from pathlib import Path
 from typing import Any
 
 from core.managers.session import SessionManager
-from core.models.governance import AssemblyResolution, GeneralAssembly
+from core.models.governance import (
+    REGISTRY_FILED,
+    REGISTRY_NOT_REQUIRED,
+    REGISTRY_TO_FILE,
+    RESOLUTION_APPROVED,
+    RESOLUTION_POSTPONED,
+    RESOLUTION_REJECTED,
+    AssemblyResolution,
+    GeneralAssembly,
+)
 from core.models.member import BOARD_ROLES, ROLE_ASSOCIATE, ROLE_EFFECTIVE
 from core.utils.filenames import DOCUMENTS_DIR, GOVERNANCE_FILE
 from core.utils.pdf_fonts import get_pdf_fonts
+
+# Text printed in the minutes PDF (still in French) for each stored status code.
+_REGISTRY_STATUS_TEXTS = {
+    REGISTRY_TO_FILE: "À déposer",
+    REGISTRY_FILED: "Déposé",
+    REGISTRY_NOT_REQUIRED: "Non requis",
+}
+_RESOLUTION_STATUS_TEXTS = {
+    RESOLUTION_APPROVED: "Approuvée",
+    RESOLUTION_REJECTED: "Rejetée",
+    RESOLUTION_POSTPONED: "Reportée",
+}
 
 
 class GovernanceManager:
@@ -197,7 +218,8 @@ class GovernanceManager:
         y -= 6 * mm
         pdf.drawString(20 * mm, y, f"Organe / Participants : {assembly.body or '—'}")
         y -= 6 * mm
-        pdf.drawString(20 * mm, y, f"Statut publication Greffe / Moniteur : {assembly.registry_status}")
+        registry_text = _REGISTRY_STATUS_TEXTS.get(assembly.registry_status, assembly.registry_status)
+        pdf.drawString(20 * mm, y, f"Statut publication Greffe / Moniteur : {registry_text}")
         y -= 12 * mm
 
         # 2. Resolutions
@@ -212,7 +234,8 @@ class GovernanceManager:
 
             pdf.setFont(fonts["bold"], 10)
             pdf.setFillColor(HexColor("#047857"))
-            pdf.drawString(20 * mm, y, f"Résolution N°{number} : {resolution.title} ({resolution.status})")
+            status_text = _RESOLUTION_STATUS_TEXTS.get(resolution.status, resolution.status)
+            pdf.drawString(20 * mm, y, f"Résolution N°{number} : {resolution.title} ({status_text})")
             y -= 5 * mm
 
             pdf.setFont(fonts["main"], 9)

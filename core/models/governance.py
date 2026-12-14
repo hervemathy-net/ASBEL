@@ -7,6 +7,16 @@ import datetime
 from dataclasses import dataclass, field
 from typing import Any
 
+# Language-independent codes of the filing status of an assembly at the registry.
+REGISTRY_TO_FILE = "to_file"
+REGISTRY_FILED = "filed"
+REGISTRY_NOT_REQUIRED = "not_required"
+
+# Language-independent codes of the outcome of a resolution.
+RESOLUTION_APPROVED = "approved"
+RESOLUTION_REJECTED = "rejected"
+RESOLUTION_POSTPONED = "postponed"
+
 
 @dataclass
 class AssemblyResolution:
@@ -16,13 +26,13 @@ class AssemblyResolution:
     Attributes:
         title: Short title of the resolution.
         description: Full text of the resolution.
-        status: Outcome ("Approuvée", "Rejetée" or "Reportée").
+        status: Outcome code (``approved``, ``rejected`` or ``postponed``).
         majority: Majority obtained (e.g. "Unanimité").
     """
 
     title: str
     description: str = ""
-    status: str = "Approuvée"
+    status: str = RESOLUTION_APPROVED
     majority: str = "Unanimité"
 
     def to_dict(self) -> dict[str, Any]:
@@ -35,7 +45,7 @@ class AssemblyResolution:
         return cls(
             title=str(data.get("title", "Résolution")),
             description=str(data.get("description", "")),
-            status=str(data.get("status", "Approuvée")),
+            status=str(data.get("status", RESOLUTION_APPROVED)),
             majority=str(data.get("majority", "Unanimité")),
         )
 
@@ -51,7 +61,7 @@ class GeneralAssembly:
         location: Place of the meeting.
         members_present: Number of members attending.
         members_represented: Number of members represented by proxy.
-        registry_status: Filing status at the registry ("À déposer", "Déposé" or "Non requis").
+        registry_status: Filing status code at the registry (``to_file``, ``filed`` or ``not_required``).
         body: Body or participants of the meeting (e.g. "Membres Effectifs et Administrateurs").
     """
 
@@ -60,7 +70,7 @@ class GeneralAssembly:
     location: str = "Siège Social"
     members_present: int = 0
     members_represented: int = 0
-    registry_status: str = "À déposer"
+    registry_status: str = REGISTRY_TO_FILE
     body: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -84,6 +94,6 @@ class GeneralAssembly:
             location=str(data.get("location", "Siège Social")),
             members_present=int(data.get("members_present", 0)),
             members_represented=int(data.get("members_represented", 0)),
-            registry_status=str(data.get("registry_status", "À déposer")),
+            registry_status=str(data.get("registry_status", REGISTRY_TO_FILE)),
             body=str(data.get("body", "")),
         )
