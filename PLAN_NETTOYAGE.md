@@ -14,9 +14,89 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ---
 
-## 📘 Priorité 8 : DOCUMENTATION (README MULTILINGUE)
+## 🔴 Priorité 1 : ROBUSTESSE ET INTÉGRITÉ DES DONNÉES (AVANT PRODUCTION)
 
-### 8.1 Réécrire `README.md` et le traduire en 4 langues
+### 1.1 Écriture atomique et sauvegarde des JSON
+- **Symptôme** : à vérifier dans `write_session_json` (`core/utils/session_files.py`) : une coupure pendant l'écriture peut laisser un JSON tronqué.
+- **Piste de correction** : écrire dans un fichier temporaire du même dossier puis `os.replace`. Confirmer qu'une copie `.bak` est faite avant d'écraser le conteneur `.asbel`, et définir le comportement si le conteneur est corrompu (`validate_container_integrity` : message traduit, pas de plantage).
+
+### 1.2 Version du format de données
+- **Symptôme** : les anciens conteneurs ne sont plus lus (CONVENTIONS §6), mais `meta.json` ne porte pas de numéro de version du format, donc un conteneur d'une autre version ne peut pas être refusé proprement.
+- **Piste de correction** : ajouter une clé `format_version` dans `meta.json` (constante dans `core/utils/filenames.py` ou `core/managers/container.py`) et refuser avec un message traduit un conteneur de version inconnue.
+
+### 1.3 Confidentialité du répertoire de session
+- **Symptôme** : le répertoire de session contient les données en clair.
+- **Piste de correction** : vérifier qu'il est créé en mode `0700`, et nettoyé au lancement suivant après un plantage (`SessionManager.cleanup`).
+
+### 1.4 Gestion globale des erreurs
+- **Symptôme** : `main.py` n'intercepte que l'erreur fatale au démarrage (message en dur en français sur `stderr`). Une exception dans un slot Qt peut fermer l'application sans trace utile.
+- **Piste de correction** : installer un `sys.excepthook` qui écrit dans `SESSION_LOG_FILE` (en anglais) et affiche un message traduit via `I18nManager.tr()`.
+
+---
+
+## 🟠 Priorité 2 : OUTILLAGE DE CONTRÔLE
+
+### 2.1 Installer `ruff` et `pytest-cov` comme dépendances de développement
+- **Symptôme** : `uv run ruff check` échoue (`ruff` absent) et `pytest --cov` est refusé (`pytest-cov` absent), donc ni lint ni couverture ne sont mesurés.
+- **Piste de correction** : `uv add --dev ruff pytest-cov`, puis lancer `uv run ruff check . --select F,E9,B,SIM,PLR0912,PLR0915` et `QT_QPA_PLATFORM=offscreen uv run pytest --cov=core --cov=ui --cov-report=term-missing`. Corriger les alertes, puis décider quelles règles `ruff` garder dans `pyproject.toml`.
+
+### 2.2 Importer uniquement les classes Qt utilisées dans `ui/qt_compat.py`
+- **Symptôme** : `vulture` signale `QButtonGroup` et `QMenu` comme inutilisés aux lignes 32 et 112.
+- **Piste de correction** : `grep` des importeurs. Si aucun module ne les importe depuis `ui.qt_compat`, retirer les deux imports (PySide6 et PyQt6).
+
+---
+
+## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
+
+### 3.1 Un objet, un chemin d'import
+- **Symptôme** : `ask_confirmation` existe dans `ui/dialogs/messages.py` et dans `NotificationManager`. `show_message` fait peut-être double emploi avec lui. `get_icon` existe comme méthode de `IconManager` et comme fonction de `ui/managers/icons.py`. `get_icon_paths`, `get_icon_path` et `get_qicon` (`ui/utils/assets.py`) ont des noms très proches.
+- **Piste de correction** : `grep` des appelants, garder un seul chemin par fonction, supprimer les fonctions sans appelant, mettre à jour les imports et les tests.
+
+### 3.2 Compatibilité résiduelle dans `ResponsiveGrid`
+- **Symptôme** : `ResponsiveGrid.__init__` accepte un `QWidget` en 2e position comme parent (« Compatibility: the views call ResponsiveGrid(items, container) »), ce qui contredit le §6 (aucun alias de compatibilité).
+- **Piste de correction** : corriger les appels dans les vues (`parent=` nommé) et simplifier la signature.
+
+### 3.3 Méthodes `get_widget` possiblement inutiles
+- **Symptôme** : `MaterialTable`, `StatCard`, `TableManager` et `SidebarManager` exposent `get_widget(self, parent=None)`.
+- **Piste de correction** : si elles retournent simplement `self` ou leur argument, supprimer la méthode et ses appels.
+
+### 3.4 Année codée en dur dans `MainWindow`
+- **Symptôme** : `self.active_year = 2026` dans `ui/views/main_window.py`.
+- **Piste de correction** : initialiser avec `None` (aucun exercice ouvert) ou l'année courante, et vérifier que les vues gèrent ce cas.
+
+### 3.5 Mode test intégré à `main.py`
+- **Symptôme** : `main.py` lance la suite de tests quand l'interface est indisponible (messages en dur en français), alors que les tests se lancent par `QT_QPA_PLATFORM=offscreen uv run pytest`.
+- **Piste de correction** : supprimer ce repli et afficher une erreur claire si Qt est introuvable. Retirer aussi `print` de l'affichage fatal si le journal suffit.
+
+---
+
+## 🟢 Priorité 4 : CONFORMITÉ AUX CONVENTIONS
+
+### 4.1 Docstrings en anglais (§5.9)
+- **Symptôme** : `TableManager` a une docstring en français. D'autres managers sont peut-être dans le même cas.
+- **Piste de correction** : les traduire en anglais (résumé, puis `Args` et `Returns` si utile) et chercher les autres cas (`grep -rn "Gestionnaire" core ui`).
+
+### 4.2 `print` résiduels
+- **Symptôme** : `print` dans `ui/dialogs/messages.py:90` et dans `ui/utils/assets.py` (lignes 41 et 49, diagnostic des polices). Ceux de `main.py` sont traités en 1.4 et 3.5.
+- **Piste de correction** : les remplacer par `SessionManager.get_logger()` (message en anglais), sauf si la sortie console est voulue (repli sans fenêtre).
+
+### 4.3 Style de tests homogène
+- **Symptôme** : `tests/unit/test_shortcut_manager.py` utilise `unittest` alors que le reste de la suite utilise `pytest`.
+- **Piste de correction** : le convertir en fonctions `pytest` (priorité faible).
+
+---
+
+## 🔵 Priorité 5 : VALIDATION HORS CODE AVANT DIFFUSION
+
+### 5.1 Tests en situation réelle
+- **À faire** : valider TVA, IPM, amortissements et PCMN avec un comptable (les tests ne prouvent que la cohérence avec la lecture de la loi). Tester Windows et macOS (chemins, polices, icônes), puis le packaging (PyInstaller, AppImage ou Flatpak). Mesurer les performances avec un journal de plusieurs milliers d'écritures (`populate_table`, génération des PDF).
+- **Licence** : ajouter un fichier `LICENSE` (GPLv3), les en-têtes de licence et la liste des dépendances avec leur licence (PySide6 est LGPL, PyQt6 est GPL).
+
+---
+
+## 📘 Priorité 6 : DOCUMENTATION (README MULTILINGUE)
+
+### 6.1 Réécrire `README.md` et le traduire en 4 langues
 - **Symptôme** : `README.md` est très ancien : architecture dépassée (`core/storage/`, 9 vues), lancement des tests par `python main.py --test` (remplacé par `QT_QPA_PLATFORM=offscreen uv run pytest`), nombre de tests faux, police Noto Emoji citée, aucun crédit pour les polices et les icônes.
 - **Piste de correction** : un README par langue (`README.md` en anglais, `README.fr.md`, `README.nl.md`, `README.de.md`) avec, en tête de chaque fichier, une ligne de liens pour passer d'une langue à l'autre. Reprendre l'architecture du chapitre 2 de `CONVENTIONS.md` et les modules actuels.
 - **Crédits à ajouter** : polices Hack et Andika, icônes Lucide, avec un lien vers leur fichier de licence déjà présent dans le dépôt.
