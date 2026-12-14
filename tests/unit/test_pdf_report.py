@@ -10,7 +10,8 @@ import unittest
 from decimal import Decimal
 from pathlib import Path
 
-from core.managers.pdf_report import PdfReportManager
+from core.managers.i18n import I18nManager
+from core.managers.pdf_report import PdfReportManager, _account_label
 from core.models.journal_entry import JournalEntry
 
 
@@ -34,6 +35,24 @@ class TestPdfReportManager(unittest.TestCase):
         res = PdfReportManager.generate_journal_pdf(self.journal_items, self.org_meta, out_p)
         self.assertTrue(os.path.exists(res))
         self.assertGreater(os.path.getsize(res), 1000)
+
+    def test_generate_journal_pdf_with_bank_and_cash_accounts(self):
+        items = [
+            JournalEntry(entry_id=1, date="2026-01-15", counterparty="Membre Dupont", reason="Cotisation", income=Decimal("50.00"), account="bank"),
+            JournalEntry(entry_id=2, date="2026-02-10", counterparty="Buvette", reason="Boissons", expense=Decimal("12.00"), account="cash"),
+        ]
+        out_p = Path(self.tmp_dir) / "test_journal_accounts.pdf"
+        res = PdfReportManager.generate_journal_pdf(items, self.org_meta, out_p)
+        self.assertGreater(os.path.getsize(res), 1000)
+
+    def test_account_label_is_translated(self):
+        for account in ("bank", "cash"):
+            label = _account_label(account)
+            self.assertEqual(label, I18nManager.tr(account))
+            self.assertNotEqual(label, account)
+
+    def test_account_label_keeps_unknown_value(self):
+        self.assertEqual(_account_label("other"), "other")
 
     def test_generate_annex_8_pdf(self):
         out_p = Path(self.tmp_dir) / "test_annex8.pdf"

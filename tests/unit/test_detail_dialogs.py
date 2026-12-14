@@ -52,3 +52,31 @@ class TestGovernanceLabels(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+"""
+Unit tests for the label helpers of the detail dialogs
+ASB€L v0.7.64
+Copyright (C) 2026 Hervé Mathy - GNU GPLv3
+"""
+
+import unittest
+
+from core.managers.i18n import I18nManager
+from ui.dialogs.detail_dialogs import _VALUE_LABELS, get_account_label
+
+
+class TestAccountLabel(unittest.TestCase):
+    def test_known_accounts_are_translated(self):
+        for account in ("bank", "cash"):
+            label = get_account_label(account)
+            self.assertEqual(label, I18nManager.tr(account))
+            self.assertNotEqual(label, account)
+
+    def test_unknown_account_is_returned_as_stored(self):
+        self.assertEqual(get_account_label("other"), "other")
+
+    def test_detail_sheet_translates_the_account_field(self):
+        self.assertIs(_VALUE_LABELS["account"], get_account_label)
+
+
+if __name__ == "__main__":
+    unittest.main()

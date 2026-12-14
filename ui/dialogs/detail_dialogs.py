@@ -141,6 +141,21 @@ def get_status_label(status: str) -> str:
     return get_ticket_status_label(status)
 
 
+def get_account_label(account: str) -> str:
+    """
+    Return the translated label of the account code of a journal entry.
+
+    Args:
+        account: the account as stored in the entry (``bank`` or ``cash``).
+
+    Returns:
+        The label in the current language, or the account itself when it is not a known code.
+    """
+    if account in ("bank", "cash"):
+        return I18nManager.tr(account)
+    return account
+
+
 # Stored values that are codes: function giving their label in the current language.
 _VALUE_LABELS = {
     "dues_status": get_dues_status_label,
@@ -149,6 +164,7 @@ _VALUE_LABELS = {
     "form_status": get_order_status_label,
     "kind": get_governance_kind_label,
     "mode": get_payment_mode_label,
+    "account": get_account_label,
 }
 
 

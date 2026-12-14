@@ -16,6 +16,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from core.managers.fiscal_year import FiscalYearManager
+from core.managers.i18n import I18nManager
 from core.managers.pcmn import PCMNManager
 from core.models.journal_entry import JournalEntry
 from core.utils.pdf_fonts import get_pdf_fonts
@@ -24,6 +25,21 @@ from core.utils.pdf_fonts import get_pdf_fonts
 def _format_euro(value: Decimal, sign: str = "") -> str:
     """Format an amount as ``1 234,56 €`` (space as thousands separator, comma as decimal separator)."""
     return f"{sign}{value:,.2f} €".replace(",", " ").replace(".", ",")
+
+
+def _account_label(account: str) -> str:
+    """
+    Return the translated label of the account code of a journal entry.
+
+    Args:
+        account: the account as stored in the entry (``bank`` or ``cash``).
+
+    Returns:
+        The label in the current language, or the account itself when it is not a known code.
+    """
+    if account in ("bank", "cash"):
+        return I18nManager.tr(account)
+    return account
 
 
 def _org_fields(org_meta: dict[str, Any]) -> tuple[str, str, str, int]:
@@ -170,7 +186,7 @@ class PdfReportManager:
                     Paragraph(str(entry.pcmn_code), styles["mono"]),
                     Paragraph(income_text, styles["amount"]),
                     Paragraph(expense_text, styles["amount"]),
-                    Paragraph(str(entry.account), styles["cell"]),
+                    Paragraph(_account_label(str(entry.account)), styles["cell"]),
                     Paragraph(str(entry.supporting_doc), styles["cell"]),
                 ]
             )
