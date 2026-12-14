@@ -176,7 +176,7 @@ class GovernanceView(BaseResponsiveView):
         layout.addLayout(form)
 
         def save_minutes():
-            # The act stores language-independent codes; only the content of the PDF stays in French.
+            # The act stores language-independent codes; the content of the PDF follows the active language.
             kind = str(combo_kind.currentData())
             status = str(combo_status.currentData())
 
@@ -210,6 +210,8 @@ class GovernanceView(BaseResponsiveView):
                 body=txt_organ.text().strip(),
             )
 
+            # The field lists the resolutions that were adopted: each line is therefore approved, and
+            # there is no vote per resolution.
             lines = txt_resolutions.toPlainText().strip().split("\n")
             resolutions = [
                 AssemblyResolution(

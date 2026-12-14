@@ -5,7 +5,6 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
-import csv
 import datetime
 import json
 import os
@@ -13,7 +12,7 @@ import shutil
 from pathlib import Path
 
 from core.managers.i18n import I18nManager
-from core.managers.order_form import OrderFormPdfExporter
+from core.managers.order_form import OrderFormPdfExporter, read_recipients
 from core.managers.session import SessionManager
 from core.models.campaign import (
     ORDER_CANCELLED,
@@ -501,40 +500,6 @@ def launch_campaign(parent_widget, on_updated=None):
     lay_action_btns.addWidget(btn_close, 1)
     main_layout.addLayout(lay_action_btns)
 
-    def _read_recipients(csv_file: str) -> list:
-        recipients = []
-        try:
-            raw_rows = []
-            for encoding in ["utf-8-sig", "utf-8", "latin1", "cp1252"]:
-                try:
-                    with open(csv_file, encoding=encoding) as f:
-                        sample = f.read(4096)
-                        f.seek(0)
-                        delimiter = ";" if sample.count(";") > sample.count(",") else ("," if "," in sample else "\t")
-                        reader = list(csv.reader(f, delimiter=delimiter))
-                        if reader:
-                            raw_rows = reader
-                            break
-                except Exception:
-                    continue
-
-            def _is_csv_header(row_cells):
-                combined = "".join(str(c).lower() for c in row_cells)
-                return any(kw in combined for kw in ["nom", "prénom", "prenom", "client", "contact", "email", "adresse", "rue", "famille", "id", "name"])
-
-            for row_index, row in enumerate(raw_rows):
-                if not row:
-                    continue
-                cells = [str(c).strip() for c in row if str(c).strip()]
-                if not cells:
-                    continue
-                if row_index == 0 and _is_csv_header(cells):
-                    continue
-                recipients.append(" ".join(cells))
-        except Exception as err:
-            _log_ignored(err)
-        return recipients
-
     def generate_orders():
         operation_name = txt_op_name.text().strip()
         csv_file = txt_csv_path.text().strip()
@@ -571,13 +536,14 @@ def launch_campaign(parent_widget, on_updated=None):
         if not output_path.lower().endswith(".pdf"):
             output_path += ".pdf"
 
-        recipients = _read_recipients(csv_file) or [I18nManager.tr("cp_default_participant").format(number=1)]
-
         today = datetime.date.today().strftime("%Y-%m-%d")
         year = _active_year(parent_widget)
 
+        # The same references are registered in the orders and printed on the order forms.
+        references = [next_structured_reference() for _ in recipients]
+
         new_orders = []
-        for number, name in enumerate(recipients, 1):
+        for number, (name, reference) in enumerate(zip(recipients, references), 1):
             new_orders.append(
                 {
                     "ref": f"BC-{year}-{number:03d}",
@@ -586,7 +552,7 @@ def launch_campaign(parent_widget, on_updated=None):
                     "campaign": operation_name,
                     "category": category,
                     "amount": 0.0,
-                    "structured_reference": next_structured_reference(),
+                    "structured_reference": reference,
                     "form_status": ORDER_PENDING,
                     "status": ORDER_PENDING,
                     "items": {},
@@ -642,6 +608,7 @@ def launch_campaign(parent_widget, on_updated=None):
             org_name=organization["name"],
             org_iban=organization["iban"],
             layout_mode=layout_mode,
+            references=references,
             progress_callback=update_progress,
         )
 

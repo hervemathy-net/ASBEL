@@ -5,13 +5,13 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
+import csv
 import io
 import os
 import re
 import shutil
 import tempfile
 
-import pandas as pd
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
@@ -52,6 +52,51 @@ def build_label(row_values: list) -> str:
     """Join the cleaned, non-empty values of a CSV row into the label printed on a participant's form."""
     cleaned = [clean_value(v) for v in row_values if str(v).strip()]
     return " ".join(c for c in cleaned if c)
+
+
+# Words identifying the first row of a participants CSV as a header row.
+_HEADER_WORDS = frozenset({"nom", "prénom", "prenom", "client", "contact", "email", "adresse", "rue", "famille", "id", "name"})
+
+
+def _is_header_row(cells: list[str]) -> bool:
+    """Tell whether a CSV row looks like a header row (one of its words is a known column name)."""
+    words = re.findall(r"\w+", " ".join(cells).lower())
+    return any(word in _HEADER_WORDS for word in words)
+
+
+def read_recipients(csv_path: str) -> list[list[str]]:
+    """
+    Read the participants of a CSV file, the encoding and the separator being detected.
+
+    This is the only reader of the participants list: the orders registered in the campaign and
+    the printed order forms are both built from its result, so that they stay aligned.
+
+    Args:
+        csv_path: Path of the CSV file.
+
+    Returns:
+        One list of non-empty cells per participant. Empty rows are ignored, and so is the first
+        row when it looks like a header.
+    """
+    raw_rows = []
+    for encoding in ("utf-8-sig", "latin-1"):
+        try:
+            with open(csv_path, encoding=encoding, newline="") as f:
+                sample = f.read(4096)
+                f.seek(0)
+                delimiter = ";" if sample.count(";") > sample.count(",") else ("," if "," in sample else "\t")
+                raw_rows = list(csv.reader(f, delimiter=delimiter))
+        except (OSError, UnicodeDecodeError, csv.Error) as err:
+            _log_ignored(err)
+            continue
+        if raw_rows:
+            break
+
+    rows = [[cell.strip() for cell in row if cell.strip()] for row in raw_rows]
+    rows = [row for row in rows if row]
+    if rows and _is_header_row(rows[0]):
+        rows = rows[1:]
+    return rows
 
 
 def draw_wrapped_centred_text(
@@ -197,6 +242,7 @@ class OrderFormPdfExporter:
         org_name: str = "",
         org_iban: str = "",
         layout_mode: int = 1,
+        references: list[str] | None = None,
         progress_callback=None,
     ) -> tuple[bool, str]:
         """
@@ -210,6 +256,8 @@ class OrderFormPdfExporter:
             org_name: Name of the beneficiary. The organization of the active fiscal year is used when empty or generic.
             org_iban: IBAN of the beneficiary. The one of the active fiscal year is used when empty or generic.
             layout_mode: 1 = two forms per page, 2 = one form per page.
+            references: Structured references to print, one per participant in the order of ``read_recipients``.
+                A new reference is generated for each participant when omitted.
             progress_callback: Optional function called as ``callback(done, total)`` after each participant.
 
         Returns:
@@ -229,28 +277,12 @@ class OrderFormPdfExporter:
         if not os.path.exists(template_pdf_path):
             return False, I18nManager.tr("of_template_missing").format(path=template_pdf_path)
 
-        # The encoding and the separator are unknown: keep the reading that yields the most columns.
-        best_df = None
-        best_cols = 0
-        for encoding in ["utf-8-sig", "utf-8", "latin-1", "cp1252"]:
-            for separator in [";", ",", "\t"]:
-                try:
-                    candidate = pd.read_csv(csv_path, sep=separator, encoding=encoding, dtype=str).fillna("")
-                    if len(candidate.columns) > best_cols:
-                        best_cols = len(candidate.columns)
-                        best_df = candidate
-                except Exception as err:
-                    _log_ignored(err)
-
-        if best_df is None or len(best_df) == 0:
+        recipients = read_recipients(csv_path)
+        if not recipients:
             return False, I18nManager.tr("of_csv_empty")
 
-        def _is_header(first_row):
-            combined = " ".join(str(c).lower() for c in first_row.values)
-            return any(kw in combined for kw in ["nom", "prénom", "prenom", "client", "contact", "email", "adresse", "rue", "famille", "id", "name"])
-
-        if len(best_df) > 1 and _is_header(best_df.iloc[0]):
-            best_df = best_df.iloc[1:].reset_index(drop=True)
+        if references is not None and len(references) != len(recipients):
+            return False, I18nManager.tr("of_references_mismatch").format(references=len(references), recipients=len(recipients))
 
         temp_dir = tempfile.mkdtemp(prefix=".temp_order_forms_")
 
@@ -261,11 +293,10 @@ class OrderFormPdfExporter:
 
             participants = []
 
-            for idx, row in best_df.iterrows():
-                values = [str(v).strip() for v in row.values if str(v).strip()]
-                label = build_label(values) if values else I18nManager.tr("cp_default_participant").format(number=idx + 1)
+            for idx, values in enumerate(recipients):
+                label = build_label(values) or I18nManager.tr("cp_default_participant").format(number=idx + 1)
 
-                reference = next_structured_reference()
+                reference = references[idx] if references is not None else next_structured_reference()
                 qr_path = os.path.join(temp_dir, f"qr_{idx}.png")
 
                 try:
@@ -278,7 +309,7 @@ class OrderFormPdfExporter:
 
                 participants.append({"idx": idx, "label": label, "reference": reference, "qr_path": qr_path})
                 if progress_callback:
-                    progress_callback(idx + 1, len(best_df))
+                    progress_callback(idx + 1, len(recipients))
 
             participant_count = len(participants)
             failure_detail = I18nManager.tr("of_pypdf_missing")

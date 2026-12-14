@@ -6461,6 +6461,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Die CSV-Datei ist leer oder ihr Format wird nicht erkannt.",
         "en": "The CSV file is empty or its format is not recognized.",
     },
+    "of_references_mismatch": {
+        "fr": "Le nombre de références structurées ({references}) ne correspond pas au nombre de participants ({recipients}).",
+        "nl": "Het aantal gestructureerde mededelingen ({references}) komt niet overeen met het aantal deelnemers ({recipients}).",
+        "de": "Die Anzahl der strukturierten Mitteilungen ({references}) entspricht nicht der Anzahl der Teilnehmer ({recipients}).",
+        "en": "The number of structured references ({references}) does not match the number of participants ({recipients}).",
+    },
     "of_pypdf_missing": {
         "fr": "pypdf n'est pas installé ou le modèle n'est pas un fichier PDF.",
         "nl": "pypdf is niet geïnstalleerd of het sjabloon is geen PDF-bestand.",
