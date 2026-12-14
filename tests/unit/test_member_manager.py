@@ -23,8 +23,8 @@ class TestMemberManager(unittest.TestCase):
         SessionManager.cleanup()
 
     def test_crud_stats_and_pdf(self):
-        m1 = Member(name="Dubois Jean", member_type="Membre Effectif", email="jean@example.com", dues_amount=Decimal("30.00"), dues_status="paid")
-        m2 = Member(name="Laurent Sophie", member_type="Administrateur", email="sophie@example.com", dues_amount=Decimal("50.00"), dues_status="pending")
+        m1 = Member(name="Dubois Jean", member_type="effective", email="jean@example.com", dues_amount=Decimal("30.00"), dues_status="paid")
+        m2 = Member(name="Laurent Sophie", member_type="director", email="sophie@example.com", dues_amount=Decimal("50.00"), dues_status="pending")
 
         MemberManager.add_member(m1)
         MemberManager.add_member(m2)
@@ -57,6 +57,17 @@ class TestMemberManager(unittest.TestCase):
         stats = MemberManager.calculate_stats()
         self.assertEqual(stats["dues_pending"], Decimal("20.00"))
         self.assertEqual(stats["dues_collected"], Decimal("0.00"))
+
+    def test_board_roles_count_as_directors(self):
+        for role in ("director", "chair", "treasurer", "secretary"):
+            MemberManager.add_member(Member(name=f"Membre {role}", member_type=role))
+        MemberManager.add_member(Member(name="Membre associé", member_type="associate"))
+        MemberManager.add_member(Member(name="Membre honneur", member_type="honorary"))
+
+        stats = MemberManager.calculate_stats()
+        self.assertEqual(stats["director_count"], 4)
+        self.assertEqual(stats["effective_count"], 0)
+        self.assertEqual(stats["associate_count"], 2)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ from pathlib import Path
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR
-from ui.dialogs.member_dialogs import get_dues_status_label
+from ui.dialogs.member_dialogs import get_dues_status_label, get_role_label
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
@@ -74,6 +74,12 @@ _FIELD_LABELS = {
     "ref": "cp_col_ref",
     "campaign": "dt_field_campaign",
     "form_status": "dt_field_form_status",
+}
+
+# Stored values that are codes: function giving their label in the current language.
+_VALUE_LABELS = {
+    "dues_status": get_dues_status_label,
+    "member_type": get_role_label,
 }
 
 
@@ -213,7 +219,7 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
     for key, value in item_data.items():
         label_key = _FIELD_LABELS.get(key)
         label_text = I18nManager.tr(label_key) if label_key else str(key).replace("_", " ").title()
-        value_text = get_dues_status_label(str(value)) if key == "dues_status" else str(value)
+        value_text = _VALUE_LABELS.get(key, str)(str(value))
         is_key_figure = "status" in key or "income" in key or "expense" in key or "amount" in key
         lbl_value = QLabel(f"<b>{value_text}</b>" if is_key_figure else value_text)
         lbl_value.setWordWrap(True)

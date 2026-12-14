@@ -11,8 +11,9 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
-from core.models.member import DUES_DUE, DUES_PAID, DUES_PENDING, Member
+from core.models.member import BOARD_ROLES, DUES_DUE, DUES_PAID, DUES_PENDING, ROLE_EFFECTIVE, Member
 from core.utils.filenames import MEMBERS_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.pdf_fonts import get_pdf_fonts
@@ -28,6 +29,12 @@ except ImportError:
     REPORTLAB_AVAILABLE = False
 
 logger = logging.getLogger("ASBEL.MemberManager")
+
+
+def _role_label(role: str) -> str:
+    """Return the French label of a stored role code (the PDF documents are written in French)."""
+    label = I18nManager.tr(f"mb_role_{role}", "fr")
+    return label if label != f"mb_role_{role}" else str(role)
 
 
 class MemberManager:
@@ -103,8 +110,8 @@ class MemberManager:
         """
         Count the members by status and total the dues.
 
-        A member is a director when its type contains "admin" or "bureau", an effective member
-        when it contains "effectif", and an associate member otherwise. Dues are collected when the
+        A member is an effective member when its role is "effective", a director when its role is
+        one of the board roles, and an associate member otherwise. Dues are collected when the
         status is "paid", and pending when it is "pending" or "due".
 
         Returns:
@@ -120,10 +127,10 @@ class MemberManager:
         dues_pending = Decimal("0.00")
 
         for member in members:
-            member_type = str(member.member_type).lower()
-            if "effectif" in member_type:
+            member_type = str(member.member_type)
+            if member_type == ROLE_EFFECTIVE:
                 effective_count += 1
-            elif "admin" in member_type or "bureau" in member_type:
+            elif member_type in BOARD_ROLES:
                 director_count += 1
             else:
                 associate_count += 1
@@ -207,7 +214,7 @@ class MemberManager:
             pdf.setFillColor(HexColor("#0f172a"))
             pdf.setFont(fonts["main"], 8.5)
             pdf.drawString(18 * mm, y, str(member.name)[:25])
-            pdf.drawString(70 * mm, y, str(member.member_type)[:20])
+            pdf.drawString(70 * mm, y, _role_label(member.member_type)[:20])
             pdf.setFont(fonts["mono"], 8)
             pdf.drawString(110 * mm, y, str(member.email or member.phone or "—")[:25])
             pdf.drawString(160 * mm, y, str(member.admission_date))
@@ -271,7 +278,7 @@ class MemberManager:
         # Body of the letter
         y -= 15 * mm
         pdf.setFont(fonts["main"], 10)
-        pdf.drawString(15 * mm, y, f"Madame, Monsieur, Cher Membre ({member.member_type}),")
+        pdf.drawString(15 * mm, y, f"Madame, Monsieur, Cher Membre ({_role_label(member.member_type)}),")
         y -= 8 * mm
         pdf.drawString(15 * mm, y, f"Nous vous prions de bien vouloir trouver ci-dessous le détail de votre cotisation annuelle pour l'exercice {org['year']}.")
 

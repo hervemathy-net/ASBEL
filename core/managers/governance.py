@@ -9,6 +9,7 @@ from typing import Any
 
 from core.managers.session import SessionManager
 from core.models.governance import AssemblyResolution, GeneralAssembly
+from core.models.member import BOARD_ROLES, ROLE_ASSOCIATE, ROLE_EFFECTIVE
 from core.utils.filenames import DOCUMENTS_DIR, GOVERNANCE_FILE
 from core.utils.pdf_fonts import get_pdf_fonts
 
@@ -26,8 +27,8 @@ class GovernanceManager:
         """
         Count the members of the register by status.
 
-        When no member is flagged "effectif" the whole register is considered effective, so
-        that the quorum can still be computed.
+        Directors count as effective members. When there is no effective member, the whole
+        register is considered effective, so that the quorum can still be computed.
 
         Args:
             members: Members as dictionaries (the ``member_type`` key is used).
@@ -36,10 +37,10 @@ class GovernanceManager:
             A dictionary with ``total``, ``effective``, ``associates`` and ``directors``.
         """
         total = len(members)
-        types = [str(m.get("member_type", "")).lower() for m in members]
-        effective = sum(1 for t in types if "effectif" in t or "administrateur" in t)
-        associates = sum(1 for t in types if "adhérent" in t or "adherent" in t)
-        directors = sum(1 for t in types if "administrateur" in t)
+        types = [str(m.get("member_type", "")) for m in members]
+        directors = sum(1 for t in types if t in BOARD_ROLES)
+        effective = sum(1 for t in types if t == ROLE_EFFECTIVE) + directors
+        associates = sum(1 for t in types if t == ROLE_ASSOCIATE)
 
         if effective == 0 and total > 0:
             effective = total

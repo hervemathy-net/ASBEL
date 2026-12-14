@@ -22,14 +22,15 @@ class TestGovernanceManager(unittest.TestCase):
 
     def test_member_stats_calculation(self):
         members = [
-            {"name": "Alice", "member_type": "Membre Effectif"},
-            {"name": "Bob", "member_type": "Administrateur et Membre Effectif"},
-            {"name": "Charlie", "member_type": "Membre Adhérent"},
+            {"name": "Alice", "member_type": "effective"},
+            {"name": "Bob", "member_type": "director"},
+            {"name": "Charlie", "member_type": "associate"},
         ]
         stats = GovernanceManager.calculate_member_stats(members)
         self.assertEqual(stats["total"], 3)
         self.assertEqual(stats["effective"], 2)
         self.assertEqual(stats["associates"], 1)
+        self.assertEqual(stats["directors"], 1)
 
     def test_quorum_verification(self):
         # Ordinary general assembly (50% required)

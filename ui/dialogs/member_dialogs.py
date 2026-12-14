@@ -10,7 +10,20 @@ from decimal import ROUND_HALF_UP, Decimal
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
 from core.models.deadline import LegalDeadline
-from core.models.member import DUES_DUE, DUES_NOT_APPLICABLE, DUES_PAID, DUES_PENDING, Member
+from core.models.member import (
+    DUES_DUE,
+    DUES_NOT_APPLICABLE,
+    DUES_PAID,
+    DUES_PENDING,
+    ROLE_ASSOCIATE,
+    ROLE_CHAIR,
+    ROLE_DIRECTOR,
+    ROLE_EFFECTIVE,
+    ROLE_HONORARY,
+    ROLE_SECRETARY,
+    ROLE_TREASURER,
+    Member,
+)
 from core.utils.organization import get_organization_metadata
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
@@ -29,15 +42,15 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import apply_window_icon
 
-# The stored values stay in French, only the displayed labels are translated
+# Stored role code -> translation key
 MEMBER_ROLE_KEYS = {
-    "Membre Effectif": "mb_role_effective",
-    "Administrateur": "mb_role_director",
-    "Président": "mb_role_chair",
-    "Trésorier": "mb_role_treasurer",
-    "Secrétaire": "mb_role_secretary",
-    "Membre Adhérent": "mb_role_associate",
-    "Membre d'Honneur": "mb_role_honorary",
+    ROLE_EFFECTIVE: "mb_role_effective",
+    ROLE_DIRECTOR: "mb_role_director",
+    ROLE_CHAIR: "mb_role_chair",
+    ROLE_TREASURER: "mb_role_treasurer",
+    ROLE_SECRETARY: "mb_role_secretary",
+    ROLE_ASSOCIATE: "mb_role_associate",
+    ROLE_HONORARY: "mb_role_honorary",
 }
 MEMBER_ROLES = list(MEMBER_ROLE_KEYS)
 
@@ -55,7 +68,7 @@ def get_role_label(role: str) -> str:
     Return the translated label of a stored member role.
 
     Args:
-        role: the role as stored in the register (French).
+        role: the role code as stored in the register (e.g. "effective").
 
     Returns:
         The label in the current language, or the role itself when unknown.

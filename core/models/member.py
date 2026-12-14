@@ -14,6 +14,18 @@ DUES_PENDING = "pending"
 DUES_DUE = "due"
 DUES_NOT_APPLICABLE = "not_applicable"
 
+# Stored codes of the member role (translated only when displayed)
+ROLE_EFFECTIVE = "effective"
+ROLE_DIRECTOR = "director"
+ROLE_CHAIR = "chair"
+ROLE_TREASURER = "treasurer"
+ROLE_SECRETARY = "secretary"
+ROLE_ASSOCIATE = "associate"
+ROLE_HONORARY = "honorary"
+
+# Roles of the members of the board
+BOARD_ROLES = (ROLE_DIRECTOR, ROLE_CHAIR, ROLE_TREASURER, ROLE_SECRETARY)
+
 
 @dataclass
 class Member:
@@ -22,7 +34,7 @@ class Member:
 
     Attributes:
         name: Full name of the member.
-        member_type: Membership status (e.g. "Membre Effectif", "Membre Adhérent", "Administrateur").
+        member_type: Membership role code: "effective", "director", "chair", "treasurer", "secretary", "associate" or "honorary".
         email: E-mail address.
         phone: Phone number.
         address: Postal address.
@@ -32,7 +44,7 @@ class Member:
     """
 
     name: str
-    member_type: str = "Membre Effectif"
+    member_type: str = ROLE_EFFECTIVE
     email: str = ""
     phone: str = ""
     address: str = ""
@@ -63,7 +75,7 @@ class Member:
         """Build a member from a dictionary produced by ``to_dict``; missing keys use the defaults."""
         return cls(
             name=str(data.get("name", "Membre")),
-            member_type=str(data.get("member_type", "Membre Effectif")),
+            member_type=str(data.get("member_type", ROLE_EFFECTIVE)),
             email=str(data.get("email", "")),
             phone=str(data.get("phone", "")),
             address=str(data.get("address", "")),

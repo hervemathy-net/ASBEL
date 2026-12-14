@@ -24,7 +24,7 @@ class TestMembersDues(unittest.TestCase):
         sample_members = [
             {
                 "name": "Dupont Marc",
-                "member_type": "Administrateur",
+                "member_type": "director",
                 "email": "marc.dupont@email.be",
                 "phone": "0470 12 34 56",
                 "address": "Rue de la Station 15, 1000 Bruxelles",

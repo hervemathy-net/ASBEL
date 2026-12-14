@@ -17,7 +17,7 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
-from ui.dialogs.member_dialogs import delete_member, edit_member, get_dues_status_label
+from ui.dialogs.member_dialogs import delete_member, edit_member, get_dues_status_label, get_role_label
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
@@ -175,7 +175,7 @@ class MembersDuesView(BaseResponsiveView):
         if 0 <= current_row < len(self.members_data):
             member = self.members_data[current_row]
             name = member.get("name", "—")
-            member_type = member.get("member_type", "—")
+            member_type = get_role_label(str(member.get("member_type", "—")))
             answer = QMessageBox.question(
                 self,
                 I18nManager.tr("mb_delete_confirm_title"),
@@ -276,7 +276,7 @@ class MembersDuesView(BaseResponsiveView):
                     writer.writerow(
                         [
                             member.get("name", ""),
-                            member.get("member_type", ""),
+                            get_role_label(str(member.get("member_type", ""))),
                             member.get("email", ""),
                             member.get("phone", ""),
                             member.get("address", ""),
@@ -302,7 +302,7 @@ class MembersDuesView(BaseResponsiveView):
                 rows.append(
                     [
                         TableManager.format_cell_item(member.get("name", "—")),
-                        TableManager.format_cell_item(member.get("member_type", "—")),
+                        TableManager.format_cell_item(get_role_label(str(member.get("member_type", "—")))),
                         TableManager.format_cell_item(member.get("email", "—")),
                         TableManager.format_cell_item(member.get("phone", "—")),
                         TableManager.format_cell_item(member.get("address", "—")),

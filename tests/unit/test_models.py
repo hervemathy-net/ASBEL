@@ -42,6 +42,10 @@ class TestModels(unittest.TestCase):
         self.assertIsInstance(m.dues_amount, Decimal)
         self.assertEqual(m.dues_amount, Decimal("30.00"))
 
+    def test_member_default_role(self):
+        self.assertEqual(Member(name="Dupont Marc").member_type, "effective")
+        self.assertEqual(Member.from_dict({"name": "Dupont Marc"}).member_type, "effective")
+
     def test_member_default_dues_status(self):
         self.assertEqual(Member(name="Dupont Marc").dues_status, "paid")
         self.assertEqual(Member.from_dict({"name": "Dupont Marc"}).dues_status, "paid")
