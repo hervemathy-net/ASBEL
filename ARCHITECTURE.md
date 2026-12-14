@@ -15,12 +15,15 @@
 ```text
 asbel/
 ├── main.py                    # Point d'entrée de l'application et runner de tests (--test)
-├── README.md                  # Documentation utilisateur et guide de démarrage
+├── README.md                  # Documentation utilisateur et guide de démarrage (anglais)
+├── README.fr.md               # Idem en français
+├── README.nl.md               # Idem en néerlandais
+├── README.de.md               # Idem en allemand
 ├── ARCHITECTURE.md            # Manuel d'architecture technique
 ├── CONVENTIONS.md             # Conventions de code, i18n et règles métier
 ├── assets/                    # Ressources embarquées
-│   ├── fonts/                 # Polices TTF/OTF : Andika (interface) et Hack (chasse fixe)
-│   ├── icons/                 # Icônes de contrôles (cases, flèches) et bibliothèque Lucide SVG
+│   ├── fonts/                 # Polices TTF/OTF : Andika (interface) et Hack (chasse fixe), avec leurs licences (OFL.txt, LICENSE.md)
+│   ├── icons/                 # Icônes de contrôles (cases, flèches) et bibliothèque Lucide SVG (licence dans lucide/LICENSE)
 │   ├── i18n/                  # Traductions Qt (.qm) FR / NL / DE / EN
 │   └── models/                # Schémas explicatifs des modèles de bons de commande
 ├── core/                      # Moteur métier (Hors-GUI)
@@ -53,6 +56,8 @@ Deux polices sont embarquées dans `assets/fonts/` :
 | :--- | :--- | :--- |
 | `main` | **Andika** | Police de toute l'interface |
 | `monospace` | **Hack** | Texte à chasse fixe : empreintes SHA-256, contenu brut des pièces (.txt, .json, .csv) |
+
+Licences : Andika est sous SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). Hack est sous licence MIT, avec la licence Bitstream Vera pour les glyphes dont elle dérive (`assets/fonts/LICENSE.md`). Les icônes Lucide sont sous licence ISC, et MIT pour celles dérivées de Feather (`assets/icons/lucide/LICENSE`). Ces fichiers doivent rester présents à côté des ressources, car les licences imposent de les redistribuer avec elles.
 
 Aucune police emoji n'est utilisée. Si un fichier de ce type subsiste dans `assets/fonts/`, il doit être supprimé.
 
