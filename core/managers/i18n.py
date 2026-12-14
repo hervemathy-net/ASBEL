@@ -2289,6 +2289,24 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "ct_col_status": {"fr": "Statut Caisse", "nl": "Kasstatus", "de": "Kassenstatus", "en": "Cash Status"},
     "ct_mode_cash": {"fr": "Cash / Espèces", "nl": "Cash / Contant", "de": "Bar / Bargeld", "en": "Cash"},
     "ct_status_collected": {"fr": "Encaissé", "nl": "Geïnd", "de": "Kassiert", "en": "Collected"},
+    "ct_status_collected_cash": {
+        "fr": "Encaissé Cash",
+        "nl": "Cash geïnd",
+        "de": "Bar kassiert",
+        "en": "Collected (cash)",
+    },
+    "ct_status_paid_qr": {
+        "fr": "Payé (QR SEPA)",
+        "nl": "Betaald (SEPA-QR)",
+        "de": "Bezahlt (SEPA-QR)",
+        "en": "Paid (SEPA QR)",
+    },
+    "ct_status_initial_float": {
+        "fr": "Fond Initial",
+        "nl": "Beginkasgeld",
+        "de": "Anfangsbestand",
+        "en": "Initial float",
+    },
     "ct_default_detail": {"fr": "Vente comptoir", "nl": "Kassaverkoop", "de": "Kassenverkauf", "en": "Counter sale"},
     "ct_status_title": {"fr": "Statut Comptoir :", "nl": "Kassastatus:", "de": "Kassenstatus:", "en": "Counter Status:"},
     "ct_closed_hint": {

@@ -43,6 +43,34 @@ from ui.utils.assets import apply_window_icon
 _FLOAT_TICKET_ID = "FOND-INIT"
 _TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M"
 
+# Stored codes of the ticket status (translated only when displayed)
+TICKET_COLLECTED = "collected"
+TICKET_COLLECTED_CASH = "collected_cash"
+TICKET_PAID_QR = "paid_qr"
+TICKET_INITIAL_FLOAT = "initial_float"
+
+# Stored ticket status code -> translation key
+TICKET_STATUS_KEYS = {
+    TICKET_COLLECTED: "ct_status_collected",
+    TICKET_COLLECTED_CASH: "ct_status_collected_cash",
+    TICKET_PAID_QR: "ct_status_paid_qr",
+    TICKET_INITIAL_FLOAT: "ct_status_initial_float",
+}
+
+
+def get_ticket_status_label(status: str) -> str:
+    """
+    Return the translated label of a stored ticket status code.
+
+    Args:
+        status: the status code as stored in the ticket (e.g. "collected").
+
+    Returns:
+        The label in the current language, or the status itself when unknown.
+    """
+    key = TICKET_STATUS_KEYS.get(status)
+    return I18nManager.tr(key) if key else str(status)
+
 
 def _euro(value) -> str:
     """Format an amount the French way: no thousands separator, decimal comma, euro sign."""
@@ -66,7 +94,7 @@ def _new_ticket(parent_widget, detail: str, mode: str, total: float, status: str
         detail: Description of what was sold.
         mode: Payment mode.
         total: Amount of the sale.
-        status: Displayed status of the ticket.
+        status: Status code of the ticket.
         **extra: Additional keys stored in the ticket (e.g. ``structured_reference``).
     """
     return {
@@ -96,7 +124,7 @@ def _float_entry(event_name: str, initial_float: float) -> dict:
         "detail": f"Fond de caisse initial — {event_name}",
         "mode": "Espèces / Monnaie",
         "total": initial_float,
-        "status": "Fond Initial",
+        "status": TICKET_INITIAL_FLOAT,
     }
 
 
@@ -316,7 +344,7 @@ def _sell_tickets(parent_widget, on_updated=None):
 
     def pay_cash():
         amount = spn_amount.value()
-        ticket = _new_ticket(parent_widget, "Tickets / Buvette", "Cash / Espèces", amount, "Encaissé Cash")
+        ticket = _new_ticket(parent_widget, "Tickets / Buvette", "Cash / Espèces", amount, TICKET_COLLECTED_CASH)
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
             dlg,
@@ -409,7 +437,7 @@ def _sell_products(parent_widget, on_updated=None):
             dlg.accept()
             _show_sepa_qr(parent_widget, total, detail, on_updated)
         else:
-            _record_ticket(parent_widget, _new_ticket(parent_widget, detail, mode, total, "Encaissé"), on_updated)
+            _record_ticket(parent_widget, _new_ticket(parent_widget, detail, mode, total, TICKET_COLLECTED), on_updated)
             show_message(
                 dlg,
                 I18nManager.tr("cd_sale_done_title"),
@@ -469,7 +497,7 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
     lay.addWidget(card_info)
 
     def confirm_payment():
-        ticket = _new_ticket(parent_widget, detail, "QR Code SEPA", amount, "Payé (QR SEPA)", structured_reference=reference)
+        ticket = _new_ticket(parent_widget, detail, "QR Code SEPA", amount, TICKET_PAID_QR, structured_reference=reference)
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
             dlg,

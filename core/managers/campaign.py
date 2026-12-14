@@ -9,6 +9,7 @@ import re
 from decimal import Decimal
 from typing import Any
 
+from core.models.campaign import ORDER_PAID, PAID_STATUSES
 from core.utils.money import to_money
 
 logger = logging.getLogger("ASBEL.CampaignManager")
@@ -31,7 +32,7 @@ class CampaignManager:
         """
         Summarize the orders of a campaign and the progress of their payment.
 
-        An order counts as paid when its status contains "payé" or "paye" (any case).
+        An order counts as paid when its status is "paid", "delivered_paid" or "paid_transfer".
 
         Returns:
             A dictionary with ``order_count``, ``total_amount``, ``paid_amount``, ``pending_amount``,
@@ -48,8 +49,8 @@ class CampaignManager:
             amount = to_money(order.get("amount", order.get("total", 0.0)))
             total_amount += amount
 
-            status = str(order.get("status", "")).lower()
-            if "payé" in status or "paye" in status:
+            status = str(order.get("status", ""))
+            if status in PAID_STATUSES:
                 paid_amount += amount
                 paid_count += 1
             else:
@@ -83,7 +84,7 @@ class CampaignManager:
 
         Returns:
             A tuple ``(updated_orders, matched_count)`` where the orders are copies and ``matched_count``
-            is the number of orders newly marked "Payé".
+            is the number of orders newly marked "paid".
         """
         matched_count = 0
         paid_by_vcs: dict[str, Decimal] = {}
@@ -107,8 +108,8 @@ class CampaignManager:
                 paid_amount = paid_by_vcs[vcs_ref]
                 order_amount = to_money(order_copy.get("amount"))
 
-                if paid_amount >= order_amount and "payé" not in str(order_copy.get("status", "")).lower():
-                    order_copy["status"] = "Payé"
+                if paid_amount >= order_amount and str(order_copy.get("status", "")) not in PAID_STATUSES:
+                    order_copy["status"] = ORDER_PAID
                     matched_count += 1
                     logger.info(f"Order {vcs_ref} reconciled ({paid_amount} €).")
 

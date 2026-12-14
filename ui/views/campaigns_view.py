@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from core.managers.i18n import I18nManager
+from core.models.campaign import ORDER_PAID_TRANSFER, ORDER_PENDING
 from core.utils.filenames import CAMPAIGNS_FILE
 from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
@@ -15,6 +16,7 @@ from ui.dialogs.campaign_dialogs import (
     delete_campaign_or_order,
     edit_order,
     export_campaign,
+    get_order_status_label,
     launch_campaign,
     match_payments,
     merge_campaign,
@@ -118,16 +120,6 @@ class CampaignsView(BaseResponsiveView):
         """Return the translated entries of the status filter."""
         return [I18nManager.tr(key) for key in ("cp_filter_active", "cp_filter_closed", "cp_filter_all")]
 
-    def _get_status_label(self, status: str) -> str:
-        """Return the translated label of a stored order status (the stored value stays in French)."""
-        if status == "Payé (Virement)":
-            return I18nManager.tr("cp_status_paid_transfer")
-        if "Payé" in status:
-            return I18nManager.tr("mb_status_paid")
-        if "attente" in status:
-            return I18nManager.tr("mb_status_pending")
-        return status
-
     def retranslate_ui(self):
         """Apply the active language to the static texts of the view."""
         self.title_label.setText(I18nManager.tr("campaigns"))
@@ -164,8 +156,8 @@ class CampaignsView(BaseResponsiveView):
             edit_order(self, order, all_campaigns=self.campaigns_data, on_updated=self._on_order_updated)
             return
         elif col == 6:  # Toggle the payment status
-            current = order.get("status", "En attente")
-            order["status"] = "Payé (Virement)" if "En attente" in current else "En attente"
+            current = order.get("status", ORDER_PENDING)
+            order["status"] = ORDER_PAID_TRANSFER if current == ORDER_PENDING else ORDER_PENDING
             self._save_campaigns()
             self.refresh_data()
             return
@@ -209,7 +201,7 @@ class CampaignsView(BaseResponsiveView):
         if visible_data:
             rows = []
             for order in visible_data:
-                status_text = self._get_status_label(str(order.get("status", "En attente")))
+                status_text = get_order_status_label(str(order.get("status", ORDER_PENDING)))
                 if order.get("closed"):
                     status_text += f" ({I18nManager.tr('cp_closed')})"
                 rows.append(
@@ -220,7 +212,7 @@ class CampaignsView(BaseResponsiveView):
                         TableManager.format_cell_item(order.get("campaign", "—")),
                         TableManager.format_amount_item(order.get("amount", 0)),
                         TableManager.format_status_item(
-                            self._get_status_label(str(order.get("form_status", "En attente"))), align="center"
+                            get_order_status_label(str(order.get("form_status", ORDER_PENDING))), align="center"
                         ),
                         TableManager.format_status_item(status_text, align="center"),
                     ]

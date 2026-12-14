@@ -15,6 +15,15 @@ from pathlib import Path
 from core.managers.i18n import I18nManager
 from core.managers.order_form import OrderFormPdfExporter
 from core.managers.session import SessionManager
+from core.models.campaign import (
+    ORDER_CANCELLED,
+    ORDER_DELIVERED,
+    ORDER_DELIVERED_PAID,
+    ORDER_PAID,
+    ORDER_PAID_TRANSFER,
+    ORDER_PENDING,
+    PAID_STATUSES,
+)
 from core.utils.filenames import CAMPAIGN_EXPORT_FILE, CAMPAIGNS_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.structured_reference import next_structured_reference
@@ -105,22 +114,30 @@ def _format_euro(value) -> str:
     return f"{float(value or 0):,.2f} €".replace(",", " ").replace(".", ",")
 
 
-# Stored status of an order -> translation key (the stored values stay in French)
+# Stored order status code -> translation key
 ORDER_STATUS_KEYS = {
-    "En attente": "mb_status_pending",
-    "Livré": "cp_status_delivered",
-    "Payé": "mb_status_paid",
-    "Livré et Payé": "cp_status_delivered_paid",
-    "Annulé": "cp_status_cancelled",
-    "Payé (Virement)": "cp_status_paid_transfer",
+    ORDER_PENDING: "mb_status_pending",
+    ORDER_DELIVERED: "cp_status_delivered",
+    ORDER_PAID: "mb_status_paid",
+    ORDER_DELIVERED_PAID: "cp_status_delivered_paid",
+    ORDER_CANCELLED: "cp_status_cancelled",
+    ORDER_PAID_TRANSFER: "cp_status_paid_transfer",
 }
 
 # Statuses the user can pick when editing an order
-EDITABLE_STATUSES = ("En attente", "Livré", "Payé", "Livré et Payé", "Annulé")
+EDITABLE_STATUSES = (ORDER_PENDING, ORDER_DELIVERED, ORDER_PAID, ORDER_DELIVERED_PAID, ORDER_CANCELLED)
 
 
-def _status_label(status) -> str:
-    """Return the translated label of a stored order status (unknown values are returned as is)."""
+def get_order_status_label(status) -> str:
+    """
+    Return the translated label of a stored order status code.
+
+    Args:
+        status: the status code as stored in the order (e.g. "pending").
+
+    Returns:
+        The label in the current language, or the status itself when unknown.
+    """
     key = ORDER_STATUS_KEYS.get(str(status))
     return I18nManager.tr(key) if key else str(status)
 
@@ -173,12 +190,12 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
 
     combo_status = QComboBox()
     for status in EDITABLE_STATUSES:
-        combo_status.addItem(_status_label(status), status)
-    current_status = str(item.get("status", "En attente"))
+        combo_status.addItem(get_order_status_label(status), status)
+    current_status = str(item.get("status", ORDER_PENDING))
     status_index = combo_status.findData(current_status)
     if status_index < 0:
-        # Keep a status set elsewhere (for instance "Payé (Virement)") instead of overwriting it
-        combo_status.addItem(_status_label(current_status), current_status)
+        # Keep a status set elsewhere (for instance "paid_transfer") instead of overwriting it
+        combo_status.addItem(get_order_status_label(current_status), current_status)
         status_index = combo_status.count() - 1
     combo_status.setCurrentIndex(status_index)
 
@@ -567,8 +584,8 @@ def launch_campaign(parent_widget, on_updated=None):
                     "category": category,
                     "amount": 0.0,
                     "structured_reference": next_structured_reference(),
-                    "form_status": "En attente",
-                    "status": "En attente",
+                    "form_status": ORDER_PENDING,
+                    "status": ORDER_PENDING,
                     "items": {},
                     "catalog": catalog,
                 }
@@ -681,7 +698,7 @@ def match_payments(parent_widget, on_updated=None):
 
     matches = 0
     for order in campaigns_data:
-        if "Payé" in order.get("status", ""):
+        if order.get("status") in PAID_STATUSES:
             continue
 
         reference = order.get("structured_reference", "")
@@ -696,7 +713,7 @@ def match_payments(parent_widget, on_updated=None):
             reference_match = bool(reference) and reference.replace("+", "").replace("/", "") in text.replace("+", "").replace("/", "")
             name_match = bool(customer) and customer in text and abs(income - amount) < 0.01 and amount > 0
             if reference_match or name_match:
-                order["status"] = "Payé (Virement)"
+                order["status"] = ORDER_PAID_TRANSFER
                 order["payment_date"] = entry.get("date", "")
                 matches += 1
                 break
@@ -742,7 +759,7 @@ def show_supplier_summary(parent_widget):
     summary += I18nManager.tr("cp_summary_detail")
 
     for order in orders[:10]:
-        summary += f"- {order.get('name', '—')} : {_format_euro(order.get('amount', 0))} ({_status_label(order.get('form_status', '—'))})<br>"
+        summary += f"- {order.get('name', '—')} : {_format_euro(order.get('amount', 0))} ({get_order_status_label(order.get('form_status', '—'))})<br>"
     if len(orders) > 10:
         summary += I18nManager.tr("cp_summary_more").format(count=len(orders) - 10)
 

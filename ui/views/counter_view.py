@@ -17,10 +17,12 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.counter_dialogs import (
+    TICKET_COLLECTED,
     close_counter,
     collect_payment,
     delete_counter,
     export_counter,
+    get_ticket_status_label,
     merge_counter,
     open_counter,
 )
@@ -107,12 +109,6 @@ class CounterView(BaseResponsiveView):
             return I18nManager.tr("ct_mode_cash")
         return mode
 
-    def _get_status_label(self, status: str) -> str:
-        """Return the translated ticket status (the stored value stays in French)."""
-        if status == "Encaissé":
-            return I18nManager.tr("ct_status_collected")
-        return status
-
     def retranslate_ui(self):
         """Apply the active language to the static texts of the view."""
         self.title_label.setText(I18nManager.tr("counter"))
@@ -197,7 +193,7 @@ class CounterView(BaseResponsiveView):
                 )
                 total_item = TableManager.format_amount_item(ticket.get("total", 0))
                 status_item = TableManager.format_status_item(
-                    self._get_status_label(str(ticket.get("status", "Encaissé"))), align="center"
+                    get_ticket_status_label(str(ticket.get("status", TICKET_COLLECTED))), align="center"
                 )
                 rows.append([ticket_item, time_item, detail_item, mode_item, total_item, status_item])
             TableManager.populate_table(self.material_table, rows)

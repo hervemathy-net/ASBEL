@@ -7,6 +7,17 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+# Stored codes of the order status (translated only when displayed)
+ORDER_PENDING = "pending"
+ORDER_DELIVERED = "delivered"
+ORDER_PAID = "paid"
+ORDER_DELIVERED_PAID = "delivered_paid"
+ORDER_CANCELLED = "cancelled"
+ORDER_PAID_TRANSFER = "paid_transfer"
+
+# Statuses of an order whose payment has been received
+PAID_STATUSES = (ORDER_PAID, ORDER_DELIVERED_PAID, ORDER_PAID_TRANSFER)
+
 
 @dataclass
 class CampaignOrder:
@@ -17,13 +28,13 @@ class CampaignOrder:
         ref: Order reference (typically the structured communication, VCS).
         name: Name of the customer.
         amount: Amount of the order (``Decimal``, 2 decimals).
-        status: Order status (e.g. "En cours", "Payé").
+        status: Order status code (e.g. "pending", "paid").
     """
 
     ref: str
     name: str
     amount: Decimal = Decimal("0.00")
-    status: str = "En cours"
+    status: str = ORDER_PENDING
 
     def __post_init__(self):
         """Coerce the amount to ``Decimal`` quantized to 2 decimals."""
@@ -41,5 +52,5 @@ class CampaignOrder:
             ref=str(data.get("ref", "")),
             name=str(data.get("name", "")),
             amount=Decimal(str(data.get("amount", 0.0) or 0.0)).quantize(Decimal("0.01")),
-            status=str(data.get("status", "En cours")),
+            status=str(data.get("status", ORDER_PENDING)),
         )
