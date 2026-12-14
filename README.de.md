@@ -29,7 +29,7 @@ Kleinen Vereinigungen (Schulen, Sportvereine, Nachbarschaftskomitees, Kulturkrei
 
 > **Anmerkung des Autors:**
 > Diese Software wurde funktional und fachlich von einem belgischen Grundschullehrer entworfen, der Vorstandsmitglied des Vereins seiner Schule ist.
-> Die gesamte Architektur und der Python- / Qt-Code werden iterativ in Zusammenarbeit mit künstlicher Intelligenz (Gemini Notebook) entwickelt.
+> Die gesamte Architektur und der Python- / Qt-Code werden iterativ in Zusammenarbeit mit künstlicher Intelligenz entwickelt.
 >
 > Jedes Modul und jeder Rechner wird durch automatisierte Tests und sorgfältige Prüfungen abgedeckt.
 

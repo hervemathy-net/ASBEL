@@ -31,7 +31,7 @@ Small associations (schools, sports clubs, neighbourhood committees, cultural ci
 
 > **Author's note:**
 > This software was designed, from the functional and business point of view, by a Belgian primary school teacher who is a director of his school's non-profit organization.
-> The whole architecture and the Python / Qt code are developed iteratively in collaboration with artificial intelligence (Gemini Notebook).
+> The whole architecture and the Python / Qt code are developed iteratively in collaboration with artificial intelligence.
 >
 > Every module and every calculator is covered by automated tests and carefully checked.
 

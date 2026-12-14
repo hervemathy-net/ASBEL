@@ -29,7 +29,7 @@ Les petites associations (écoles, clubs sportifs, comités de quartier, cercles
 
 > **Note de l'auteur :**
 > Ce logiciel est conçu, sur le plan fonctionnel et métier, par un instituteur primaire belge, administrateur de l'ASBL de son établissement scolaire.
-> L'ensemble de l'architecture et du code Python / Qt est développé de manière itérative en collaboration avec l'intelligence artificielle (Gemini Notebook).
+> L'ensemble de l'architecture et du code Python / Qt est développé de manière itérative en collaboration avec l'intelligence artificielle.
 >
 > Chaque module et chaque calculateur fait l'objet de tests automatisés et de vérifications rigoureuses.
 

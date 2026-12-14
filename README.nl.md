@@ -29,7 +29,7 @@ Kleine verenigingen (scholen, sportclubs, wijkcomités, culturele kringen) besch
 
 > **Opmerking van de auteur:**
 > Deze software is functioneel en inhoudelijk ontworpen door een Belgische lagere-schoolleraar, bestuurder van de VZW van zijn school.
-> De volledige architectuur en de Python- / Qt-code worden iteratief ontwikkeld in samenwerking met artificiële intelligentie (Gemini Notebook).
+> De volledige architectuur en de Python- / Qt-code worden iteratief ontwikkeld in samenwerking met artificiële intelligentie.
 >
 > Elke module en elke rekenmodule wordt gedekt door geautomatiseerde tests en zorgvuldige controles.
 
