@@ -80,7 +80,6 @@ L'application respecte une séparation stricte des responsabilités :
 | `MEMBERS_FILE` | `members.json` |
 | `DEADLINES_FILE` | `deadlines.json` |
 | `CAMPAIGNS_FILE` | `campaigns.json` |
-| `CAMPAIGN_SALES_FILE` | `campaign_sales.json` |
 | `CAMPAIGN_EXPORT_FILE` | `campaign_export.json` |
 | `COUNTER_TICKETS_FILE` | `counter_tickets.json` (liste des tickets) |
 | `COUNTER_SESSION_FILE` | `counter_session.json` (configuration et état de la session) |

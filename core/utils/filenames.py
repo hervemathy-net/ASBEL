@@ -14,7 +14,6 @@ JOURNAL_FILE = "journal.json"  # List of journal entries
 MEMBERS_FILE = "members.json"  # Member register
 DEADLINES_FILE = "deadlines.json"  # Legal and fiscal deadlines
 CAMPAIGNS_FILE = "campaigns.json"  # Sales campaigns
-CAMPAIGN_SALES_FILE = "campaign_sales.json"  # Sales and orders recorded for the campaigns
 CAMPAIGN_EXPORT_FILE = "campaign_export.json"  # Export of a campaign for another device
 COUNTER_TICKETS_FILE = "counter_tickets.json"  # Tickets sold at the counter
 COUNTER_SESSION_FILE = "counter_session.json"  # Configuration and state of the current counter session
