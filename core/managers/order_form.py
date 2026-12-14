@@ -123,11 +123,11 @@ class OrderFormPdfExporter:
 
             pdf.setFont(font_bold, 9.5)
             pdf.setFillColor(HexColor("#1a5276"))
-            pdf.drawCentredString(cx, 189 * mm, "VERSEMENT : Scannez ce code QR")
+            pdf.drawCentredString(cx, 189 * mm, I18nManager.tr("of_pay_title"))
 
             pdf.setFont(font_regular, 9)
             pdf.setFillColor(HexColor("#475569"))
-            pdf.drawCentredString(cx, 183.5 * mm, "avec votre application bancaire !")
+            pdf.drawCentredString(cx, 183.5 * mm, I18nManager.tr("of_pay_scan"))
 
             qr_size = 36 * mm
             if os.path.exists(qr_path):
@@ -135,12 +135,12 @@ class OrderFormPdfExporter:
 
             pdf.setFont(font_bold, 9)
             pdf.setFillColor(HexColor("#dc2626"))
-            pdf.drawCentredString(cx, 135 * mm, "ATTENTION : Adaptez le montant à votre commande !")
+            pdf.drawCentredString(cx, 135 * mm, I18nManager.tr("of_pay_warning"))
 
-            account_text = f"Compte bancaire : {org_name} — {org_iban}"
+            account_text = I18nManager.tr("of_pay_account").format(name=org_name, iban=org_iban)
             draw_wrapped_centred_text(pdf, account_text, cx, 127 * mm, 130, font_mono, 7.5, HexColor("#1e3a8a"), 3.2)
 
-            reference_text = f"Communication : {reference}"
+            reference_text = I18nManager.tr("of_pay_reference").format(reference=reference)
             draw_wrapped_centred_text(pdf, reference_text, cx, 118 * mm, 130, font_mono, 8, HexColor("#0f172a"), 3.2)
 
         else:
@@ -149,11 +149,11 @@ class OrderFormPdfExporter:
 
             pdf.setFont(font_bold, 10)
             pdf.setFillColor(HexColor("#1a5276"))
-            pdf.drawCentredString(cx, 167 * mm, "VERSEMENT : Scannez ce code QR")
+            pdf.drawCentredString(cx, 167 * mm, I18nManager.tr("of_pay_title"))
 
             pdf.setFont(font_regular, 9.5)
             pdf.setFillColor(HexColor("#475569"))
-            pdf.drawCentredString(cx, 161 * mm, "avec votre application bancaire !")
+            pdf.drawCentredString(cx, 161 * mm, I18nManager.tr("of_pay_scan"))
 
             qr_size = 44 * mm
             if os.path.exists(qr_path):
@@ -161,12 +161,12 @@ class OrderFormPdfExporter:
 
             pdf.setFont(font_bold, 9.5)
             pdf.setFillColor(HexColor("#dc2626"))
-            pdf.drawCentredString(cx, 102 * mm, "ATTENTION : Adaptez le montant à votre commande !")
+            pdf.drawCentredString(cx, 102 * mm, I18nManager.tr("of_pay_warning"))
 
-            account_text = f"Compte bancaire : {org_name} — {org_iban}"
+            account_text = I18nManager.tr("of_pay_account").format(name=org_name, iban=org_iban)
             draw_wrapped_centred_text(pdf, account_text, cx, 93 * mm, 135, font_mono, 8, HexColor("#1e3a8a"), 3.5)
 
-            reference_text = f"Communication : {reference}"
+            reference_text = I18nManager.tr("of_pay_reference").format(reference=reference)
             draw_wrapped_centred_text(pdf, reference_text, cx, 83 * mm, 135, font_mono, 8.5, HexColor("#0f172a"), 3.5)
 
     @staticmethod

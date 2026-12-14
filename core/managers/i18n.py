@@ -6394,6 +6394,37 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Die PDF-Vorlage kann nicht verarbeitet werden ({detail}).",
         "en": "Unable to process the PDF template ({detail}).",
     },
+    # Texts printed on the back of the order forms
+    "of_pay_title": {
+        "fr": "VERSEMENT : Scannez ce code QR",
+        "nl": "BETALING: Scan deze QR-code",
+        "de": "ZAHLUNG: Scannen Sie diesen QR-Code",
+        "en": "PAYMENT: Scan this QR code",
+    },
+    "of_pay_scan": {
+        "fr": "avec votre application bancaire !",
+        "nl": "met uw bankapplicatie!",
+        "de": "mit Ihrer Banking-App!",
+        "en": "with your banking app!",
+    },
+    "of_pay_warning": {
+        "fr": "ATTENTION : Adaptez le montant à votre commande !",
+        "nl": "OPGELET: Pas het bedrag aan uw bestelling aan!",
+        "de": "ACHTUNG: Passen Sie den Betrag an Ihre Bestellung an!",
+        "en": "WARNING: Adjust the amount to your order!",
+    },
+    "of_pay_account": {
+        "fr": "Compte bancaire : {name} — {iban}",
+        "nl": "Bankrekening: {name} — {iban}",
+        "de": "Bankkonto: {name} — {iban}",
+        "en": "Bank account: {name} — {iban}",
+    },
+    "of_pay_reference": {
+        "fr": "Communication : {reference}",
+        "nl": "Mededeling: {reference}",
+        "de": "Mitteilung: {reference}",
+        "en": "Reference: {reference}",
+    },
 }
 
 
