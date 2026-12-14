@@ -46,7 +46,7 @@ class CounterView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.title_label = QLabel("Comptoir Caisse et Ventes Directes")
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
@@ -54,26 +54,83 @@ class CounterView(BaseResponsiveView):
         act_frame.setProperty("class", "card-frame")
         act_lay = QVBoxLayout(act_frame)
 
-        self.lbl_session_info = QLabel("<b>Gestion du Comptoir Caisse, Encaissements Directs et Clôture :</b>")
+        self.subtitle_label = QLabel()
+        act_lay.addWidget(self.subtitle_label)
+
+        self.lbl_session_info = QLabel()
         self.lbl_session_info.setWordWrap(True)
         act_lay.addWidget(self.lbl_session_info)
 
+        self.open_button = create_button(
+            I18nManager.tr("open_counter"), role="secondary", icon="counter", on_click=self._open_counter_action
+        )
+        self.sale_button = create_button(
+            I18nManager.tr("direct_sale"), role="secondary", icon="cash", on_click=self._collect_payment_action
+        )
+        self.close_button = create_button(
+            I18nManager.tr("counter_close"), role="secondary", icon="refresh", on_click=self._close_counter_action
+        )
+        self.delete_button = create_button(
+            I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_counter_action
+        )
+        self.export_button = create_button(
+            I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_counter_action
+        )
+        self.merge_button = create_button(
+            I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_counter_action
+        )
         buttons = [
-            create_button(I18nManager.tr("open_counter"), role="secondary", icon="counter", on_click=self._open_counter_action),
-            create_button(I18nManager.tr("direct_sale"), role="secondary", icon="cash", on_click=self._collect_payment_action),
-            create_button(I18nManager.tr("counter_close"), role="secondary", icon="refresh", on_click=self._close_counter_action),
-            create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_counter_action),
-            create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_counter_action),
-            create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_counter_action),
+            self.open_button,
+            self.sale_button,
+            self.close_button,
+            self.delete_button,
+            self.export_button,
+            self.merge_button,
         ]
         act_lay.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
 
-        self.material_table = MaterialTable(["N° Ticket", "Date / Heure", "Description / Article", "Mode Encaissement", "Montant (€)", "Statut Caisse"])
+        self.material_table = MaterialTable(self._get_headers())
         tbl_w = self.material_table.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(tbl_w)
         self.refresh_data()
+
+    def _get_headers(self) -> list[str]:
+        """Return the translated column headers of the tickets table."""
+        keys = ("ct_col_ticket", "ct_col_datetime", "ct_col_description", "ct_col_mode", "col_amount", "ct_col_status")
+        return [I18nManager.tr(key) for key in keys]
+
+    def _get_mode_label(self, mode: str) -> str:
+        """Return the translated payment method (the stored value stays in French)."""
+        if mode == "Cash / Espèces":
+            return I18nManager.tr("ct_mode_cash")
+        return mode
+
+    def _get_status_label(self, status: str) -> str:
+        """Return the translated ticket status (the stored value stays in French)."""
+        if status == "Encaissé":
+            return I18nManager.tr("ct_status_collected")
+        return status
+
+    def retranslate_ui(self):
+        """Apply the active language to the static texts of the view."""
+        self.title_label.setText(I18nManager.tr("counter"))
+        self.subtitle_label.setText(I18nManager.tr("ct_subtitle"))
+
+        buttons = (
+            (self.open_button, "open_counter", "ct_open_tooltip"),
+            (self.sale_button, "direct_sale", "ct_sale_tooltip"),
+            (self.close_button, "counter_close", "ct_close_tooltip"),
+            (self.delete_button, "delete", "ct_delete_tooltip"),
+            (self.export_button, "nomad_export", "ct_export_tooltip"),
+            (self.merge_button, "nomad_merge", "ct_merge_tooltip"),
+        )
+        for button, label_key, tooltip_key in buttons:
+            button.setText(I18nManager.tr(label_key))
+            button.setToolTip(I18nManager.tr(tooltip_key))
+
+        self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
     def _on_cell_double_clicked(self, row, col):
         if not self.counter_data or row < 0 or row >= len(self.counter_data):
@@ -89,15 +146,14 @@ class CounterView(BaseResponsiveView):
             self.counter_data.remove(ticket)
             self._save_counter()
             self.refresh_data()
-            show_message(self, "Suppression", "L'entrée de caisse a été supprimée avec succès.", "success")
+            show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("ct_ticket_deleted"), "success")
 
     def _save_counter(self):
         write_session_json(COUNTER_SESSION_FILE, self.session_config)
         write_session_json(COUNTER_TICKETS_FILE, self.counter_data)
 
     def refresh_data(self):
-        if hasattr(self, "title_label") and self.title_label:
-            self.title_label.setText(I18nManager.tr("counter"))
+        self.retranslate_ui()
 
         session = read_session_json(COUNTER_SESSION_FILE, None)
         if isinstance(session, dict):
@@ -109,18 +165,25 @@ class CounterView(BaseResponsiveView):
         event_name = self.session_config.get("event_name", "")
 
         if status == "closed" or not event_name:
+            status_title = I18nManager.tr("ct_status_title")
+            closed_hint = I18nManager.tr("ct_closed_hint").format(button=I18nManager.tr("open_counter"))
             self.lbl_session_info.setText(
-                f"<b>Statut Comptoir :</b> <font color='{ThemeManager.get_color_hex('subtext')}'>"
-                f"<i>Aucun comptoir ouvert actuellement. Cliquez sur « {I18nManager.tr('open_counter')} » "
-                f"pour démarrer une session.</i></font>"
+                f"<b>{status_title}</b> <font color='{ThemeManager.get_color_hex('subtext')}'>"
+                f"<i>{closed_hint}</i></font>"
             )
         else:
-            formula_text = "Formule Tickets / Buvette" if self.session_config.get("formula") == "tickets" else "Formule Produits / Marché"
+            if self.session_config.get("formula") == "tickets":
+                formula_text = I18nManager.tr("ct_formula_tickets")
+            else:
+                formula_text = I18nManager.tr("ct_formula_products")
             float_text = format_euro(self.session_config.get("initial_float", 100.0))
+            session_label = I18nManager.tr("ct_session_active")
+            formula_label = I18nManager.tr("ct_formula_label")
+            float_label = I18nManager.tr("ct_float_label")
             self.lbl_session_info.setText(
-                f"<b>Session Active :</b> <font color='{ThemeManager.get_color_hex('success')}'>{html.escape(str(event_name))}</font>&nbsp;|&nbsp; "
-                f"<b>Formule :</b> {formula_text}&nbsp;|&nbsp; "
-                f"<b>Fond Initial :</b> <b>{float_text}</b>"
+                f"<b>{session_label}</b> <font color='{ThemeManager.get_color_hex('success')}'>{html.escape(str(event_name))}</font>&nbsp;|&nbsp; "
+                f"<b>{formula_label}</b> {formula_text}&nbsp;|&nbsp; "
+                f"<b>{float_label}</b> <b>{float_text}</b>"
             )
 
         if self.counter_data:
@@ -128,27 +191,31 @@ class CounterView(BaseResponsiveView):
             for index, ticket in enumerate(self.counter_data):
                 ticket_item = TableManager.format_cell_item(ticket.get("ticket_id", f"TK-{index + 1:03d}"), align="center")
                 time_item = TableManager.format_cell_item(ticket.get("timestamp", "—"), align="center")
-                detail_item = TableManager.format_cell_item(ticket.get("detail", "Vente comptoir"))
-                mode_item = TableManager.format_cell_item(ticket.get("mode", "Cash / Espèces"), align="center")
+                detail_item = TableManager.format_cell_item(ticket.get("detail", I18nManager.tr("ct_default_detail")))
+                mode_item = TableManager.format_cell_item(
+                    self._get_mode_label(str(ticket.get("mode", "Cash / Espèces"))), align="center"
+                )
                 total_item = TableManager.format_amount_item(ticket.get("total", 0))
-                status_item = TableManager.format_status_item(ticket.get("status", "Encaissé"), align="center")
+                status_item = TableManager.format_status_item(
+                    self._get_status_label(str(ticket.get("status", "Encaissé"))), align="center"
+                )
                 rows.append([ticket_item, time_item, detail_item, mode_item, total_item, status_item])
             TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.material_table, [], empty_message="Aucune vente enregistrée dans ce comptoir.")
+            TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("ct_empty_table"))
 
     def _open_counter_action(self):
-        if not require_fiscal_year(self, "Ouverture du comptoir caisse"):
+        if not require_fiscal_year(self, I18nManager.tr("ct_open_title")):
             return
         open_counter(self, on_updated=self.refresh_data)
 
     def _collect_payment_action(self):
-        if not require_fiscal_year(self, "Encaissement au comptoir caisse"):
+        if not require_fiscal_year(self, I18nManager.tr("ct_sale_title")):
             return
         collect_payment(self, on_updated=self.refresh_data)
 
     def _close_counter_action(self):
-        if not require_fiscal_year(self, "Arrêté et clôture de caisse"):
+        if not require_fiscal_year(self, I18nManager.tr("ct_close_title")):
             return
         close_counter(self)
         self.refresh_data()
