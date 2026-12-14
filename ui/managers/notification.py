@@ -158,7 +158,7 @@ class NotificationManager:
         return ask_number(parent, title, message, min_val, max_val, default_value)
 
     @staticmethod
-    def select_file(parent, title: str, filter_str: str = "Tous (*.*)", mode: str = "open", default_name: str = "") -> str:
+    def select_file(parent, title: str, filter_str: str | None = None, mode: str = "open", default_name: str = "") -> str:
         """Open a file picker. Returns the chosen path, or an empty string."""
         from ui.dialogs.messages import ask_file_path
 

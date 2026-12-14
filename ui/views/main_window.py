@@ -63,7 +63,7 @@ def _log_ignored(err):
 class MainWindow(QMainWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("ASB€L — Comptabilité et Gestion simplifiée des Nano-ASBL")
+        self.setWindowTitle(I18nManager.tr("mw_window_title").format(acronym=I18nManager.get_entity_acronym()))
         self.resize(1180, 800)
         apply_window_icon(self)
 
@@ -135,7 +135,7 @@ class MainWindow(QMainWindow):
             f"{I18nManager.tr('new')} (.asbel)",
             role="secondary",
             icon="new",
-            tooltip="Créer un nouvel exercice comptable annuel (.asbel)",
+            tooltip=I18nManager.tr("mw_new_tooltip"),
             on_click=self.new_fiscal_year,
         )
         bar_layout.addWidget(self.new_button)
@@ -144,7 +144,7 @@ class MainWindow(QMainWindow):
             f"{I18nManager.tr('open')} (.asbel)",
             role="secondary",
             icon="open",
-            tooltip="Ouvrir et désarchiver un fichier d'exercice (.asbel)",
+            tooltip=I18nManager.tr("mw_open_tooltip"),
             on_click=self.open_fiscal_year,
         )
         bar_layout.addWidget(self.open_button)
@@ -153,7 +153,7 @@ class MainWindow(QMainWindow):
             I18nManager.tr("save"),
             role="secondary",
             icon="save",
-            tooltip="Sauvegarder l'exercice en cours sous un conteneur .asbel",
+            tooltip=I18nManager.tr("mw_save_tooltip"),
             on_click=self.save_fiscal_year,
         )
         bar_layout.addWidget(self.save_button)
@@ -163,7 +163,7 @@ class MainWindow(QMainWindow):
             f"{I18nManager.tr('identity')} {acronym}",
             role="secondary",
             icon="identity",
-            tooltip="Consulter et modifier le nom, le BCE et l'IBAN de l'association pour l'exercice actif",
+            tooltip=I18nManager.tr("mw_identity_tooltip"),
             on_click=lambda: edit_organization_details(self),
         )
         bar_layout.addWidget(self.identity_button)
@@ -172,7 +172,7 @@ class MainWindow(QMainWindow):
             I18nManager.tr("calendar"),
             role="secondary",
             icon="calendar",
-            tooltip="Consulter le calendrier des formalités et échéances légales belges (AG, Greffe, TVA, IPM, UBO)",
+            tooltip=I18nManager.tr("mw_calendar_tooltip"),
             on_click=lambda: show_deadlines_calendar(self),
         )
         bar_layout.addWidget(self.deadlines_button)
@@ -181,16 +181,16 @@ class MainWindow(QMainWindow):
             f"{I18nManager.tr('help')} (F1)",
             role="secondary",
             icon="search",
-            tooltip="Afficher le récapitulatif des raccourcis clavier et l'aide rapide (F1 ou Ctrl+H)",
+            tooltip=I18nManager.tr("mw_help_tooltip"),
             on_click=lambda: ShortcutManager.show_shortcuts_dialog(self),
         )
         bar_layout.addWidget(self.help_button)
 
         self.btn_freeze = create_button(
-            "Dégelé",
+            I18nManager.tr("mw_active_button"),
             role="secondary",
             icon="unfreeze",
-            tooltip="Clôturer ou geler l'exercice actif pour empêcher les modifications",
+            tooltip=I18nManager.tr("mw_freeze_tooltip"),
             on_click=self.toggle_freeze,
         )
         bar_layout.addWidget(self.btn_freeze)
@@ -218,7 +218,7 @@ class MainWindow(QMainWindow):
         self.update_fiscal_year_display()
         self.switch_view(0)
         ShortcutManager.setup_window_shortcuts(self)
-        self.statusBar().showMessage("Conception : Hervé Mathy")
+        self.statusBar().showMessage(I18nManager.tr("mw_credit"))
 
     @property
     def sidebar_scroll(self):
@@ -284,28 +284,24 @@ class MainWindow(QMainWindow):
         TranslatorManager.apply_language(QApplication.instance(), lang_code)
 
         acronym = I18nManager.get_entity_acronym(lang_code)
+        self.setWindowTitle(I18nManager.tr("mw_window_title", lang_code).format(acronym=acronym))
+        self.statusBar().showMessage(I18nManager.tr("mw_credit", lang_code))
 
-        if lang_code == "nl":
-            self.setWindowTitle(f"ASB€L — Boekhouding en vereenvoudigd beheer voor Nano-{acronym}'s")
-        elif lang_code == "de":
-            self.setWindowTitle(f"ASB€L — Buchhaltung und vereinfachte Verwaltung für Nano-{acronym}")
-        elif lang_code == "en":
-            self.setWindowTitle(f"ASB€L — Accounting and Simplified Management for Nano-{acronym}s")
-        else:
-            self.setWindowTitle(f"ASB€L — Comptabilité et Gestion simplifiée des Nano-{acronym}")
-
-        if hasattr(self, "new_button") and self.new_button:
-            self.new_button.setText(f"{I18nManager.tr('new', lang_code)} (.asbel)")
-        if hasattr(self, "open_button") and self.open_button:
-            self.open_button.setText(f"{I18nManager.tr('open', lang_code)} (.asbel)")
-        if hasattr(self, "save_button") and self.save_button:
-            self.save_button.setText(I18nManager.tr("save", lang_code))
-        if hasattr(self, "identity_button") and self.identity_button:
-            self.identity_button.setText(f"{I18nManager.tr('identity', lang_code)} {acronym}")
-        if hasattr(self, "deadlines_button") and self.deadlines_button:
-            self.deadlines_button.setText(I18nManager.tr("calendar", lang_code))
-        if hasattr(self, "help_button") and self.help_button:
-            self.help_button.setText(f"{I18nManager.tr('help', lang_code)} (F1)")
+        bar_buttons = (
+            ("new_button", f"{I18nManager.tr('new', lang_code)} (.asbel)", "mw_new_tooltip"),
+            ("open_button", f"{I18nManager.tr('open', lang_code)} (.asbel)", "mw_open_tooltip"),
+            ("save_button", I18nManager.tr("save", lang_code), "mw_save_tooltip"),
+            ("identity_button", f"{I18nManager.tr('identity', lang_code)} {acronym}", "mw_identity_tooltip"),
+            ("deadlines_button", I18nManager.tr("calendar", lang_code), "mw_calendar_tooltip"),
+            ("help_button", f"{I18nManager.tr('help', lang_code)} (F1)", "mw_help_tooltip"),
+        )
+        for attribute, text, tooltip_key in bar_buttons:
+            button = getattr(self, attribute, None)
+            if button:
+                button.setText(text)
+                button.setToolTip(I18nManager.tr(tooltip_key, lang_code))
+        if getattr(self, "btn_freeze", None):
+            self.btn_freeze.setToolTip(I18nManager.tr("mw_freeze_tooltip", lang_code))
 
         new_modules = []
         for mod_key, icon_key, label, view_class in self.modules:
@@ -322,27 +318,31 @@ class MainWindow(QMainWindow):
 
     def update_fiscal_year_display(self):
         """Refresh the fiscal year banner and the freeze button."""
-        freeze_str = "GELÉ" if self.fiscal_year_frozen else "DÉGELÉ"
+        freeze_str = I18nManager.tr("mw_status_frozen" if self.fiscal_year_frozen else "mw_status_unfrozen")
         is_narrow = ResponsiveManager.is_narrow(self.width())
+        separator = "<br>" if is_narrow else " &nbsp;|&nbsp; "
 
         if not self.container_path:
-            if is_narrow:
-                text = "<b>Aucun exercice chargé</b><br><i>[ Aucun conteneur .asbel ]</i><br><b>Statut :</b>Non chargé"
-            else:
-                text = "<b>Aucun exercice chargé</b>&nbsp;|&nbsp; <i>[ Aucun conteneur .asbel ]</i>&nbsp;|&nbsp; <b>Statut :</b>Non chargé"
+            parts = [
+                f"<b>{I18nManager.tr('dash_no_year_loaded')}</b>",
+                f"<i>[ {I18nManager.tr('mw_no_container')} ]</i>",
+                f"<b>{I18nManager.tr('mw_label_status')}</b> {I18nManager.tr('mw_not_loaded')}",
+            ]
         else:
             file_name = os.path.basename(self.container_path)
-            if is_narrow:
-                text = f"<b>Exercice Actif :</b>{self.active_year}<br><i>[ Fichier : {file_name} ]</i><br><b>Statut :</b>{freeze_str}"
-            else:
-                text = f"<b>Exercice Actif :</b>{self.active_year} &nbsp;|&nbsp; <i>[ Fichier : {file_name} ]</i>&nbsp;|&nbsp; <b>Statut :</b>{freeze_str}"
+            parts = [
+                f"<b>{I18nManager.tr('mw_label_year')}</b> {self.active_year}",
+                f"<i>[ {I18nManager.tr('mw_label_file')} {file_name} ]</i>",
+                f"<b>{I18nManager.tr('mw_label_status')}</b> {freeze_str}",
+            ]
+        text = separator.join(parts)
 
         self.fiscal_year_label.setText(text)
         if self.fiscal_year_frozen:
-            self.btn_freeze.setText(" Exercice Gelé")
+            self.btn_freeze.setText(f" {I18nManager.tr('mw_frozen_button')}")
             icon_key, role = "lock", "danger"
         else:
-            self.btn_freeze.setText(" Exercice Actif")
+            self.btn_freeze.setText(f" {I18nManager.tr('mw_active_button')}")
             icon_key, role = "unlock", "secondary"
         icon = get_hd_action_icon(icon_key)
         if icon:
@@ -366,7 +366,12 @@ class MainWindow(QMainWindow):
 
     def open_fiscal_year(self):
         """Open an existing fiscal year container (.asbel) and make it the active session."""
-        path = ask_file_path(self, "Ouvrir un conteneur d'exercice (.asbel)", "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode="open")
+        path = ask_file_path(
+            self,
+            I18nManager.tr("sc_desc_open_exercise"),
+            I18nManager.tr("da_container_filter"),
+            mode="open",
+        )
         if not path:
             return
 
@@ -386,14 +391,19 @@ class MainWindow(QMainWindow):
         """Discard the temporary directory and report the failure of the unpacking."""
         self._set_busy(False)
         shutil.rmtree(temp_dir, ignore_errors=True)
-        show_message(self, "Erreur d'Ouverture", f"Erreur lors de l'ouverture du conteneur :<br>{err}", "error")
+        show_message(self, I18nManager.tr("pm_open_failed_title"), I18nManager.tr("mw_open_failed").format(error=err), "error")
 
     def _finish_open(self, path, temp_dir, result):
         """Make the unpacked container the active session, or report why it could not be opened."""
         self._set_busy(False)
         if not result.get("success"):
             shutil.rmtree(temp_dir, ignore_errors=True)
-            show_message(self, "Erreur d'Ouverture", f"Erreur lors de l'ouverture du conteneur :<br>{result.get('error')}", "error")
+            show_message(
+                self,
+                I18nManager.tr("pm_open_failed_title"),
+                I18nManager.tr("mw_open_failed").format(error=result.get("error")),
+                "error",
+            )
             return
 
         SessionManager.set_session_dir(temp_dir)
@@ -403,8 +413,8 @@ class MainWindow(QMainWindow):
         self.refresh_all_views()
         show_message(
             self,
-            "Exercice Chargé",
-            f"<b>Conteneur d'exercice chargé avec succès !</b><br><br><b>Année :</b>{self.active_year}<br><b>Fichier :</b>{os.path.basename(path)}",
+            I18nManager.tr("mw_loaded_title"),
+            I18nManager.tr("mw_loaded").format(year=self.active_year, file=os.path.basename(path)),
             "success",
         )
         if ConfigManager.get("show_legal_reminders", True):
@@ -414,7 +424,11 @@ class MainWindow(QMainWindow):
         """Save the fiscal year as a .asbel container, at a new location or under a new name."""
         default_name = f"exercice_{self.active_year}.asbel"
         path = ask_file_path(
-            self, "Enregistrer l'exercice sous (.asbel)", "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode="save", default_name=default_name
+            self,
+            I18nManager.tr("sc_desc_save_exercise"),
+            I18nManager.tr("da_container_filter"),
+            mode="save",
+            default_name=default_name,
         )
         if not path:
             return
@@ -436,8 +450,8 @@ class MainWindow(QMainWindow):
         self.container_path = path
         show_message(
             self,
-            "Enregistrement Réussi",
-            f"<b>Exercice {self.active_year} sauvegardé avec succès sous :</b><br>{os.path.basename(path)}",
+            I18nManager.tr("mw_saved_title"),
+            I18nManager.tr("mw_saved").format(year=self.active_year, file=os.path.basename(path)),
             "success",
         )
         self.update_fiscal_year_display()
@@ -446,13 +460,18 @@ class MainWindow(QMainWindow):
     def _fail_save(self, err):
         """Release the window and report the failure of the save."""
         self._set_busy(False)
-        show_message(self, "Erreur", f"Impossible d'enregistrer l'exercice : {err}", "error")
+        show_message(self, I18nManager.tr("error"), I18nManager.tr("mw_save_failed").format(error=err), "error")
 
     def toggle_freeze(self):
         """Freeze or unfreeze the active fiscal year."""
         self.fiscal_year_frozen = not self.fiscal_year_frozen
-        status = "GELÉ (lecture seule)" if self.fiscal_year_frozen else "DÉGELÉ (modifications autorisées)"
-        show_message(self, "Statut Exercice", f"<b>Statut de l'exercice {self.active_year} :</b><br>{status}", "info")
+        status = I18nManager.tr("mw_frozen_long" if self.fiscal_year_frozen else "mw_unfrozen_long")
+        show_message(
+            self,
+            I18nManager.tr("mw_freeze_title"),
+            I18nManager.tr("mw_freeze_text").format(year=self.active_year, status=status),
+            "info",
+        )
         self.update_fiscal_year_display()
         self.refresh_all_views()
 
@@ -483,7 +502,7 @@ class MainWindow(QMainWindow):
             self.stacked_widget.setCurrentIndex(index)
             if hasattr(self, "sidebar_manager") and self.sidebar_manager and not from_sidebar:
                 self.sidebar_manager.switch_view(index)
-            self.statusBar().showMessage("Conception : Hervé Mathy")
+            self.statusBar().showMessage(I18nManager.tr("mw_credit"))
             current_view = self.stacked_widget.currentWidget()
             if current_view:
                 if hasattr(current_view, "refresh_data"):
