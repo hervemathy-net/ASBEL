@@ -17,7 +17,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
-from core.managers.i18n import I18nManager
+from core.managers.i18n import SUPPORTED_LANGUAGES, I18nManager
 from core.managers.session import SessionManager
 from core.sepa.qr_generator import generate_sepa_qr, strip_accents_qr
 from core.utils.organization import get_organization_metadata
@@ -216,7 +216,9 @@ class OrderFormPdfExporter:
             A tuple ``(success, message)``; the message is displayed to the user.
         """
         organization = get_organization_metadata()
-        if not org_name or org_name in ["ASBL", "ASBL Belge", "Votre Nano-ASBL"]:
+        generic_names = {"ASBL", "ASBL Belge"}
+        generic_names.update(I18nManager.tr("org_default_name", lang) for lang in SUPPORTED_LANGUAGES)
+        if not org_name or org_name in generic_names:
             org_name = organization["name"] or I18nManager.tr("org_default_name")
         if not org_iban or org_iban in ["BE68 0000 0000 0000", "BE00 0000 0000 0000"]:
             org_iban = organization["iban"] or "BE00 0000 0000 0000"

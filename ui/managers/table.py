@@ -7,7 +7,8 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 from core.managers.i18n import I18nManager
 from ui.components.material_table import MaterialTable
 from ui.managers.factory import create_button
-from ui.qt_compat import QPushButton, Qt, QTableWidgetItem
+from ui.managers.theme import ThemeManager
+from ui.qt_compat import QColor, QPushButton, Qt, QTableWidgetItem
 
 
 class TableManager:
@@ -65,7 +66,16 @@ class TableManager:
 
     @staticmethod
     def format_status_item(status_text: str, status_type: str = "info", align: str = "center") -> QTableWidgetItem:
+        """
+        Build a status cell whose text color follows the active theme.
+
+        Args:
+            status_text: Text displayed in the cell.
+            status_type: ``success``, ``warning``, ``danger`` or ``info``; any other value uses the neutral text color.
+            align: ``left``, ``center`` or ``right``.
+        """
         item = TableManager.format_cell_item(status_text, align=align)
+        item.setForeground(QColor(ThemeManager.get_color_hex(status_type)))
         return item
 
     @staticmethod
