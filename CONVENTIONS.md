@@ -47,7 +47,10 @@ L'application respecte une séparation stricte des responsabilités :
   - **NL** : VZW (*Vereniging zonder winstoogmerk*)
   - **DE** : WBO (*Vereinigung ohne Gewinnzweck*)
   - **EN** : NPO (*Non-profit Organization*)
-- Tant que le chantier d'internationalisation n'est pas terminé, les textes affichés à l'utilisateur restent en français dans le code. Ils passeront alors par `I18nManager.tr()`.
+- Aucun texte affiché à l'utilisateur n'est écrit en dur dans `ui/` : titres, libellés, infobulles, messages, filtres de fichiers et textes d'action passent par `I18nManager.tr()`. Il n'y a pas de repli français (`tr("cle") or "texte"`).
+- Chaque clé est déclarée dans `TRANSLATIONS` (`core/managers/i18n.py`) avec ses 4 langues (`fr`, `nl`, `de`, `en`) et les mêmes marqueurs de remplacement (`{year}`, `{error}`...) dans chacune. `tests/unit/test_i18n.py` le contrôle.
+- **Longueur des boutons** : un libellé de bouton fait 20 caractères au maximum dans chacune des 4 langues (NL et DE sont les plus longues), pour ne pas gêner l'affichage responsive. Le détail va dans l'infobulle (`tooltip` de `create_button`). Les titres, messages et en-têtes de tableau ne sont pas concernés.
+- **Exceptions provisoires** : les valeurs stockées dans les fichiers de l'exercice (statuts, modes d'encaissement, catégories, valeurs par défaut de `meta.json`), le contenu des PDF du procès-verbal et du bilan de clôture, ainsi que les messages de journalisation restent en français. Elles sont à remplacer par des codes indépendants de la langue (voir `PLAN_NETTOYAGE.md`, tâche 4.1).
 
 ---
 
