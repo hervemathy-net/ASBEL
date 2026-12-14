@@ -72,7 +72,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 | Fichier | Problème | Gravité |
 |---|---|---|
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Toutes les résolutions sont « Approuvée » avec le titre « Décision AG », car le dialogue n'a pas de vote par résolution. À décider : garder ce choix (le champ liste les résolutions adoptées) ou ajouter un statut par résolution. | Basse |
-| `ui/views/*.py` | Les attributs `lbl_t` et `mat_tbl` (noms obscurs) sont présents dans toutes les vues. `lbl_t` n'est lu que par sa propre vue. `mat_tbl` est aussi lu par `ui/dialogs/campaign_dialogs.py` (ligne 828, via `getattr`) et `ui/dialogs/counter_dialogs.py` (ligne 642, plus sa docstring). À renommer en une seule passe, avec ces deux dialogues. | Basse |
 | `ui/views/main_window.py` | Les attributs de widgets (`btn_new_ex`, `btn_open_ex`, `btn_save_ex`, `btn_asbel_meta`, `btn_echeances`, `btn_help_sc`, `lbl_ex_info`) et `active_asbel_file` gardent leur nom : `ResponsiveManager`, les tests ou d'autres vues les lisent peut-être. À renommer après `git grep`. | Basse |
 | `ui/views/campaigns_view.py` | La clé `classe` des commandes n'a pas d'équivalent anglais décidé. À aligner avec `campaign_dialogs.py` (`git grep -n "classe"`). | Basse |
 | `ui/views/campaigns_view.py` (`refresh_data`) | Repli sur `campaign_sales.json` quand `campaigns.json` est absent, mais la sauvegarde écrit toujours dans `campaigns.json` : à clarifier (un seul fichier). | Basse |

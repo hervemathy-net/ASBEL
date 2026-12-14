@@ -46,9 +46,9 @@ class SettingsView(BaseResponsiveView):
     def _build_contents(self):
         self.content_layout.setSpacing(16)
 
-        self.lbl_t = QLabel(I18nManager.tr("settings"))
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel(I18nManager.tr("settings"))
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         config = ConfigManager.load()
 
@@ -234,8 +234,8 @@ class SettingsView(BaseResponsiveView):
     def refresh_data(self):
         """Reload the saved preferences into the form fields."""
         config = ConfigManager.load()
-        if hasattr(self, "lbl_t"):
-            self.lbl_t.setText(I18nManager.tr("settings"))
+        if hasattr(self, "title_label"):
+            self.title_label.setText(I18nManager.tr("settings"))
         if hasattr(self, "combo_theme"):
             self.combo_theme.setCurrentIndex(_index_of(_THEME_CODES, config.get("theme", "light")))
         if hasattr(self, "combo_lang"):

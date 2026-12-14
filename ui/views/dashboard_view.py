@@ -40,9 +40,9 @@ class DashboardView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Tableau de Bord Général")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Tableau de Bord Général")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         # KPI row
         success_color = ThemeManager.get_color_hex("success")
@@ -75,8 +75,8 @@ class DashboardView(BaseResponsiveView):
         # Recent entries table
         self.content_layout.addWidget(QLabel("<b>Dernières Écritures du Livre-Journal :</b>"))
 
-        self.mat_tbl = MaterialTable(["Date", "Tiers / Contact", "Motif", "Sous-catégorie", "Montant (€)", "Note", "Statut PJ"])
-        tbl_w = self.mat_tbl.get_widget(self.container)
+        self.material_table = MaterialTable(["Date", "Tiers / Contact", "Motif", "Sous-catégorie", "Montant (€)", "Note", "Statut PJ"])
+        tbl_w = self.material_table.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(tbl_w)
         self.refresh_data()
@@ -91,12 +91,12 @@ class DashboardView(BaseResponsiveView):
         else:
             show_entry_details(self, entry, sheet_type="entry")
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     def refresh_data(self):
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("dashboard"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("dashboard"))
         journal = read_session_json(JOURNAL_FILE, [])
         meta = read_session_json(META_FILE, {})
 
@@ -141,16 +141,16 @@ class DashboardView(BaseResponsiveView):
                     doc_text = f"{doc_name}" if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
                     doc_item = TableManager.format_cell_item(doc_text, align="center")
                     rows.append([date_item, counterparty_item, reason_item, category_item, amount_item, note_item, doc_item])
-                TableManager.populate_table(self.mat_tbl, rows)
+                TableManager.populate_table(self.material_table, rows)
             else:
-                TableManager.populate_table(self.mat_tbl, [], empty_message="Exercice ouvert, aucune écriture enregistrée pour le moment.")
+                TableManager.populate_table(self.material_table, [], empty_message="Exercice ouvert, aucune écriture enregistrée pour le moment.")
         else:
             self.card_bank.update_card("0,00 €", "Aucun exercice chargé")
             self.card_cash.update_card("0,00 €", "Comptage initial")
             self.card_total.update_card("0,00 €", "Solde d'exercice")
             self.card_deadline.update_card("—", "Aucun exercice ouvert")
             TableManager.populate_table(
-                self.mat_tbl, [], empty_message="Aucune écriture enregistrée dans cet exercice. Ouvrez un exercice .asbel ou créez-en un nouveau."
+                self.material_table, [], empty_message="Aucune écriture enregistrée dans cet exercice. Ouvrez un exercice .asbel ou créez-en un nouveau."
             )
 
     def _on_import(self):

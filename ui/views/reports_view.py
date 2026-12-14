@@ -49,9 +49,9 @@ class ReportsView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Générateur de Rapports et Annexes PDF")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Générateur de Rapports et Annexes PDF")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         actions_frame = QFrame()
         actions_frame.setProperty("class", "card-frame")
@@ -71,8 +71,8 @@ class ReportsView(BaseResponsiveView):
         self.content_layout.addWidget(actions_frame)
         self.actions_frame = actions_frame
 
-        self.mat_tbl = MaterialTable(["Titre du Rapport / Document", "Date Génération", "Description / Format", "Montant Clé (€)", "Statut Impression"])
-        table_widget = self.mat_tbl.get_widget(self.container)
+        self.material_table = MaterialTable(["Titre du Rapport / Document", "Date Génération", "Description / Format", "Montant Clé (€)", "Statut Impression"])
+        table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
@@ -89,8 +89,8 @@ class ReportsView(BaseResponsiveView):
             else:
                 show_supporting_document(self, file_name)
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     def _load_journal(self) -> list:
         """Return the journal entries of the active session (empty list when there are none)."""
@@ -230,8 +230,8 @@ class ReportsView(BaseResponsiveView):
 
     def refresh_data(self):
         """Rebuild the table of reports (empty when no fiscal year is open)."""
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("reports"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("reports"))
 
         reports = []
         docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
@@ -269,6 +269,6 @@ class ReportsView(BaseResponsiveView):
                         TableManager.format_status_item(report.get("status", "—"), align="center"),
                     ]
                 )
-            TableManager.populate_table(self.mat_tbl, rows)
+            TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.mat_tbl, [], empty_message="Aucun rapport généré pour cet exercice.")
+            TableManager.populate_table(self.material_table, [], empty_message="Aucun rapport généré pour cet exercice.")

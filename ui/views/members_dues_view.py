@@ -33,9 +33,9 @@ class MembersDuesView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Membres et Registre des Cotisations")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Membres et Registre des Cotisations")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         actions_frame = QFrame()
         actions_frame.setProperty("class", "card-frame")
@@ -63,8 +63,8 @@ class MembersDuesView(BaseResponsiveView):
         actions_layout.addWidget(grid)
         self.content_layout.addWidget(actions_frame)
 
-        self.mat_tbl = MaterialTable(["Nom / Prénom", "Qualité", "E-mail", "Téléphone", "Adresse", "Date Admission", "Statut Cotisation"])
-        table_widget = self.mat_tbl.get_widget(self.container)
+        self.material_table = MaterialTable(["Nom / Prénom", "Qualité", "E-mail", "Téléphone", "Adresse", "Date Admission", "Statut Cotisation"])
+        table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
@@ -89,12 +89,12 @@ class MembersDuesView(BaseResponsiveView):
 
         self._edit_member_dialog(member)
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     def _selected_row(self) -> int:
         """Return the index of the selected table row, or -1 when nothing is selected."""
-        table_widget = self.mat_tbl.get_widget(self.container)
+        table_widget = self.material_table.get_widget(self.container)
         return table_widget.currentRow() if table_widget else -1
 
     def _edit_selected_action(self):
@@ -230,8 +230,8 @@ class MembersDuesView(BaseResponsiveView):
 
     def refresh_data(self):
         """Reload the member register from the session and refill the table."""
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("members"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("members"))
 
         self.members_data = read_session_json(MEMBERS_FILE, [])
 
@@ -249,6 +249,6 @@ class MembersDuesView(BaseResponsiveView):
                         TableManager.format_status_item(member.get("dues_status", "En attente"), align="center"),
                     ]
                 )
-            TableManager.populate_table(self.mat_tbl, rows)
+            TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.mat_tbl, [], empty_message="Aucun membre enregistré dans cet exercice.")
+            TableManager.populate_table(self.material_table, [], empty_message="Aucun membre enregistré dans cet exercice.")

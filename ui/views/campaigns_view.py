@@ -43,9 +43,9 @@ class CampaignsView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Campagnes de Vente et Précommandes")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Campagnes de Vente et Précommandes")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         actions_frame = QFrame()
         actions_frame.setProperty("class", "card-frame")
@@ -89,8 +89,8 @@ class CampaignsView(BaseResponsiveView):
         filter_layout.addWidget(self.combo_status_filter, 1)
         self.content_layout.addWidget(filter_frame)
 
-        self.mat_tbl = MaterialTable(["Référence", "Date", "Client / Contact", "Motif", "Montant (€)", "Bon Rendu", "Statut Paiement"])
-        table_widget = self.mat_tbl.get_widget(self.container)
+        self.material_table = MaterialTable(["Référence", "Date", "Client / Contact", "Motif", "Montant (€)", "Bon Rendu", "Statut Paiement"])
+        table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
@@ -113,8 +113,8 @@ class CampaignsView(BaseResponsiveView):
 
         show_entry_details(self, order, sheet_type="sale", on_delete=self._delete_order)
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     def _on_order_updated(self):
         self._save_campaigns()
@@ -132,8 +132,8 @@ class CampaignsView(BaseResponsiveView):
 
     def refresh_data(self):
         """Reload the orders from the session and refill the table according to the status filter."""
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("campaigns"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("campaigns"))
 
         data = read_session_json(CAMPAIGNS_FILE)
         if data is None:
@@ -171,14 +171,14 @@ class CampaignsView(BaseResponsiveView):
                         TableManager.format_status_item(status_text, align="center"),
                     ]
                 )
-            TableManager.populate_table(self.mat_tbl, rows)
+            TableManager.populate_table(self.material_table, rows)
         else:
             empty_message = (
                 "Aucune campagne active. Clôturez vos précommandes ou basculez le filtre sur 'Toutes'."
                 if filter_index == 0
                 else ("Aucune campagne clôturée." if filter_index == 1 else "Aucune campagne enregistrée.")
             )
-            TableManager.populate_table(self.mat_tbl, [], empty_message=empty_message)
+            TableManager.populate_table(self.material_table, [], empty_message=empty_message)
 
     def _launch_campaign_action(self):
         if not require_fiscal_year(self, "Lancement d'une Campagne de Précommandes"):

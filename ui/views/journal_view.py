@@ -52,9 +52,9 @@ class JournalView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Livre-Journal des Recettes et Dépenses")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Livre-Journal des Recettes et Dépenses")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         # 1. Responsive action grid
         act_frame = QFrame()
@@ -106,11 +106,11 @@ class JournalView(BaseResponsiveView):
         self.content_layout.addWidget(self.card_opening)
 
         # 4. Main table of the journal entries
-        self.mat_tbl = MaterialTable(
+        self.material_table = MaterialTable(
             ["N° Ordre", "Date", "Tiers / Contact", "Motif", "Sous-catégorie", "Recette (€)", "Dépense (€)", "Compte", "Note", "Statut PJ"]
         )
-        self.mat_tbl.set_file_drop_callback(self._on_files_dropped)
-        tbl_w = self.mat_tbl.get_widget(self.container)
+        self.material_table.set_file_drop_callback(self._on_files_dropped)
+        tbl_w = self.material_table.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(tbl_w)
 
@@ -151,16 +151,16 @@ class JournalView(BaseResponsiveView):
         else:
             self._edit_entry_action(item_to_edit=entry)
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     def _edit_selected_action(self):
         entries = self.shown_entries
         if not entries:
             show_message(self, "Modification", "Aucune écriture à modifier dans le journal.", "info")
             return
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            table = self.mat_tbl.get_widget(self.container)
+        if hasattr(self, "material_table") and self.material_table:
+            table = self.material_table.get_widget(self.container)
             current_row = table.currentRow() if hasattr(table, "currentRow") else -1
             if 0 <= current_row < len(entries):
                 self._edit_entry_action(item_to_edit=entries[current_row])
@@ -172,8 +172,8 @@ class JournalView(BaseResponsiveView):
         if not entries:
             show_message(self, "Suppression", "Aucune écriture à supprimer dans le journal.", "info")
             return
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            table = self.mat_tbl.get_widget(self.container)
+        if hasattr(self, "material_table") and self.material_table:
+            table = self.material_table.get_widget(self.container)
             current_row = table.currentRow() if hasattr(table, "currentRow") else -1
             if 0 <= current_row < len(entries):
                 entry = entries[current_row]
@@ -289,8 +289,8 @@ class JournalView(BaseResponsiveView):
         write_session_json(JOURNAL_FILE, self.journal_data)
 
     def refresh_data(self):
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("journal"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("journal"))
         journal = read_session_json(JOURNAL_FILE, [])
         self.journal_data = journal if isinstance(journal, list) else []
 
@@ -324,9 +324,9 @@ class JournalView(BaseResponsiveView):
                 doc_item = TableManager.format_cell_item(doc_text, align="center")
 
                 rows.append([number_item, date_item, counterparty_item, reason_item, category_item, income_item, expense_item, account_item, note_item, doc_item])
-            TableManager.populate_table(self.mat_tbl, rows)
+            TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.mat_tbl, [], empty_message="Aucune écriture enregistrée dans cet exercice.")
+            TableManager.populate_table(self.material_table, [], empty_message="Aucune écriture enregistrée dans cet exercice.")
 
         # Opening balance
         meta = read_session_json(META_FILE, {})

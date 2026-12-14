@@ -84,9 +84,9 @@ class DocumentsArchiveView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Documents et Archives d'Exercice")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Documents et Archives d'Exercice")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         actions_frame = QFrame()
         actions_frame.setProperty("class", "card-frame")
@@ -128,9 +128,9 @@ class DocumentsArchiveView(BaseResponsiveView):
         filter_layout.addWidget(self.combo_filter, 1)
         self.content_layout.addWidget(filter_frame)
 
-        self.mat_tbl = MaterialTable(["Fichier / Pièce", "Date d'ajout", "Catégorie", "Description / Note", "Taille", "Statut Conteneur"])
-        self.mat_tbl.set_file_drop_callback(self._on_files_dropped)
-        table_widget = self.mat_tbl.get_widget(self.container)
+        self.material_table = MaterialTable(["Fichier / Pièce", "Date d'ajout", "Catégorie", "Description / Note", "Taille", "Statut Conteneur"])
+        self.material_table.set_file_drop_callback(self._on_files_dropped)
+        table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
@@ -161,8 +161,8 @@ class DocumentsArchiveView(BaseResponsiveView):
 
         show_supporting_document(self, file_path.name)
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     def _on_files_dropped(self, file_paths):
         if not require_fiscal_year(self, "Ajout de document par glisser-déposer"):
@@ -316,7 +316,7 @@ class DocumentsArchiveView(BaseResponsiveView):
             show_message(self, "Suppression", "Aucun document archivé à supprimer.", "info")
             return
 
-        table_widget = self.mat_tbl.get_widget(self.container)
+        table_widget = self.material_table.get_widget(self.container)
         current_row = table_widget.currentRow() if table_widget else -1
 
         if 0 <= current_row < len(self.shown_files):
@@ -378,14 +378,14 @@ class DocumentsArchiveView(BaseResponsiveView):
                         TableManager.format_status_item("Archivé .asbel", align="center"),
                     ]
                 )
-            TableManager.populate_table(self.mat_tbl, rows)
+            TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.mat_tbl, [], empty_message="Aucun document dans cette catégorie.")
+            TableManager.populate_table(self.material_table, [], empty_message="Aucun document dans cette catégorie.")
 
     def refresh_data(self):
         """Reload the metadata and the list of archived documents, then refill the table."""
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("documents"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("documents"))
         self._load_meta()
 
         categories = self.meta_data.get("categories", DEFAULT_CATEGORIES)

@@ -44,9 +44,9 @@ class GovernanceView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Gouvernance, AG et Formalités Légales")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Gouvernance, AG et Formalités Légales")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         act_frame = QFrame()
         act_frame.setProperty("class", "card-frame")
@@ -64,8 +64,8 @@ class GovernanceView(BaseResponsiveView):
         act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
 
-        self.mat_tbl = MaterialTable(["Nature de l'Acte", "Date Séance", "Organe / Décision", "Fichier PV", "Statut Publicité"])
-        tbl_w = self.mat_tbl.get_widget(self.container)
+        self.material_table = MaterialTable(["Nature de l'Acte", "Date Séance", "Organe / Décision", "Fichier PV", "Statut Publicité"])
+        tbl_w = self.material_table.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(tbl_w)
         self.refresh_data()
@@ -76,8 +76,8 @@ class GovernanceView(BaseResponsiveView):
         act = self.governance_data[row]
         show_entry_details(self, act, sheet_type="governance", on_delete=self._delete_act)
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     def _draft_minutes_dialog(self):
         if not require_fiscal_year(self, "Rédaction de Procès-Verbal"):
@@ -315,7 +315,7 @@ class GovernanceView(BaseResponsiveView):
             show_message(self, "Suppression", "Aucun acte de gouvernance enregistré à supprimer.", "info")
             return
 
-        table = self.mat_tbl.get_widget(self.container)
+        table = self.material_table.get_widget(self.container)
         current_row = table.currentRow() if table else -1
 
         if 0 <= current_row < len(self.governance_data):
@@ -332,8 +332,8 @@ class GovernanceView(BaseResponsiveView):
             show_message(self, "Sélection Requise", "Veuillez cliquer sur un acte dans le tableau pour le sélectionner avant de supprimer.", "info")
 
     def refresh_data(self):
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("governance"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("governance"))
         self.governance_data = GovernanceManager.load_governance_acts()
 
         if self.governance_data:
@@ -345,6 +345,6 @@ class GovernanceView(BaseResponsiveView):
                 file_item = TableManager.format_cell_item(act.get("file_name", "PV_AG.pdf"), align="center")
                 status_item = TableManager.format_status_item(act.get("status", "—"), align="center")
                 rows.append([kind_item, date_item, body_item, file_item, status_item])
-            TableManager.populate_table(self.mat_tbl, rows)
+            TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.mat_tbl, [], empty_message="Aucun acte de gouvernance ou PV enregistré.")
+            TableManager.populate_table(self.material_table, [], empty_message="Aucun acte de gouvernance ou PV enregistré.")

@@ -51,9 +51,9 @@ class RegulatoryToolsView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Fiscalité et Satellites Métier")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Fiscalité et Satellites Métier")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         actions_frame = QFrame()
         actions_frame.setProperty("class", "card-frame")
@@ -71,10 +71,10 @@ class RegulatoryToolsView(BaseResponsiveView):
         actions_layout.addWidget(grid)
         self.content_layout.addWidget(actions_frame)
 
-        self.mat_tbl = MaterialTable(
+        self.material_table = MaterialTable(
             ["Module / Outil Réglementaire", "Plafond Légitime", "Description / Base de calcul", "Seuil / Montant (€)", "Conformité Légale"]
         )
-        table_widget = self.mat_tbl.get_widget(self.container)
+        table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
@@ -85,8 +85,8 @@ class RegulatoryToolsView(BaseResponsiveView):
         tool = self.tools_data[row]
         show_entry_details(self, tool, sheet_type="regulatory_tools")
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     # ------------------------------------------------------------------
     # Data of the active fiscal year
@@ -292,8 +292,8 @@ class RegulatoryToolsView(BaseResponsiveView):
     # ------------------------------------------------------------------
     def refresh_data(self):
         """Rebuild the table of regulatory modules from the active fiscal year (empty table when none is open)."""
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("satellites"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("satellites"))
         has_fiscal_year = SessionManager.get_path(META_FILE).exists() or SessionManager.get_path(JOURNAL_FILE).exists()
         if has_fiscal_year:
             turnover, net_assets = self._load_figures()
@@ -338,7 +338,7 @@ class RegulatoryToolsView(BaseResponsiveView):
                         TableManager.format_status_item(tool.get("status", "—"), align="center"),
                     ]
                 )
-            TableManager.populate_table(self.mat_tbl, rows)
+            TableManager.populate_table(self.material_table, rows)
         else:
             self.tools_data = []
-            TableManager.populate_table(self.mat_tbl, [], empty_message="Aucun exercice ouvert. Ouvrez un exercice .asbel pour afficher les calculs.")
+            TableManager.populate_table(self.material_table, [], empty_message="Aucun exercice ouvert. Ouvrez un exercice .asbel pour afficher les calculs.")

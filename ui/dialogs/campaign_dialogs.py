@@ -825,7 +825,7 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
         displayed = campaigns_data
 
     selected_item = None
-    orders_table = getattr(parent_widget, "mat_tbl", None)
+    orders_table = getattr(parent_widget, "material_table", None)
     container = getattr(parent_widget, "container", None)
     if orders_table is not None:
         table_widget = orders_table.get_widget(container)

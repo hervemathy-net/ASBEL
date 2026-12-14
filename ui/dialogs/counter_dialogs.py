@@ -635,11 +635,11 @@ def delete_counter(parent_widget, on_updated=None):
     Delete the selected ticket, or reset the whole counter session, after confirmation.
 
     Args:
-        parent_widget: The counter view (exposing ``mat_tbl``, ``container``, ``session_config``
+        parent_widget: The counter view (exposing ``material_table``, ``container``, ``session_config``
             and ``counter_data``).
         on_updated: Optional function called after the counter has been modified.
     """
-    table = parent_widget.mat_tbl.get_widget(parent_widget.container)
+    table = parent_widget.material_table.get_widget(parent_widget.container)
     row = table.currentRow() if table else -1
 
     if 0 <= row < len(parent_widget.counter_data):

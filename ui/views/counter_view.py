@@ -46,9 +46,9 @@ class CounterView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.lbl_t = QLabel("Comptoir Caisse et Ventes Directes")
-        self.lbl_t.setObjectName("viewTitle")
-        self.content_layout.addWidget(self.lbl_t)
+        self.title_label = QLabel("Comptoir Caisse et Ventes Directes")
+        self.title_label.setObjectName("viewTitle")
+        self.content_layout.addWidget(self.title_label)
 
         act_frame = QFrame()
         act_frame.setProperty("class", "card-frame")
@@ -69,8 +69,8 @@ class CounterView(BaseResponsiveView):
         act_lay.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
 
-        self.mat_tbl = MaterialTable(["N° Ticket", "Date / Heure", "Description / Article", "Mode Encaissement", "Montant (€)", "Statut Caisse"])
-        tbl_w = self.mat_tbl.get_widget(self.container)
+        self.material_table = MaterialTable(["N° Ticket", "Date / Heure", "Description / Article", "Mode Encaissement", "Montant (€)", "Statut Caisse"])
+        tbl_w = self.material_table.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(tbl_w)
         self.refresh_data()
@@ -81,8 +81,8 @@ class CounterView(BaseResponsiveView):
         ticket = self.counter_data[row]
         show_entry_details(self, ticket, sheet_type="sale", on_delete=self._delete_ticket)
 
-        if hasattr(self, "mat_tbl") and self.mat_tbl:
-            self.mat_tbl.clear_cell_focus()
+        if hasattr(self, "material_table") and self.material_table:
+            self.material_table.clear_cell_focus()
 
     def _delete_ticket(self, ticket):
         if ticket in self.counter_data:
@@ -96,8 +96,8 @@ class CounterView(BaseResponsiveView):
         write_session_json(COUNTER_TICKETS_FILE, self.counter_data)
 
     def refresh_data(self):
-        if hasattr(self, "lbl_t") and self.lbl_t:
-            self.lbl_t.setText(I18nManager.tr("counter"))
+        if hasattr(self, "title_label") and self.title_label:
+            self.title_label.setText(I18nManager.tr("counter"))
 
         session = read_session_json(COUNTER_SESSION_FILE, None)
         if isinstance(session, dict):
@@ -133,9 +133,9 @@ class CounterView(BaseResponsiveView):
                 total_item = TableManager.format_amount_item(ticket.get("total", 0))
                 status_item = TableManager.format_status_item(ticket.get("status", "Encaissé"), align="center")
                 rows.append([ticket_item, time_item, detail_item, mode_item, total_item, status_item])
-            TableManager.populate_table(self.mat_tbl, rows)
+            TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.mat_tbl, [], empty_message="Aucune vente enregistrée dans ce comptoir.")
+            TableManager.populate_table(self.material_table, [], empty_message="Aucune vente enregistrée dans ce comptoir.")
 
     def _open_counter_action(self):
         if not require_fiscal_year(self, "Ouverture du comptoir caisse"):
