@@ -72,6 +72,33 @@ def get_ticket_status_label(status: str) -> str:
     return I18nManager.tr(key) if key else str(status)
 
 
+# Stored codes of the payment mode (translated only when displayed)
+PAYMENT_CASH = "cash"
+PAYMENT_QR = "qr"
+PAYMENT_CARD = "card"
+
+# Stored payment mode code -> translation key
+PAYMENT_MODE_KEYS = {
+    PAYMENT_CASH: "ct_mode_cash",
+    PAYMENT_QR: "cd_mode_qr",
+    PAYMENT_CARD: "cd_mode_card",
+}
+
+
+def get_payment_mode_label(mode: str) -> str:
+    """
+    Return the translated label of a stored payment mode code.
+
+    Args:
+        mode: the payment mode code as stored in the ticket (e.g. "cash").
+
+    Returns:
+        The label in the current language, or the mode itself when unknown.
+    """
+    key = PAYMENT_MODE_KEYS.get(mode)
+    return I18nManager.tr(key) if key else str(mode)
+
+
 def _euro(value) -> str:
     """Format an amount the French way: no thousands separator, decimal comma, euro sign."""
     return f"{value:,.2f} €".replace(",", "").replace(".", ",")
@@ -122,7 +149,7 @@ def _float_entry(event_name: str, initial_float: float) -> dict:
         "ticket_id": _FLOAT_TICKET_ID,
         "timestamp": datetime.datetime.now().strftime(_TIMESTAMP_FORMAT),
         "detail": f"Fond de caisse initial — {event_name}",
-        "mode": "Espèces / Monnaie",
+        "mode": PAYMENT_CASH,
         "total": initial_float,
         "status": TICKET_INITIAL_FLOAT,
     }
@@ -344,7 +371,7 @@ def _sell_tickets(parent_widget, on_updated=None):
 
     def pay_cash():
         amount = spn_amount.value()
-        ticket = _new_ticket(parent_widget, "Tickets / Buvette", "Cash / Espèces", amount, TICKET_COLLECTED_CASH)
+        ticket = _new_ticket(parent_widget, "Tickets / Buvette", PAYMENT_CASH, amount, TICKET_COLLECTED_CASH)
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
             dlg,
@@ -414,12 +441,8 @@ def _sell_products(parent_widget, on_updated=None):
 
     f_lay = QFormLayout()
     combo_mode = QComboBox()
-    # The stored value stays in French, only the label is translated
-    for stored_mode, mode_key in (
-        ("Cash / Espèces", "ct_mode_cash"),
-        ("QR Code SEPA", "cd_mode_qr"),
-        ("Carte / Terminal", "cd_mode_card"),
-    ):
+    # The stored value is a code, only the label is translated
+    for stored_mode, mode_key in PAYMENT_MODE_KEYS.items():
         combo_mode.addItem(I18nManager.tr(mode_key), stored_mode)
     f_lay.addRow(I18nManager.tr("cd_pay_method"), combo_mode)
     lay.addLayout(f_lay)
@@ -433,7 +456,7 @@ def _sell_products(parent_widget, on_updated=None):
         detail = ", ".join([f"{quantity}x {name}" for (name, _price), quantity in basket.items()])
         mode = combo_mode.currentData()
 
-        if "QR" in mode:
+        if mode == PAYMENT_QR:
             dlg.accept()
             _show_sepa_qr(parent_widget, total, detail, on_updated)
         else:
@@ -497,7 +520,7 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
     lay.addWidget(card_info)
 
     def confirm_payment():
-        ticket = _new_ticket(parent_widget, detail, "QR Code SEPA", amount, TICKET_PAID_QR, structured_reference=reference)
+        ticket = _new_ticket(parent_widget, detail, PAYMENT_QR, amount, TICKET_PAID_QR, structured_reference=reference)
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
             dlg,
@@ -532,7 +555,11 @@ def close_counter(parent_widget):
         return
 
     initial_float = float(parent_widget.session_config.get("initial_float", 100.0))
-    electronic_total = sum(float(ticket.get("total", 0.0)) for ticket in parent_widget.counter_data if "QR" in ticket.get("mode", "") or "Carte" in ticket.get("mode", ""))
+    electronic_total = sum(
+        float(ticket.get("total", 0.0))
+        for ticket in parent_widget.counter_data
+        if ticket.get("mode") in (PAYMENT_QR, PAYMENT_CARD)
+    )
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
     dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_close_window')}")

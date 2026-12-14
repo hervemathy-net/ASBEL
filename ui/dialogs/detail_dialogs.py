@@ -9,7 +9,7 @@ from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR
 from ui.dialogs.campaign_dialogs import ORDER_STATUS_KEYS, get_order_status_label
-from ui.dialogs.counter_dialogs import get_ticket_status_label
+from ui.dialogs.counter_dialogs import get_payment_mode_label, get_ticket_status_label
 from ui.dialogs.member_dialogs import get_dues_status_label, get_role_label
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
@@ -76,6 +76,7 @@ _FIELD_LABELS = {
     "ref": "cp_col_ref",
     "campaign": "dt_field_campaign",
     "form_status": "dt_field_form_status",
+    "mode": "ct_col_mode",
 }
 
 
@@ -102,6 +103,7 @@ _VALUE_LABELS = {
     "member_type": get_role_label,
     "status": get_status_label,
     "form_status": get_order_status_label,
+    "mode": get_payment_mode_label,
 }
 
 

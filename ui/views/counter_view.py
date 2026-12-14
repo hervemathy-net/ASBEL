@@ -17,11 +17,13 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.counter_dialogs import (
+    PAYMENT_CASH,
     TICKET_COLLECTED,
     close_counter,
     collect_payment,
     delete_counter,
     export_counter,
+    get_payment_mode_label,
     get_ticket_status_label,
     merge_counter,
     open_counter,
@@ -103,12 +105,6 @@ class CounterView(BaseResponsiveView):
         keys = ("ct_col_ticket", "ct_col_datetime", "ct_col_description", "ct_col_mode", "col_amount", "ct_col_status")
         return [I18nManager.tr(key) for key in keys]
 
-    def _get_mode_label(self, mode: str) -> str:
-        """Return the translated payment method (the stored value stays in French)."""
-        if mode == "Cash / Espèces":
-            return I18nManager.tr("ct_mode_cash")
-        return mode
-
     def retranslate_ui(self):
         """Apply the active language to the static texts of the view."""
         self.title_label.setText(I18nManager.tr("counter"))
@@ -189,7 +185,7 @@ class CounterView(BaseResponsiveView):
                 time_item = TableManager.format_cell_item(ticket.get("timestamp", "—"), align="center")
                 detail_item = TableManager.format_cell_item(ticket.get("detail", I18nManager.tr("ct_default_detail")))
                 mode_item = TableManager.format_cell_item(
-                    self._get_mode_label(str(ticket.get("mode", "Cash / Espèces"))), align="center"
+                    get_payment_mode_label(str(ticket.get("mode", PAYMENT_CASH))), align="center"
                 )
                 total_item = TableManager.format_amount_item(ticket.get("total", 0))
                 status_item = TableManager.format_status_item(
