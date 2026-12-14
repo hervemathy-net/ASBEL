@@ -11,15 +11,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 3. **Prévention de la dérive (Anti-Scope Creep) :** N'ajoute de nouvelles tâches ou idées que si elles apportent une valeur directe et mesurable aux objectifs actuels des modules. Évite la sur-ingénierie, les optimisations prématurées ou les fonctionnalités secondaires non demandées.
 4. **Format des ajouts :** Toute nouvelle entrée ajoutée ici doit être concise, actionnable et justifiée par un besoin réel constaté dans le code. Reformule éventuellement le contenu déjà présent.
 
-## 🎨 Priorité 2 : INCOHÉRENCES DE THÈME VISUEL & ERGONOMIE
-
-### 2.1 Défaut de contraste sur la bannière supérieure (`#headerFrame`)
-- **Fichiers concernés** : `ui/managers/theme.py`, `ui/views/main_window.py`.
-- **Symptôme** : L'icône de logo verte (`icon.png`) s'efface sur le fond vert clair de la bannière.
-- **Piste de correction** : Ajuster `palette['header_bg']` sur un vert forêt/ardoise très sombre (`#064e3b` ou `#0f172a`) pour faire ressortir l'icône et les textes blancs.
-
----
-
 ## 🧹 Priorité 3 : NETTOYAGE ET FUITES MÉMOIRE POTENTIELLES
 
 ### 3.2 Nettoyage des caractères émojis résiduels
