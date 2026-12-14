@@ -524,6 +524,11 @@ def launch_campaign(parent_widget, on_updated=None):
 
         catalog = {product["name"]: float(product["price"]) for product in catalog_items}
 
+        recipients = [" ".join(cells) for cells in read_recipients(csv_file)]
+        if not recipients:
+            show_message(dlg, I18nManager.tr("cp_wizard_file_required"), I18nManager.tr("of_csv_empty"), "warning")
+            return
+
         slug = "".join(c if c.isalnum() else "_" for c in operation_name).strip("_") or I18nManager.tr("cp_default_campaign")
         default_name = f"bons_commande_{slug}.pdf"
         output_path = ask_file_path(
