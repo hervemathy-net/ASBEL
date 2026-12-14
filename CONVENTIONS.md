@@ -50,7 +50,7 @@ L'application respecte une séparation stricte des responsabilités :
 - Aucun texte affiché à l'utilisateur n'est écrit en dur dans `ui/` : titres, libellés, infobulles, messages, filtres de fichiers et textes d'action passent par `I18nManager.tr()`. Il n'y a pas de repli français (`tr("cle") or "texte"`).
 - Chaque clé est déclarée dans `TRANSLATIONS` (`core/managers/i18n.py`) avec ses 4 langues (`fr`, `nl`, `de`, `en`) et les mêmes marqueurs de remplacement (`{year}`, `{error}`...) dans chacune. `tests/unit/test_i18n.py` le contrôle.
 - **Longueur des boutons** : un libellé de bouton fait 20 caractères au maximum dans chacune des 4 langues (NL et DE sont les plus longues), pour ne pas gêner l'affichage responsive. Le détail va dans l'infobulle (`tooltip` de `create_button`). Les titres, messages et en-têtes de tableau ne sont pas concernés.
-- **Exceptions provisoires** : le format de date et les noms de banques des modèles d'importation, les valeurs par défaut de `meta.json` et des fiches (participant, souscription, bar), le contenu des PDF du procès-verbal, du bilan de clôture et de la feuille de caisse, ainsi que les messages de journalisation restent en français. Le reste est à remplacer par des codes indépendants de la langue ou par des textes traduits à la création (voir `PLAN_NETTOYAGE.md`, tâches 4.1 et 4.2). Les textes saisis par l'utilisateur (catégories de documents, motifs, échéances personnalisées) sont stockés tels que saisis.
+- **Exceptions provisoires** : les valeurs par défaut de `meta.json` et des fiches (participant, souscription, bar), le contenu des PDF du procès-verbal, du bilan de clôture et de la feuille de caisse, ainsi que les messages de journalisation restent en français. Le reste est à remplacer par des codes indépendants de la langue ou par des textes traduits à la création (voir `PLAN_NETTOYAGE.md`, tâche 4.1). Les textes saisis par l'utilisateur (catégories de documents, motifs, échéances personnalisées) sont stockés tels que saisis.
 
 ---
 
@@ -76,6 +76,7 @@ L'application respecte une séparation stricte des responsabilités :
 - Aucun alias de compatibilité et aucune lecture de repli : les anciens conteneurs `.asbel` ne sont plus pris en charge.
 - Les clés des dictionnaires suivent les attributs des modèles de `core/models` (`name`, `amount`, `status`, `structured_reference`...).
 - Dans `deadlines.json`, `due_date` s'écrit `MM-JJ` et `status` vaut `todo`, `todo_priority` ou `done` (constantes de `core/models/deadline.py`). `title` et `recipient` valent un code des échéances standard (clés `ld_title_*` et `ld_recipient_*` de `TRANSLATIONS`), sinon le texte saisi.
+- Dans `import_presets.json`, la clé d'un modèle est un code (`beobank`, `belfius`, `bnp_paribas_fortis`, `kbc_cbc`, `ing_belgium`, `argenta`, `custom`) et `date_format` vaut `dmy_slash`, `ymd_dash` ou `dmy_dash` (constantes de `core/managers/bank_parser.py`). Le libellé affiché vient de la clé `ip_preset_<code>` de `TRANSLATIONS`.
 
 | Constante | Fichier du conteneur |
 |---|---|
