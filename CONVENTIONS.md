@@ -53,7 +53,8 @@ L'application respecte une séparation stricte des responsabilités :
 - **Textes par défaut** : une valeur par défaut qui est du texte (nom de l'association, participant, article, catégorie, description de l'exercice, nom de fichier proposé, titre d'une résolution) est écrite dans la langue active au moment de la création, avec `I18nManager.tr()`, puis stockée telle quelle. Les classes de `core/models` ne portent pas de texte par défaut. Le contenu de tous les PDF (journal, annexes, budget, procès-verbal, bons de commande) et des pièces générées (bilan de clôture, feuille de caisse) suit aussi la langue active, de même que les messages de `GovernanceManager`. Le préfixe `PJ_` des noms de pièces justificatives reste identique dans les 4 langues.
 - **Codes stockés** : une valeur stockée qui décrit un état (statut d'une commande, d'une campagne, d'un ticket...) est un code indépendant de la langue, traduit uniquement à l'affichage.
 - **Mots-clés de détection** : `check_publication_requirements` cherche des mots-clés dans les 4 langues dans le texte saisi des résolutions. Ajouter une langue implique d'ajouter ses mots-clés.
-- **Exceptions** : les messages de journalisation, les libellés des comptes de `core/regulatory/pcmn_asbel.json` (imprimés tels quels dans les PDF) restent pour l'instant en français. Les textes saisis par l'utilisateur (catégories de documents, motifs, échéances personnalisées) sont stockés tels que saisis.
+- **Journal** : les messages de journalisation sont écrits en anglais et ne sont pas traduits.
+- **Exceptions** : les libellés des comptes de `core/regulatory/pcmn_asbel.json` (imprimés tels quels dans les PDF) restent pour l'instant en français. Les textes saisis par l'utilisateur (catégories de documents, motifs, échéances personnalisées) sont stockés tels que saisis.
 
 ---
 
