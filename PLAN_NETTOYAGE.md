@@ -32,20 +32,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ---
 
-## 🔧 Priorité 5 : PROBLÈMES FONCTIONNELS CONSTATÉS PENDANT LE RENOMMAGE
-
-Les plus graves sont détaillés ci-dessous. Les autres points figurent en priorité 6.
-
-### 5.6 « PDF » des membres en texte brut
-- **Fichiers concernés** : `ui/views/members_dues_view.py` (`_print_dues_call_action`, `_register_pdf_action`).
-- **Symptôme** : L'appel de cotisation et le registre des membres sont des fichiers `.pdf` contenant du texte brut, illisibles dans un lecteur PDF. L'année `2026` est écrite en dur dans leur nom.
-- **Correction appliquée (à valider)** : la vue appelle `MemberManager.generate_dues_call_pdf` (membre sélectionné) et `generate_official_register_pdf`, avec un sélecteur d'emplacement (`ask_file_path`) et l'année de l'exercice actif. L'export CSV des contacts et le procès-verbal (`governance_view.py`) demandent aussi l'emplacement. À valider : générer chaque document, l'ouvrir dans un lecteur PDF, puis supprimer cette tâche.
-
-### 5.7 Tableau des rapports : validation
-- **Correction appliquée (à valider)** : `ReportsView.refresh_data` liste les PDF réellement présents dans `documents/` (nom fixe `<année>-<rapport>.pdf`, année de l'exercice actif) avec un montant calculé en `Decimal` et un statut « À jour » ou « À régénérer ». À valider : générer chaque rapport, contrôler le tableau, modifier le journal puis vérifier le statut « À régénérer ». Supprimer ensuite cette tâche.
-
----
-
 ## 🔍 Priorité 6 : AUTRES PROBLÈMES CONSTATÉS (À VÉRIFIER)
 
 | Fichier | Problème | Gravité |
@@ -56,15 +42,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 - `ask_file_path` (`ui/dialogs/messages.py`) doit accepter les paramètres `mode` et `default_name`.
 - `OrderFormPdfExporter.export_order_forms` génère ses propres références structurées, différentes de celles enregistrées dans les commandes, alors que le rapprochement des paiements en dépend. Lui passer les références en paramètre.
 - Alignement des lignes d'un CSV de destinataires : `pandas.read_csv` consomme toujours la première ligne comme en-tête, alors que `_read_recipients` de `campaign_dialogs.py` ne l'ignore que si elle ressemble à un en-tête.
-
----
-
-## 🧱 Priorité 7 : DÉDOUBLONNAGE DES IMPORTS ET DES DÉFINITIONS (RÈGLE 8 DE `CONVENTIONS.md`)
-
-Principe : « un objet, un chemin d'import ». Après chaque étape, lancer `QT_QPA_PLATFORM=offscreen uv run pytest`.
-
-### Prochaines tâches identifiées
-1. **Changement de thème à chaud** : `IconContrastFilter` (`ui/managers/icons.py`) réagit maintenant aussi à `QEvent.StyleChange`. **À valider visuellement** : changer de thème (clair, sombre, contraste) depuis les réglages et contrôler que les icônes des boutons déjà affichés restent lisibles. Supprimer cette tâche une fois le contrôle fait.
 
 ---
 
