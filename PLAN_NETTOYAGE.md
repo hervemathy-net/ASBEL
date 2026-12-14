@@ -73,7 +73,6 @@ Les plus graves sont détaillés ci-dessous. Les autres points figurent en prior
 |---|---|---|
 | `ui/views/governance_view.py` (`_draft_minutes_dialog`) | Toutes les résolutions sont « Approuvée » avec le titre « Décision AG », car le dialogue n'a pas de vote par résolution. À décider : garder ce choix (le champ liste les résolutions adoptées) ou ajouter un statut par résolution. | Basse |
 | `ui/views/settings_view.py` | Les libellés des listes (thèmes, langues, tailles de police) sont en français brut et la taille « 10 pt » n'est pas liée à `get_qss_font_px`. À traiter avec la priorité 4. | Basse |
-| `ui/managers/responsive.py` | L'import local de `ResponsiveGrid` dans `handle_window_resize` a été conservé par crainte d'un import circulaire via la façade `ui.managers`, supprimée à l'étape 4. À vérifier : il peut probablement remonter en tête de fichier. | Basse |
 
 ### Dépendances à vérifier
 - `ask_file_path` (`ui/dialogs/messages.py`) doit accepter les paramètres `mode` et `default_name`.

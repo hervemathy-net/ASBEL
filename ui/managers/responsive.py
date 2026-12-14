@@ -7,6 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import contextlib
 
 from core.managers.session import SessionManager
+from ui.components.responsive_grid import ResponsiveGrid
 from ui.qt_compat import QT_AVAILABLE
 
 
@@ -77,9 +78,6 @@ class ResponsiveManager:
             try:
                 current_view = window.stacked_widget.currentWidget()
                 if current_view:
-                    # Imported here: ResponsiveGrid must not be loaded while ui.managers is initializing.
-                    from ui.components.responsive_grid import ResponsiveGrid
-
                     for grid in current_view.findChildren(ResponsiveGrid):
                         try:
                             grid._rearrange(force=True)
