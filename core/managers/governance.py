@@ -4,6 +4,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +43,18 @@ _MAJORITY_KEYS = {
     MAJORITY_SIMPLE: "gov_pdf_majority_simple",
     MAJORITY_TWO_THIRDS: "gov_pdf_majority_two_thirds",
 }
+
+
+# Keywords of the 4 languages (FR, NL, DE, EN) searched in the text of a resolution, matched in lower case.
+_BOARD_KEYWORDS = re.compile(
+    r"administrateur|nomination|démission|demission|conseil"
+    r"|bestuurder|benoeming|ontslag|raad van bestuur"
+    r"|verwalter|ernennung|rücktritt|ruecktritt|verwaltungsrat"
+    r"|director|appointment|resignation|\bboard\b"
+)
+_SEAT_KEYWORDS = re.compile(
+    r"siège|siege|adres|zetel|gesellschaftssitz|\bsitz\b|address|registered office|headquarters"
+)
 
 
 def _code_text(keys: dict[str, str], code: str) -> str:
@@ -136,8 +149,8 @@ class GovernanceManager:
 
         Args:
             assembly_type: "AGO" or "AGE"; an AGE always requires a publication.
-            resolutions: Resolutions adopted; their text is searched for keywords (director, appointment,
-                resignation, registered office...).
+            resolutions: Resolutions adopted; their text is searched for keywords in the 4 languages
+                (director, appointment, resignation, registered office...).
 
         Returns:
             A dictionary with ``gazette_required``, ``form`` (translated name of the form to file, or the translated "None"),
@@ -156,13 +169,13 @@ class GovernanceManager:
 
         for resolution in resolutions:
             text = (resolution.title + " " + resolution.description).lower()
-            if any(keyword in text for keyword in ["administrateur", "nomination", "démission", "demission", "conseil"]):
+            if _BOARD_KEYWORDS.search(text):
                 gazette_required = True
                 if form == no_form:
                     form = I18nManager.tr("gov_form_directors")
                 ubo_required = True
                 reasons.append(I18nManager.tr("gov_reason_board"))
-            if any(keyword in text for keyword in ["siège", "siege", "adresse"]):
+            if _SEAT_KEYWORDS.search(text):
                 gazette_required = True
                 if form == no_form:
                     form = I18nManager.tr("gov_form_seat")
