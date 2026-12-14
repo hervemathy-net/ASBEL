@@ -364,6 +364,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Tastenkürzel (F1)",
         "en": "Shortcuts (F1)",
     },
+    "save_language_tooltip": {
+        "fr": "Enregistrer la langue de l'interface",
+        "nl": "De taal van de interface opslaan",
+        "de": "Die Sprache der Oberfläche speichern",
+        "en": "Save the interface language",
+    },
+    "shortcuts_tooltip": {
+        "fr": "Afficher la liste des raccourcis clavier enregistrés",
+        "nl": "De lijst van de geregistreerde sneltoetsen tonen",
+        "de": "Die Liste der registrierten Tastaturkürzel anzeigen",
+        "en": "Show the list of the registered keyboard shortcuts",
+    },
     # Common table column headers
     "col_date": {"fr": "Date", "nl": "Datum", "de": "Datum", "en": "Date"},
     "col_counterparty": {
@@ -4731,6 +4743,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Begroting invoeren",
         "de": "Haushalt erfassen",
         "en": "Enter budget",
+    },
+    "budget_enter_tooltip": {
+        "fr": "Saisir le budget prévisionnel de l'exercice",
+        "nl": "De begroting van het boekjaar invoeren",
+        "de": "Den Haushaltsplan des Geschäftsjahres erfassen",
+        "en": "Enter the forecast budget of the fiscal year",
     },
     "budget_pdf": {
         "fr": "Budget PDF",

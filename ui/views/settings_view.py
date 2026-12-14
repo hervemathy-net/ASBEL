@@ -254,6 +254,7 @@ class SettingsView(BaseResponsiveView):
         self.language_group.setTitle(f"{I18nManager.tr('interface_language')} (FR / NL / DE / EN)")
         self.language_label.setText(I18nManager.tr("language_choice"))
         self.btn_save_lang.setText(I18nManager.tr("save_language"))
+        self.btn_save_lang.setToolTip(I18nManager.tr("save_language_tooltip"))
 
         self.display_group.setTitle(I18nManager.tr("display_options"))
         self.font_label.setText(I18nManager.tr("font_scale_label"))
@@ -267,6 +268,7 @@ class SettingsView(BaseResponsiveView):
         self.shortcuts_group.setTitle(I18nManager.tr("help_and_shortcuts"))
         self.shortcuts_info.setText(I18nManager.tr("shortcuts_info"))
         self.btn_show_sc.setText(I18nManager.tr("show_shortcuts"))
+        self.btn_show_sc.setToolTip(I18nManager.tr("shortcuts_tooltip"))
 
     def update_button_styles(self):
         """Re-apply the style and the icon of the save buttons (needed after a theme change)."""

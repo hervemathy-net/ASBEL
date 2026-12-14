@@ -103,6 +103,7 @@ class ReportsView(BaseResponsiveView):
             button.setText(I18nManager.tr(text_key))
             button.setToolTip(I18nManager.tr(tooltip_key))
         self.btn_budget_edit.setText(I18nManager.tr("budget_enter"))
+        self.btn_budget_edit.setToolTip(I18nManager.tr("budget_enter_tooltip"))
         self.material_table.setHorizontalHeaderLabels(self._column_titles())
 
     def _on_cell_double_clicked(self, row, col):

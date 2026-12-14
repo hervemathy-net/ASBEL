@@ -119,6 +119,7 @@ class HelpManager:
             I18nManager.tr("help_view_shortcuts"),
             role="secondary",
             icon="eye",
+            tooltip=I18nManager.tr("shortcuts_tooltip"),
             on_click=lambda: (dlg.accept(), ShortcutManager.show_shortcuts_dialog(parent_widget)),
         )
         btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
