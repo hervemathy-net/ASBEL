@@ -33,7 +33,7 @@ class MembersDuesView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.title_label = QLabel("Membres et Registre des Cotisations")
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
@@ -41,33 +41,88 @@ class MembersDuesView(BaseResponsiveView):
         actions_frame.setProperty("class", "card-frame")
         actions_layout = QVBoxLayout(actions_frame)
 
-        subtitle = QLabel("<b>Gestion des Membres, Registre Officiel et Cotisations :</b>")
-        actions_layout.addWidget(subtitle)
-
-        btn_add = create_button(I18nManager.tr("add_member"), role="secondary", icon="add")
-        btn_edit = create_button(I18nManager.tr("edit_member"), role="secondary", icon="edit")
-        btn_dues_call = create_button(I18nManager.tr("print_dues_call"), role="secondary", icon="reports")
-        btn_register = create_button(I18nManager.tr("generate_member_register"), role="secondary", icon="governance")
-        btn_export = create_button(I18nManager.tr("export_contacts"), role="secondary", icon="export")
-        btn_delete = create_button(I18nManager.tr("delete_member"), role="secondary", icon="delete")
+        self.subtitle_label = QLabel()
+        actions_layout.addWidget(self.subtitle_label)
 
         # A lambda keeps the "checked" argument of clicked() from being taken as the member.
-        btn_add.clicked.connect(lambda: self._edit_member_dialog())
-        btn_edit.clicked.connect(self._edit_selected_action)
-        btn_dues_call.clicked.connect(self._print_dues_call_action)
-        btn_register.clicked.connect(self._register_pdf_action)
-        btn_export.clicked.connect(self._export_contacts_action)
-        btn_delete.clicked.connect(self._delete_selected_action)
+        self.add_button = create_button(
+            I18nManager.tr("add_member"), role="secondary", icon="add", on_click=lambda: self._edit_member_dialog()
+        )
+        self.edit_button = create_button(
+            I18nManager.tr("edit_member"), role="secondary", icon="edit", on_click=self._edit_selected_action
+        )
+        self.dues_button = create_button(
+            I18nManager.tr("print_dues_call"), role="secondary", icon="reports", on_click=self._print_dues_call_action
+        )
+        self.register_button = create_button(
+            I18nManager.tr("generate_member_register"), role="secondary", icon="governance", on_click=self._register_pdf_action
+        )
+        self.export_button = create_button(
+            I18nManager.tr("export_contacts"), role="secondary", icon="export", on_click=self._export_contacts_action
+        )
+        self.delete_button = create_button(
+            I18nManager.tr("delete_member"), role="secondary", icon="delete", on_click=self._delete_selected_action
+        )
 
-        grid = ResponsiveGrid([btn_add, btn_edit, btn_dues_call, btn_register, btn_export, btn_delete], actions_frame)
-        actions_layout.addWidget(grid)
+        buttons = [
+            self.add_button,
+            self.edit_button,
+            self.dues_button,
+            self.register_button,
+            self.export_button,
+            self.delete_button,
+        ]
+        actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
         self.content_layout.addWidget(actions_frame)
 
-        self.material_table = MaterialTable(["Nom / Prénom", "Qualité", "E-mail", "Téléphone", "Adresse", "Date Admission", "Statut Cotisation"])
+        self.material_table = MaterialTable(self._get_headers())
         table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
+
+    def _get_headers(self) -> list[str]:
+        """Return the translated column headers of the members table."""
+        keys = (
+            "mb_col_name",
+            "mb_col_type",
+            "mb_col_email",
+            "mb_col_phone",
+            "mb_col_address",
+            "mb_col_admission",
+            "mb_col_dues",
+        )
+        return [I18nManager.tr(key) for key in keys]
+
+    def _get_status_label(self, status: str) -> str:
+        """Return the translated label of a stored dues status (the stored value stays in French)."""
+        if "Payé" in status:
+            return I18nManager.tr("mb_status_paid")
+        if "attente" in status or "payer" in status:
+            return I18nManager.tr("mb_status_pending")
+        if "objet" in status:
+            return I18nManager.tr("mb_status_none")
+        return status
+
+    def retranslate_ui(self):
+        """Apply the active language to the static texts of the view."""
+        self.title_label.setText(I18nManager.tr("members"))
+        self.subtitle_label.setText(I18nManager.tr("mb_subtitle"))
+
+        buttons = (
+            (self.add_button, "add_member", None),
+            (self.edit_button, "edit_member", None),
+            (self.dues_button, "print_dues_call", "mb_dues_tooltip"),
+            (self.register_button, "generate_member_register", "mb_register_tooltip"),
+            (self.export_button, "export_contacts", "mb_export_tooltip"),
+            (self.delete_button, "delete_member", None),
+        )
+        for button, label_key, tooltip_key in buttons:
+            button.setText(I18nManager.tr(label_key))
+            if tooltip_key:
+                button.setToolTip(I18nManager.tr(tooltip_key))
+
+        self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
     def _on_cell_double_clicked(self, row, col):
         if not self.members_data or row < 0 or row >= len(self.members_data):
@@ -99,18 +154,18 @@ class MembersDuesView(BaseResponsiveView):
 
     def _edit_selected_action(self):
         if not self.members_data:
-            show_message(self, "Édition Membre", "Aucun membre enregistré à modifier.", "info")
+            show_message(self, I18nManager.tr("mb_edit_title"), I18nManager.tr("mb_none_to_edit"), "info")
             return
 
         current_row = self._selected_row()
         if 0 <= current_row < len(self.members_data):
             self._edit_member_dialog(self.members_data[current_row])
         else:
-            show_message(self, "Sélection Requise", "Veuillez d'abord sélectionner un membre dans le tableau pour le modifier.", "info")
+            show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("mb_select_to_edit"), "info")
 
     def _edit_member_dialog(self, item=None):
         """Open the member form: creation when ``item`` is None, edition otherwise."""
-        if not require_fiscal_year(self, "Gestion du registre des membres"):
+        if not require_fiscal_year(self, I18nManager.tr("mb_register_title")):
             return
         edit_member(self, self.members_data, item=item, on_updated=lambda: (self._save_members(), self.refresh_data()))
 
@@ -123,7 +178,7 @@ class MembersDuesView(BaseResponsiveView):
 
     def _delete_selected_action(self):
         if not self.members_data:
-            show_message(self, "Suppression", "Aucun membre enregistré à supprimer.", "info")
+            show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("mb_none_to_delete"), "info")
             return
 
         current_row = self._selected_row()
@@ -133,15 +188,15 @@ class MembersDuesView(BaseResponsiveView):
             member_type = member.get("member_type", "—")
             answer = QMessageBox.question(
                 self,
-                "ASB€L — Confirmation de Suppression",
-                f"<b>Voulez-vous supprimer le membre sélectionné :</b><br><br>• {name} ({member_type}) ?",
+                I18nManager.tr("mb_delete_confirm_title"),
+                I18nManager.tr("mb_delete_confirm").format(name=name, member_type=member_type),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
             if answer == QMessageBox.Yes:
                 self._delete_member(member)
         else:
-            show_message(self, "Sélection Requise", "Veuillez cliquer sur un membre dans le tableau pour le sélectionner avant de supprimer.", "info")
+            show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("mb_select_to_delete"), "info")
 
     def _ask_save_path(self, title: str, filter_str: str, default_name: str, suffix: str) -> Path | None:
         """Ask where to save a file. Return the chosen path (with ``suffix`` added if missing), or None if cancelled."""
@@ -154,19 +209,22 @@ class MembersDuesView(BaseResponsiveView):
 
     def _print_dues_call_action(self):
         if not self.members_data:
-            show_message(self, "Appel de Cotisation", "Aucun membre enregistré pour générer un appel de cotisation.", "info")
+            show_message(self, I18nManager.tr("print_dues_call"), I18nManager.tr("mb_none_for_dues"), "info")
             return
 
         current_row = self._selected_row()
         if not 0 <= current_row < len(self.members_data):
-            show_message(self, "Sélection Requise", "Veuillez d'abord sélectionner le membre à qui adresser l'appel de cotisation.", "info")
+            show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("mb_select_for_dues"), "info")
             return
 
         member = Member.from_dict(self.members_data[current_row])
         year = get_organization_metadata()["year"]
         safe_name = "".join(char if char.isalnum() else "_" for char in member.name).strip("_") or "Membre"
         target = self._ask_save_path(
-            "Enregistrer l'appel de cotisation", "Fichiers PDF (*.pdf)", f"{year}-Appel_Cotisation_{safe_name}.pdf", ".pdf"
+            I18nManager.tr("mb_dues_save"),
+            I18nManager.tr("pdf_files_filter"),
+            f"{year}-Appel_Cotisation_{safe_name}.pdf",
+            ".pdf",
         )
         if target is None:
             return
@@ -174,19 +232,24 @@ class MembersDuesView(BaseResponsiveView):
         try:
             pdf_path = MemberManager.generate_dues_call_pdf(member, str(target))
         except Exception as err:
-            show_message(self, "Erreur", f"Impossible de générer l'appel de cotisation : {err}", "error")
+            show_message(self, I18nManager.tr("error"), I18nManager.tr("mb_dues_failed").format(error=err), "error")
             return
 
-        show_message(self, "Appel de Cotisation", f"<b>Appel de cotisation généré avec succès !</b><br><br><b>Fichier :</b> {pdf_path}", "success")
+        show_message(
+            self, I18nManager.tr("print_dues_call"), I18nManager.tr("mb_dues_done").format(path=pdf_path), "success"
+        )
 
     def _register_pdf_action(self):
         if not self.members_data:
-            show_message(self, "Registre Membres", "Aucun membre enregistré pour générer le registre.", "info")
+            show_message(self, I18nManager.tr("generate_member_register"), I18nManager.tr("mb_none_for_register"), "info")
             return
 
         year = get_organization_metadata()["year"]
         target = self._ask_save_path(
-            "Enregistrer le registre officiel des membres", "Fichiers PDF (*.pdf)", f"{year}-Registre_Officiel_Membres.pdf", ".pdf"
+            I18nManager.tr("mb_register_save"),
+            I18nManager.tr("pdf_files_filter"),
+            f"{year}-Registre_Officiel_Membres.pdf",
+            ".pdf",
         )
         if target is None:
             return
@@ -194,17 +257,24 @@ class MembersDuesView(BaseResponsiveView):
         try:
             pdf_path = MemberManager.generate_official_register_pdf(str(target))
         except Exception as err:
-            show_message(self, "Erreur", f"Impossible de générer le registre : {err}", "error")
+            show_message(self, I18nManager.tr("error"), I18nManager.tr("mb_register_failed").format(error=err), "error")
             return
 
-        show_message(self, "Registre Membres", f"<b>Registre officiel des membres généré au format PDF !</b><br><br><b>Fichier :</b> {pdf_path}", "success")
+        show_message(
+            self,
+            I18nManager.tr("generate_member_register"),
+            I18nManager.tr("mb_register_done").format(path=pdf_path),
+            "success",
+        )
 
     def _export_contacts_action(self):
         if not self.members_data:
-            show_message(self, "Export Contacts", "Aucun membre à exporter.", "info")
+            show_message(self, I18nManager.tr("export_contacts"), I18nManager.tr("mb_none_to_export"), "info")
             return
 
-        csv_path = self._ask_save_path("Exporter les contacts", "Fichiers CSV (*.csv)", "contacts_membres_asbel.csv", ".csv")
+        csv_path = self._ask_save_path(
+            I18nManager.tr("mb_export_save"), I18nManager.tr("mb_csv_filter"), "contacts_membres_asbel.csv", ".csv"
+        )
         if csv_path is None:
             return
 
@@ -224,14 +294,15 @@ class MembersDuesView(BaseResponsiveView):
                             member.get("dues_status", ""),
                         ]
                     )
-            show_message(self, "Export Contacts", f"<b>Liste de contacts exportée sous :</b><br>{csv_path}", "success")
+            show_message(
+                self, I18nManager.tr("export_contacts"), I18nManager.tr("mb_export_done").format(path=csv_path), "success"
+            )
         except Exception as err:
-            show_message(self, "Erreur", f"Erreur lors de l'export : {err}", "error")
+            show_message(self, I18nManager.tr("error"), I18nManager.tr("mb_export_failed").format(error=err), "error")
 
     def refresh_data(self):
         """Reload the member register from the session and refill the table."""
-        if hasattr(self, "title_label") and self.title_label:
-            self.title_label.setText(I18nManager.tr("members"))
+        self.retranslate_ui()
 
         self.members_data = read_session_json(MEMBERS_FILE, [])
 
@@ -246,9 +317,11 @@ class MembersDuesView(BaseResponsiveView):
                         TableManager.format_cell_item(member.get("phone", "—")),
                         TableManager.format_cell_item(member.get("address", "—")),
                         TableManager.format_cell_item(member.get("admission_date", "—"), align="center"),
-                        TableManager.format_status_item(member.get("dues_status", "En attente"), align="center"),
+                        TableManager.format_status_item(
+                            self._get_status_label(str(member.get("dues_status", "En attente"))), align="center"
+                        ),
                     ]
                 )
             TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.material_table, [], empty_message="Aucun membre enregistré dans cet exercice.")
+            TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("mb_empty_table"))
