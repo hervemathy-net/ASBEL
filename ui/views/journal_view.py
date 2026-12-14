@@ -416,12 +416,15 @@ class JournalView(BaseResponsiveView):
         opening_total = opening_bank + opening_cash
 
         if hasattr(self, "lbl_opening") and self.lbl_opening:
-            tr = I18nManager.tr
+            opening_title = I18nManager.tr("jr_opening_title").format(year=year)
+            bank_label = I18nManager.tr("bank")
+            cash_label = I18nManager.tr("cash")
+            total_label = I18nManager.tr("jr_opening_total")
             self.lbl_opening.setText(
-                f"<b>{tr('jr_opening_title').format(year=year)}</b> "
-                f"{tr('bank')} = <b>{format_euro(opening_bank)}</b>&nbsp;|&nbsp; "
-                f"{tr('cash')} = <b>{format_euro(opening_cash)}</b>&nbsp;|&nbsp; "
-                f"<b>{tr('jr_opening_total')} = "
+                f"<b>{opening_title}</b> "
+                f"{bank_label} = <b>{format_euro(opening_bank)}</b>&nbsp;|&nbsp; "
+                f"{cash_label} = <b>{format_euro(opening_cash)}</b>&nbsp;|&nbsp; "
+                f"<b>{total_label} = "
                 f"<font color='{ThemeManager.get_color_hex('success')}'>{format_euro(opening_total)}</font></b>"
             )
 
@@ -439,16 +442,20 @@ class JournalView(BaseResponsiveView):
         separator = f"&nbsp; <font color='{separator_color}'>|</font>&nbsp; "
 
         if hasattr(self, "lbl_summary") and self.lbl_summary:
-            tr = I18nManager.tr
+            entries_label = I18nManager.tr("jr_sum_entries")
+            income_label = I18nManager.tr("jr_sum_income")
+            expense_label = I18nManager.tr("jr_sum_expense")
+            result_label = I18nManager.tr("jr_sum_result")
+            final_label = I18nManager.tr("jr_sum_final")
             self.lbl_summary.setText(
-                f"<span style='white-space: nowrap;'><b>{tr('jr_sum_entries')}</b> {len(entries)}</span>{separator}"
-                f"<span style='white-space: nowrap;'>{tr('jr_sum_income')} "
+                f"<span style='white-space: nowrap;'><b>{entries_label}</b> {len(entries)}</span>{separator}"
+                f"<span style='white-space: nowrap;'>{income_label} "
                 f"<b><font color='{success_color}'>+{format_euro(total_income)}</font></b></span>{separator}"
-                f"<span style='white-space: nowrap;'>{tr('jr_sum_expense')} "
+                f"<span style='white-space: nowrap;'>{expense_label} "
                 f"<b><font color='{danger_color}'>-{format_euro(total_expense)}</font></b></span>{separator}"
-                f"<span style='white-space: nowrap;'>{tr('jr_sum_result')} "
+                f"<span style='white-space: nowrap;'>{result_label} "
                 f"<b><font color='{result_color}'>{result_text}</font></b></span>{separator}"
-                f"<span style='white-space: nowrap;'>{tr('jr_sum_final')} <b>{format_euro(final_balance)}</b></span>"
+                f"<span style='white-space: nowrap;'>{final_label} <b>{format_euro(final_balance)}</b></span>"
             )
 
     def _on_files_dropped(self, file_paths, row=-1, col=-1):
