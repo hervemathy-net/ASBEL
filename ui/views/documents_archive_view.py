@@ -84,7 +84,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.title_label = QLabel("Documents et Archives d'Exercice")
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
@@ -92,25 +92,37 @@ class DocumentsArchiveView(BaseResponsiveView):
         actions_frame.setProperty("class", "card-frame")
         actions_layout = QVBoxLayout(actions_frame)
 
-        subtitle = QLabel("<b>Classement des Pièces, Catégories et Conteneurs .asbel :</b>")
-        actions_layout.addWidget(subtitle)
+        self.subtitle_label = QLabel()
+        actions_layout.addWidget(self.subtitle_label)
 
-        btn_attach = create_button(I18nManager.tr("attach_doc"), role="secondary", icon="add")
-        btn_categories = create_button(I18nManager.tr("manage_categories"), role="secondary", icon="edit")
-        btn_save = create_button(I18nManager.tr("save_exercise"), role="secondary", icon="save")
-        btn_fingerprint = create_button(I18nManager.tr("sha256_fingerprint"), role="secondary", icon="fingerprint")
-        btn_backup = create_button(I18nManager.tr("cloud_backup"), role="secondary", icon="cloud")
-        btn_delete = create_button(I18nManager.tr("delete"), role="secondary", icon="delete")
+        self.attach_button = create_button(
+            I18nManager.tr("attach_doc"), role="secondary", icon="add", on_click=self._attach_document_action
+        )
+        self.categories_button = create_button(
+            I18nManager.tr("manage_categories"), role="secondary", icon="edit", on_click=self._manage_categories_action
+        )
+        self.save_button = create_button(
+            I18nManager.tr("save_exercise"), role="secondary", icon="save", on_click=self._save_fiscal_year_action
+        )
+        self.hash_button = create_button(
+            I18nManager.tr("sha256_fingerprint"), role="secondary", icon="fingerprint", on_click=self._sha256_action
+        )
+        self.backup_button = create_button(
+            I18nManager.tr("cloud_backup"), role="secondary", icon="cloud", on_click=self._external_backup_action
+        )
+        self.delete_button = create_button(
+            I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_selected_action
+        )
 
-        btn_attach.clicked.connect(self._attach_document_action)
-        btn_categories.clicked.connect(self._manage_categories_action)
-        btn_save.clicked.connect(self._save_fiscal_year_action)
-        btn_fingerprint.clicked.connect(self._sha256_action)
-        btn_backup.clicked.connect(self._external_backup_action)
-        btn_delete.clicked.connect(self._delete_selected_action)
-
-        grid = ResponsiveGrid([btn_attach, btn_categories, btn_save, btn_fingerprint, btn_backup, btn_delete], actions_frame)
-        actions_layout.addWidget(grid)
+        buttons = [
+            self.attach_button,
+            self.categories_button,
+            self.save_button,
+            self.hash_button,
+            self.backup_button,
+            self.delete_button,
+        ]
+        actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
         self.content_layout.addWidget(actions_frame)
         self.actions_frame = actions_frame
 
@@ -120,20 +132,49 @@ class DocumentsArchiveView(BaseResponsiveView):
         filter_layout.setContentsMargins(4, 2, 4, 2)
         filter_layout.setSpacing(8)
 
-        filter_label = QLabel("<b>Filtrer par Catégorie :</b>")
+        self.filter_label = QLabel()
         self.combo_filter = QComboBox()
         self.combo_filter.currentIndexChanged.connect(self._apply_category_filter)
 
-        filter_layout.addWidget(filter_label)
+        filter_layout.addWidget(self.filter_label)
         filter_layout.addWidget(self.combo_filter, 1)
         self.content_layout.addWidget(filter_frame)
 
-        self.material_table = MaterialTable(["Fichier / Pièce", "Date d'ajout", "Catégorie", "Description / Note", "Taille", "Statut Conteneur"])
+        self.material_table = MaterialTable(self._get_headers())
         self.material_table.set_file_drop_callback(self._on_files_dropped)
         table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
+
+    def _get_headers(self) -> list[str]:
+        """Return the translated column headers of the documents table."""
+        keys = ("da_col_file", "da_col_added", "da_col_category", "da_col_note", "da_col_size", "da_col_status")
+        return [I18nManager.tr(key) for key in keys]
+
+    def retranslate_ui(self):
+        """Apply the active language to the static texts of the view."""
+        self.title_label.setText(I18nManager.tr("documents"))
+        self.subtitle_label.setText(I18nManager.tr("da_subtitle"))
+        self.filter_label.setText(I18nManager.tr("da_filter_label"))
+
+        buttons = (
+            (self.attach_button, "attach_doc", "da_attach_tooltip"),
+            (self.categories_button, "manage_categories", "da_categories_tooltip"),
+            (self.save_button, "save_exercise", "da_save_tooltip"),
+            (self.hash_button, "sha256_fingerprint", "da_hash_tooltip"),
+            (self.backup_button, "cloud_backup", "da_backup_tooltip"),
+            (self.delete_button, "delete", "da_delete_tooltip"),
+        )
+        for button, label_key, tooltip_key in buttons:
+            button.setText(I18nManager.tr(label_key))
+            button.setToolTip(I18nManager.tr(tooltip_key))
+
+        # The first entry of the filter always stands for "all the categories".
+        if self.combo_filter.count() > 0:
+            self.combo_filter.setItemText(0, I18nManager.tr("da_filter_all"))
+
+        self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
     def _load_meta(self):
         """Load the filing information (categories and per-file data) of the session, if any."""
@@ -165,7 +206,7 @@ class DocumentsArchiveView(BaseResponsiveView):
             self.material_table.clear_cell_focus()
 
     def _on_files_dropped(self, file_paths):
-        if not require_fiscal_year(self, "Ajout de document par glisser-déposer"):
+        if not require_fiscal_year(self, I18nManager.tr("da_drop_title")):
             return
 
         docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
@@ -179,7 +220,11 @@ class DocumentsArchiveView(BaseResponsiveView):
                     shutil.copy(source, target)
                     today = datetime.date.today().strftime("%Y-%m-%d")
                     files_dict = self.meta_data.get("files", {})
-                    files_dict[target.name] = {"category": "Documents Divers", "date": today, "note": "Ajouté par glisser-déposer"}
+                    files_dict[target.name] = {
+                        "category": "Documents Divers",
+                        "date": today,
+                        "note": I18nManager.tr("da_dropped_note"),
+                    }
                     self.meta_data["files"] = files_dict
                     added_count += 1
                 except Exception as err:
@@ -188,13 +233,20 @@ class DocumentsArchiveView(BaseResponsiveView):
         if added_count > 0:
             self._save_meta()
             self.refresh_data()
-            show_message(self, "Glisser-Déposer", f"<b>{added_count} fichier(s) archivé(s) avec succès !</b>", "success")
+            show_message(
+                self,
+                I18nManager.tr("da_drop_done_title"),
+                I18nManager.tr("da_drop_done").format(count=added_count),
+                "success",
+            )
 
     def _attach_document_action(self):
-        if not require_fiscal_year(self, "Ajout d'un document aux archives"):
+        if not require_fiscal_year(self, I18nManager.tr("da_attach_title")):
             return
 
-        source = ask_file_path(self, "Joindre un document", "Tous les fichiers (*.pdf *.png *.jpg *.jpeg *.csv *.json *.asbel)", mode="open")
+        source = ask_file_path(
+            self, I18nManager.tr("attach_doc"), I18nManager.tr("da_all_files_filter"), mode="open"
+        )
         if source and os.path.exists(source):
             docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
             docs_dir.mkdir(parents=True, exist_ok=True)
@@ -203,7 +255,7 @@ class DocumentsArchiveView(BaseResponsiveView):
                 shutil.copy(source, target)
                 self._assign_category_dialog(target, is_new=True)
             except Exception as err:
-                show_message(self, "Erreur", f"Erreur lors de l'archivage : {err}", "error")
+                show_message(self, I18nManager.tr("error"), I18nManager.tr("da_archive_failed").format(error=err), "error")
 
     def _categories(self) -> list:
         """Return the (mutable) list of the filing categories of the fiscal year."""
@@ -214,12 +266,12 @@ class DocumentsArchiveView(BaseResponsiveView):
         return categories
 
     def _assign_category_dialog(self, file_path, is_new=False):
-        if not require_fiscal_year(self, "Classification du document"):
+        if not require_fiscal_year(self, I18nManager.tr("da_classify_title")):
             return
         assign_category(self, file_path, self._categories(), is_new=is_new, on_updated=lambda: (self._save_meta(), self.refresh_data()))
 
     def _manage_categories_action(self):
-        if not require_fiscal_year(self, "Gestion des catégories"):
+        if not require_fiscal_year(self, I18nManager.tr("da_categories_title")):
             return
         manage_categories(self, self._categories(), on_updated=lambda: (self._save_meta(), self.refresh_data()))
 
@@ -230,7 +282,7 @@ class DocumentsArchiveView(BaseResponsiveView):
 
     def _sha256_action(self):
         if not self.files:
-            show_message(self, "Empreinte SHA-256", "Aucun document archivé pour calculer l'empreinte.", "info")
+            show_message(self, I18nManager.tr("sha256_fingerprint"), I18nManager.tr("da_none_to_hash"), "info")
             return
 
         paths = self.files[:HASHED_FILES_LIMIT]
@@ -245,14 +297,15 @@ class DocumentsArchiveView(BaseResponsiveView):
         # The fingerprints are shown in the embedded monospace font (Hack).
         mono_style = f"font-family:'{ThemeManager.get_mono_font_family()}'; font-size:11px;"
 
-        hashes_text = "<b>Empreintes Cryptographiques SHA-256 des Documents :</b><br><br>"
+        hashes_text = I18nManager.tr("da_hash_header")
         for name, digest in digests:
             hashes_text += f'• <b>{name} :</b><br><span style="{mono_style}">{digest}</span><br><br>'
         if total > HASHED_FILES_LIMIT:
-            hashes_text += f"<i>Seuls les {HASHED_FILES_LIMIT} premiers documents sur {total} sont affichés.</i>"
+            limit_text = I18nManager.tr("da_hash_limit").format(limit=HASHED_FILES_LIMIT, total=total)
+            hashes_text += f"<i>{limit_text}</i>"
 
         dlg = QDialog(self)
-        dlg.setWindowTitle("ASB€L — Empreinte Cryptographique SHA-256")
+        dlg.setWindowTitle(I18nManager.tr("da_hash_dialog"))
         dlg.resize(620, 420)
         apply_window_icon(dlg)
 
@@ -260,7 +313,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         lay.setContentsMargins(18, 18, 18, 18)
         lay.setSpacing(12)
 
-        hdr = QLabel("<b>Empreinte SHA-256 Certifiée</b>")
+        hdr = QLabel(I18nManager.tr("da_hash_title"))
         hdr.setObjectName("viewTitle")
         lay.addWidget(hdr)
 
@@ -277,8 +330,8 @@ class DocumentsArchiveView(BaseResponsiveView):
         year = getattr(self.window(), "active_year", 2026)
         target_path = ask_file_path(
             self,
-            "Sélectionner l'emplacement de la sauvegarde externe (.asbel)",
-            "Conteneurs d'exercice ASB€L (*.asbel *.zip)",
+            I18nManager.tr("da_backup_dialog"),
+            I18nManager.tr("da_container_filter"),
             mode="save",
             default_name=f"sauvegarde_exercice_{year}.asbel",
         )
@@ -301,19 +354,19 @@ class DocumentsArchiveView(BaseResponsiveView):
         self.actions_frame.setEnabled(True)
         show_message(
             self,
-            "Sauvegarde Externe",
-            f"<b>Sauvegarde externe du conteneur d'exercice créée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}",
+            I18nManager.tr("da_backup_title"),
+            I18nManager.tr("da_backup_done").format(path=target_path),
             "success",
         )
 
     def _fail_task(self, err):
         """Re-enable the actions and report the failure of a background operation."""
         self.actions_frame.setEnabled(True)
-        show_message(self, "Erreur", f"L'opération a échoué : {err}", "error")
+        show_message(self, I18nManager.tr("error"), I18nManager.tr("da_task_failed").format(error=err), "error")
 
     def _delete_selected_action(self):
         if not self.files:
-            show_message(self, "Suppression", "Aucun document archivé à supprimer.", "info")
+            show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("da_none_to_delete"), "info")
             return
 
         table_widget = self.material_table.get_widget(self.container)
@@ -323,8 +376,8 @@ class DocumentsArchiveView(BaseResponsiveView):
             file_path = self.shown_files[current_row]
             answer = QMessageBox.question(
                 self,
-                "ASB€L — Confirmation de Suppression",
-                f"<b>Voulez-vous supprimer définitivement le document archivé :</b><br><br>• {file_path.name} ?",
+                I18nManager.tr("mb_delete_confirm_title"),
+                I18nManager.tr("da_delete_confirm").format(name=file_path.name),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
@@ -338,17 +391,21 @@ class DocumentsArchiveView(BaseResponsiveView):
                         self.meta_data["files"] = files_dict
                         self._save_meta()
                     self.refresh_data()
-                    show_message(self, "Suppression", "Le document a été supprimé de l'archive.", "success")
+                    show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("da_deleted"), "success")
                 except Exception as err:
-                    show_message(self, "Erreur", f"Impossible de supprimer le fichier : {err}", "error")
+                    show_message(
+                        self, I18nManager.tr("error"), I18nManager.tr("da_delete_failed").format(error=err), "error"
+                    )
         else:
-            show_message(self, "Sélection Requise", "Veuillez cliquer sur un document dans le tableau pour le sélectionner avant de supprimer.", "info")
+            show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("da_select_to_delete"), "info")
 
     def _apply_category_filter(self):
-        selected_category = self.combo_filter.currentText()
-        if not selected_category or selected_category == "Toutes les catégories":
+        # The first entry of the filter stands for "all the categories".
+        if self.combo_filter.currentIndex() <= 0:
             self._fill_table(self.files)
             return
+
+        selected_category = self.combo_filter.currentText()
 
         files_dict = self.meta_data.get("files", {})
         filtered = []
@@ -373,35 +430,35 @@ class DocumentsArchiveView(BaseResponsiveView):
                         TableManager.format_cell_item(file_path.name),
                         TableManager.format_cell_item(file_meta.get("date", "2026-01-01"), align="center"),
                         TableManager.format_cell_item(file_meta.get("category", "Documents Divers")),
-                        TableManager.format_cell_item(file_meta.get("note", "Pièce justificative / Document archivé")),
-                        TableManager.format_cell_item(f"{size_kb:.1f} Ko", align="right"),
-                        TableManager.format_status_item("Archivé .asbel", align="center"),
+                        TableManager.format_cell_item(file_meta.get("note", I18nManager.tr("da_default_note"))),
+                        TableManager.format_cell_item(f"{size_kb:.1f} {I18nManager.tr('da_size_unit')}", align="right"),
+                        TableManager.format_status_item(I18nManager.tr("da_status_archived"), align="center"),
                     ]
                 )
             TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.material_table, [], empty_message="Aucun document dans cette catégorie.")
+            TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("da_empty_table"))
 
     def refresh_data(self):
         """Reload the metadata and the list of archived documents, then refill the table."""
-        if hasattr(self, "title_label") and self.title_label:
-            self.title_label.setText(I18nManager.tr("documents"))
+        self.retranslate_ui()
         self._load_meta()
 
         categories = self.meta_data.get("categories", DEFAULT_CATEGORIES)
-        current_filter = self.combo_filter.currentText()
+        # Index 0 is the "all the categories" entry, so only the other entries name a category.
+        current_filter = self.combo_filter.currentText() if self.combo_filter.currentIndex() > 0 else ""
         self.combo_filter.blockSignals(True)
         self.combo_filter.clear()
-        self.combo_filter.addItem("Toutes les catégories")
+        self.combo_filter.addItem(I18nManager.tr("da_filter_all"))
         self.combo_filter.addItems(categories)
-        if current_filter in categories or current_filter == "Toutes les catégories":
+        if current_filter in categories:
             self.combo_filter.setCurrentText(current_filter)
         self.combo_filter.blockSignals(False)
 
         docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
         self.files = list(docs_dir.glob("*")) if docs_dir.exists() else []
 
-        if current_filter and current_filter != "Toutes les catégories":
+        if current_filter in categories:
             self._apply_category_filter()
         else:
             self._fill_table(self.files)
