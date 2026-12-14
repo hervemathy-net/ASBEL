@@ -7,7 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 from core.managers.i18n import I18nManager
 from core.utils.filenames import REASONS_CATEGORIES_FILE
 from core.utils.session_files import read_session_json, write_session_json
-from ui.dialogs.messages import show_message
+from ui.dialogs.messages import ask_confirmation, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.qt_compat import (
@@ -18,7 +18,6 @@ from ui.qt_compat import (
     QLabel,
     QLineEdit,
     QListWidget,
-    QMessageBox,
     QVBoxLayout,
 )
 
@@ -247,14 +246,7 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
         if not selected:
             return
         reason = selected[0].text()
-        answer = QMessageBox.question(
-            dlg,
-            I18nManager.tr("rs_delete_reason"),
-            I18nManager.tr("rs_delete_reason_confirm").format(reason=reason),
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
-        )
-        if answer == QMessageBox.Yes:
+        if ask_confirmation(dlg, I18nManager.tr("rs_delete_reason"), I18nManager.tr("rs_delete_reason_confirm").format(reason=reason)):
             local_reasons.pop(reason, None)
             refresh_reasons()
 

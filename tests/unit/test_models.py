@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from core.managers.pcmn import PCMNManager
 from core.models import JournalEntry, LegalDeadline, Member
+from core.models.deadline import DEADLINE_TODO
 
 
 class TestModels(unittest.TestCase):
@@ -61,11 +62,12 @@ class TestModels(unittest.TestCase):
         self.assertEqual(m2.dues_status, "pending")
 
     def test_legal_deadline_round_trip(self):
-        deadline = LegalDeadline(due_date="31 Mars", title="Dépôt des comptes", recipient="BNB")
-        self.assertEqual(deadline.status, "À réaliser")
+        deadline = LegalDeadline(due_date="03-31", title="Dépôt des comptes", recipient="BNB")
+        self.assertEqual(deadline.status, DEADLINE_TODO)
 
         deadline2 = LegalDeadline.from_dict(deadline.to_dict())
-        self.assertEqual(deadline2.due_date, "31 Mars")
+        self.assertEqual(deadline2.due_date, "03-31")
+        self.assertEqual(deadline2.status, DEADLINE_TODO)
         self.assertEqual(deadline2.title, "Dépôt des comptes")
         self.assertEqual(deadline2.recipient, "BNB")
 

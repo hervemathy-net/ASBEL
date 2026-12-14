@@ -1796,6 +1796,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Die Frist konnte nicht gespeichert werden.",
         "en": "Unable to save the deadline.",
     },
+    "mb_leave_deadline_title": {
+        "fr": "Mise à jour Moniteur Belge et Registre UBO (Départ de {name})",
+        "nl": "Bijwerking Belgisch Staatsblad en UBO-register (Vertrek van {name})",
+        "de": "Aktualisierung Belgisches Staatsblatt und UBO-Register (Austritt von {name})",
+        "en": "Update of Belgian Official Gazette and UBO Register (Departure of {name})",
+    },
     # Campaigns screen
     "cp_subtitle": {
         "fr": "<b>Gestion des Campagnes de Vente, Bons de Commande et Rapprochements :</b>",
@@ -3884,10 +3890,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Name of the formality / obligation:",
     },
     "ld_add_prompt_date": {
-        "fr": "Date limite (ex. 15 Octobre) :",
-        "nl": "Uiterste datum (bv. 15 oktober):",
-        "de": "Frist (z. B. 15. Oktober):",
-        "en": "Due date (e.g. 15 October):",
+        "fr": "Date limite (JJ/MM, ex. 15/10) :",
+        "nl": "Uiterste datum (DD/MM, bv. 15/10):",
+        "de": "Frist (TT/MM, z. B. 15/10):",
+        "en": "Due date (DD/MM, e.g. 15/10):",
     },
     "ld_add_prompt_recipient": {
         "fr": "Destinataire / Organisme (ex. Commune, Bailleur) :",
@@ -3950,6 +3956,91 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Einsicht in den Fristenplan",
         "en": "viewing the legal calendar",
     },
+    "ld_all_done": {
+        "fr": "Toutes formalités à jour",
+        "nl": "Alle formaliteiten in orde",
+        "de": "Alle Formalitäten erledigt",
+        "en": "All formalities up to date",
+    },
+    "ld_date_invalid_title": {"fr": "Date invalide", "nl": "Ongeldige datum", "de": "Ungültiges Datum", "en": "Invalid date"},
+    "ld_date_invalid": {
+        "fr": "Saisissez la date limite au format JJ/MM (ex. 15/10).",
+        "nl": "Voer de uiterste datum in als DD/MM (bv. 15/10).",
+        "de": "Geben Sie die Frist im Format TT/MM ein (z. B. 15/10).",
+        "en": "Enter the due date in the DD/MM format (e.g. 15/10).",
+    },
+    # Legal calendar — stored codes of the standard deadlines
+    "ld_status_todo": {"fr": "À réaliser", "nl": "Uit te voeren", "de": "Zu erledigen", "en": "To do"},
+    "ld_status_todo_priority": {
+        "fr": "À réaliser (Prioritaire)",
+        "nl": "Uit te voeren (Prioritair)",
+        "de": "Zu erledigen (Vorrangig)",
+        "en": "To do (Priority)",
+    },
+    "ld_status_done": {
+        "fr": "Effectuée / Conforme",
+        "nl": "Uitgevoerd / Conform",
+        "de": "Erledigt / Konform",
+        "en": "Done / Compliant",
+    },
+    "ld_title_ipm_return": {
+        "fr": "Déclaration Taxe sur le Patrimoine (IPM)",
+        "nl": "Aangifte taks op het vermogen (RPB)",
+        "de": "Erklärung Vermögenssteuer (IPM)",
+        "en": "Patrimony Tax Return (IPM)",
+    },
+    "ld_title_vat_listing": {
+        "fr": "Listing Clients TVA (Franchise Art. 56bis)",
+        "nl": "Klantenlisting btw (Vrijstelling Art. 56bis)",
+        "de": "MwSt.-Kundenliste (Befreiung Art. 56bis)",
+        "en": "VAT Customer Listing (Franchise Art. 56bis)",
+    },
+    "ld_title_general_assembly": {
+        "fr": "AG Ordinaire d'Approbation des Comptes",
+        "nl": "Gewone AV voor goedkeuring van de rekeningen",
+        "de": "Ordentliche GV zur Genehmigung der Konten",
+        "en": "Ordinary AG for Approval of the Accounts",
+    },
+    "ld_title_annual_accounts_filing": {
+        "fr": "Dépôt Comptes Annuels (Annexe 8 PDF)",
+        "nl": "Neerlegging jaarrekening (Bijlage 8 PDF)",
+        "de": "Hinterlegung Jahresabschluss (Anlage 8 PDF)",
+        "en": "Filing of Annual Accounts (Annex 8 PDF)",
+    },
+    "ld_title_ubo_confirmation": {
+        "fr": "Confirmation Annuelle Registre UBO",
+        "nl": "Jaarlijkse bevestiging UBO-register",
+        "de": "Jährliche Bestätigung UBO-Register",
+        "en": "Annual UBO Register Confirmation",
+    },
+    "ld_recipient_fps_finance": {"fr": "SPF Finances", "nl": "FOD Financiën", "de": "FÖD Finanzen", "en": "FPS Finance"},
+    "ld_recipient_fps_finance_vat": {
+        "fr": "SPF Finances (TVA)",
+        "nl": "FOD Financiën (btw)",
+        "de": "FÖD Finanzen (MwSt.)",
+        "en": "FPS Finance (VAT)",
+    },
+    "ld_recipient_members_assembly": {"fr": "Membres / AG", "nl": "Leden / AV", "de": "Mitglieder / GV", "en": "Members / AG"},
+    "ld_recipient_enterprise_court_registry": {
+        "fr": "Greffe Tribunal Entreprise",
+        "nl": "Griffie Ondernemingsrechtbank",
+        "de": "Kanzlei Unternehmensgericht",
+        "en": "Enterprise Court Registry",
+    },
+    "ld_recipient_ubo_register": {
+        "fr": "Registre UBO / Myminfin",
+        "nl": "UBO-register / Myminfin",
+        "de": "UBO-Register / Myminfin",
+        "en": "UBO Register / Myminfin",
+    },
+    "ld_recipient_gazette_ubo": {
+        "fr": "Greffe / Moniteur Belge et Registre UBO",
+        "nl": "Griffie / Belgisch Staatsblad en UBO-register",
+        "de": "Kanzlei / Belgisches Staatsblatt und UBO-Register",
+        "en": "Registry / Belgian Official Gazette and UBO Register",
+    },
+    "ld_recipient_administration": {"fr": "Administration", "nl": "Administratie", "de": "Verwaltung", "en": "Administration"},
+    "ld_recipient_internal": {"fr": "Interne", "nl": "Intern", "de": "Intern", "en": "Internal"},
     # Fiscal year wizard and fiscal year requirement dialog
     "fw_default_action": {"fr": "cette action", "nl": "deze actie", "de": "diese Aktion", "en": "this action"},
     "fw_required_dialog": {

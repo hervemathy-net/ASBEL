@@ -75,6 +75,7 @@ L'application respecte une séparation stricte des responsabilités :
 - Clés JSON et noms de fichiers de données en anglais, centralisés dans `core/utils/filenames.py`. Aucun nom de fichier de données n'est écrit en dur ailleurs.
 - Aucun alias de compatibilité et aucune lecture de repli : les anciens conteneurs `.asbel` ne sont plus pris en charge.
 - Les clés des dictionnaires suivent les attributs des modèles de `core/models` (`name`, `amount`, `status`, `structured_reference`...).
+- Dans `deadlines.json`, `due_date` s'écrit `MM-JJ` et `status` vaut `todo`, `todo_priority` ou `done` (constantes de `core/models/deadline.py`). `title` et `recipient` valent un code des échéances standard (clés `ld_title_*` et `ld_recipient_*` de `TRANSLATIONS`), sinon le texte saisi.
 
 | Constante | Fichier du conteneur |
 |---|---|

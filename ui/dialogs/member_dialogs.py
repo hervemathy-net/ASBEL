@@ -9,7 +9,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
-from core.models.deadline import LegalDeadline
+from core.models.deadline import DEADLINE_TODO_PRIORITY, LegalDeadline
 from core.models.member import (
     DUES_DUE,
     DUES_NOT_APPLICABLE,
@@ -261,19 +261,17 @@ def offer_departure_deadline(parent_widget, member_name, member_role):
         QMessageBox.Yes,
     )
     if answer == QMessageBox.Yes:
-        # The stored deadline (title, recipient, status, month) stays in French like the legal calendar
+        # The title contains the member name: it is written in the active language, the other fields are codes
         deadlines = LegalCalendarManager.load_deadlines(get_organization_metadata()["year"])
 
         due_date = datetime.date.today() + datetime.timedelta(days=30)
-        month_names = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"]
-        deadline_date = f"{due_date.day} {month_names[due_date.month - 1]}"
 
         deadlines.append(
             LegalDeadline(
-                due_date=deadline_date,
-                title=f"Mise à jour Moniteur Belge et Registre UBO (Départ de {member_name})",
-                recipient="Greffe / Moniteur Belge et Registre UBO",
-                status="À réaliser (Prioritaire)",
+                due_date=due_date.strftime("%m-%d"),
+                title=I18nManager.tr("mb_leave_deadline_title").format(name=member_name),
+                recipient="gazette_ubo",
+                status=DEADLINE_TODO_PRIORITY,
             )
         )
 

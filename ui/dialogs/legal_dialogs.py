@@ -7,7 +7,7 @@ import contextlib
 import json
 
 from core.managers.i18n import I18nManager
-from core.managers.legal_calendar import LegalCalendarManager
+from core.managers.legal_calendar import DEFAULT_RECIPIENT, LegalCalendarManager
 from core.managers.session import SessionManager
 from core.models.deadline import LegalDeadline
 from core.utils.organization import get_organization_metadata
@@ -230,10 +230,10 @@ def show_deadlines_calendar(parent_widget):
         if deadlines:
             rows = []
             for item in deadlines:
-                date_item = TableManager.format_cell_item(item.due_date or "—", align="center")
-                title_item = TableManager.format_cell_item(item.title or "—")
-                recipient_item = TableManager.format_cell_item(item.recipient or "—")
-                status_item = TableManager.format_status_item(item.status or "—", align="center")
+                date_item = TableManager.format_cell_item(LegalCalendarManager.format_due_date(item) or "—", align="center")
+                title_item = TableManager.format_cell_item(LegalCalendarManager.get_title_label(item) or "—")
+                recipient_item = TableManager.format_cell_item(LegalCalendarManager.get_recipient_label(item) or "—")
+                status_item = TableManager.format_status_item(LegalCalendarManager.get_status_label(item) or "—", align="center")
                 rows.append([date_item, title_item, recipient_item, status_item])
             TableManager.populate_table(tbl, rows)
         else:
@@ -262,12 +262,16 @@ def show_deadlines_calendar(parent_widget):
         title, ok_title = ask_text(dlg, add_title, I18nManager.tr("ld_add_prompt_title"))
         if not ok_title or not title.strip():
             return
-        due_date, ok_date = ask_text(dlg, add_title, I18nManager.tr("ld_add_prompt_date"))
-        if not ok_date or not due_date.strip():
+        due_text, ok_date = ask_text(dlg, add_title, I18nManager.tr("ld_add_prompt_date"))
+        if not ok_date or not due_text.strip():
+            return
+        due_date = LegalCalendarManager.parse_due_date(due_text)
+        if due_date is None:
+            show_message(dlg, I18nManager.tr("ld_date_invalid_title"), I18nManager.tr("ld_date_invalid"), "warning")
             return
         recipient, ok_recipient = ask_text(dlg, add_title, I18nManager.tr("ld_add_prompt_recipient"))
         if not ok_recipient:
-            recipient = "Administration"
+            recipient = DEFAULT_RECIPIENT
 
         LegalCalendarManager.add_deadline(title, due_date, recipient, active_year)
         refresh_table()
@@ -329,10 +333,10 @@ def show_overdue_reminder(parent_widget):
 
     tbl_w.setRowCount(len(overdue))
     for row, item in enumerate(overdue):
-        tbl.set_cell_item(row, 0, str(item.due_date or "—"))
-        tbl.set_cell_item(row, 1, str(item.title or "—"))
-        tbl.set_cell_item(row, 2, str(item.recipient or "—"))
-        tbl.set_cell_item(row, 3, str(item.status or "À réaliser"))
+        tbl.set_cell_item(row, 0, LegalCalendarManager.format_due_date(item) or "—")
+        tbl.set_cell_item(row, 1, LegalCalendarManager.get_title_label(item) or "—")
+        tbl.set_cell_item(row, 2, LegalCalendarManager.get_recipient_label(item) or "—")
+        tbl.set_cell_item(row, 3, LegalCalendarManager.get_status_label(item) or "—")
 
     btn_lay = QHBoxLayout()
     btn_open_full = create_button(

@@ -6,6 +6,11 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 from dataclasses import dataclass
 from typing import Any
 
+# Stored progress statuses of a deadline (translated at display time)
+DEADLINE_TODO = "todo"
+DEADLINE_TODO_PRIORITY = "todo_priority"
+DEADLINE_DONE = "done"
+
 
 @dataclass
 class LegalDeadline:
@@ -13,16 +18,16 @@ class LegalDeadline:
     One deadline of the legal calendar (general assembly, registry filing, tax return, UBO...).
 
     Attributes:
-        due_date: Day and month as free text, in French (e.g. "31 Mars"). The year comes from the fiscal year.
-        title: Obligation to fulfil.
-        recipient: Organization the obligation is addressed to.
-        status: Progress status (e.g. "À réaliser", "Effectuée / Conforme").
+        due_date: Day and month as ``MM-DD`` (e.g. "03-31"). The year comes from the fiscal year.
+        title: Code of a standard obligation (e.g. "ipm_return"), or the text typed for a custom one.
+        recipient: Code of a standard organization (e.g. "fps_finance"), or the text typed for a custom one.
+        status: One of ``DEADLINE_TODO``, ``DEADLINE_TODO_PRIORITY`` and ``DEADLINE_DONE``.
     """
 
     due_date: str
     title: str
     recipient: str
-    status: str = "À réaliser"
+    status: str = DEADLINE_TODO
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the deadline to a JSON-compatible dictionary."""
@@ -35,5 +40,5 @@ class LegalDeadline:
             due_date=str(data.get("due_date", "")),
             title=str(data.get("title", "")),
             recipient=str(data.get("recipient", "")),
-            status=str(data.get("status", "À réaliser")),
+            status=str(data.get("status", DEADLINE_TODO)),
         )

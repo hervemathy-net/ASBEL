@@ -3,11 +3,20 @@ Unit tests for LegalCalendarManager (Belgian legal deadlines and formalities)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import datetime
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from core.managers.i18n import SUPPORTED_LANGUAGES, I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
 from core.managers.session import SessionManager
+from core.models.deadline import DEADLINE_DONE, DEADLINE_TODO, LegalDeadline
+
+
+def in_language(lang: str):
+    """Make ``I18nManager`` use the given language, without touching the configuration file."""
+    return patch.object(I18nManager, "get_current_language", return_value=lang)
 
 
 class TestLegalCalendarManager(unittest.TestCase):
@@ -22,24 +31,90 @@ class TestLegalCalendarManager(unittest.TestCase):
         deadlines = LegalCalendarManager.load_deadlines(2026)
         self.assertGreaterEqual(len(deadlines), 5)
         titles = [d.title for d in deadlines]
-        self.assertIn("AG Ordinaire d'Approbation des Comptes", titles)
-        self.assertIn("Confirmation Annuelle Registre UBO", titles)
+        self.assertIn("general_assembly", titles)
+        self.assertIn("ubo_confirmation", titles)
 
     def test_add_and_toggle_deadline(self):
-        deadlines = LegalCalendarManager.add_deadline("Frais de publication Moniteur", "15 Mai", "Moniteur Belge", 2026)
+        deadlines = LegalCalendarManager.add_deadline("Frais de publication Moniteur", "05-15", "Moniteur Belge", 2026)
         titles = [d.title for d in deadlines]
         self.assertIn("Frais de publication Moniteur", titles)
+        self.assertEqual(deadlines[-1].status, DEADLINE_TODO)
 
         # Toggle status of newly added item
         idx = len(deadlines) - 1
         updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
-        self.assertIn("Effectuée", updated[idx].status)
+        self.assertEqual(updated[idx].status, DEADLINE_DONE)
+        updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
+        self.assertEqual(updated[idx].status, DEADLINE_TODO)
+
+    def test_blank_recipient_is_internal(self):
+        deadlines = LegalCalendarManager.add_deadline("Réunion", "05-15", "  ", 2026)
+        self.assertEqual(deadlines[-1].recipient, "internal")
 
     def test_overdue_and_summary(self):
         summary = LegalCalendarManager.get_summary(2026)
         self.assertIn("total_count", summary)
         self.assertIn("next_title", summary)
         self.assertGreater(summary["total_count"], 0)
+
+    def test_standard_labels_follow_language(self):
+        deadline = LegalDeadline("03-31", "ipm_return", "fps_finance", DEADLINE_TODO)
+        labels = {}
+        for lang in SUPPORTED_LANGUAGES:
+            with in_language(lang):
+                labels[lang] = (
+                    LegalCalendarManager.get_title_label(deadline),
+                    LegalCalendarManager.get_recipient_label(deadline),
+                    LegalCalendarManager.get_status_label(deadline),
+                )
+            for text in labels[lang]:
+                self.assertTrue(text.strip())
+                self.assertFalse(text.startswith("ld_"), text)
+        self.assertEqual(labels["fr"][0], "Déclaration Taxe sur le Patrimoine (IPM)")
+        self.assertEqual(labels["nl"][1], "FOD Financiën")
+        self.assertEqual(labels["en"][2], "To do")
+
+    def test_custom_text_is_kept_as_typed(self):
+        deadline = LegalDeadline("05-15", "Frais de publication", "Moniteur Belge", DEADLINE_TODO)
+        with in_language("nl"):
+            self.assertEqual(LegalCalendarManager.get_title_label(deadline), "Frais de publication")
+            self.assertEqual(LegalCalendarManager.get_recipient_label(deadline), "Moniteur Belge")
+
+    def test_parse_due_date(self):
+        self.assertEqual(LegalCalendarManager.parse_due_date("15/10"), "10-15")
+        self.assertEqual(LegalCalendarManager.parse_due_date(" 5.3 "), "03-05")
+        self.assertEqual(LegalCalendarManager.parse_due_date("29/02"), "02-29")
+        for text in ("31/04", "15 Octobre", "32/01", "10/13", "", None):
+            self.assertIsNone(LegalCalendarManager.parse_due_date(text), text)
+
+    def test_format_due_date(self):
+        self.assertEqual(LegalCalendarManager.format_due_date(LegalDeadline("03-31", "t", "r")), "31/03")
+        self.assertEqual(LegalCalendarManager.format_due_date(LegalDeadline("fin juin", "t", "r")), "fin juin")
+
+    def test_overdue_uses_real_dates(self):
+        today = datetime.date.today()
+        deadline = LegalDeadline("12-31", "t", "r", DEADLINE_TODO)
+        self.assertTrue(LegalCalendarManager.is_overdue(deadline, today.year - 1))
+        self.assertFalse(LegalCalendarManager.is_overdue(deadline, today.year))
+        self.assertFalse(LegalCalendarManager.is_overdue(deadline, today.year + 1))
+
+        done = LegalDeadline("12-31", "t", "r", DEADLINE_DONE)
+        self.assertFalse(LegalCalendarManager.is_overdue(done, today.year - 1))
+
+        unreadable = LegalDeadline("fin juin", "t", "r", DEADLINE_TODO)
+        self.assertFalse(LegalCalendarManager.is_overdue(unreadable, today.year))
+
+    def test_summary_when_everything_is_done(self):
+        deadlines = LegalCalendarManager.load_deadlines(2026)
+        for deadline in deadlines:
+            deadline.status = DEADLINE_DONE
+        LegalCalendarManager.save_deadlines(deadlines)
+
+        with in_language("nl"):
+            summary = LegalCalendarManager.get_summary(2026)
+        self.assertFalse(summary["has_overdue"])
+        self.assertEqual(summary["next_title"], I18nManager.tr("ld_all_done", "nl"))
+        self.assertEqual(summary["next_date"], "—")
 
 
 if __name__ == "__main__":
