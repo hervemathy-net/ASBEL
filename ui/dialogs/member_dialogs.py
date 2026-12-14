@@ -10,7 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
 from core.models.deadline import LegalDeadline
-from core.models.member import Member
+from core.models.member import DUES_DUE, DUES_NOT_APPLICABLE, DUES_PAID, DUES_PENDING, Member
 from core.utils.organization import get_organization_metadata
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
@@ -41,11 +41,12 @@ MEMBER_ROLE_KEYS = {
 }
 MEMBER_ROLES = list(MEMBER_ROLE_KEYS)
 
+# Stored dues status code -> translation key
 DUES_STATUS_KEYS = {
-    "Payé": "mb_status_paid",
-    "En attente": "mb_status_pending",
-    "À payer": "mb_status_due",
-    "Sans objet": "mb_status_none",
+    DUES_PAID: "mb_status_paid",
+    DUES_PENDING: "mb_status_pending",
+    DUES_DUE: "mb_status_due",
+    DUES_NOT_APPLICABLE: "mb_status_none",
 }
 
 
@@ -61,6 +62,20 @@ def get_role_label(role: str) -> str:
     """
     key = MEMBER_ROLE_KEYS.get(role)
     return I18nManager.tr(key) if key else str(role)
+
+
+def get_dues_status_label(status: str) -> str:
+    """
+    Return the translated label of a stored dues status code.
+
+    Args:
+        status: the dues status code as stored in the register (e.g. "paid").
+
+    Returns:
+        The label in the current language, or the status itself when unknown.
+    """
+    key = DUES_STATUS_KEYS.get(status)
+    return I18nManager.tr(key) if key else str(status)
 
 
 def edit_member(parent_widget, members_data: list, item: dict | None = None, on_updated=None):

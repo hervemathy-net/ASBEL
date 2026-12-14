@@ -30,7 +30,7 @@ class TestMembersDues(unittest.TestCase):
                 "address": "Rue de la Station 15, 1000 Bruxelles",
                 "admission_date": "2026-01-15",
                 "dues_amount": 25.0,
-                "dues_status": "Payé",
+                "dues_status": "paid",
             }
         ]
         with open(m_path, "w", encoding="utf-8") as f:

@@ -42,15 +42,19 @@ class TestModels(unittest.TestCase):
         self.assertIsInstance(m.dues_amount, Decimal)
         self.assertEqual(m.dues_amount, Decimal("30.00"))
 
+    def test_member_default_dues_status(self):
+        self.assertEqual(Member(name="Dupont Marc").dues_status, "paid")
+        self.assertEqual(Member.from_dict({"name": "Dupont Marc"}).dues_status, "paid")
+
     def test_member_round_trip(self):
-        m = Member(name="Dupont Marc", dues_amount=Decimal("30.00"), dues_status="En attente")
+        m = Member(name="Dupont Marc", dues_amount=Decimal("30.00"), dues_status="pending")
         d = m.to_dict()
         self.assertEqual(d["dues_amount"], 30.0)
 
         m2 = Member.from_dict(d)
         self.assertEqual(m2.name, "Dupont Marc")
         self.assertEqual(m2.dues_amount, Decimal("30.00"))
-        self.assertEqual(m2.dues_status, "En attente")
+        self.assertEqual(m2.dues_status, "pending")
 
     def test_legal_deadline_round_trip(self):
         deadline = LegalDeadline(due_date="31 Mars", title="Dépôt des comptes", recipient="BNB")

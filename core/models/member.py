@@ -8,6 +8,12 @@ from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+# Stored codes of the dues status (translated only when displayed)
+DUES_PAID = "paid"
+DUES_PENDING = "pending"
+DUES_DUE = "due"
+DUES_NOT_APPLICABLE = "not_applicable"
+
 
 @dataclass
 class Member:
@@ -22,7 +28,7 @@ class Member:
         address: Postal address.
         admission_date: Admission date, ISO format (YYYY-MM-DD).
         dues_amount: Yearly membership dues (``Decimal``, 2 decimals).
-        dues_status: Payment status of the dues (e.g. "Payé", "En attente").
+        dues_status: Payment status code of the dues: "paid", "pending", "due" or "not_applicable".
     """
 
     name: str
@@ -32,7 +38,7 @@ class Member:
     address: str = ""
     admission_date: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
     dues_amount: Decimal = Decimal("25.00")
-    dues_status: str = "Payé"
+    dues_status: str = DUES_PAID
 
     def __post_init__(self):
         """Coerce the dues amount to ``Decimal`` quantized to 2 decimals."""
@@ -63,5 +69,5 @@ class Member:
             address=str(data.get("address", "")),
             admission_date=str(data.get("admission_date", datetime.date.today().strftime("%Y-%m-%d"))),
             dues_amount=Decimal(str(data.get("dues_amount", 25.0) or 25.0)).quantize(Decimal("0.01")),
-            dues_status=str(data.get("dues_status", "Payé")),
+            dues_status=str(data.get("dues_status", DUES_PAID)),
         )

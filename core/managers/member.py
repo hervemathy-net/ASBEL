@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from core.managers.session import SessionManager
-from core.models.member import Member
+from core.models.member import DUES_DUE, DUES_PAID, DUES_PENDING, Member
 from core.utils.filenames import MEMBERS_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.pdf_fonts import get_pdf_fonts
@@ -105,7 +105,7 @@ class MemberManager:
 
         A member is a director when its type contains "admin" or "bureau", an effective member
         when it contains "effectif", and an associate member otherwise. Dues are collected when the
-        status contains "payé" or "conforme", and pending when it contains "attente" or "payer".
+        status is "paid", and pending when it is "pending" or "due".
 
         Returns:
             A dictionary with ``total_members``, ``effective_count``, ``associate_count``,
@@ -129,10 +129,10 @@ class MemberManager:
                 associate_count += 1
 
             amount = member.dues_amount if isinstance(member.dues_amount, Decimal) else Decimal(str(member.dues_amount or 0))
-            status = str(member.dues_status).lower()
-            if "payé" in status or "conforme" in status:
+            status = str(member.dues_status)
+            if status == DUES_PAID:
                 dues_collected += amount
-            elif "attente" in status or "payer" in status:
+            elif status in (DUES_PENDING, DUES_DUE):
                 dues_pending += amount
 
         return {

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from core.managers.i18n import I18nManager
 from core.managers.member import MemberManager
-from core.models.member import Member
+from core.models.member import DUES_DUE, DUES_NOT_APPLICABLE, DUES_PAID, DUES_PENDING, Member
 from core.utils.filenames import MEMBERS_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
@@ -17,7 +17,7 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
-from ui.dialogs.member_dialogs import delete_member, edit_member
+from ui.dialogs.member_dialogs import delete_member, edit_member, get_dues_status_label
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
@@ -94,16 +94,6 @@ class MembersDuesView(BaseResponsiveView):
         )
         return [I18nManager.tr(key) for key in keys]
 
-    def _get_status_label(self, status: str) -> str:
-        """Return the translated label of a stored dues status (the stored value stays in French)."""
-        if "Payé" in status:
-            return I18nManager.tr("mb_status_paid")
-        if "attente" in status or "payer" in status:
-            return I18nManager.tr("mb_status_pending")
-        if "objet" in status:
-            return I18nManager.tr("mb_status_none")
-        return status
-
     def retranslate_ui(self):
         """Apply the active language to the static texts of the view."""
         self.title_label.setText(I18nManager.tr("members"))
@@ -129,15 +119,15 @@ class MembersDuesView(BaseResponsiveView):
             return
         member = self.members_data[row]
 
-        # Double click on the dues status (column 6): Payé -> En attente -> Sans objet -> Payé
+        # Double click on the dues status (column 6): paid -> pending -> not applicable -> paid
         if col == 6:
-            current_status = str(member.get("dues_status", "En attente"))
-            if "Payé" in current_status:
-                member["dues_status"] = "En attente"
-            elif "attente" in current_status or "payer" in current_status:
-                member["dues_status"] = "Sans objet"
+            current_status = str(member.get("dues_status", DUES_PENDING))
+            if current_status == DUES_PAID:
+                member["dues_status"] = DUES_PENDING
+            elif current_status in (DUES_PENDING, DUES_DUE):
+                member["dues_status"] = DUES_NOT_APPLICABLE
             else:
-                member["dues_status"] = "Payé"
+                member["dues_status"] = DUES_PAID
             self._save_members()
             self.refresh_data()
             return
@@ -291,7 +281,7 @@ class MembersDuesView(BaseResponsiveView):
                             member.get("phone", ""),
                             member.get("address", ""),
                             member.get("admission_date", ""),
-                            member.get("dues_status", ""),
+                            get_dues_status_label(str(member.get("dues_status", ""))),
                         ]
                     )
             show_message(
@@ -318,7 +308,7 @@ class MembersDuesView(BaseResponsiveView):
                         TableManager.format_cell_item(member.get("address", "—")),
                         TableManager.format_cell_item(member.get("admission_date", "—"), align="center"),
                         TableManager.format_status_item(
-                            self._get_status_label(str(member.get("dues_status", "En attente"))), align="center"
+                            get_dues_status_label(str(member.get("dues_status", DUES_PENDING))), align="center"
                         ),
                     ]
                 )

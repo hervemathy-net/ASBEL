@@ -23,8 +23,8 @@ class TestMemberManager(unittest.TestCase):
         SessionManager.cleanup()
 
     def test_crud_stats_and_pdf(self):
-        m1 = Member(name="Dubois Jean", member_type="Membre Effectif", email="jean@example.com", dues_amount=Decimal("30.00"), dues_status="Payé")
-        m2 = Member(name="Laurent Sophie", member_type="Administrateur", email="sophie@example.com", dues_amount=Decimal("50.00"), dues_status="En attente")
+        m1 = Member(name="Dubois Jean", member_type="Membre Effectif", email="jean@example.com", dues_amount=Decimal("30.00"), dues_status="paid")
+        m2 = Member(name="Laurent Sophie", member_type="Administrateur", email="sophie@example.com", dues_amount=Decimal("50.00"), dues_status="pending")
 
         MemberManager.add_member(m1)
         MemberManager.add_member(m2)
@@ -49,6 +49,14 @@ class TestMemberManager(unittest.TestCase):
         dues_pdf = SessionManager.get_path("dues_call.pdf")
         dues_path = MemberManager.generate_dues_call_pdf(m1, str(dues_pdf))
         self.assertTrue(os.path.exists(dues_path))
+
+    def test_due_status_counts_as_pending(self):
+        MemberManager.add_member(Member(name="Martin Paul", dues_amount=Decimal("20.00"), dues_status="due"))
+        MemberManager.add_member(Member(name="Leroy Anne", dues_amount=Decimal("10.00"), dues_status="not_applicable"))
+
+        stats = MemberManager.calculate_stats()
+        self.assertEqual(stats["dues_pending"], Decimal("20.00"))
+        self.assertEqual(stats["dues_collected"], Decimal("0.00"))
 
 
 if __name__ == "__main__":
