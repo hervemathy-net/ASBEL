@@ -244,30 +244,29 @@ class SettingsView(BaseResponsiveView):
 
     def retranslate_ui(self):
         """Write the texts of the active language into every label, button and combo box entry."""
-        tr = I18nManager.tr
-        self.title_label.setText(tr("settings"))
+        self.title_label.setText(I18nManager.tr("settings"))
 
-        self.theme_group.setTitle(tr("visual_theme"))
-        self.style_label.setText(tr("interface_style"))
+        self.theme_group.setTitle(I18nManager.tr("visual_theme"))
+        self.style_label.setText(I18nManager.tr("interface_style"))
         _translate_items(self.combo_theme, _THEME_KEYS)
-        self.btn_apply.setText(tr("apply"))
+        self.btn_apply.setText(I18nManager.tr("apply"))
 
-        self.language_group.setTitle(f"{tr('interface_language')} (FR / NL / DE / EN)")
-        self.language_label.setText(tr("language_choice"))
-        self.btn_save_lang.setText(tr("save_language"))
+        self.language_group.setTitle(f"{I18nManager.tr('interface_language')} (FR / NL / DE / EN)")
+        self.language_label.setText(I18nManager.tr("language_choice"))
+        self.btn_save_lang.setText(I18nManager.tr("save_language"))
 
-        self.display_group.setTitle(tr("display_options"))
-        self.font_label.setText(tr("font_scale_label"))
-        self.density_label.setText(tr("density_label"))
-        self.reminders_label.setText(tr("reminders_label"))
+        self.display_group.setTitle(I18nManager.tr("display_options"))
+        self.font_label.setText(I18nManager.tr("font_scale_label"))
+        self.density_label.setText(I18nManager.tr("density_label"))
+        self.reminders_label.setText(I18nManager.tr("reminders_label"))
         _translate_items(self.combo_font, _FONT_KEYS)
         _translate_items(self.combo_density, _DENSITY_KEYS)
-        self.chk_alerts.setText(tr("reminders_check"))
-        self.btn_save_disp.setText(tr("save"))
+        self.chk_alerts.setText(I18nManager.tr("reminders_check"))
+        self.btn_save_disp.setText(I18nManager.tr("save"))
 
-        self.shortcuts_group.setTitle(tr("help_and_shortcuts"))
-        self.shortcuts_info.setText(tr("shortcuts_info"))
-        self.btn_show_sc.setText(tr("show_shortcuts"))
+        self.shortcuts_group.setTitle(I18nManager.tr("help_and_shortcuts"))
+        self.shortcuts_info.setText(I18nManager.tr("shortcuts_info"))
+        self.btn_show_sc.setText(I18nManager.tr("show_shortcuts"))
 
     def update_button_styles(self):
         """Re-apply the style and the icon of the save buttons (needed after a theme change)."""
