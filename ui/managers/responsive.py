@@ -14,7 +14,7 @@ from ui.qt_compat import QT_AVAILABLE
 def _log_ignored(err):
     """Log an ignored incident without ever raising an exception."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans responsive.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in responsive.py: {err}")
 
 
 class ResponsiveBreakpoint:

@@ -57,7 +57,7 @@ from ui.views.settings_view import SettingsView
 def _log_ignored(err):
     """Log an ignored incident without ever raising an exception."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans main_window.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in main_window.py: {err}")
 
 
 class MainWindow(QMainWindow):

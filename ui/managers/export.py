@@ -49,7 +49,7 @@ class ExportManager:
             )
             return True
         except Exception as err:
-            logger.error(f"Échec de l'exportation CSV : {err}")
+            logger.error(f"CSV export failed: {err}")
             NotificationManager.show_error(
                 parent_widget,
                 I18nManager.tr("ex_failed_title"),
@@ -78,7 +78,7 @@ class ExportManager:
             NotificationManager.show_toast(parent_widget, I18nManager.tr("ex_excel_done").format(name=p.name), type_msg="success")
             return True
         except Exception as err:
-            logger.warning(f"Pandas/Openpyxl non disponible, repli sur CSV : {err}")
+            logger.warning(f"Pandas/Openpyxl unavailable, falling back on CSV: {err}")
             return cls.export_to_csv(parent_widget, data, target_path)
 
     @classmethod
@@ -113,5 +113,5 @@ class ExportManager:
             NotificationManager.show_toast(parent_widget, I18nManager.tr("ex_clip_done").format(count=len(data)), type_msg="info")
             return True
         except Exception as err:
-            logger.error(f"Échec du copier dans le presse-papier : {err}")
+            logger.error(f"Failed to copy to the clipboard: {err}")
             return False

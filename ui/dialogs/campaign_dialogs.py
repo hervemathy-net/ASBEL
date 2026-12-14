@@ -63,7 +63,7 @@ from ui.utils.assets import apply_window_icon
 def _log_ignored(err):
     """Log an ignored incident without ever raising."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans campaign_dialogs.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in campaign_dialogs.py: {err}")
 
 
 def _active_year(parent_widget) -> int:

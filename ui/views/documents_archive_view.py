@@ -46,7 +46,7 @@ from ui.utils.background import run_in_background
 def _log_ignored(err):
     """Log an ignored incident without ever raising an exception."""
     with contextlib.suppress(Exception):
-        SessionManager.get_logger().debug(f"Incident ignoré dans documents_archive_view.py: {err}")
+        SessionManager.get_logger().debug(f"Ignored incident in documents_archive_view.py: {err}")
 
 
 HASHED_FILES_LIMIT = 8

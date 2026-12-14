@@ -71,6 +71,46 @@ class TestGovernanceManager(unittest.TestCase):
         self.assertTrue(pub2["gazette_required"])
         self.assertIn("Formulaire I", pub2["form"])
 
+    def test_publication_keywords_directors_in_other_languages(self):
+        # Only the flags are checked, so the test does not depend on the active language.
+        cases = {
+            "nl": ("Benoeming", "Verkiezing van een nieuwe bestuurder."),
+            "de": ("Ernennung", "Wahl eines neuen Verwalters."),
+            "en": ("Appointment", "Election of a new director."),
+        }
+        for lang, (title, description) in cases.items():
+            with self.subTest(lang=lang):
+                resolution = AssemblyResolution(title=title, description=description)
+                result = GovernanceManager.check_publication_requirements("AGO", [resolution])
+                self.assertTrue(result["gazette_required"])
+                self.assertTrue(result["ubo_required"])
+
+    def test_publication_keywords_registered_office_in_other_languages(self):
+        cases = {
+            "nl": ("Wijziging", "Verplaatsing van de zetel naar een nieuw adres."),
+            "de": ("Änderung", "Verlegung des Sitzes an eine neue Adresse."),
+            "en": ("Change", "Transfer of the registered office to a new address."),
+        }
+        for lang, (title, description) in cases.items():
+            with self.subTest(lang=lang):
+                resolution = AssemblyResolution(title=title, description=description)
+                result = GovernanceManager.check_publication_requirements("AGO", [resolution])
+                self.assertTrue(result["gazette_required"])
+                self.assertFalse(result["ubo_required"])
+
+    def test_publication_keywords_ignore_partial_words(self):
+        # "Besitz" contains "sitz" and "dashboard" contains "board": neither is a keyword on its own.
+        cases = {
+            "Besitz": ("Besitz", "Verwaltung des Besitz der Vereinigung."),
+            "dashboard": ("Dashboard", "Neues dashboard für die Mitglieder."),
+        }
+        for label, (title, description) in cases.items():
+            with self.subTest(word=label):
+                resolution = AssemblyResolution(title=title, description=description)
+                result = GovernanceManager.check_publication_requirements("AGO", [resolution])
+                self.assertFalse(result["gazette_required"])
+                self.assertFalse(result["ubo_required"])
+
     def test_generate_pv_pdf(self):
         assembly = GeneralAssembly(assembly_type="AGO", meeting_date="2026-06-15", members_present=5, members_represented=2)
         resolutions = [AssemblyResolution(title="Approbation des comptes", description="Les comptes 2025 sont approuvés à l'unanimité.")]

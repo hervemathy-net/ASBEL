@@ -354,7 +354,7 @@ class GovernanceView(BaseResponsiveView):
             if archive_path.is_file():
                 archive_path.unlink()
         except OSError as err:
-            SessionManager.get_logger().warning("Impossible de supprimer %s : %s", archive_path, err)
+            SessionManager.get_logger().warning("Cannot delete %s: %s", archive_path, err)
 
     def _delete_selected_action(self):
         if not require_fiscal_year(self, I18nManager.tr("gov_delete_title_req")):
