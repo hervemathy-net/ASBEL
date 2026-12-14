@@ -17,7 +17,7 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Fichiers concernés** : `core/managers/i18n.py`, `ui/dialogs/*.py`, `ui/views/*.py`.
 - **Symptôme** : Plusieurs sous-dialogues et étiquettes de formulaires affichent encore du texte en français brut.
 - **Piste de correction** : Étendre le dictionnaire `TRANSLATIONS` (passer de 60 à ~250 clés) et raccorder systématiquement les étiquettes via `I18nManager.tr()`. Une vue ou un dialogue par lot, avec une méthode `retranslate_ui()` pour que l'écran suive le changement de langue.
-- **Avancement** : `settings_view.py` et `reports_view.py` sont terminés (à relire en NL et DE). Reste : les statuts « À jour » et « À régénérer » du tableau des rapports (liés au coloriage de `TableManager.format_status_item`), les autres vues, puis les dialogues. À la fin du chantier, mettre à jour le chapitre 4 de `CONVENTIONS.md` (« les textes restent en français dans le code »).
+- **Avancement** : `settings_view.py` et `reports_view.py` sont terminés (à relire en NL et DE). Les statuts du tableau des rapports sont traduits (`report_status_current`, `report_status_outdated`) ; `TableManager.format_status_item` ne colore pas encore selon `status_type`. Reste : les autres vues, puis les dialogues. À la fin du chantier, mettre à jour le chapitre 4 de `CONVENTIONS.md` (« les textes restent en français dans le code »).
 
 ---
 

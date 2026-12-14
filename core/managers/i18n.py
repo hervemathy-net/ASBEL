@@ -407,8 +407,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "report_col_status": {"fr": "Statut Impression", "nl": "Afdrukstatus", "de": "Druckstatus", "en": "Print Status"},
     "report_status_current": {"fr": "À jour", "nl": "Actueel", "de": "Aktuell", "en": "Up to date"},
     "report_status_outdated": {"fr": "À régénérer", "nl": "Opnieuw genereren", "de": "Neu erstellen", "en": "To regenerate"},
-    "report_status_current": {"fr": "À jour", "nl": "Actueel", "de": "Aktuell", "en": "Up to date"},
-    "report_status_outdated": {"fr": "À régénérer", "nl": "Opnieuw genereren", "de": "Neu erstellen", "en": "To regenerate"},
     "reports_empty": {
         "fr": "Aucun rapport généré pour cet exercice.",
         "nl": "Voor dit boekjaar is geen rapport gegenereerd.",
