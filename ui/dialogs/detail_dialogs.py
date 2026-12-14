@@ -30,49 +30,49 @@ from ui.utils.system import open_with_system
 # Values meaning "no supporting document" in the data.
 _NO_DOC_VALUES = ["—", "-", "None", "null"]
 
-# Titles of the detail sheets, per sheet type.
+# Translation key of the title of the detail sheets, per sheet type.
 _SHEET_TITLES = {
-    "entry": "Détails de l'Écriture Comptable",
-    "member": "Fiche Membre et Cotisation",
-    "sale": "Fiche Bon de Commande / Vente",
-    "governance": "Fiche Procès-Verbal et Publication",
-    "regulatory_tools": "Fiche Simulation Réglementaire",
+    "entry": "dt_sheet_entry",
+    "member": "dt_sheet_member",
+    "sale": "dt_sheet_sale",
+    "governance": "dt_sheet_governance",
+    "regulatory_tools": "dt_sheet_regulatory",
 }
 
-# Displayed (French) label of the data keys; any other key is shown title-cased.
+# Translation key of the label of the data keys; any other key is shown title-cased.
 _FIELD_LABELS = {
-    "entry_id": "Identifiant",
-    "number": "N° d'ordre",
-    "date": "Date",
-    "counterparty": "Tiers / Contact",
-    "reason": "Motif",
-    "category": "Sous-catégorie",
-    "pcmn_code": "Compte PCMN",
-    "income": "Recette (€)",
-    "expense": "Dépense (€)",
-    "balance": "Solde (€)",
-    "account": "Compte",
-    "note": "Note",
-    "supporting_doc": "Pièce justificative",
-    "name": "Nom",
-    "member_type": "Qualité",
-    "email": "E-mail",
-    "phone": "Téléphone",
-    "address": "Adresse postale",
-    "admission_date": "Date d'admission",
-    "dues_amount": "Montant de la cotisation (€)",
-    "dues_status": "Statut de la cotisation",
-    "kind": "Nature de l'acte",
-    "body": "Organe",
-    "file_name": "Fichier",
-    "status": "Statut",
-    "resolutions": "Résolutions",
-    "ceiling": "Plafond légal",
-    "description": "Description",
-    "amount": "Montant (€)",
-    "ref": "Référence",
-    "campaign": "Campagne",
-    "form_status": "Statut du bon de commande",
+    "entry_id": "dt_field_entry_id",
+    "number": "col_number",
+    "date": "col_date",
+    "counterparty": "col_counterparty",
+    "reason": "col_reason",
+    "category": "col_subcategory",
+    "pcmn_code": "dt_field_pcmn_code",
+    "income": "col_income",
+    "expense": "col_expense",
+    "balance": "col_balance",
+    "account": "col_account",
+    "note": "col_note",
+    "supporting_doc": "dt_field_supporting_doc",
+    "name": "dt_field_name",
+    "member_type": "mb_col_type",
+    "email": "mb_col_email",
+    "phone": "mb_col_phone",
+    "address": "dt_field_address",
+    "admission_date": "dt_field_admission_date",
+    "dues_amount": "dt_field_dues_amount",
+    "dues_status": "dt_field_dues_status",
+    "kind": "dt_field_kind",
+    "body": "dt_field_body",
+    "file_name": "dt_field_file_name",
+    "status": "ld_col_status_short",
+    "resolutions": "dt_field_resolutions",
+    "ceiling": "dt_field_ceiling",
+    "description": "dt_field_description",
+    "amount": "col_amount",
+    "ref": "cp_col_ref",
+    "campaign": "dt_field_campaign",
+    "form_status": "dt_field_form_status",
 }
 
 
@@ -88,7 +88,7 @@ def show_supporting_document(parent_widget, doc_name_or_path: str):
         doc_name_or_path: File name stored in the entry, or a path.
     """
     if not doc_name_or_path or str(doc_name_or_path).strip() in _NO_DOC_VALUES:
-        show_message(parent_widget, "Pièce Justificative", "Aucune pièce justificative physique n'est rattachée à cette écriture.", "info")
+        show_message(parent_widget, I18nManager.tr("dt_doc_title"), I18nManager.tr("dt_doc_none"), "info")
         return
 
     clean_name = str(doc_name_or_path).strip()
@@ -111,19 +111,19 @@ def show_supporting_document(parent_widget, doc_name_or_path: str):
             found_path = candidate.resolve()
             break
 
-    dlg = DialogManager.create_dialog(parent_widget, f"Document : {clean_name}")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("dt_doc_dialog").format(name=clean_name))
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(14, 14, 14, 14)
     lay.setSpacing(10)
 
-    hdr_lbl = QLabel(f"<b>Document archivé :</b> {clean_name}")
+    hdr_lbl = QLabel(I18nManager.tr("dt_doc_header").format(name=clean_name))
     hdr_lbl.setObjectName("viewTitle")
     lay.addWidget(hdr_lbl)
 
     if found_path:
         size_kb = found_path.stat().st_size / 1024.0
-        meta_lbl = QLabel(f"<b>Taille :</b> {size_kb:.1f} Ko &nbsp;|&nbsp; <b>Fichier :</b> {found_path.name}")
+        meta_lbl = QLabel(I18nManager.tr("dt_doc_meta").format(size=f"{size_kb:.1f}", name=found_path.name))
         meta_lbl.setObjectName("subText")
         lay.addWidget(meta_lbl)
 
@@ -145,28 +145,23 @@ def show_supporting_document(parent_widget, doc_name_or_path: str):
                 txt_edit.setPlainText(content)
                 lay.addWidget(txt_edit)
             except Exception as err:
-                err_lbl = QLabel(f"Impossible de lire le contenu texte : {err}")
+                err_lbl = QLabel(I18nManager.tr("dt_doc_read_failed").format(error=err))
                 lay.addWidget(err_lbl)
         else:
-            info_lbl = QLabel(
-                f"<br><div style='padding:20px; '>"
-                f"<b>Document PDF / Archive Binaire :</b> {clean_name}<br><br>"
-                f"Ce document est archivé en toute sécurité dans l'exercice comptable .asbel.<br>"
-                f"Format : {ext.upper()} ({size_kb:.1f} Ko)</div>"
-            )
+            info_lbl = QLabel(I18nManager.tr("dt_doc_binary").format(name=clean_name, format=ext.upper(), size=f"{size_kb:.1f}"))
             info_lbl.setWordWrap(True)
             lay.addWidget(info_lbl)
 
-        btn_open_system = create_button("Ouvrir / Visualiser dans l'Application Système", role="primary", icon="view")
+        btn_open_system = create_button(
+            I18nManager.tr("dt_open_button"),
+            role="primary",
+            icon="view",
+            tooltip=I18nManager.tr("dt_open_tooltip"),
+        )
         btn_open_system.clicked.connect(lambda: open_with_system(found_path))
         lay.addWidget(btn_open_system)
     else:
-        warn_lbl = QLabel(
-            f"<br><div style='padding:20px;  color:var(--danger, #dc2626);'>"
-            f"<b>Pièce justificative non trouvée :</b> '{clean_name}'<br><br>"
-            f"L'écriture est bien enregistrée en comptabilité, mais le fichier joint "
-            f"n'a pas pu être localisé dans le conteneur d'exercice .asbel.</div>"
-        )
+        warn_lbl = QLabel(I18nManager.tr("dt_doc_missing").format(name=clean_name))
         warn_lbl.setWordWrap(True)
         lay.addWidget(warn_lbl)
 
@@ -189,7 +184,7 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
     if not item_data:
         return
 
-    sheet_title = _SHEET_TITLES.get(sheet_type, "Fiche Détaillée")
+    sheet_title = I18nManager.tr(_SHEET_TITLES.get(sheet_type, "dt_sheet_default"))
 
     dlg = QDialog(parent_widget)
     dlg.setWindowTitle(f"ASB€L — {sheet_title}")
@@ -215,12 +210,13 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
     f_lay.setHorizontalSpacing(14)
 
     for key, value in item_data.items():
-        label_text = _FIELD_LABELS.get(key) or str(key).replace("_", " ").title()
+        label_key = _FIELD_LABELS.get(key)
+        label_text = I18nManager.tr(label_key) if label_key else str(key).replace("_", " ").title()
         value_text = str(value)
         is_key_figure = "status" in key or "income" in key or "expense" in key or "amount" in key
         lbl_value = QLabel(f"<b>{value_text}</b>" if is_key_figure else value_text)
         lbl_value.setWordWrap(True)
-        f_lay.addRow(f"{label_text} :", lbl_value)
+        f_lay.addRow(I18nManager.tr("dt_field_label").format(label=label_text), lbl_value)
 
     scroll.setWidget(scroll_content)
     lay.addWidget(scroll, 1)
@@ -228,9 +224,10 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
     doc_name = item_data.get("supporting_doc")
     if doc_name and str(doc_name) not in _NO_DOC_VALUES:
         btn_doc = create_button(
-            "Visualiser la pièce justificative",
+            I18nManager.tr("dt_view_doc"),
             role="primary",
             icon="view",
+            tooltip=I18nManager.tr("dt_view_doc_tooltip"),
             on_click=lambda: show_supporting_document(dlg, str(doc_name)),
         )
         lay.addWidget(btn_doc)
@@ -238,13 +235,18 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
     btn_lay = QHBoxLayout()
 
     if callable(on_delete):
-        btn_delete = create_button("Supprimer cet élément", role="danger", icon="delete")
+        btn_delete = create_button(
+            I18nManager.tr("delete"),
+            role="danger",
+            icon="delete",
+            tooltip=I18nManager.tr("dt_delete_tooltip"),
+        )
 
         def do_delete():
             answer = QMessageBox.question(
                 dlg,
-                "ASB€L — Confirmation de Suppression",
-                "<b>Êtes-vous sûr de vouloir supprimer définitivement cet élément ?</b><br><br>Cette action ne peut pas être annulée.",
+                I18nManager.tr("mb_delete_confirm_title"),
+                I18nManager.tr("dt_delete_confirm"),
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )

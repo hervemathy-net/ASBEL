@@ -3874,6 +3874,178 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Den Container des neuen Geschäftsjahres erstellen (.asbel)",
         "en": "Create the container of the new fiscal year (.asbel)",
     },
+    # Detail dialogs (supporting document viewer and detail sheets)
+    "dt_sheet_default": {"fr": "Fiche Détaillée", "nl": "Gedetailleerde Fiche", "de": "Detailkarte", "en": "Detail Record"},
+    "dt_sheet_entry": {
+        "fr": "Détails de l'Écriture Comptable",
+        "nl": "Details van de Boeking",
+        "de": "Details des Buchungseintrags",
+        "en": "Accounting Entry Details",
+    },
+    "dt_sheet_member": {
+        "fr": "Fiche Membre et Cotisation",
+        "nl": "Ledenfiche en Bijdrage",
+        "de": "Mitgliedskarte und Beitrag",
+        "en": "Member and Dues Record",
+    },
+    "dt_sheet_sale": {
+        "fr": "Fiche Bon de Commande / Vente",
+        "nl": "Fiche Bestelbon / Verkoop",
+        "de": "Karte Bestellschein / Verkauf",
+        "en": "Order Form / Sale Record",
+    },
+    "dt_sheet_governance": {
+        "fr": "Fiche Procès-Verbal et Publication",
+        "nl": "Fiche Notulen en Publicatie",
+        "de": "Karte Protokoll und Veröffentlichung",
+        "en": "Minutes and Publication Record",
+    },
+    "dt_sheet_regulatory": {
+        "fr": "Fiche Simulation Réglementaire",
+        "nl": "Fiche Wettelijke Simulatie",
+        "de": "Karte Gesetzliche Simulation",
+        "en": "Regulatory Simulation Record",
+    },
+    "dt_field_label": {"fr": "{label} :", "nl": "{label}:", "de": "{label}:", "en": "{label}:"},
+    "dt_field_entry_id": {"fr": "Identifiant", "nl": "Identificatie", "de": "Kennung", "en": "Identifier"},
+    "dt_field_pcmn_code": {"fr": "Compte PCMN", "nl": "PCMN-rekening", "de": "PCMN-Konto", "en": "PCMN account"},
+    "dt_field_supporting_doc": {
+        "fr": "Pièce justificative",
+        "nl": "Bewijsstuk",
+        "de": "Beleg",
+        "en": "Supporting document",
+    },
+    "dt_field_name": {"fr": "Nom", "nl": "Naam", "de": "Name", "en": "Name"},
+    "dt_field_address": {"fr": "Adresse postale", "nl": "Postadres", "de": "Postanschrift", "en": "Postal address"},
+    "dt_field_admission_date": {
+        "fr": "Date d'admission",
+        "nl": "Datum van toelating",
+        "de": "Aufnahmedatum",
+        "en": "Admission date",
+    },
+    "dt_field_dues_amount": {
+        "fr": "Montant de la cotisation (€)",
+        "nl": "Bedrag van de bijdrage (€)",
+        "de": "Beitragsbetrag (€)",
+        "en": "Dues amount (€)",
+    },
+    "dt_field_dues_status": {
+        "fr": "Statut de la cotisation",
+        "nl": "Status van de bijdrage",
+        "de": "Beitragsstatus",
+        "en": "Dues status",
+    },
+    "dt_field_kind": {"fr": "Nature de l'acte", "nl": "Aard van de akte", "de": "Art des Aktes", "en": "Nature of the act"},
+    "dt_field_body": {"fr": "Organe", "nl": "Orgaan", "de": "Organ", "en": "Body"},
+    "dt_field_file_name": {"fr": "Fichier", "nl": "Bestand", "de": "Datei", "en": "File"},
+    "dt_field_resolutions": {"fr": "Résolutions", "nl": "Besluiten", "de": "Beschlüsse", "en": "Resolutions"},
+    "dt_field_ceiling": {
+        "fr": "Plafond légal",
+        "nl": "Wettelijk plafond",
+        "de": "Gesetzliche Obergrenze",
+        "en": "Legal ceiling",
+    },
+    "dt_field_description": {"fr": "Description", "nl": "Beschrijving", "de": "Beschreibung", "en": "Description"},
+    "dt_field_campaign": {"fr": "Campagne", "nl": "Campagne", "de": "Aktion", "en": "Campaign"},
+    "dt_field_form_status": {
+        "fr": "Statut du bon de commande",
+        "nl": "Status van de bestelbon",
+        "de": "Status des Bestellscheins",
+        "en": "Order form status",
+    },
+    "dt_doc_title": {"fr": "Pièce Justificative", "nl": "Bewijsstuk", "de": "Beleg", "en": "Supporting Document"},
+    "dt_doc_none": {
+        "fr": "Aucune pièce justificative physique n'est rattachée à cette écriture.",
+        "nl": "Aan deze inschrijving is geen fysiek bewijsstuk gekoppeld.",
+        "de": "Diesem Eintrag ist kein physischer Beleg zugeordnet.",
+        "en": "No physical supporting document is attached to this entry.",
+    },
+    "dt_doc_dialog": {"fr": "Document : {name}", "nl": "Document: {name}", "de": "Dokument: {name}", "en": "Document: {name}"},
+    "dt_doc_header": {
+        "fr": "<b>Document archivé :</b> {name}",
+        "nl": "<b>Gearchiveerd document:</b> {name}",
+        "de": "<b>Archiviertes Dokument:</b> {name}",
+        "en": "<b>Archived document:</b> {name}",
+    },
+    "dt_doc_meta": {
+        "fr": "<b>Taille :</b> {size} Ko &nbsp;|&nbsp; <b>Fichier :</b> {name}",
+        "nl": "<b>Grootte:</b> {size} kB &nbsp;|&nbsp; <b>Bestand:</b> {name}",
+        "de": "<b>Größe:</b> {size} KB &nbsp;|&nbsp; <b>Datei:</b> {name}",
+        "en": "<b>Size:</b> {size} KB &nbsp;|&nbsp; <b>File:</b> {name}",
+    },
+    "dt_doc_read_failed": {
+        "fr": "Impossible de lire le contenu texte : {error}",
+        "nl": "De tekstinhoud kan niet worden gelezen: {error}",
+        "de": "Der Textinhalt kann nicht gelesen werden: {error}",
+        "en": "Unable to read the text content: {error}",
+    },
+    "dt_doc_binary": {
+        "fr": "<br><div style='padding:20px; '><b>Document PDF / Archive Binaire :</b> {name}<br><br>"
+        "Ce document est archivé en toute sécurité dans l'exercice comptable .asbel.<br>"
+        "Format : {format} ({size} Ko)</div>",
+        "nl": "<br><div style='padding:20px; '><b>PDF-document / Binair archief:</b> {name}<br><br>"
+        "Dit document is veilig gearchiveerd in het .asbel-boekjaar.<br>"
+        "Formaat: {format} ({size} kB)</div>",
+        "de": "<br><div style='padding:20px; '><b>PDF-Dokument / Binärarchiv:</b> {name}<br><br>"
+        "Dieses Dokument ist sicher im .asbel-Geschäftsjahr archiviert.<br>"
+        "Format: {format} ({size} KB)</div>",
+        "en": "<br><div style='padding:20px; '><b>PDF document / Binary archive:</b> {name}<br><br>"
+        "This document is safely archived in the .asbel fiscal year.<br>"
+        "Format: {format} ({size} KB)</div>",
+    },
+    "dt_open_button": {
+        "fr": "Ouvrir le document",
+        "nl": "Document openen",
+        "de": "Dokument öffnen",
+        "en": "Open document",
+    },
+    "dt_open_tooltip": {
+        "fr": "Ouvrir / Visualiser dans l'application système",
+        "nl": "Openen / Bekijken in de systeemtoepassing",
+        "de": "In der Systemanwendung öffnen / anzeigen",
+        "en": "Open / View in the system application",
+    },
+    "dt_doc_missing": {
+        "fr": "<br><div style='padding:20px;  color:var(--danger, #dc2626);'>"
+        "<b>Pièce justificative non trouvée :</b> '{name}'<br><br>"
+        "L'écriture est bien enregistrée en comptabilité, mais le fichier joint "
+        "n'a pas pu être localisé dans le conteneur d'exercice .asbel.</div>",
+        "nl": "<br><div style='padding:20px;  color:var(--danger, #dc2626);'>"
+        "<b>Bewijsstuk niet gevonden:</b> '{name}'<br><br>"
+        "De inschrijving is wel in de boekhouding geregistreerd, maar het bijgevoegde bestand "
+        "kon niet worden gevonden in de .asbel-boekjaarcontainer.</div>",
+        "de": "<br><div style='padding:20px;  color:var(--danger, #dc2626);'>"
+        "<b>Beleg nicht gefunden:</b> '{name}'<br><br>"
+        "Der Eintrag ist zwar in der Buchhaltung erfasst, aber die beigefügte Datei "
+        "konnte im .asbel-Geschäftsjahrcontainer nicht gefunden werden.</div>",
+        "en": "<br><div style='padding:20px;  color:var(--danger, #dc2626);'>"
+        "<b>Supporting document not found:</b> '{name}'<br><br>"
+        "The entry is recorded in the accounts, but the attached file "
+        "could not be located in the .asbel fiscal year container.</div>",
+    },
+    "dt_view_doc": {"fr": "Voir la pièce", "nl": "Bewijsstuk tonen", "de": "Beleg anzeigen", "en": "View document"},
+    "dt_view_doc_tooltip": {
+        "fr": "Visualiser la pièce justificative",
+        "nl": "Het bewijsstuk bekijken",
+        "de": "Den Beleg anzeigen",
+        "en": "View the supporting document",
+    },
+    "dt_delete_tooltip": {
+        "fr": "Supprimer cet élément",
+        "nl": "Dit element verwijderen",
+        "de": "Dieses Element löschen",
+        "en": "Delete this item",
+    },
+    "dt_delete_confirm": {
+        "fr": "<b>Êtes-vous sûr de vouloir supprimer définitivement cet élément ?</b><br><br>"
+        "Cette action ne peut pas être annulée.",
+        "nl": "<b>Weet u zeker dat u dit element definitief wilt verwijderen?</b><br><br>"
+        "Deze actie kan niet ongedaan worden gemaakt.",
+        "de": "<b>Sind Sie sicher, dass Sie dieses Element endgültig löschen möchten?</b><br><br>"
+        "Diese Aktion kann nicht rückgängig gemacht werden.",
+        "en": "<b>Are you sure you want to permanently delete this item?</b><br><br>"
+        "This action cannot be undone.",
+    },
     # Regulatory tools screen
     "rt_subtitle": {
         "fr": "<b>Calculateurs Réglementaires Belges :</b>",
