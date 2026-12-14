@@ -236,18 +236,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "depreciation_calc": {"fr": "Amortissements", "nl": "Afschrijvingen", "de": "Abschreibungen", "en": "Depreciation"},
     # Reports
-    "full_journal_pdf": {"fr": "Livre-Journal PDF (Paysage)", "nl": "Volledig Boek PDF", "de": "Vollständiges Journal PDF", "en": "Full Journal PDF"},
+    "full_journal_pdf": {"fr": "Livre-Journal PDF", "nl": "Volledig Boek PDF", "de": "Journal PDF", "en": "Full Journal PDF"},
     "annex_8_pdf": {
-        "fr": "Recettes et Dépenses (Annexe 8 PDF)",
-        "nl": "Resultatenrekening (Bijlage 8 PDF)",
-        "de": "Erfolgsrechnung (Anlage 8 PDF)",
-        "en": "Income and Expense (Annex 8 PDF)",
+        "fr": "Annexe 8 PDF",
+        "nl": "Bijlage 8 PDF",
+        "de": "Anlage 8 PDF",
+        "en": "Annex 8 PDF",
     },
     "annex_7_pdf": {
-        "fr": "État du Patrimoine (Annexe 7 PDF)",
-        "nl": "Staat van het Vermogen (Bijlage 7 PDF)",
-        "de": "Vermögensaufstellung (Anlage 7 PDF)",
-        "en": "Assets Statement (Annex 7 PDF)",
+        "fr": "Annexe 7 PDF",
+        "nl": "Bijlage 7 PDF",
+        "de": "Anlage 7 PDF",
+        "en": "Annex 7 PDF",
     },
     # Financial & Legal Terms
     "income": {"fr": "Recette", "nl": "Ontvangst", "de": "Einnahme", "en": "Income / Revenue"},
@@ -319,7 +319,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "interface_style": {"fr": "Style d'interface :", "nl": "Interfacestijl:", "de": "Oberflächenstil:", "en": "Interface style:"},
     "language_choice": {"fr": "Langue choisie :", "nl": "Gekozen taal:", "de": "Gewählte Sprache:", "en": "Chosen language:"},
-    "save_language": {"fr": "Enregistrer la Langue", "nl": "Taal Opslaan", "de": "Sprache Speichern", "en": "Save Language"},
+    "save_language": {"fr": "Enregistrer langue", "nl": "Taal Opslaan", "de": "Sprache Speichern", "en": "Save Language"},
     "legal_name": {"fr": "Dénomination légale :", "nl": "Wettelijke benaming:", "de": "Gesetzliche Bezeichnung:", "en": "Legal name:"},
     "font_scale_label": {"fr": "Échelle des polices :", "nl": "Lettergrootte:", "de": "Schriftgröße:", "en": "Font scale:"},
     "font_normal": {"fr": "Normale", "nl": "Normaal", "de": "Normal", "en": "Normal"},
@@ -359,10 +359,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "<b>Keyboard shortcuts cheat sheet:</b><br>Open the shortcut summary at any time (F1 or Ctrl+H) to speed up data entry.",
     },
     "show_shortcuts": {
-        "fr": "Afficher les Raccourcis Clavier (F1)",
-        "nl": "Sneltoetsen Tonen (F1)",
-        "de": "Tastaturkürzel Anzeigen (F1)",
-        "en": "Show Keyboard Shortcuts (F1)",
+        "fr": "Raccourcis (F1)",
+        "nl": "Sneltoetsen (F1)",
+        "de": "Tastenkürzel (F1)",
+        "en": "Shortcuts (F1)",
     },
     # Common table column headers
     "col_date": {"fr": "Date", "nl": "Datum", "de": "Datum", "en": "Date"},
@@ -4727,16 +4727,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "<b>Legally Required Documents:</b>",
     },
     "budget_enter": {
-        "fr": "Saisir le Budget Prévisionnel",
-        "nl": "Begroting Invoeren",
-        "de": "Haushaltsplan Erfassen",
-        "en": "Enter the Forecast Budget",
+        "fr": "Saisir le budget",
+        "nl": "Begroting invoeren",
+        "de": "Haushalt erfassen",
+        "en": "Enter budget",
     },
     "budget_pdf": {
-        "fr": "Budget Prévisionnel Exercice PDF",
-        "nl": "Begroting Boekjaar PDF",
-        "de": "Haushaltsplan Geschäftsjahr PDF",
-        "en": "Fiscal Year Forecast Budget PDF",
+        "fr": "Budget PDF",
+        "nl": "Begroting PDF",
+        "de": "Haushalt PDF",
+        "en": "Budget PDF",
     },
     "budget_forecast_title": {"fr": "Budget Prévisionnel", "nl": "Begroting", "de": "Haushaltsplan", "en": "Forecast Budget"},
     "budget_missing": {
@@ -4905,10 +4905,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Help Center and Regulatory Guides for NPOs",
     },
     "help_view_shortcuts": {
-        "fr": "Voir tous les Raccourcis",
-        "nl": "Alle Sneltoetsen Bekijken",
-        "de": "Alle Tastaturkürzel Anzeigen",
-        "en": "View All Shortcuts",
+        "fr": "Tous les raccourcis",
+        "nl": "Alle sneltoetsen",
+        "de": "Alle Tastenkürzel",
+        "en": "All shortcuts",
     },
     "help_button_default": {"fr": "Aide ?", "nl": "Hulp ?", "de": "Hilfe ?", "en": "Help ?"},
     "help_button_tooltip": {
@@ -5014,7 +5014,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>F1 ou Ctrl + H :</b> Ouvrir ce guide d'aide et le récapitulatif interactif.</li>
   <li><b>Ctrl + 1 à Ctrl + 0 :</b> Basculer directement vers les 10 modules d'ASB€L.</li>
 </ul>
-<p><i><b>Astuce :</b> cliquez sur le bouton « Voir tous les Raccourcis » ci-dessous pour ouvrir la grille complète des raccourcis enregistrés.</i></p>
+<p><i><b>Astuce :</b> cliquez sur le bouton « Tous les raccourcis » ci-dessous pour ouvrir la grille complète des raccourcis enregistrés.</i></p>
 """,
         "nl": """
 <h3><b>Belangrijkste Sneltoetsen van ASB€L</b></h3>
@@ -5028,7 +5028,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>F1 of Ctrl + H:</b> Deze helpgids en het interactieve overzicht openen.</li>
   <li><b>Ctrl + 1 tot Ctrl + 0:</b> Rechtstreeks overschakelen naar de 10 modules van ASB€L.</li>
 </ul>
-<p><i><b>Tip:</b> klik hieronder op de knop «Alle Sneltoetsen Bekijken» om het volledige raster van de geregistreerde sneltoetsen te openen.</i></p>
+<p><i><b>Tip:</b> klik hieronder op de knop «Alle sneltoetsen» om het volledige raster van de geregistreerde sneltoetsen te openen.</i></p>
 """,
         "de": """
 <h3><b>Wichtigste Tastaturkürzel von ASB€L</b></h3>
@@ -5042,7 +5042,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>F1 oder Strg + H:</b> Diesen Hilfeleitfaden und die interaktive Übersicht öffnen.</li>
   <li><b>Strg + 1 bis Strg + 0:</b> Direkt zu den 10 Modulen von ASB€L wechseln.</li>
 </ul>
-<p><i><b>Tipp:</b> Klicken Sie unten auf die Schaltfläche „Alle Tastaturkürzel Anzeigen“, um die vollständige Übersicht der registrierten Kürzel zu öffnen.</i></p>
+<p><i><b>Tipp:</b> Klicken Sie unten auf die Schaltfläche „Alle Tastenkürzel“, um die vollständige Übersicht der registrierten Kürzel zu öffnen.</i></p>
 """,
         "en": """
 <h3><b>Main Keyboard Shortcuts in ASB€L</b></h3>
@@ -5056,7 +5056,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>F1 or Ctrl + H:</b> Open this help guide and the interactive summary.</li>
   <li><b>Ctrl + 1 to Ctrl + 0:</b> Switch directly to the 10 modules of ASB€L.</li>
 </ul>
-<p><i><b>Tip:</b> click the "View All Shortcuts" button below to open the full grid of registered shortcuts.</i></p>
+<p><i><b>Tip:</b> click the "All shortcuts" button below to open the full grid of registered shortcuts.</i></p>
 """,
     },
     # Help center — VAT
