@@ -51,8 +51,6 @@ from ui.qt_compat import (
     QWidget,
 )
 
-_NO_FISCAL_YEAR = "Aucun exercice actuellement ouvert"
-
 
 def _log_ignored(err):
     """Log an ignored incident at debug level, without ever raising."""
@@ -71,7 +69,7 @@ def _copy_if_exists(src: Path, dst: Path) -> bool:
     return False
 
 
-def require_fiscal_year(widget, action_title: str = "cette action", allow_frozen: bool = False) -> bool:
+def require_fiscal_year(widget, action_title: str | None = None, allow_frozen: bool = False) -> bool:
     """
     Check that a fiscal year (.asbel) is open and, unless allowed, that it is not frozen.
 
@@ -80,29 +78,27 @@ def require_fiscal_year(widget, action_title: str = "cette action", allow_frozen
 
     Args:
         widget: Any widget; its window must expose ``container_path`` and ``fiscal_year_frozen``.
-        action_title: Name of the blocked action, used in the messages.
+        action_title: Name of the blocked action, used in the messages (generic label when omitted).
         allow_frozen: True for the read-only actions that remain possible on a frozen fiscal year.
 
     Returns:
         True when the action can go on, False when it is blocked.
     """
     main_win = widget.window()
+    action_title = action_title or I18nManager.tr("fw_default_action")
     has_fiscal_year = getattr(main_win, "container_path", None) is not None
     if not has_fiscal_year:
-        dlg = DialogManager.create_dialog(widget, "Exercice Comptable Requis")
+        dlg = DialogManager.create_dialog(widget, I18nManager.tr("fw_required_dialog"))
 
         lay = QVBoxLayout(dlg)
         lay.setContentsMargins(16, 16, 16, 16)
         lay.setSpacing(12)
 
-        hdr = QLabel("<b>Aucun exercice comptable ouvert</b>")
+        hdr = QLabel(I18nManager.tr("fw_required_header"))
         hdr.setObjectName("viewTitle")
         lay.addWidget(hdr)
 
-        msg = QLabel(
-            f"L'action <b>'{action_title}'</b> nécessite un exercice comptable actif (.asbel).<br><br>"
-            f"Voulez-vous ouvrir un exercice existant ou en créer un nouveau ?"
-        )
+        msg = QLabel(I18nManager.tr("fw_required_text").format(action=action_title))
         msg.setWordWrap(True)
         lay.addWidget(msg)
 
@@ -141,10 +137,8 @@ def require_fiscal_year(widget, action_title: str = "cette action", allow_frozen
     if is_frozen and not allow_frozen:
         show_message(
             widget,
-            "Exercice Gelé",
-            f"<b>L'exercice comptable est actuellement GELÉ (lecture seule).</b><br><br>"
-            f"L'action <b>'{action_title}'</b> est bloquée pour préserver l'intégrité de cet exercice clôturé.<br><br>"
-            f"Pour effectuer cette modification, veuillez d'abord dégeler l'exercice via le bouton <b>'Gelé / Dégelé'</b> dans la barre supérieure.",
+            I18nManager.tr("frozen_exercise"),
+            I18nManager.tr("fw_frozen_text").format(action=action_title),
             "warning",
         )
         return False
@@ -169,7 +163,7 @@ def new_fiscal_year_wizard(parent_widget):
     current_year = getattr(main_win, "active_year", 2026)
     default_new_year = int(current_year or 2026) + 1
 
-    dlg = DialogManager.create_dialog(parent_widget, "Assistant de Création d'un Nouvel Exercice")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("fw_wizard_dialog"))
 
     main_lay = QVBoxLayout(dlg)
     main_lay.setContentsMargins(16, 16, 16, 16)
@@ -183,42 +177,40 @@ def new_fiscal_year_wizard(parent_widget):
     s_lay.setContentsMargins(0, 0, 0, 0)
     s_lay.setSpacing(14)
 
-    hdr = QLabel("<b>Assistant de Création d'un Nouvel Exercice (.asbel)</b>")
+    hdr = QLabel(I18nManager.tr("fw_wizard_header"))
     hdr.setObjectName("viewTitle")
     s_lay.addWidget(hdr)
 
-    sub = QLabel(
-        "<i>Préparez l'exercice comptable de la nouvelle année. Vous pouvez reporter les données et choisir individuellement les fichiers annexes à importer.</i>"
-    )
+    sub = QLabel(I18nManager.tr("fw_wizard_subtitle"))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     s_lay.addWidget(sub)
 
     # 1. Year of the fiscal year
-    grp_year = QGroupBox("1. Année du nouvel exercice")
+    grp_year = QGroupBox(I18nManager.tr("fw_group_year"))
     y_lay = QFormLayout(grp_year)
     spin_year = QSpinBox()
     spin_year.setRange(2000, 2099)
     spin_year.setValue(default_new_year)
     spin_year.setMinimumHeight(34)
-    y_lay.addRow("Année de l'exercice comptable :", spin_year)
+    y_lay.addRow(I18nManager.tr("fw_field_year"), spin_year)
     s_lay.addWidget(grp_year)
 
     # 2. Starting mode
-    grp_mode = QGroupBox("2. Mode de démarrage de l'exercice")
+    grp_mode = QGroupBox(I18nManager.tr("fw_group_mode"))
     m_lay = QVBoxLayout(grp_mode)
     m_lay.setSpacing(8)
 
-    rad_import = QRadioButton("Reporter et reprendre les données d'un exercice précédent (Recommandé)")
+    rad_import = QRadioButton(I18nManager.tr("fw_mode_import"))
     rad_import.setChecked(True)
-    rad_blank = QRadioButton("Démarrer un exercice totalement vierge (Nouvelle ASBL)")
+    rad_blank = QRadioButton(I18nManager.tr("fw_mode_blank"))
 
     m_lay.addWidget(rad_import)
     m_lay.addWidget(rad_blank)
     s_lay.addWidget(grp_mode)
 
     # Blank fiscal year: opening balances at 1 January
-    grp_blank_balances = QGroupBox("Déclaration des soldes initiaux au 01/01")
+    grp_blank_balances = QGroupBox(I18nManager.tr("fw_group_balances"))
     f_blank = QFormLayout(grp_blank_balances)
     spin_initial_bank = QDoubleSpinBox()
     spin_initial_bank.setRange(0.0, 9999999.0)
@@ -232,32 +224,32 @@ def new_fiscal_year_wizard(parent_widget):
     spin_initial_cash.setSuffix("€")
     spin_initial_cash.setMinimumHeight(34)
 
-    f_blank.addRow("Solde initial Banque au 01/01 (€) :", spin_initial_bank)
-    f_blank.addRow("Solde initial Caisse espèces au 01/01 (€) :", spin_initial_cash)
+    f_blank.addRow(I18nManager.tr("fw_field_bank"), spin_initial_bank)
+    f_blank.addRow(I18nManager.tr("fw_field_cash"), spin_initial_cash)
     grp_blank_balances.setVisible(False)
     s_lay.addWidget(grp_blank_balances)
 
     # 3. Items and metadata to carry over
-    grp_opts = QGroupBox("3. Éléments et métadonnées à reporter")
+    grp_opts = QGroupBox(I18nManager.tr("fw_group_items"))
     opts_lay = QVBoxLayout(grp_opts)
     opts_lay.setSpacing(10)
 
-    chk_meta = QCheckBox("Coordonnées de l'ASBL et Métadonnées (Nom, BCE, IBAN)")
+    chk_meta = QCheckBox(I18nManager.tr("fw_check_meta"))
     chk_meta.setChecked(True)
 
-    chk_balance = QCheckBox("Report à Nouveau du solde de trésorerie (Banque et Caisse) au 01/01")
+    chk_balance = QCheckBox(I18nManager.tr("fw_check_balance"))
     chk_balance.setChecked(True)
 
-    chk_members = QCheckBox("Registre des Membres et Cotisations")
+    chk_members = QCheckBox(I18nManager.tr("fw_check_members"))
     chk_members.setChecked(True)
 
-    chk_governance = QCheckBox("Modèles et PV de Gouvernance")
+    chk_governance = QCheckBox(I18nManager.tr("fw_check_governance"))
     chk_governance.setChecked(True)
 
-    chk_reasons = QCheckBox("Modèle de Motifs et Sous-catégories d'opérations")
+    chk_reasons = QCheckBox(I18nManager.tr("fw_check_reasons"))
     chk_reasons.setChecked(True)
 
-    chk_presets = QCheckBox("Modèles d'importation bancaire personnalisés (CSV)")
+    chk_presets = QCheckBox(I18nManager.tr("fw_check_presets"))
     chk_presets.setChecked(True)
 
     for chk in [chk_meta, chk_balance, chk_members, chk_governance, chk_reasons, chk_presets]:
@@ -266,14 +258,14 @@ def new_fiscal_year_wizard(parent_widget):
     s_lay.addWidget(grp_opts)
 
     # 4. Annex files and documents to import
-    grp_annexes = QGroupBox("4. Sélection des fichiers annexes et pièces à importer")
+    grp_annexes = QGroupBox(I18nManager.tr("fw_group_annexes"))
     annexes_lay = QVBoxLayout(grp_annexes)
     annexes_lay.setSpacing(10)
 
     # Source container row
     src_lay = QHBoxLayout()
     src_lay.setSpacing(8)
-    lbl_source = QLabel("Exercice source :")
+    lbl_source = QLabel(I18nManager.tr("fw_source_label"))
 
     txt_source_file = QLineEdit()
     txt_source_file.setReadOnly(True)
@@ -281,9 +273,11 @@ def new_fiscal_year_wizard(parent_widget):
     if container_path and os.path.exists(container_path):
         txt_source_file.setText(str(container_path))
     else:
-        txt_source_file.setText(_NO_FISCAL_YEAR)
+        txt_source_file.setText(I18nManager.tr("fw_no_year"))
 
-    btn_browse_source = create_button("Parcourir...", role="primary", icon="open", tooltip="Sélectionner un autre conteneur .asbel comme source")
+    btn_browse_source = create_button(
+        I18nManager.tr("ip_browse"), role="primary", icon="open", tooltip=I18nManager.tr("fw_browse_tooltip")
+    )
     btn_browse_source.setMinimumWidth(135)
     btn_browse_source.setMinimumHeight(36)
     if hasattr(QSizePolicy, "Fixed"):
@@ -294,13 +288,13 @@ def new_fiscal_year_wizard(parent_widget):
     src_lay.addWidget(btn_browse_source)
     annexes_lay.addLayout(src_lay)
 
-    lbl_annexes_info = QLabel("<b>Fichiers annexes et documents joints détectés (hors pièces justificatives) :</b>")
+    lbl_annexes_info = QLabel(I18nManager.tr("fw_annexes_info"))
     annexes_lay.addWidget(lbl_annexes_info)
 
     # Select all / none buttons
     btn_select_lay = QHBoxLayout()
-    btn_select_all = create_button("Tout sélectionner", role="secondary", icon="check")
-    btn_select_none = create_button("Tout désélectionner", role="secondary", icon="cancel")
+    btn_select_all = create_button(I18nManager.tr("fw_select_all"), role="secondary", icon="check")
+    btn_select_none = create_button(I18nManager.tr("fw_select_none"), role="secondary", icon="cancel")
 
     btn_select_lay.addWidget(btn_select_all)
     btn_select_lay.addWidget(btn_select_none)
@@ -319,8 +313,8 @@ def new_fiscal_year_wizard(parent_widget):
 
     def detect_and_list_annexes(source_path: str):
         list_annexes.clear()
-        if not source_path or source_path == _NO_FISCAL_YEAR or not os.path.exists(source_path):
-            add_disabled_info("Aucun exercice source sélectionné")
+        if not source_path or not os.path.exists(source_path):
+            add_disabled_info(I18nManager.tr("fw_no_source"))
             return
 
         tmp_source = tempfile.mkdtemp(prefix="asbel_detect_")
@@ -341,17 +335,17 @@ def new_fiscal_year_wizard(parent_widget):
                         found_any = True
 
             if not found_any:
-                add_disabled_info("Aucune pièce ou document annexe trouvé dans l'exercice source")
+                add_disabled_info(I18nManager.tr("fw_no_annexes"))
         except Exception as err:
             _log_ignored(err)
-            add_disabled_info("Impossible de lire les fichiers de cet exercice source")
+            add_disabled_info(I18nManager.tr("fw_source_unreadable"))
         finally:
             shutil.rmtree(tmp_source, ignore_errors=True)
 
     detect_and_list_annexes(txt_source_file.text())
 
     def browse_source():
-        selected = ask_file_path(dlg, "Sélectionner un exercice source (.asbel)", "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode="open")
+        selected = ask_file_path(dlg, I18nManager.tr("fw_pick_source"), I18nManager.tr("da_container_filter"), mode="open")
         if selected and os.path.exists(selected):
             txt_source_file.setText(selected)
             detect_and_list_annexes(selected)
@@ -436,12 +430,16 @@ def new_fiscal_year_wizard(parent_widget):
         is_import = rad_import.isChecked()
         source_file = txt_source_file.text().strip()
 
-        if is_import and (not source_file or source_file == _NO_FISCAL_YEAR or not os.path.exists(source_file)):
-            show_message(dlg, "Fichier Source Requis", "Veuillez sélectionner un exercice source (.asbel) pour le report de données.", "warning")
+        if is_import and (not source_file or not os.path.exists(source_file)):
+            show_message(dlg, I18nManager.tr("fw_source_required_title"), I18nManager.tr("fw_source_required"), "warning")
             return
 
         destination = ask_file_path(
-            dlg, f"Enregistrer le nouvel exercice {new_year}", "Conteneurs d'exercice ASB€L (*.asbel)", mode="save", default_name=f"exercice_{new_year}.asbel"
+            dlg,
+            I18nManager.tr("fw_save_dialog").format(year=new_year),
+            I18nManager.tr("fw_container_filter"),
+            mode="save",
+            default_name=f"exercice_{new_year}.asbel",
         )
         if not destination:
             return
@@ -514,10 +512,8 @@ def new_fiscal_year_wizard(parent_widget):
 
         show_message(
             parent_widget,
-            "Nouvel Exercice Créé",
-            f"<b>Nouvel exercice {new_year} créé et chargé avec succès !</b><br><br>"
-            f"<b>Fichier conteneur :</b> {os.path.basename(destination)}<br>"
-            f"{len(checked_annexes)} fichier(s) annexe(s) et pièce(s) sélectionné(s) ont été importé(s).",
+            I18nManager.tr("fw_created_title"),
+            I18nManager.tr("fw_created").format(year=new_year, file=os.path.basename(destination), count=len(checked_annexes)),
             "success",
         )
         dlg.accept()
@@ -527,10 +523,16 @@ def new_fiscal_year_wizard(parent_widget):
         shutil.rmtree(tmp_dir, ignore_errors=True)
         btn_create.setEnabled(True)
         btn_cancel.setEnabled(True)
-        show_message(dlg, "Erreur", f"Impossible de créer l'exercice : {err}", "error")
+        show_message(dlg, I18nManager.tr("error"), I18nManager.tr("fw_create_failed").format(error=err), "error")
 
     btn_lay = QHBoxLayout()
-    btn_create = create_button("CRÉER L'EXERCICE (.asbel)", role="primary", icon="save", on_click=validate_and_create)
+    btn_create = create_button(
+        I18nManager.tr("fw_create"),
+        role="primary",
+        icon="save",
+        tooltip=I18nManager.tr("fw_create_tooltip"),
+        on_click=validate_and_create,
+    )
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay.addWidget(btn_create, 2)

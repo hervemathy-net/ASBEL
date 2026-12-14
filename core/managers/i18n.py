@@ -3611,6 +3611,269 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Diese Erinnerung vorerst ignorieren",
         "en": "Ignore this reminder for now",
     },
+    # Fiscal year wizard and fiscal year requirement dialog
+    "fw_default_action": {"fr": "cette action", "nl": "deze actie", "de": "diese Aktion", "en": "this action"},
+    "fw_required_dialog": {
+        "fr": "Exercice Comptable Requis",
+        "nl": "Boekjaar Vereist",
+        "de": "Geschäftsjahr Erforderlich",
+        "en": "Fiscal Year Required",
+    },
+    "fw_required_header": {
+        "fr": "<b>Aucun exercice comptable ouvert</b>",
+        "nl": "<b>Geen boekjaar geopend</b>",
+        "de": "<b>Kein Geschäftsjahr geöffnet</b>",
+        "en": "<b>No fiscal year open</b>",
+    },
+    "fw_required_text": {
+        "fr": "L'action <b>'{action}'</b> nécessite un exercice comptable actif (.asbel).<br><br>"
+        "Voulez-vous ouvrir un exercice existant ou en créer un nouveau ?",
+        "nl": "De actie <b>'{action}'</b> vereist een actief boekjaar (.asbel).<br><br>"
+        "Wilt u een bestaand boekjaar openen of een nieuw aanmaken?",
+        "de": "Die Aktion <b>'{action}'</b> erfordert ein aktives Geschäftsjahr (.asbel).<br><br>"
+        "Möchten Sie ein vorhandenes Geschäftsjahr öffnen oder ein neues anlegen?",
+        "en": "The action <b>'{action}'</b> requires an active fiscal year (.asbel).<br><br>"
+        "Do you want to open an existing fiscal year or create a new one?",
+    },
+    "fw_frozen_text": {
+        "fr": "<b>L'exercice comptable est actuellement GELÉ (lecture seule).</b><br><br>"
+        "L'action <b>'{action}'</b> est bloquée pour préserver l'intégrité de cet exercice clôturé.<br><br>"
+        "Pour effectuer cette modification, veuillez d'abord dégeler l'exercice via le bouton "
+        "<b>'Gelé / Dégelé'</b> dans la barre supérieure.",
+        "nl": "<b>Het boekjaar is momenteel BEVROREN (alleen-lezen).</b><br><br>"
+        "De actie <b>'{action}'</b> is geblokkeerd om de integriteit van dit afgesloten boekjaar te bewaren.<br><br>"
+        "Om deze wijziging door te voeren, moet u het boekjaar eerst ontdooien via de knop "
+        "<b>'Bevroren / Ontdooid'</b> in de bovenste balk.",
+        "de": "<b>Das Geschäftsjahr ist derzeit EINGEFROREN (nur Lesen).</b><br><br>"
+        "Die Aktion <b>'{action}'</b> ist gesperrt, um die Integrität dieses abgeschlossenen Geschäftsjahres zu wahren.<br><br>"
+        "Um diese Änderung vorzunehmen, tauen Sie das Geschäftsjahr bitte zuerst über die Schaltfläche "
+        "<b>'Eingefroren / Aufgetaut'</b> in der oberen Leiste auf.",
+        "en": "<b>The fiscal year is currently FROZEN (read-only).</b><br><br>"
+        "The action <b>'{action}'</b> is blocked to preserve the integrity of this closed fiscal year.<br><br>"
+        "To make this change, please first unfreeze the fiscal year with the "
+        "<b>'Frozen / Unfrozen'</b> button in the top bar.",
+    },
+    "fw_wizard_dialog": {
+        "fr": "Assistant de Création d'un Nouvel Exercice",
+        "nl": "Wizard voor het Aanmaken van een Nieuw Boekjaar",
+        "de": "Assistent zur Erstellung eines Neuen Geschäftsjahres",
+        "en": "New Fiscal Year Creation Wizard",
+    },
+    "fw_wizard_header": {
+        "fr": "<b>Assistant de Création d'un Nouvel Exercice (.asbel)</b>",
+        "nl": "<b>Wizard voor het Aanmaken van een Nieuw Boekjaar (.asbel)</b>",
+        "de": "<b>Assistent zur Erstellung eines Neuen Geschäftsjahres (.asbel)</b>",
+        "en": "<b>New Fiscal Year Creation Wizard (.asbel)</b>",
+    },
+    "fw_wizard_subtitle": {
+        "fr": "<i>Préparez l'exercice comptable de la nouvelle année. Vous pouvez reporter les données et choisir individuellement les fichiers annexes à importer.</i>",
+        "nl": "<i>Bereid het boekjaar van het nieuwe jaar voor. U kunt de gegevens overdragen en afzonderlijk kiezen welke bijlagen u wilt importeren.</i>",
+        "de": "<i>Bereiten Sie das Geschäftsjahr des neuen Jahres vor. Sie können die Daten übernehmen und die zu importierenden Anlagen einzeln auswählen.</i>",
+        "en": "<i>Prepare the fiscal year of the new year. You can carry the data over and choose individually the annex files to import.</i>",
+    },
+    "fw_group_year": {
+        "fr": "1. Année du nouvel exercice",
+        "nl": "1. Jaar van het nieuwe boekjaar",
+        "de": "1. Jahr des neuen Geschäftsjahres",
+        "en": "1. Year of the new fiscal year",
+    },
+    "fw_field_year": {
+        "fr": "Année de l'exercice comptable :",
+        "nl": "Jaar van het boekjaar:",
+        "de": "Jahr des Geschäftsjahres:",
+        "en": "Year of the fiscal year:",
+    },
+    "fw_group_mode": {
+        "fr": "2. Mode de démarrage de l'exercice",
+        "nl": "2. Startwijze van het boekjaar",
+        "de": "2. Startmodus des Geschäftsjahres",
+        "en": "2. Starting mode of the fiscal year",
+    },
+    "fw_mode_import": {
+        "fr": "Reporter et reprendre les données d'un exercice précédent (Recommandé)",
+        "nl": "Gegevens van een vorig boekjaar overdragen en overnemen (Aanbevolen)",
+        "de": "Daten eines vorherigen Geschäftsjahres übernehmen (Empfohlen)",
+        "en": "Carry over and resume the data of a previous fiscal year (Recommended)",
+    },
+    "fw_mode_blank": {
+        "fr": "Démarrer un exercice totalement vierge (Nouvelle ASBL)",
+        "nl": "Een volledig leeg boekjaar starten (Nieuwe VZW)",
+        "de": "Ein völlig leeres Geschäftsjahr starten (Neue WBO)",
+        "en": "Start a completely blank fiscal year (New NPO)",
+    },
+    "fw_group_balances": {
+        "fr": "Déclaration des soldes initiaux au 01/01",
+        "nl": "Opgave van de beginsaldi op 01/01",
+        "de": "Angabe der Anfangssalden zum 01/01",
+        "en": "Declaration of the opening balances on 01/01",
+    },
+    "fw_field_bank": {
+        "fr": "Solde initial Banque au 01/01 (€) :",
+        "nl": "Beginsaldo Bank op 01/01 (€):",
+        "de": "Anfangssaldo Bank zum 01/01 (€):",
+        "en": "Opening Bank balance on 01/01 (€):",
+    },
+    "fw_field_cash": {
+        "fr": "Solde initial Caisse espèces au 01/01 (€) :",
+        "nl": "Beginsaldo Kas contant op 01/01 (€):",
+        "de": "Anfangssaldo Barkasse zum 01/01 (€):",
+        "en": "Opening Cash balance on 01/01 (€):",
+    },
+    "fw_group_items": {
+        "fr": "3. Éléments et métadonnées à reporter",
+        "nl": "3. Over te dragen elementen en metadata",
+        "de": "3. Zu übernehmende Elemente und Metadaten",
+        "en": "3. Items and metadata to carry over",
+    },
+    "fw_check_meta": {
+        "fr": "Coordonnées de l'ASBL et Métadonnées (Nom, BCE, IBAN)",
+        "nl": "Gegevens van de VZW en Metadata (Naam, KBO, IBAN)",
+        "de": "Angaben der WBO und Metadaten (Name, ZDU, IBAN)",
+        "en": "NPO details and Metadata (Name, CBE, IBAN)",
+    },
+    "fw_check_balance": {
+        "fr": "Report à Nouveau du solde de trésorerie (Banque et Caisse) au 01/01",
+        "nl": "Overdracht van het kassaldo (Bank en Kas) op 01/01",
+        "de": "Saldovortrag der Finanzmittel (Bank und Kasse) zum 01/01",
+        "en": "Carry-over of the treasury balance (Bank and Cash) on 01/01",
+    },
+    "fw_check_members": {
+        "fr": "Registre des Membres et Cotisations",
+        "nl": "Register van de Leden en Bijdragen",
+        "de": "Register der Mitglieder und Beiträge",
+        "en": "Register of Members and Dues",
+    },
+    "fw_check_governance": {
+        "fr": "Modèles et PV de Gouvernance",
+        "nl": "Sjablonen en Notulen van het Bestuur",
+        "de": "Vorlagen und Protokolle der Governance",
+        "en": "Governance Templates and Minutes",
+    },
+    "fw_check_reasons": {
+        "fr": "Modèle de Motifs et Sous-catégories d'opérations",
+        "nl": "Sjabloon van Redenen en Subcategorieën van verrichtingen",
+        "de": "Vorlage der Motive und Unterkategorien der Vorgänge",
+        "en": "Reasons Preset and transaction Subcategories",
+    },
+    "fw_check_presets": {
+        "fr": "Modèles d'importation bancaire personnalisés (CSV)",
+        "nl": "Aangepaste sjablonen voor bankimport (CSV)",
+        "de": "Benutzerdefinierte Vorlagen für den Bankimport (CSV)",
+        "en": "Custom bank import presets (CSV)",
+    },
+    "fw_group_annexes": {
+        "fr": "4. Sélection des fichiers annexes et pièces à importer",
+        "nl": "4. Selectie van de te importeren bijlagen en stukken",
+        "de": "4. Auswahl der zu importierenden Anlagen und Belege",
+        "en": "4. Selection of the annex files and documents to import",
+    },
+    "fw_source_label": {"fr": "Exercice source :", "nl": "Bronboekjaar:", "de": "Quellgeschäftsjahr:", "en": "Source fiscal year:"},
+    "fw_no_year": {
+        "fr": "Aucun exercice actuellement ouvert",
+        "nl": "Momenteel geen boekjaar geopend",
+        "de": "Derzeit kein Geschäftsjahr geöffnet",
+        "en": "No fiscal year currently open",
+    },
+    "fw_browse_tooltip": {
+        "fr": "Sélectionner un autre conteneur .asbel comme source",
+        "nl": "Een andere .asbel-container als bron selecteren",
+        "de": "Einen anderen .asbel-Container als Quelle auswählen",
+        "en": "Select another .asbel container as the source",
+    },
+    "fw_annexes_info": {
+        "fr": "<b>Fichiers annexes et documents joints détectés (hors pièces justificatives) :</b>",
+        "nl": "<b>Gedetecteerde bijlagen en bijgevoegde documenten (excl. bewijsstukken):</b>",
+        "de": "<b>Erkannte Anlagen und beigefügte Dokumente (ohne Belege):</b>",
+        "en": "<b>Detected annex files and attached documents (excluding supporting documents):</b>",
+    },
+    "fw_select_all": {"fr": "Tout sélectionner", "nl": "Alles selecteren", "de": "Alle auswählen", "en": "Select all"},
+    "fw_select_none": {"fr": "Tout désélectionner", "nl": "Niets selecteren", "de": "Keine auswählen", "en": "Select none"},
+    "fw_no_source": {
+        "fr": "Aucun exercice source sélectionné",
+        "nl": "Geen bronboekjaar geselecteerd",
+        "de": "Kein Quellgeschäftsjahr ausgewählt",
+        "en": "No source fiscal year selected",
+    },
+    "fw_no_annexes": {
+        "fr": "Aucune pièce ou document annexe trouvé dans l'exercice source",
+        "nl": "Geen stuk of bijlage gevonden in het bronboekjaar",
+        "de": "Kein Beleg oder keine Anlage im Quellgeschäftsjahr gefunden",
+        "en": "No document or annex found in the source fiscal year",
+    },
+    "fw_source_unreadable": {
+        "fr": "Impossible de lire les fichiers de cet exercice source",
+        "nl": "De bestanden van dit bronboekjaar kunnen niet worden gelezen",
+        "de": "Die Dateien dieses Quellgeschäftsjahres können nicht gelesen werden",
+        "en": "Unable to read the files of this source fiscal year",
+    },
+    "fw_pick_source": {
+        "fr": "Sélectionner un exercice source (.asbel)",
+        "nl": "Een bronboekjaar selecteren (.asbel)",
+        "de": "Ein Quellgeschäftsjahr auswählen (.asbel)",
+        "en": "Select a source fiscal year (.asbel)",
+    },
+    "fw_source_required_title": {
+        "fr": "Fichier Source Requis",
+        "nl": "Bronbestand Vereist",
+        "de": "Quelldatei Erforderlich",
+        "en": "Source File Required",
+    },
+    "fw_source_required": {
+        "fr": "Veuillez sélectionner un exercice source (.asbel) pour le report de données.",
+        "nl": "Selecteer een bronboekjaar (.asbel) voor de overdracht van gegevens.",
+        "de": "Wählen Sie ein Quellgeschäftsjahr (.asbel) für die Datenübernahme aus.",
+        "en": "Please select a source fiscal year (.asbel) to carry the data over.",
+    },
+    "fw_save_dialog": {
+        "fr": "Enregistrer le nouvel exercice {year}",
+        "nl": "Het nieuwe boekjaar {year} opslaan",
+        "de": "Das neue Geschäftsjahr {year} speichern",
+        "en": "Save the new fiscal year {year}",
+    },
+    "fw_container_filter": {
+        "fr": "Conteneurs d'exercice ASB€L (*.asbel)",
+        "nl": "ASB€L-boekjaarcontainers (*.asbel)",
+        "de": "ASB€L-Geschäftsjahrcontainer (*.asbel)",
+        "en": "ASB€L fiscal year containers (*.asbel)",
+    },
+    "fw_created_title": {
+        "fr": "Nouvel Exercice Créé",
+        "nl": "Nieuw Boekjaar Aangemaakt",
+        "de": "Neues Geschäftsjahr Erstellt",
+        "en": "New Fiscal Year Created",
+    },
+    "fw_created": {
+        "fr": "<b>Nouvel exercice {year} créé et chargé avec succès !</b><br><br>"
+        "<b>Fichier conteneur :</b> {file}<br>"
+        "{count} fichier(s) annexe(s) et pièce(s) sélectionné(s) ont été importé(s).",
+        "nl": "<b>Nieuw boekjaar {year} succesvol aangemaakt en geladen!</b><br><br>"
+        "<b>Containerbestand:</b> {file}<br>"
+        "{count} geselecteerde bijlage(n) en stuk(ken) zijn geïmporteerd.",
+        "de": "<b>Neues Geschäftsjahr {year} erfolgreich erstellt und geladen!</b><br><br>"
+        "<b>Containerdatei:</b> {file}<br>"
+        "{count} ausgewählte Anlage(n) und Beleg(e) wurden importiert.",
+        "en": "<b>New fiscal year {year} created and loaded successfully!</b><br><br>"
+        "<b>Container file:</b> {file}<br>"
+        "{count} selected annex file(s) and document(s) were imported.",
+    },
+    "fw_create_failed": {
+        "fr": "Impossible de créer l'exercice : {error}",
+        "nl": "Het boekjaar kon niet worden aangemaakt: {error}",
+        "de": "Das Geschäftsjahr konnte nicht erstellt werden: {error}",
+        "en": "Unable to create the fiscal year: {error}",
+    },
+    "fw_create": {
+        "fr": "Créer l'exercice",
+        "nl": "Boekjaar aanmaken",
+        "de": "Jahr erstellen",
+        "en": "Create fiscal year",
+    },
+    "fw_create_tooltip": {
+        "fr": "Créer le conteneur du nouvel exercice (.asbel)",
+        "nl": "De container van het nieuwe boekjaar aanmaken (.asbel)",
+        "de": "Den Container des neuen Geschäftsjahres erstellen (.asbel)",
+        "en": "Create the container of the new fiscal year (.asbel)",
+    },
     # Regulatory tools screen
     "rt_subtitle": {
         "fr": "<b>Calculateurs Réglementaires Belges :</b>",
