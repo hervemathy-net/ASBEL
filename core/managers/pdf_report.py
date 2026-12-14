@@ -418,22 +418,30 @@ class PdfReportManager:
         totals = FiscalYearManager.calculate_totals_and_carryover(entries, initial_bank, initial_cash)
         carryover = initial_bank + initial_cash
 
-        tr = I18nManager.tr
         assets_rows = [
-            [Paragraph(f"<b>{tr('pr_a7_items_header')}</b>", styles["table_header"]), Paragraph(f"<b>{tr('pr_a7_amount_header')}</b>", styles["table_header"])],
-            [Paragraph(f"<b>{tr('pr_a7_assets')}</b>", styles["cell"]), Paragraph("", styles["cell"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_fixed')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_stocks')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_receivables')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_bank')}", styles["cell"]), Paragraph(_format_euro(totals["final_bank"]), styles["amount"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_cash')}", styles["cell"]), Paragraph(_format_euro(totals["final_cash"]), styles["amount"])],
-            [Paragraph(f"<b>{tr('pr_a7_total_assets')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(totals['total_treasury'])}</b>", styles["amount"])],
-            [Paragraph(f"<b>{tr('pr_a7_liabilities')}</b>", styles["cell"]), Paragraph("", styles["cell"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_debts')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_loans')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_carryover')}", styles["cell"]), Paragraph(_format_euro(carryover), styles["amount"])],
-            [Paragraph(f"&nbsp;&nbsp;• {tr('pr_a7_result')}", styles["cell"]), Paragraph(_format_euro(totals["net_result"]), styles["amount"])],
-            [Paragraph(f"<b>{tr('pr_a7_total_liabilities')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(carryover + totals['net_result'])}</b>", styles["amount"])],
+            [
+                Paragraph(f"<b>{I18nManager.tr('pr_a7_items_header')}</b>", styles["table_header"]),
+                Paragraph(f"<b>{I18nManager.tr('pr_a7_amount_header')}</b>", styles["table_header"]),
+            ],
+            [Paragraph(f"<b>{I18nManager.tr('pr_a7_assets')}</b>", styles["cell"]), Paragraph("", styles["cell"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_fixed')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_stocks')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_receivables')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_bank')}", styles["cell"]), Paragraph(_format_euro(totals["final_bank"]), styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_cash')}", styles["cell"]), Paragraph(_format_euro(totals["final_cash"]), styles["amount"])],
+            [
+                Paragraph(f"<b>{I18nManager.tr('pr_a7_total_assets')}</b>", styles["cell"]),
+                Paragraph(f"<b>{_format_euro(totals['total_treasury'])}</b>", styles["amount"]),
+            ],
+            [Paragraph(f"<b>{I18nManager.tr('pr_a7_liabilities')}</b>", styles["cell"]), Paragraph("", styles["cell"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_debts')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_loans')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_carryover')}", styles["cell"]), Paragraph(_format_euro(carryover), styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_result')}", styles["cell"]), Paragraph(_format_euro(totals["net_result"]), styles["amount"])],
+            [
+                Paragraph(f"<b>{I18nManager.tr('pr_a7_total_liabilities')}</b>", styles["cell"]),
+                Paragraph(f"<b>{_format_euro(carryover + totals['net_result'])}</b>", styles["amount"]),
+            ],
         ]
 
         assets_table = Table(assets_rows, colWidths=[380, 140])
