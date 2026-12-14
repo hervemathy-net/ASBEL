@@ -2330,6 +2330,497 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Kassenabschluss und Schließung",
         "en": "Cash count and closing",
     },
+    # Counter dialogs — common
+    "cd_dialog": {"fr": "Comptoir Caisse", "nl": "Kassa", "de": "Kasse", "en": "Cash Counter"},
+    # Counter dialogs — session in progress
+    "cd_session_running": {
+        "fr": "Session Comptoir en cours",
+        "nl": "Kassasessie bezig",
+        "de": "Kassensitzung läuft",
+        "en": "Counter Session in progress",
+    },
+    "cd_session_ask": {
+        "fr": "<b>Une session de comptoir est actuellement ouverte :</b><br>"
+        "<font color='#059669' size='3'><b>{event}</b></font><br><br>"
+        "Que souhaitez-vous faire ?",
+        "nl": "<b>Er is momenteel een kassasessie geopend:</b><br>"
+        "<font color='#059669' size='3'><b>{event}</b></font><br><br>"
+        "Wat wilt u doen?",
+        "de": "<b>Derzeit ist eine Kassensitzung geöffnet:</b><br>"
+        "<font color='#059669' size='3'><b>{event}</b></font><br><br>"
+        "Was möchten Sie tun?",
+        "en": "<b>A counter session is currently open:</b><br>"
+        "<font color='#059669' size='3'><b>{event}</b></font><br><br>"
+        "What do you want to do?",
+    },
+    "cd_new_session": {"fr": "Nouvelle session", "nl": "Nieuwe sessie", "de": "Neue Sitzung", "en": "New session"},
+    "cd_new_tooltip": {
+        "fr": "Démarrer une nouvelle session (réinitialise la session précédente)",
+        "nl": "Een nieuwe sessie starten (herstelt de vorige sessie)",
+        "de": "Eine neue Sitzung starten (setzt die vorherige Sitzung zurück)",
+        "en": "Start a new session (resets the previous session)",
+    },
+    "cd_update_session": {
+        "fr": "Modifier la session",
+        "nl": "Sessie wijzigen",
+        "de": "Sitzung ändern",
+        "en": "Edit session",
+    },
+    "cd_update_tooltip": {
+        "fr": "Modifier la configuration de la session actuelle",
+        "nl": "De configuratie van de huidige sessie wijzigen",
+        "de": "Die Konfiguration der aktuellen Sitzung ändern",
+        "en": "Edit the configuration of the current session",
+    },
+    # Counter dialogs — configuration
+    "cd_config_window": {
+        "fr": "Configuration du Comptoir Caisse",
+        "nl": "Configuratie van de Kassa",
+        "de": "Konfiguration der Kasse",
+        "en": "Cash Counter Configuration",
+    },
+    "cd_config_header": {
+        "fr": "<b>Configuration et Choix de la Formule de Caisse</b>",
+        "nl": "<b>Configuratie en Keuze van de Kassaformule</b>",
+        "de": "<b>Konfiguration und Wahl der Kassenformel</b>",
+        "en": "<b>Configuration and Choice of the Counter Formula</b>",
+    },
+    "cd_field_event": {
+        "fr": "Nom de l'Événement / Stand :",
+        "nl": "Naam van het Evenement / Stand:",
+        "de": "Name der Veranstaltung / des Stands:",
+        "en": "Event / Stand Name:",
+    },
+    "cd_field_float": {
+        "fr": "Fond de Caisse Initial (€) :",
+        "nl": "Beginkasgeld (€):",
+        "de": "Anfangsbestand der Kasse (€):",
+        "en": "Initial Cash Float (€):",
+    },
+    "cd_formula_choose": {
+        "fr": "<b>Sélectionnez la Formule de Caisse :</b>",
+        "nl": "<b>Selecteer de Kassaformule:</b>",
+        "de": "<b>Wählen Sie die Kassenformel:</b>",
+        "en": "<b>Select the Counter Formula:</b>",
+    },
+    "cd_formula_a": {
+        "fr": "Formule A : Caisse Tickets / Buvette (Mode Ultra-Rapide)",
+        "nl": "Formule A: Kassa Tickets / Drankstand (Ultrasnelle Modus)",
+        "de": "Formel A: Kasse Tickets / Getränkestand (Ultraschneller Modus)",
+        "en": "Formula A: Tickets / Refreshment Bar Counter (Ultra-Fast Mode)",
+    },
+    "cd_formula_a_desc": {
+        "fr": "<i>• Espèces physiques : aucun encodage au verre près (décompte au comptage du soir).<br>"
+        "• QR Code SEPA : pavé numérique rapide pour générer le code QR instantanément.</i>",
+        "nl": "<i>• Fysiek cash: geen invoer per glas (telling bij het avondtellen).<br>"
+        "• SEPA-QR-code: snel numeriek toetsenbord om de QR-code onmiddellijk te genereren.</i>",
+        "de": "<i>• Bargeld: keine Erfassung pro Glas (Zählung beim Abendabschluss).<br>"
+        "• SEPA-QR-Code: schnelles Zahlenfeld, um den QR-Code sofort zu erzeugen.</i>",
+        "en": "<i>• Physical cash: no entry per glass (counted at the evening count).<br>"
+        "• SEPA QR code: quick keypad to generate the QR code instantly.</i>",
+    },
+    "cd_formula_b": {
+        "fr": "Formule B : Caisse Produits / Marché (Catalogue et Articles)",
+        "nl": "Formule B: Kassa Producten / Markt (Catalogus en Artikelen)",
+        "de": "Formel B: Kasse Produkte / Markt (Katalog und Artikel)",
+        "en": "Formula B: Products / Market Counter (Catalog and Items)",
+    },
+    "cd_formula_b_desc": {
+        "fr": "<i>• Catalogue d'articles avec prix unitaires, panier et calcul automatique du total.<br>"
+        "• Règlement immédiat au choix en Cash, QR Code SEPA ou Carte.</i>",
+        "nl": "<i>• Catalogus van artikelen met eenheidsprijzen, winkelmandje en automatische berekening van het totaal.<br>"
+        "• Onmiddellijke betaling naar keuze in cash, met SEPA-QR-code of met kaart.</i>",
+        "de": "<i>• Artikelkatalog mit Stückpreisen, Warenkorb und automatischer Berechnung der Summe.<br>"
+        "• Sofortige Zahlung wahlweise bar, per SEPA-QR-Code oder mit Karte.</i>",
+        "en": "<i>• Catalog of items with unit prices, basket and automatic calculation of the total.<br>"
+        "• Immediate payment by cash, SEPA QR code or card.</i>",
+    },
+    "cd_start_tooltip": {
+        "fr": "Valider la configuration de la caisse",
+        "nl": "De configuratie van de kassa valideren",
+        "de": "Die Konfiguration der Kasse bestätigen",
+        "en": "Validate the counter configuration",
+    },
+    "cd_configured_title": {
+        "fr": "Comptoir Configuré",
+        "nl": "Kassa Geconfigureerd",
+        "de": "Kasse Konfiguriert",
+        "en": "Counter Configured",
+    },
+    "cd_configured": {
+        "fr": "<b>Comptoir caisse ouvert avec succès pour '{event}' !</b><br><br>"
+        "• <b>Formule choisie :</b> {formula}<br>"
+        "• <b>Fond de caisse initial :</b> {initial}",
+        "nl": "<b>Kassa succesvol geopend voor '{event}'!</b><br><br>"
+        "• <b>Gekozen formule:</b> {formula}<br>"
+        "• <b>Beginkasgeld:</b> {initial}",
+        "de": "<b>Kasse erfolgreich geöffnet für '{event}'!</b><br><br>"
+        "• <b>Gewählte Formel:</b> {formula}<br>"
+        "• <b>Anfangsbestand der Kasse:</b> {initial}",
+        "en": "<b>Cash counter opened successfully for '{event}'!</b><br><br>"
+        "• <b>Chosen formula:</b> {formula}<br>"
+        "• <b>Initial cash float:</b> {initial}",
+    },
+    # Counter dialogs — quick sale (tickets)
+    "cd_tickets_window": {
+        "fr": "Caisse Tickets / Buvette (Encaissement Rapide)",
+        "nl": "Kassa Tickets / Drankstand (Snelle Inning)",
+        "de": "Kasse Tickets / Getränkestand (Schnelles Kassieren)",
+        "en": "Tickets / Refreshment Bar Counter (Quick Collection)",
+    },
+    "cd_tickets_header": {
+        "fr": "<b>Encaissement Rapide (Buvette / Tickets)</b>",
+        "nl": "<b>Snelle Inning (Drankstand / Tickets)</b>",
+        "de": "<b>Schnelles Kassieren (Getränkestand / Tickets)</b>",
+        "en": "<b>Quick Collection (Refreshment Bar / Tickets)</b>",
+    },
+    "cd_order_amount": {
+        "fr": "Montant de la commande (€) :",
+        "nl": "Bedrag van de bestelling (€):",
+        "de": "Bestellbetrag (€):",
+        "en": "Order amount (€):",
+    },
+    "cd_quick_adjust": {
+        "fr": "<b>Ajustement rapide :</b>",
+        "nl": "<b>Snelle aanpassing:</b>",
+        "de": "<b>Schnelle Anpassung:</b>",
+        "en": "<b>Quick adjustment:</b>",
+    },
+    "cd_pay_mode": {
+        "fr": "<b>Mode de Règlement :</b>",
+        "nl": "<b>Betaalwijze:</b>",
+        "de": "<b>Zahlungsart:</b>",
+        "en": "<b>Payment Method:</b>",
+    },
+    "cd_qr_button": {"fr": "QR Code SEPA", "nl": "SEPA-QR-code", "de": "SEPA-QR-Code", "en": "SEPA QR Code"},
+    "cd_qr_tooltip": {
+        "fr": "Générer le QR code SEPA : le client scanne et paie",
+        "nl": "De SEPA-QR-code genereren: de klant scant en betaalt",
+        "de": "Den SEPA-QR-Code erzeugen: der Kunde scannt und zahlt",
+        "en": "Generate the SEPA QR code: the customer scans and pays",
+    },
+    "cd_cash_tooltip": {
+        "fr": "Paiement en espèces (compté au soir)",
+        "nl": "Betaling in cash (geteld 's avonds)",
+        "de": "Barzahlung (abends gezählt)",
+        "en": "Cash payment (counted in the evening)",
+    },
+    "cd_amount_positive": {
+        "fr": "Le montant doit être supérieur à 0 €.",
+        "nl": "Het bedrag moet groter zijn dan 0 €.",
+        "de": "Der Betrag muss größer als 0 € sein.",
+        "en": "The amount must be greater than 0 €.",
+    },
+    "cd_cash_sale_title": {"fr": "Vente Espèces", "nl": "Cashverkoop", "de": "Barverkauf", "en": "Cash Sale"},
+    "cd_cash_sale": {
+        "fr": "<b>{amount} encaissés en liquide !</b><br><br>"
+        "<i>Les espèces s'accumulent dans le tiroir-caisse et seront certifiées lors du comptage de clôture.</i>",
+        "nl": "<b>{amount} cash geïnd!</b><br><br>"
+        "<i>Het cash geld stapelt zich op in de kassalade en wordt gecertificeerd bij het afsluitingstellen.</i>",
+        "de": "<b>{amount} bar kassiert!</b><br><br>"
+        "<i>Das Bargeld sammelt sich in der Kassenlade und wird beim Abschlusszählen bestätigt.</i>",
+        "en": "<b>{amount} collected in cash!</b><br><br>"
+        "<i>The cash accumulates in the cash drawer and will be certified during the closing count.</i>",
+    },
+    # Counter dialogs — products sale (market)
+    "cd_products_window": {
+        "fr": "Caisse Produits / Marché (Catalogue et Panier)",
+        "nl": "Kassa Producten / Markt (Catalogus en Winkelmandje)",
+        "de": "Kasse Produkte / Markt (Katalog und Warenkorb)",
+        "en": "Products / Market Counter (Catalog and Basket)",
+    },
+    "cd_products_header": {
+        "fr": "<b>Sélection d'Articles et Panier Client</b>",
+        "nl": "<b>Selectie van Artikelen en Winkelmandje van de Klant</b>",
+        "de": "<b>Artikelauswahl und Warenkorb des Kunden</b>",
+        "en": "<b>Item Selection and Customer Basket</b>",
+    },
+    "cd_catalog_label": {
+        "fr": "<b>Catalogue d'Articles Prédéfinis :</b>",
+        "nl": "<b>Catalogus van Vooraf Bepaalde Artikelen:</b>",
+        "de": "<b>Katalog vordefinierter Artikel:</b>",
+        "en": "<b>Catalog of Predefined Items:</b>",
+    },
+    "cd_basket_total": {
+        "fr": "<b>Total Panier : {amount}</b>",
+        "nl": "<b>Totaal Winkelmandje: {amount}</b>",
+        "de": "<b>Summe Warenkorb: {amount}</b>",
+        "en": "<b>Basket Total: {amount}</b>",
+    },
+    "cd_pay_method": {"fr": "Mode de Paiement :", "nl": "Betaalwijze:", "de": "Zahlungsart:", "en": "Payment Method:"},
+    "cd_mode_qr": {"fr": "QR Code SEPA", "nl": "SEPA-QR-code", "de": "SEPA-QR-Code", "en": "SEPA QR Code"},
+    "cd_mode_card": {"fr": "Carte / Terminal", "nl": "Kaart / Terminal", "de": "Karte / Terminal", "en": "Card / Terminal"},
+    "cd_basket_button": {"fr": "Encaisser", "nl": "Innen", "de": "Kassieren", "en": "Collect"},
+    "cd_basket_tooltip": {
+        "fr": "Encaisser le panier",
+        "nl": "Het winkelmandje innen",
+        "de": "Den Warenkorb kassieren",
+        "en": "Collect the basket",
+    },
+    "cd_basket_empty_title": {"fr": "Panier Vide", "nl": "Leeg Winkelmandje", "de": "Leerer Warenkorb", "en": "Empty Basket"},
+    "cd_basket_empty": {
+        "fr": "Veuillez ajouter au moins un article au panier.",
+        "nl": "Voeg minstens één artikel toe aan het winkelmandje.",
+        "de": "Fügen Sie dem Warenkorb mindestens einen Artikel hinzu.",
+        "en": "Please add at least one item to the basket.",
+    },
+    "cd_sale_done_title": {"fr": "Vente Validée", "nl": "Verkoop Gevalideerd", "de": "Verkauf Bestätigt", "en": "Sale Validated"},
+    "cd_sale_done": {
+        "fr": "<b>Vente de {amount} enregistrée avec succès !</b><br><br><b>Articles :</b> {detail}",
+        "nl": "<b>Verkoop van {amount} succesvol geregistreerd!</b><br><br><b>Artikelen:</b> {detail}",
+        "de": "<b>Verkauf über {amount} erfolgreich erfasst!</b><br><br><b>Artikel:</b> {detail}",
+        "en": "<b>Sale of {amount} recorded successfully!</b><br><br><b>Items:</b> {detail}",
+    },
+    # Counter dialogs — SEPA QR code payment
+    "cd_qr_window": {
+        "fr": "Paiement QR Code EPC-SEPA",
+        "nl": "Betaling met EPC-SEPA-QR-code",
+        "de": "Zahlung per EPC-SEPA-QR-Code",
+        "en": "EPC-SEPA QR Code Payment",
+    },
+    "cd_scan_header": {
+        "fr": "<b>Scanner pour Payer — {amount}</b>",
+        "nl": "<b>Scannen om te Betalen — {amount}</b>",
+        "de": "<b>Zum Bezahlen Scannen — {amount}</b>",
+        "en": "<b>Scan to Pay — {amount}</b>",
+    },
+    "cd_qr_amount": {"fr": "Montant :", "nl": "Bedrag:", "de": "Betrag:", "en": "Amount:"},
+    "cd_qr_ref": {
+        "fr": "Communication VCS :",
+        "nl": "OGM-mededeling:",
+        "de": "Strukturierte Mitteilung:",
+        "en": "VCS reference:",
+    },
+    "cd_qr_beneficiary": {"fr": "Bénéficiaire :", "nl": "Begunstigde:", "de": "Begünstigter:", "en": "Beneficiary:"},
+    "cd_qr_iban": {"fr": "Compte IBAN :", "nl": "IBAN-rekening:", "de": "IBAN-Konto:", "en": "IBAN account:"},
+    "cd_paid_button": {
+        "fr": "Paiement reçu",
+        "nl": "Betaling ontvangen",
+        "de": "Zahlung erhalten",
+        "en": "Payment received",
+    },
+    "cd_paid_tooltip": {
+        "fr": "Paiement effectué par le client",
+        "nl": "Betaling uitgevoerd door de klant",
+        "de": "Zahlung durch den Kunden erfolgt",
+        "en": "Payment made by the customer",
+    },
+    "cd_qr_paid_title": {
+        "fr": "Paiement QR Reçu",
+        "nl": "QR-betaling Ontvangen",
+        "de": "QR-Zahlung Erhalten",
+        "en": "QR Payment Received",
+    },
+    "cd_qr_paid": {
+        "fr": "<b>Paiement de {amount} validé avec succès !</b><br>Communication VCS : {ref}",
+        "nl": "<b>Betaling van {amount} succesvol gevalideerd!</b><br>OGM-mededeling: {ref}",
+        "de": "<b>Zahlung über {amount} erfolgreich bestätigt!</b><br>Strukturierte Mitteilung: {ref}",
+        "en": "<b>Payment of {amount} validated successfully!</b><br>VCS reference: {ref}",
+    },
+    # Counter dialogs — closing and cash count
+    "cd_no_sales": {
+        "fr": "Aucune vente enregistrée dans la session de caisse actuelle.",
+        "nl": "Geen verkoop geregistreerd in de huidige kassasessie.",
+        "de": "Kein Verkauf in der aktuellen Kassensitzung erfasst.",
+        "en": "No sale recorded in the current counter session.",
+    },
+    "cd_close_window": {
+        "fr": "Clôture et Comptage de Caisse (Feuille d'Arrêté)",
+        "nl": "Afsluiting en Telling van de Kassa (Afsluitingsblad)",
+        "de": "Kassenabschluss und Zählung (Abschlussblatt)",
+        "en": "Counter Closing and Cash Count (Closing Sheet)",
+    },
+    "cd_close_header": {
+        "fr": "<b>Clôture et Décompte Officiel de Caisse (Annexe 8)</b>",
+        "nl": "<b>Afsluiting en Officiële Telling van de Kassa (Bijlage 8)</b>",
+        "de": "<b>Kassenabschluss und Offizielle Zählung (Anlage 8)</b>",
+        "en": "<b>Counter Closing and Official Cash Count (Annex 8)</b>",
+    },
+    "cd_count_label": {
+        "fr": "<b>Décompte physique des pièces et billets dans la caisse :</b>",
+        "nl": "<b>Fysieke telling van de munten en biljetten in de kassa:</b>",
+        "de": "<b>Physische Zählung der Münzen und Scheine in der Kasse:</b>",
+        "en": "<b>Physical count of the coins and banknotes in the cash drawer:</b>",
+    },
+    "cd_denom_bill": {
+        "fr": "Billets {value} €",
+        "nl": "Biljetten {value} €",
+        "de": "Scheine {value} €",
+        "en": "Banknotes {value} €",
+    },
+    "cd_denom_coin": {
+        "fr": "Pièces {value} €",
+        "nl": "Munten {value} €",
+        "de": "Münzen {value} €",
+        "en": "Coins {value} €",
+    },
+    "cd_denom_change": {
+        "fr": "Petite monnaie (rouleaux)",
+        "nl": "Kleingeld (rollen)",
+        "de": "Kleingeld (Rollen)",
+        "en": "Small change (rolls)",
+    },
+    "cd_count_summary": {
+        "fr": "<b>Espèces Comptées : {counted}</b>&nbsp;|&nbsp; "
+        "<b>Recette Nette Cash : <font color='{net_color}'>{net}</font></b>&nbsp;|&nbsp; "
+        "<b>TOTAL CERTIFIÉ : <font color='{total_color}'>{total}</font></b>",
+        "nl": "<b>Getelde Cash: {counted}</b>&nbsp;|&nbsp; "
+        "<b>Netto Cash-ontvangst: <font color='{net_color}'>{net}</font></b>&nbsp;|&nbsp; "
+        "<b>GECERTIFICEERD TOTAAL: <font color='{total_color}'>{total}</font></b>",
+        "de": "<b>Gezähltes Bargeld: {counted}</b>&nbsp;|&nbsp; "
+        "<b>Netto-Bareinnahme: <font color='{net_color}'>{net}</font></b>&nbsp;|&nbsp; "
+        "<b>BESTÄTIGTE SUMME: <font color='{total_color}'>{total}</font></b>",
+        "en": "<b>Cash Counted: {counted}</b>&nbsp;|&nbsp; "
+        "<b>Net Cash Receipts: <font color='{net_color}'>{net}</font></b>&nbsp;|&nbsp; "
+        "<b>CERTIFIED TOTAL: <font color='{total_color}'>{total}</font></b>",
+    },
+    "cd_report_save": {
+        "fr": "Sélectionner l'emplacement de sauvegarde de la Feuille de Caisse PDF",
+        "nl": "Kies waar het Kasblad PDF wordt opgeslagen",
+        "de": "Speicherort für das Kassenblatt-PDF wählen",
+        "en": "Choose where to save the Cash Sheet PDF",
+    },
+    "cd_closed_title": {"fr": "Clôture Validée", "nl": "Afsluiting Gevalideerd", "de": "Abschluss Bestätigt", "en": "Closing Validated"},
+    "cd_closed": {
+        "fr": "<b>Arrêté de caisse certifié avec succès !</b><br><br>"
+        "• <b>Recette Nette Espèces :</b> {net}<br>"
+        "• <b>Recette Électronique (QR/Carte) :</b> {electronic}<br>"
+        "• <b>RECETTE GLOBALE SESSION :</b> <b>{total}</b><br><br>"
+        "<b>Pièce justificative légale générée :</b> {file}",
+        "nl": "<b>Kasafsluiting succesvol gecertificeerd!</b><br><br>"
+        "• <b>Netto Cash-ontvangst:</b> {net}<br>"
+        "• <b>Elektronische ontvangst (QR/Kaart):</b> {electronic}<br>"
+        "• <b>GLOBALE ONTVANGST SESSIE:</b> <b>{total}</b><br><br>"
+        "<b>Wettelijk bewijsstuk gegenereerd:</b> {file}",
+        "de": "<b>Kassenabschluss erfolgreich bestätigt!</b><br><br>"
+        "• <b>Netto-Bareinnahme:</b> {net}<br>"
+        "• <b>Elektronische Einnahme (QR/Karte):</b> {electronic}<br>"
+        "• <b>GESAMTEINNAHME DER SITZUNG:</b> <b>{total}</b><br><br>"
+        "<b>Gesetzlicher Beleg erstellt:</b> {file}",
+        "en": "<b>Cash count certified successfully!</b><br><br>"
+        "• <b>Net Cash Receipts:</b> {net}<br>"
+        "• <b>Electronic Receipts (QR/Card):</b> {electronic}<br>"
+        "• <b>GLOBAL SESSION RECEIPTS:</b> <b>{total}</b><br><br>"
+        "<b>Legal supporting document generated:</b> {file}",
+    },
+    "cd_close_button": {
+        "fr": "Clôturer la caisse",
+        "nl": "Kassa afsluiten",
+        "de": "Kasse abschließen",
+        "en": "Close the counter",
+    },
+    "cd_close_tooltip": {
+        "fr": "Générer la feuille de caisse PDF et clôturer la session",
+        "nl": "Het kasblad PDF genereren en de sessie afsluiten",
+        "de": "Das Kassenblatt-PDF erstellen und die Sitzung abschließen",
+        "en": "Generate the cash sheet PDF and close the session",
+    },
+    # Counter dialogs — deletion and reset
+    "cd_delete_option_title": {
+        "fr": "ASB€L — Option de Suppression",
+        "nl": "ASB€L — Verwijderingsoptie",
+        "de": "ASB€L — Löschoption",
+        "en": "ASB€L — Deletion Option",
+    },
+    "cd_delete_option": {
+        "fr": "<b>Que souhaitez-vous supprimer ?</b><br><br>"
+        "• <b>Oui :</b> Supprimer uniquement la ligne sélectionnée ({ticket} : {detail})<br>"
+        "• <b>Non :</b> Réinitialiser et effacer COMPLÈTEMENT la session du comptoir caisse",
+        "nl": "<b>Wat wilt u verwijderen?</b><br><br>"
+        "• <b>Ja:</b> Alleen de geselecteerde rij verwijderen ({ticket}: {detail})<br>"
+        "• <b>Nee:</b> De kassasessie VOLLEDIG herstellen en wissen",
+        "de": "<b>Was möchten Sie löschen?</b><br><br>"
+        "• <b>Ja:</b> Nur die ausgewählte Zeile löschen ({ticket}: {detail})<br>"
+        "• <b>Nein:</b> Die Kassensitzung VOLLSTÄNDIG zurücksetzen und löschen",
+        "en": "<b>What do you want to delete?</b><br><br>"
+        "• <b>Yes:</b> Delete only the selected row ({ticket}: {detail})<br>"
+        "• <b>No:</b> COMPLETELY reset and erase the counter session",
+    },
+    "cd_delete_title": {"fr": "Suppression", "nl": "Verwijdering", "de": "Löschen", "en": "Deletion"},
+    "cd_line_deleted": {
+        "fr": "La ligne sélectionnée a été supprimée.",
+        "nl": "De geselecteerde rij is verwijderd.",
+        "de": "Die ausgewählte Zeile wurde gelöscht.",
+        "en": "The selected row has been deleted.",
+    },
+    "cd_reset_title": {
+        "fr": "ASB€L — Réinitialiser / Effacer le Comptoir",
+        "nl": "ASB€L — De Kassa Herstellen / Wissen",
+        "de": "ASB€L — Kasse Zurücksetzen / Löschen",
+        "en": "ASB€L — Reset / Erase the Counter",
+    },
+    "cd_reset_confirm": {
+        "fr": "<b>Voulez-vous réinitialiser et EFFACER COMPLÈTEMENT le comptoir caisse ?</b><br><br>"
+        "Cette action va :<br>"
+        "• Effacer toutes les lignes et tickets enregistrés.<br>"
+        "• Fermer la session de caisse active.<br>"
+        "• Remettre l'affichage du comptoir à zéro.",
+        "nl": "<b>Wilt u de kassa herstellen en VOLLEDIG WISSEN?</b><br><br>"
+        "Deze actie zal:<br>"
+        "• Alle geregistreerde rijen en tickets wissen.<br>"
+        "• De actieve kassasessie afsluiten.<br>"
+        "• De weergave van de kassa op nul zetten.",
+        "de": "<b>Möchten Sie die Kasse zurücksetzen und VOLLSTÄNDIG LÖSCHEN?</b><br><br>"
+        "Diese Aktion wird:<br>"
+        "• Alle erfassten Zeilen und Tickets löschen.<br>"
+        "• Die aktive Kassensitzung schließen.<br>"
+        "• Die Anzeige der Kasse auf null setzen.",
+        "en": "<b>Do you want to reset and COMPLETELY ERASE the cash counter?</b><br><br>"
+        "This action will:<br>"
+        "• Erase all the recorded rows and tickets.<br>"
+        "• Close the active counter session.<br>"
+        "• Reset the counter display to zero.",
+    },
+    "cd_reset_done_title": {"fr": "Réinitialisation", "nl": "Herstelling", "de": "Zurücksetzen", "en": "Reset"},
+    "cd_reset_done": {
+        "fr": "Le comptoir caisse a été complètement réinitialisé et fermé.",
+        "nl": "De kassa is volledig hersteld en gesloten.",
+        "de": "Die Kasse wurde vollständig zurückgesetzt und geschlossen.",
+        "en": "The cash counter has been completely reset and closed.",
+    },
+    # Counter dialogs — mobile export / merge
+    "cd_export_save": {
+        "fr": "Sélectionner l'emplacement d'export de la Caisse Nomade",
+        "nl": "Kies waar de Mobiele Kassa wordt geëxporteerd",
+        "de": "Speicherort für den Export der Mobilen Kasse wählen",
+        "en": "Choose where to export the Nomad Counter",
+    },
+    "cd_export_title": {
+        "fr": "Export Caisse Nomade",
+        "nl": "Export Mobiele Kassa",
+        "de": "Export Mobile Kasse",
+        "en": "Nomad Counter Export",
+    },
+    "cd_export_done": {
+        "fr": "<b>Session nomade de caisse exportée avec succès !</b><br><br><b>Emplacement :</b><br>{path}",
+        "nl": "<b>Mobiele kassasessie succesvol geëxporteerd!</b><br><br><b>Locatie:</b><br>{path}",
+        "de": "<b>Mobile Kassensitzung erfolgreich exportiert!</b><br><br><b>Speicherort:</b><br>{path}",
+        "en": "<b>Nomad counter session exported successfully!</b><br><br><b>Location:</b><br>{path}",
+    },
+    "cd_merge_dialog": {
+        "fr": "Fusionner Caisse Nomade",
+        "nl": "Mobiele Kassa Samenvoegen",
+        "de": "Mobile Kasse Zusammenführen",
+        "en": "Merge Nomad Counter",
+    },
+    "cd_merge_title": {
+        "fr": "Fusion Caisse Nomade",
+        "nl": "Samenvoeging Mobiele Kassa",
+        "de": "Zusammenführung Mobile Kasse",
+        "en": "Nomad Counter Merge",
+    },
+    "cd_merge_done": {
+        "fr": "<b>{count} ligne(s) de caisse comptoir fusionnée(s) avec succès !</b>",
+        "nl": "<b>{count} kassarij(en) succesvol samengevoegd!</b>",
+        "de": "<b>{count} Kassenzeile(n) erfolgreich zusammengeführt!</b>",
+        "en": "<b>{count} counter row(s) merged successfully!</b>",
+    },
+    "cd_merge_failed": {
+        "fr": "Erreur lors de la fusion de caisse : {error}",
+        "nl": "Fout bij het samenvoegen van de kassa: {error}",
+        "de": "Fehler beim Zusammenführen der Kasse: {error}",
+        "en": "Error during the counter merge: {error}",
+    },
     # Governance screen
     "gov_subtitle": {
         "fr": "<b>Actes de Gouvernance et Assemblées Générales :</b>",

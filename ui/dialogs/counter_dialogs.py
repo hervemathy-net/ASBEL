@@ -111,7 +111,7 @@ def open_counter(parent_widget, on_updated=None):
         parent_widget: The counter view (exposing ``session_config`` and ``counter_data``).
         on_updated: Optional function called after the session has been saved.
     """
-    if not require_fiscal_year(parent_widget, "Ouverture du Comptoir Caisse"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("ct_open_title")):
         return
 
     is_open = parent_widget.session_config.get("status") == "open" and bool(parent_widget.session_config.get("event_name"))
@@ -119,8 +119,8 @@ def open_counter(parent_widget, on_updated=None):
 
     if is_open or parent_widget.counter_data:
         current_event = parent_widget.session_config.get("event_name", "Comptoir Active")
-        dlg_ask = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
-        dlg_ask.setWindowTitle("ASB€L — Session Comptoir en cours")
+        dlg_ask = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
+        dlg_ask.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_session_running')}")
         dlg_ask.resize(480, 260)
         apply_window_icon(dlg_ask)
 
@@ -128,16 +128,14 @@ def open_counter(parent_widget, on_updated=None):
         lay_ask.setContentsMargins(16, 16, 16, 16)
         lay_ask.setSpacing(12)
 
-        lbl_ask = QLabel(
-            f"<b>Une session de comptoir est actuellement ouverte :</b><br>"
-            f"<font color='#059669' size='3'><b>{current_event}</b></font><br><br>"
-            f"Que souhaitez-vous faire ?"
-        )
+        lbl_ask = QLabel(I18nManager.tr("cd_session_ask").format(event=current_event))
         lbl_ask.setWordWrap(True)
         lay_ask.addWidget(lbl_ask)
 
-        btn_new = create_button("Démarrer une NOUVELLE Session (Réinitialise la session précédente)", role="primary", icon="new")
-        btn_update = create_button("Modifier la Configuration de la Session Actuelle", role="secondary", icon="edit")
+        btn_new = create_button(I18nManager.tr("cd_new_session"), role="primary", icon="new", tooltip=I18nManager.tr("cd_new_tooltip"))
+        btn_update = create_button(
+            I18nManager.tr("cd_update_session"), role="secondary", icon="edit", tooltip=I18nManager.tr("cd_update_tooltip")
+        )
         btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg_ask.reject)
 
         def choice_new():
@@ -158,8 +156,8 @@ def open_counter(parent_widget, on_updated=None):
         if dlg_ask.exec() != QDialog.Accepted:
             return
 
-    dlg = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
-    dlg.setWindowTitle("ASB€L — Configuration du Comptoir Caisse")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
+    dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_config_window')}")
     dlg.resize(560, 420)
     apply_window_icon(dlg)
 
@@ -167,7 +165,7 @@ def open_counter(parent_widget, on_updated=None):
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(14)
 
-    hdr = QLabel("<b>Configuration et Choix de la Formule de Caisse</b>")
+    hdr = QLabel(I18nManager.tr("cd_config_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -183,24 +181,20 @@ def open_counter(parent_widget, on_updated=None):
     spn_float.setValue(default_float)
     spn_float.setSuffix("€")
 
-    f_lay.addRow("Nom de l'Événement / Stand :", txt_event)
-    f_lay.addRow("Fond de Caisse Initial (€) :", spn_float)
+    f_lay.addRow(I18nManager.tr("cd_field_event"), txt_event)
+    f_lay.addRow(I18nManager.tr("cd_field_float"), spn_float)
     lay.addLayout(f_lay)
 
     # Choice of the formula
-    lbl_formula = QLabel("<b>Sélectionnez la Formule de Caisse :</b>")
+    lbl_formula = QLabel(I18nManager.tr("cd_formula_choose"))
     lay.addWidget(lbl_formula)
 
-    rad_tickets = QRadioButton("Formule A : Caisse Tickets / Buvette (Mode Ultra-Rapide)")
-    lbl_tickets_desc = QLabel(
-        "<i>• Espèces physiques : aucun encodage au verre près (décompte au comptage du soir).<br>• QR Code SEPA : pavé numérique rapide pour générer le code QR instantanément.</i>"
-    )
+    rad_tickets = QRadioButton(I18nManager.tr("cd_formula_a"))
+    lbl_tickets_desc = QLabel(I18nManager.tr("cd_formula_a_desc"))
     lbl_tickets_desc.setObjectName("subText")
 
-    rad_products = QRadioButton("Formule B : Caisse Produits / Marché (Catalogue et Articles)")
-    lbl_products_desc = QLabel(
-        "<i>• Catalogue d'articles avec prix unitaires, panier et calcul automatique du total.<br>• Règlement immédiat au choix en Cash, QR Code SEPA ou Carte.</i>"
-    )
+    rad_products = QRadioButton(I18nManager.tr("cd_formula_b"))
+    lbl_products_desc = QLabel(I18nManager.tr("cd_formula_b_desc"))
     lbl_products_desc.setObjectName("subText")
 
     if parent_widget.session_config.get("formula") == "products":
@@ -234,18 +228,18 @@ def open_counter(parent_widget, on_updated=None):
         if on_updated:
             on_updated()
 
-        formula_label = "Caisse Tickets / Buvette" if formula == "tickets" else "Caisse Produits / Marché"
+        formula_label = I18nManager.tr("ct_formula_tickets" if formula == "tickets" else "ct_formula_products")
         show_message(
             dlg,
-            "Comptoir Configuré",
-            f"<b>Comptoir caisse ouvert avec succès pour '{event_name}' !</b><br><br>"
-            f"• <b>Formule choisie :</b> {formula_label}<br>"
-            f"• <b>Fond de caisse initial :</b> {_euro(initial_float)}",
+            I18nManager.tr("cd_configured_title"),
+            I18nManager.tr("cd_configured").format(event=event_name, formula=formula_label, initial=_euro(initial_float)),
             "success",
         )
         dlg.accept()
 
-    btn_start = create_button("Valider la Configuration de Caisse", role="primary", icon="counter", on_click=start_session)
+    btn_start = create_button(
+        I18nManager.tr("validate"), role="primary", icon="counter", tooltip=I18nManager.tr("cd_start_tooltip"), on_click=start_session
+    )
 
     lay.addWidget(btn_start)
     dlg.exec()
@@ -259,7 +253,7 @@ def collect_payment(parent_widget, on_updated=None):
         parent_widget: The counter view (exposing ``session_config`` and ``counter_data``).
         on_updated: Optional function called after the sale has been saved.
     """
-    if not require_fiscal_year(parent_widget, "Encaissement Direct"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("ct_sale_title")):
         return
 
     if parent_widget.session_config.get("formula", "tickets") == "tickets":
@@ -270,8 +264,8 @@ def collect_payment(parent_widget, on_updated=None):
 
 def _sell_tickets(parent_widget, on_updated=None):
     """Formula A (tickets / bar): quick keypad, cash or SEPA QR code."""
-    dlg = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
-    dlg.setWindowTitle("ASB€L — Caisse Tickets / Buvette (Encaissement Rapide)")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
+    dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_tickets_window')}")
     dlg.resize(480, 360)
     apply_window_icon(dlg)
 
@@ -279,7 +273,7 @@ def _sell_tickets(parent_widget, on_updated=None):
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Encaissement Rapide (Buvette / Tickets)</b>")
+    hdr = QLabel(I18nManager.tr("cd_tickets_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -289,11 +283,11 @@ def _sell_tickets(parent_widget, on_updated=None):
     spn_amount.setValue(5.00)
     spn_amount.setSuffix("€")
 
-    f_lay.addRow("Montant de la commande (€) :", spn_amount)
+    f_lay.addRow(I18nManager.tr("cd_order_amount"), spn_amount)
     lay.addLayout(f_lay)
 
-    # Boutons d'ajout rapide de montant
-    lbl_q = QLabel("<b>Ajustement rapide :</b>")
+    # Quick amount buttons
+    lbl_q = QLabel(I18nManager.tr("cd_quick_adjust"))
     lay.addWidget(lbl_q)
 
     q_lay = QHBoxLayout()
@@ -301,21 +295,21 @@ def _sell_tickets(parent_widget, on_updated=None):
         b_add = create_button(f"+{add_v:g}€", role="secondary", on_click=lambda _, v=add_v: spn_amount.setValue(spn_amount.value() + v))
         q_lay.addWidget(b_add)
 
-    b_reset = create_button("RAZ", role="secondary", on_click=lambda: spn_amount.setValue(0.0))
+    b_reset = create_button(I18nManager.tr("sr_reset"), role="secondary", on_click=lambda: spn_amount.setValue(0.0))
     q_lay.addWidget(b_reset)
     lay.addLayout(q_lay)
 
-    # Choix d'encaissement
-    lbl_m = QLabel("<b>Mode de Règlement :</b>")
+    # Payment method
+    lbl_m = QLabel(I18nManager.tr("cd_pay_mode"))
     lay.addWidget(lbl_m)
 
-    btn_qr = create_button("Générer QR Code SEPA (Client Scanne et Paye)", role="primary", icon="qr")
-    btn_cash = create_button("Cash / Espèces (Compté au soir)", role="secondary", icon="cash")
+    btn_qr = create_button(I18nManager.tr("cd_qr_button"), role="primary", icon="qr", tooltip=I18nManager.tr("cd_qr_tooltip"))
+    btn_cash = create_button(I18nManager.tr("ct_mode_cash"), role="secondary", icon="cash", tooltip=I18nManager.tr("cd_cash_tooltip"))
 
     def pay_by_qr():
         amount = spn_amount.value()
         if amount <= 0:
-            show_message(dlg, "Erreur", "Le montant doit être supérieur à 0 €.", "error")
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("cd_amount_positive"), "error")
             return
         dlg.accept()
         _show_sepa_qr(parent_widget, amount, "Tickets / Buvette", on_updated)
@@ -326,9 +320,8 @@ def _sell_tickets(parent_widget, on_updated=None):
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
             dlg,
-            "Vente Espèces",
-            f"<b>{_euro(amount)} encaissés en liquide !</b><br><br>"
-            "<i>Les espèces s'accumulent dans le tiroir-caisse et seront certifiées lors du comptage de clôture.</i>",
+            I18nManager.tr("cd_cash_sale_title"),
+            I18nManager.tr("cd_cash_sale").format(amount=_euro(amount)),
             "success",
         )
         dlg.accept()
@@ -343,8 +336,8 @@ def _sell_tickets(parent_widget, on_updated=None):
 
 def _sell_products(parent_widget, on_updated=None):
     """Formula B (products / market): catalog of articles and basket."""
-    dlg = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
-    dlg.setWindowTitle("ASB€L — Caisse Produits / Marché (Catalogue et Panier)")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
+    dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_products_window')}")
     dlg.resize(540, 460)
     apply_window_icon(dlg)
 
@@ -352,7 +345,7 @@ def _sell_products(parent_widget, on_updated=None):
     lay.setContentsMargins(16, 16, 16, 16)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Sélection d'Articles et Panier Client</b>")
+    hdr = QLabel(I18nManager.tr("cd_products_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -366,17 +359,17 @@ def _sell_products(parent_widget, on_updated=None):
 
     basket = {}  # (name, unit price) -> quantity
 
-    lbl_catalog = QLabel("<b>Catalogue d'Articles Prédéfinis :</b>")
+    lbl_catalog = QLabel(I18nManager.tr("cd_catalog_label"))
     lay.addWidget(lbl_catalog)
 
     grid_lay = QHBoxLayout()
 
-    lbl_total = QLabel("<b>Total Panier : 0,00 €</b>")
+    lbl_total = QLabel(I18nManager.tr("cd_basket_total").format(amount=_euro(0)))
     lbl_total.setObjectName("viewTitle")
 
     def update_total():
         total = sum(quantity * price for (_name, price), quantity in basket.items())
-        lbl_total.setText(f"<b>Total Panier : {_euro(total)}</b>")
+        lbl_total.setText(I18nManager.tr("cd_basket_total").format(amount=_euro(total)))
 
     for item_name, price in catalog:
         btn_product = create_button(f"{item_name}\n({_euro(price)})", role="secondary")
@@ -393,18 +386,24 @@ def _sell_products(parent_widget, on_updated=None):
 
     f_lay = QFormLayout()
     combo_mode = QComboBox()
-    combo_mode.addItems(["Cash / Espèces", "QR Code SEPA", "Carte / Terminal"])
-    f_lay.addRow("Mode de Paiement :", combo_mode)
+    # The stored value stays in French, only the label is translated
+    for stored_mode, mode_key in (
+        ("Cash / Espèces", "ct_mode_cash"),
+        ("QR Code SEPA", "cd_mode_qr"),
+        ("Carte / Terminal", "cd_mode_card"),
+    ):
+        combo_mode.addItem(I18nManager.tr(mode_key), stored_mode)
+    f_lay.addRow(I18nManager.tr("cd_pay_method"), combo_mode)
     lay.addLayout(f_lay)
 
     def validate_basket():
         total = sum(quantity * price for (_name, price), quantity in basket.items())
         if total <= 0:
-            show_message(dlg, "Panier Vide", "Veuillez ajouter au moins un article au panier.", "error")
+            show_message(dlg, I18nManager.tr("cd_basket_empty_title"), I18nManager.tr("cd_basket_empty"), "error")
             return
 
         detail = ", ".join([f"{quantity}x {name}" for (name, _price), quantity in basket.items()])
-        mode = combo_mode.currentText()
+        mode = combo_mode.currentData()
 
         if "QR" in mode:
             dlg.accept()
@@ -413,13 +412,15 @@ def _sell_products(parent_widget, on_updated=None):
             _record_ticket(parent_widget, _new_ticket(parent_widget, detail, mode, total, "Encaissé"), on_updated)
             show_message(
                 dlg,
-                "Vente Validée",
-                f"<b>Vente de {_euro(total)} enregistrée avec succès !</b><br><br><b>Articles :</b> {detail}",
+                I18nManager.tr("cd_sale_done_title"),
+                I18nManager.tr("cd_sale_done").format(amount=_euro(total), detail=detail),
                 "success",
             )
             dlg.accept()
 
-    btn_validate = create_button("Encaisser le Panier", role="primary", icon="save", on_click=validate_basket)
+    btn_validate = create_button(
+        I18nManager.tr("cd_basket_button"), role="primary", icon="save", tooltip=I18nManager.tr("cd_basket_tooltip"), on_click=validate_basket
+    )
     lay.addWidget(btn_validate)
 
     dlg.exec()
@@ -437,8 +438,8 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
 
     sepa_data = generate_sepa_qr(iban=iban, beneficiary_name=beneficiary_name, amount=amount, reference=reference)
 
-    dlg = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
-    dlg.setWindowTitle("ASB€L — Paiement QR Code EPC-SEPA")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
+    dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_qr_window')}")
     dlg.resize(460, 520)
     apply_window_icon(dlg)
 
@@ -446,7 +447,7 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel(f"<b>Scanner pour Payer — {_euro(amount)}</b>")
+    hdr = QLabel(I18nManager.tr("cd_scan_header").format(amount=_euro(amount)))
     hdr.setObjectName("viewTitle")
     hdr.setAlignment(Qt.AlignCenter)
     lay.addWidget(hdr)
@@ -461,10 +462,10 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
     card_info = QFrame()
     card_info.setProperty("class", "card-frame")
     f_info = QFormLayout(card_info)
-    f_info.addRow("Montant :", QLabel(f"<b>{_euro(amount)}</b>"))
-    f_info.addRow("Communication VCS :", QLabel(f"<b><font color='{ThemeManager.get_color_hex('info')}'>{reference}</font></b>"))
-    f_info.addRow("Bénéficiaire :", QLabel(f"{beneficiary_name}"))
-    f_info.addRow("Compte IBAN :", QLabel(f"<code>{iban}</code>"))
+    f_info.addRow(I18nManager.tr("cd_qr_amount"), QLabel(f"<b>{_euro(amount)}</b>"))
+    f_info.addRow(I18nManager.tr("cd_qr_ref"), QLabel(f"<b><font color='{ThemeManager.get_color_hex('info')}'>{reference}</font></b>"))
+    f_info.addRow(I18nManager.tr("cd_qr_beneficiary"), QLabel(f"{beneficiary_name}"))
+    f_info.addRow(I18nManager.tr("cd_qr_iban"), QLabel(f"<code>{iban}</code>"))
     lay.addWidget(card_info)
 
     def confirm_payment():
@@ -472,13 +473,15 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
             dlg,
-            "Paiement QR Reçu",
-            f"<b>Paiement de {_euro(amount)} validé avec succès !</b><br>Communication VCS : {reference}",
+            I18nManager.tr("cd_qr_paid_title"),
+            I18nManager.tr("cd_qr_paid").format(amount=_euro(amount), ref=reference),
             "success",
         )
         dlg.accept()
 
-    btn_confirm = create_button("Paiement Effectué par le Client", role="primary", icon="save", on_click=confirm_payment)
+    btn_confirm = create_button(
+        I18nManager.tr("cd_paid_button"), role="primary", icon="save", tooltip=I18nManager.tr("cd_paid_tooltip"), on_click=confirm_payment
+    )
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     b_lay = QHBoxLayout()
@@ -497,14 +500,14 @@ def close_counter(parent_widget):
         parent_widget: The counter view (exposing ``session_config`` and ``counter_data``).
     """
     if not parent_widget.counter_data:
-        show_message(parent_widget, "Clôture et comptage", "Aucune vente enregistrée dans la session de caisse actuelle.", "info")
+        show_message(parent_widget, I18nManager.tr("counter_close"), I18nManager.tr("cd_no_sales"), "info")
         return
 
     initial_float = float(parent_widget.session_config.get("initial_float", 100.0))
     electronic_total = sum(float(ticket.get("total", 0.0)) for ticket in parent_widget.counter_data if "QR" in ticket.get("mode", "") or "Carte" in ticket.get("mode", ""))
 
-    dlg = DialogManager.create_dialog(parent_widget, "Comptoir Caisse")
-    dlg.setWindowTitle("ASB€L — Clôture et Comptage de Caisse (Feuille d'Arrêté)")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
+    dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_close_window')}")
     dlg.resize(580, 520)
     apply_window_icon(dlg)
 
@@ -512,23 +515,25 @@ def close_counter(parent_widget):
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Clôture et Décompte Officiel de Caisse (Annexe 8)</b>")
+    hdr = QLabel(I18nManager.tr("cd_close_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    lbl_esp = QLabel("<b>Décompte physique des pièces et billets dans la caisse :</b>")
+    lbl_esp = QLabel(I18nManager.tr("cd_count_label"))
     lay.addWidget(lbl_esp)
 
     count_spinners = {}  # (label, value) -> spinner
+    bill_label = I18nManager.tr("cd_denom_bill")
+    coin_label = I18nManager.tr("cd_denom_coin")
     denominations = [
-        ("Billets 50 €", 50.0),
-        ("Billets 20 €", 20.0),
-        ("Billets 10 €", 10.0),
-        ("Billets 5 €", 5.0),
-        ("Pièces 2 €", 2.0),
-        ("Pièces 1 €", 1.0),
-        ("Pièces 0.50 €", 0.50),
-        ("Petite monnaie (rouleaux)", 1.0),
+        (bill_label.format(value="50"), 50.0),
+        (bill_label.format(value="20"), 20.0),
+        (bill_label.format(value="10"), 10.0),
+        (bill_label.format(value="5"), 5.0),
+        (coin_label.format(value="2"), 2.0),
+        (coin_label.format(value="1"), 1.0),
+        (coin_label.format(value="0.50"), 0.50),
+        (I18nManager.tr("cd_denom_change"), 1.0),
     ]
 
     scroll = QScrollArea(dlg)
@@ -549,7 +554,7 @@ def close_counter(parent_widget):
     scroll.setWidget(count_widget)
     lay.addWidget(scroll)
 
-    lbl_counted = QLabel("<b>Total Espèces Compté : 0,00 €</b>")
+    lbl_counted = QLabel()  # filled by update_count() right below
     lbl_counted.setObjectName("subText")
     lay.addWidget(lbl_counted)
 
@@ -562,9 +567,13 @@ def close_counter(parent_widget):
     def update_count():
         counted, net_cash, global_receipts = totals()
         lbl_counted.setText(
-            f"<b>Espèces Comptées : {_euro(counted)}</b>&nbsp;|&nbsp; "
-            f"<b>Recette Nette Cash : <font color='{ThemeManager.get_color_hex('success')}'>{_euro(net_cash)}</font></b>&nbsp;|&nbsp; "
-            f"<b>TOTAL CERTIFIÉ : <font color='{ThemeManager.get_color_hex('info')}'>{_euro(global_receipts)}</font></b>"
+            I18nManager.tr("cd_count_summary").format(
+                counted=_euro(counted),
+                net=_euro(net_cash),
+                net_color=ThemeManager.get_color_hex("success"),
+                total=_euro(global_receipts),
+                total_color=ThemeManager.get_color_hex("info"),
+            )
         )
 
     for spinner in count_spinners.values():
@@ -581,7 +590,7 @@ def close_counter(parent_widget):
         file_name = f"{_fiscal_year()}-PJ_Feuille_Caisse_{slug}.pdf"
 
         target_path = ask_file_path(
-            dlg, "Sélectionner l'emplacement de sauvegarde de la Feuille de Caisse PDF", "Fichiers PDF (*.pdf)", mode="save", default_name=file_name
+            dlg, I18nManager.tr("cd_report_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=file_name
         )
         if not target_path:
             return
@@ -614,17 +623,17 @@ def close_counter(parent_widget):
 
         show_message(
             dlg,
-            "Clôture Validée",
-            f"<b>Arrêté de caisse certifié avec succès !</b><br><br>"
-            f"• <b>Recette Nette Espèces :</b> {_euro(net_cash)}<br>"
-            f"• <b>Recette Électronique (QR/Carte) :</b> {_euro(electronic_total)}<br>"
-            f"• <b>RECETTE GLOBALE SESSION :</b> <b>{_euro(global_receipts)}</b><br><br>"
-            f"<b>Pièce justificative légale générée :</b> {file_name}",
+            I18nManager.tr("cd_closed_title"),
+            I18nManager.tr("cd_closed").format(
+                net=_euro(net_cash), electronic=_euro(electronic_total), total=_euro(global_receipts), file=file_name
+            ),
             "success",
         )
         dlg.accept()
 
-    btn_pdf = create_button("Générer la Feuille de Caisse PDF et Clôturer", role="primary", icon="pdf", on_click=generate_report)
+    btn_pdf = create_button(
+        I18nManager.tr("cd_close_button"), role="primary", icon="pdf", tooltip=I18nManager.tr("cd_close_tooltip"), on_click=generate_report
+    )
 
     lay.addWidget(btn_pdf)
     dlg.exec()
@@ -646,10 +655,8 @@ def delete_counter(parent_widget, on_updated=None):
         ticket = parent_widget.counter_data[row]
         answer = QMessageBox.question(
             parent_widget,
-            "ASB€L — Option de Suppression",
-            f"<b>Que souhaitez-vous supprimer ?</b><br><br>"
-            f"• <b>Oui :</b> Supprimer uniquement la ligne sélectionnée ({ticket.get('ticket_id', '—')} : {ticket.get('detail', '—')})<br>"
-            f"• <b>Non :</b> Réinitialiser et effacer COMPLÈTEMENT la session du comptoir caisse",
+            I18nManager.tr("cd_delete_option_title"),
+            I18nManager.tr("cd_delete_option").format(ticket=ticket.get("ticket_id", "—"), detail=ticket.get("detail", "—")),
             QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel,
             QMessageBox.Yes,
         )
@@ -658,19 +665,15 @@ def delete_counter(parent_widget, on_updated=None):
             parent_widget._save_counter()
             if on_updated:
                 on_updated()
-            show_message(parent_widget, "Suppression", "La ligne sélectionnée a été supprimée.", "success")
+            show_message(parent_widget, I18nManager.tr("cd_delete_title"), I18nManager.tr("cd_line_deleted"), "success")
             return
         elif answer != QMessageBox.No:
             return
 
     answer = QMessageBox.question(
         parent_widget,
-        "ASB€L — Réinitialiser / Effacer le Comptoir",
-        "<b>Voulez-vous réinitialiser et EFFACER COMPLÈTEMENT le comptoir caisse ?</b><br><br>"
-        "Cette action va :<br>"
-        "• Effacer toutes les lignes et tickets enregistrés.<br>"
-        "• Fermer la session de caisse active.<br>"
-        "• Remettre l'affichage du comptoir à zéro.",
+        I18nManager.tr("cd_reset_title"),
+        I18nManager.tr("cd_reset_confirm"),
         QMessageBox.Yes | QMessageBox.No,
         QMessageBox.No,
     )
@@ -680,7 +683,7 @@ def delete_counter(parent_widget, on_updated=None):
         parent_widget._save_counter()
         if on_updated:
             on_updated()
-        show_message(parent_widget, "Réinitialisation", "Le comptoir caisse a été complètement réinitialisé et fermé.", "success")
+        show_message(parent_widget, I18nManager.tr("cd_reset_done_title"), I18nManager.tr("cd_reset_done"), "success")
 
 
 def export_counter(parent_widget):
@@ -694,8 +697,8 @@ def export_counter(parent_widget):
     """
     target_path = ask_file_path(
         parent_widget,
-        "Sélectionner l'emplacement d'export de la Caisse Nomade",
-        "Fichiers JSON Nomades (*.json)",
+        I18nManager.tr("cd_export_save"),
+        I18nManager.tr("cp_json_filter"),
         mode="save",
         default_name=COUNTER_EXPORT_FILE,
     )
@@ -712,14 +715,9 @@ def export_counter(parent_widget):
         # Also keep a copy in the session directory
         shutil.copy(target_path, SessionManager.get_path(COUNTER_EXPORT_FILE))
 
-        show_message(
-            parent_widget,
-            "Export Caisse Nomade",
-            f"<b>Session nomade de caisse exportée avec succès !</b><br><br><b>Emplacement :</b><br>{target_path}",
-            "success",
-        )
+        show_message(parent_widget, I18nManager.tr("cd_export_title"), I18nManager.tr("cd_export_done").format(path=target_path), "success")
     except Exception as err:
-        show_message(parent_widget, "Erreur", f"Erreur lors de l'export nomade : {err}", "error")
+        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cp_export_failed").format(error=err), "error")
 
 
 def merge_counter(parent_widget, on_updated=None):
@@ -732,7 +730,7 @@ def merge_counter(parent_widget, on_updated=None):
         parent_widget: The counter view (exposing ``session_config`` and ``counter_data``).
         on_updated: Optional function called after the tickets have been merged.
     """
-    path = ask_file_path(parent_widget, "Fusionner Caisse Nomade", "Fichiers JSON Nomades (*.json)", mode="open")
+    path = ask_file_path(parent_widget, I18nManager.tr("cd_merge_dialog"), I18nManager.tr("cp_json_filter"), mode="open")
     if path and os.path.exists(path):
         try:
             with open(path, encoding="utf-8") as f:
@@ -751,7 +749,10 @@ def merge_counter(parent_widget, on_updated=None):
                 if on_updated:
                     on_updated()
                 show_message(
-                    parent_widget, "Fusion Caisse Nomade", f"<b>{len(new_tickets)} ligne(s) de caisse comptoir fusionnée(s) avec succès !</b>", "success"
+                    parent_widget,
+                    I18nManager.tr("cd_merge_title"),
+                    I18nManager.tr("cd_merge_done").format(count=len(new_tickets)),
+                    "success",
                 )
         except Exception as err:
-            show_message(parent_widget, "Erreur", f"Erreur lors de la fusion de caisse : {err}", "error")
+            show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cd_merge_failed").format(error=err), "error")
