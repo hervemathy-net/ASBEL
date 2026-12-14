@@ -11,6 +11,7 @@ import unittest
 
 from core.managers.container import ArchiveManager
 from core.managers.session import SessionManager
+from core.models.journal_entry import ACCOUNT_BANK
 from core.utils.filenames import JOURNAL_FILE, MEMBERS_FILE, META_FILE
 
 
@@ -60,8 +61,8 @@ class TestContainerIntegration(unittest.TestCase):
                 json.dump(meta_src, f)
 
             journal_src = [
-                {"number": "001", "income": 1000.0, "expense": 200.0, "mode": "Banque"},
-                {"number": "002", "income": 500.0, "expense": 100.0, "mode": "Banque"},
+                {"number": "001", "income": 1000.0, "expense": 200.0, "account": ACCOUNT_BANK},
+                {"number": "002", "income": 500.0, "expense": 100.0, "account": ACCOUNT_BANK},
             ]
             with open(os.path.join(tmp_src, JOURNAL_FILE), "w", encoding="utf-8") as f:
                 json.dump(journal_src, f)

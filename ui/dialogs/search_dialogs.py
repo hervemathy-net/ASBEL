@@ -8,6 +8,7 @@ from pathlib import Path
 
 from core.managers.i18n import I18nManager
 from core.managers.pdf_report import PdfReportManager
+from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH
 from core.utils.filenames import JOURNAL_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
@@ -27,6 +28,21 @@ from ui.qt_compat import (
 )
 from ui.utils.assets import apply_window_icon
 from ui.utils.background import run_in_background
+
+
+def get_account_label(account: str) -> str:
+    """
+    Return the translated name of a treasury account code.
+
+    Args:
+        account: stored code (``ACCOUNT_BANK`` or ``ACCOUNT_CASH``); other values are left as stored.
+
+    Returns:
+        The label of the account in the active language.
+    """
+    keys = {ACCOUNT_BANK: "bank", ACCOUNT_CASH: "cash"}
+    key = keys.get(account)
+    return I18nManager.tr(key) if key else str(account)
 
 
 def search_journal(parent_widget, on_updated=None):
@@ -269,7 +285,7 @@ def search_journal(parent_widget, on_updated=None):
                 expense = float(entry.get("expense", 0) or 0)
                 income_item = TableManager.format_amount_item(income, show_sign=True) if income > 0 else TableManager.format_cell_item("—", align="right")
                 expense_item = TableManager.format_amount_item(-expense, show_sign=False) if expense > 0 else TableManager.format_cell_item("—", align="right")
-                account_item = TableManager.format_cell_item(entry.get("account", "—"), align="center")
+                account_item = TableManager.format_cell_item(get_account_label(entry.get("account", "—")), align="center")
                 note_item = TableManager.format_cell_item(entry.get("note", "—") if entry.get("note") else "—")
                 doc = entry.get("supporting_doc")
                 doc_text = f"{doc}" if doc and str(doc) not in ["—", "-", "None", "null"] else "—"

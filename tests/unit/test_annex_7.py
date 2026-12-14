@@ -4,6 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from core.managers.pdf_report import PdfReportManager
+from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH
 
 ORG = {"name": "Test ASBL", "cbe_number": "0123.456.789", "iban": "BE68 5390 0754 7034", "year": 2026}
 
@@ -11,8 +12,8 @@ ORG = {"name": "Test ASBL", "cbe_number": "0123.456.789", "iban": "BE68 5390 075
 class TestAnnex7(unittest.TestCase):
     def test_pdf_with_journal_and_opening_balances(self):
         journal = [
-            {"date": "2026-02-01", "income": 100.0, "expense": 0.0, "account": "Banque"},
-            {"date": "2026-02-02", "income": 0.0, "expense": 30.0, "account": "Caisse"},
+            {"date": "2026-02-01", "income": 100.0, "expense": 0.0, "account": ACCOUNT_BANK},
+            {"date": "2026-02-02", "income": 0.0, "expense": 30.0, "account": ACCOUNT_CASH},
         ]
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "annex_7.pdf"

@@ -30,7 +30,7 @@ from ui.dialogs.messages import (
     show_message,
 )
 from ui.dialogs.reasons_dialog import edit_reasons_categories_dialog
-from ui.dialogs.search_dialogs import search_journal
+from ui.dialogs.search_dialogs import get_account_label, search_journal
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.managers.theme import ThemeManager
@@ -397,7 +397,7 @@ class JournalView(BaseResponsiveView):
                 expense_item = (
                     TableManager.format_amount_item(float(-expense), show_sign=False) if expense > 0 else TableManager.format_cell_item("—", align="right")
                 )
-                account_item = TableManager.format_cell_item(entry.get("account", "—"), align="center")
+                account_item = TableManager.format_cell_item(get_account_label(entry.get("account", "—")), align="center")
                 note_item = TableManager.format_cell_item(entry.get("note", "—") if entry.get("note") else "—")
                 doc_name = entry.get("supporting_doc")
                 doc_text = f"{doc_name}" if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
