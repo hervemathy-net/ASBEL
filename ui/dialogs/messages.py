@@ -252,18 +252,16 @@ def ask_number(parent, title: str, message: str, min_val: int = 2000, max_val: i
     return spin.value(), accepted
 
 
-def ask_file_path(
-    parent_widget, title: str, filter_str: str = "Conteneurs d'exercice ASB€L (*.asbel *.zip)", mode: str = "open", default_name: str = ""
-) -> str:
+def ask_file_path(parent_widget, title: str, filter_str: str | None = None, mode: str = "open", default_name: str = "") -> str:
     """
-    Open a non-native Qt file picker, fully styled by the QSS of the active theme and translated into French.
+    Open a non-native Qt file picker, fully styled by the QSS of the active theme and translated into the active language.
 
     Replaces ``QFileDialog.getOpenFileName`` and ``QFileDialog.getSaveFileName``.
 
     Args:
         parent_widget: Parent widget.
         title: Title of the dialog, prefixed with "ASB€L — ".
-        filter_str: Qt file filter (e.g. ``"Fichiers PDF (*.pdf)"``).
+        filter_str: Qt file filter (e.g. ``"PDF files (*.pdf)"``); the fiscal year container filter when omitted.
         mode: ``open`` to pick an existing file, ``save`` to choose where to write one.
         default_name: Suggested file name in save mode.
 
@@ -273,6 +271,7 @@ def ask_file_path(
     if not QT_AVAILABLE:
         return default_name
 
+    filter_str = filter_str or I18nManager.tr("da_container_filter")
     parent = _get_valid_parent_widget(parent_widget)
     dlg = QFileDialog(parent, f"ASB€L — {title}", "", filter_str)
 
@@ -333,29 +332,24 @@ def handle_import_duplicates(parent, existing_entries: list[dict], new_entries: 
     if new_count == 0:
         force_import = ask_confirmation(
             parent,
-            "Doublons d'Importation Détectés",
-            f"<b>Doublons d'importation identifiés :</b><br><br>"
-            f"Les <b>{duplicate_count} opération(s)</b> de ce fichier existent DÉJÀ à l'identique dans votre Livre-Journal.<br><br>"
-            f"Voulez-vous forcer quand même leur ré-importation en double ?",
+            I18nManager.tr("ms_dup_title"),
+            I18nManager.tr("ms_dup_all").format(count=duplicate_count),
         )
         if force_import:
             return list(new_entries)
-        show_message(parent, "Importation Ignorée", "Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.", "info")
+        show_message(parent, I18nManager.tr("ms_dup_ignored_title"), I18nManager.tr("ms_dup_ignored"), "info")
         return []
 
     if QT_AVAILABLE:
         parent_widget = _get_valid_parent_widget(parent)
         msg_box = QMessageBox(parent_widget) if parent_widget else QMessageBox()
-        msg_box.setWindowTitle("ASB€L — Doublons Partiels Détectés")
-        msg_box.setText(
-            f"<b>Des doublons ont été identifiés dans le fichier :</b><br><br>"
-            f"• <b>{new_count} nouvelle(s) opération(s)</b> inédite(s)<br>"
-            f"• <b>{duplicate_count} doublon(s)</b> déjà présent(s) dans le journal<br><br>"
-            f"Voulez-vous <b>ignorer les {duplicate_count} doublon(s)</b> et n'importer que les <b>{new_count} nouvelle(s) écriture(s)</b> ?"
-        )
-        btn_ignore = msg_box.addButton("Ignorer les doublons (Recommandé)", QMessageBox.YesRole)
-        btn_all = msg_box.addButton("Tout importer quand même", QMessageBox.NoRole)
-        msg_box.addButton("Annuler", QMessageBox.RejectRole)
+        msg_box.setWindowTitle(I18nManager.tr("ms_dup_partial_window"))
+        msg_box.setText(I18nManager.tr("ms_dup_partial").format(new_count=new_count, duplicate_count=duplicate_count))
+        btn_ignore = msg_box.addButton(I18nManager.tr("ms_dup_ignore"), QMessageBox.YesRole)
+        btn_ignore.setToolTip(I18nManager.tr("ms_dup_ignore_tooltip"))
+        btn_all = msg_box.addButton(I18nManager.tr("ms_dup_import_all"), QMessageBox.NoRole)
+        btn_all.setToolTip(I18nManager.tr("ms_dup_import_all_tooltip"))
+        msg_box.addButton(I18nManager.tr("cancel"), QMessageBox.RejectRole)
         msg_box.setDefaultButton(btn_ignore)
         msg_box.exec()
 
@@ -384,7 +378,7 @@ def choose_duplicates_to_keep_dialog(parent_widget, duplicates: list[dict]) -> l
         return []
 
     dlg = QDialog(parent_widget)
-    dlg.setWindowTitle("ASB€L — Sélection Ligne par Ligne des Doublons")
+    dlg.setWindowTitle(I18nManager.tr("ms_pick_window"))
     dlg.resize(600, 420)
     apply_window_icon(dlg)
 
@@ -392,11 +386,11 @@ def choose_duplicates_to_keep_dialog(parent_widget, duplicates: list[dict]) -> l
     lay.setContentsMargins(18, 16, 18, 16)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Sélection Individuelle des Doublons à Importer</b>")
+    hdr = QLabel(I18nManager.tr("ms_pick_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    sub = QLabel("<i>Cochez uniquement les opérations spécifiques que vous souhaitez ré-importer dans le Livre-Journal.</i>")
+    sub = QLabel(I18nManager.tr("ms_pick_hint"))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     lay.addWidget(sub)
@@ -438,8 +432,8 @@ def choose_duplicates_to_keep_dialog(parent_widget, duplicates: list[dict]) -> l
             chk.setChecked(False)
 
     btn_sel_lay = QHBoxLayout()
-    btn_all = create_button("Tout cocher", role="secondary", icon="check", on_click=check_all)
-    btn_none = create_button("Tout décocher", role="secondary", icon="close", on_click=check_none)
+    btn_all = create_button(I18nManager.tr("ms_check_all"), role="secondary", icon="check", on_click=check_all)
+    btn_none = create_button(I18nManager.tr("ms_check_none"), role="secondary", icon="close", on_click=check_none)
 
     btn_sel_lay.addWidget(btn_all)
     btn_sel_lay.addWidget(btn_none)
@@ -447,7 +441,13 @@ def choose_duplicates_to_keep_dialog(parent_widget, duplicates: list[dict]) -> l
     lay.addLayout(btn_sel_lay)
 
     b_lay = QHBoxLayout()
-    btn_validate = create_button("Valider la Sélection", role="primary", icon="save", on_click=dlg.accept)
+    btn_validate = create_button(
+        I18nManager.tr("ms_validate_selection"),
+        role="primary",
+        icon="save",
+        tooltip=I18nManager.tr("ms_validate_selection_tooltip"),
+        on_click=dlg.accept,
+    )
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     b_lay.addWidget(btn_validate, 2)
@@ -471,8 +471,8 @@ def show_layout_preview_dialog(mode_num: int, parent_dialog=None):
     img_path = get_asset_path(file_name)
 
     dlg = QDialog(parent_dialog)
-    layout_title = "Modèle 1 (2 coupons par page A4 Paysage)" if mode_num == 1 else "Modèle 2 (1 coupon par page A4 Paysage)"
-    dlg.setWindowTitle(f"ASB€L — Schéma Explicatif : {layout_title}")
+    layout_title = I18nManager.tr("ms_layout_model_1" if mode_num == 1 else "ms_layout_model_2")
+    dlg.setWindowTitle(I18nManager.tr("ms_layout_window").format(title=layout_title))
     dlg.resize(720, 540)
     apply_window_icon(dlg)
 
@@ -480,16 +480,12 @@ def show_layout_preview_dialog(mode_num: int, parent_dialog=None):
     v_lay.setContentsMargins(18, 16, 18, 16)
     v_lay.setSpacing(12)
 
-    lbl_title = QLabel(f"<b>Schéma Explicatif de Disposition — {layout_title}</b>")
+    lbl_title = QLabel(I18nManager.tr("ms_layout_header").format(title=layout_title))
     lbl_title.setObjectName("viewTitle")
     lbl_title.setAlignment(Qt.AlignCenter)
     v_lay.addWidget(lbl_title)
 
-    lbl_desc = QLabel(
-        "Ce schéma illustre l'organisation des zones "
-        "(Descriptif et Bon de commande à découper) "
-        "à prévoir lors de la création de votre fichier modèle PDF de fond."
-    )
+    lbl_desc = QLabel(I18nManager.tr("ms_layout_desc"))
     lbl_desc.setObjectName("subText")
     lbl_desc.setAlignment(Qt.AlignCenter)
     v_lay.addWidget(lbl_desc)
@@ -503,13 +499,13 @@ def show_layout_preview_dialog(mode_num: int, parent_dialog=None):
         if not pix.isNull():
             lbl_img.setPixmap(pix.scaled(660, 400, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         else:
-            lbl_img.setText("Impossible de charger le visuel du schéma.")
+            lbl_img.setText(I18nManager.tr("ms_layout_load_failed"))
     else:
-        lbl_img.setText(f"L'image du schéma explicatif '{file_name}' est introuvable.")
+        lbl_img.setText(I18nManager.tr("ms_layout_missing").format(name=file_name))
 
     v_lay.addWidget(lbl_img, 1)
 
-    btn_close = create_button("Fermer la visualisation", role="secondary", icon="close", on_click=dlg.accept)
+    btn_close = create_button(I18nManager.tr("close"), role="secondary", icon="close", on_click=dlg.accept)
     v_lay.addWidget(btn_close, 0, Qt.AlignCenter)
 
     dlg.exec()

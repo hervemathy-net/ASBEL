@@ -9,6 +9,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from core.managers.i18n import I18nManager
 from ui.managers.notification import NotificationManager
 from ui.managers.print import PrintManager
 from ui.qt_compat import QT_AVAILABLE, QGuiApplication
@@ -27,7 +28,7 @@ class ExportManager:
         Exporte une liste de données au format CSV encodé en UTF-8 avec signature BOM (lisibilité Excel sans bogue d'accent).
         """
         if not data:
-            NotificationManager.show_warning(parent_widget, "Exportation CSV", "Aucune donnée à exporter.")
+            NotificationManager.show_warning(parent_widget, I18nManager.tr("ex_csv_title"), I18nManager.tr("ex_none"))
             return False
 
         try:
@@ -41,11 +42,19 @@ class ExportManager:
                 writer.writeheader()
                 writer.writerows(data)
 
-            NotificationManager.show_toast(parent_widget, f"Exportation CSV réussie ({len(data)} ligne(s)) : {p.name}", type_msg="success")
+            NotificationManager.show_toast(
+                parent_widget,
+                I18nManager.tr("ex_csv_done").format(count=len(data), name=p.name),
+                type_msg="success",
+            )
             return True
         except Exception as err:
             logger.error(f"Échec de l'exportation CSV : {err}")
-            NotificationManager.show_error(parent_widget, "Erreur d'Exportation", f"Impossible d'enregistrer le fichier CSV :<br>{err}")
+            NotificationManager.show_error(
+                parent_widget,
+                I18nManager.tr("ex_failed_title"),
+                I18nManager.tr("ex_csv_failed").format(error=err),
+            )
             return False
 
     @classmethod
@@ -54,7 +63,7 @@ class ExportManager:
         Exporte les données vers un classeur Excel (.xlsx).
         """
         if not data:
-            NotificationManager.show_warning(parent_widget, "Exportation Excel", "Aucune donnée à exporter.")
+            NotificationManager.show_warning(parent_widget, I18nManager.tr("ex_excel_title"), I18nManager.tr("ex_none"))
             return False
 
         try:
@@ -66,7 +75,7 @@ class ExportManager:
             df = pd.DataFrame(data)
             df.to_excel(p, index=False, engine="openpyxl")
 
-            NotificationManager.show_toast(parent_widget, f"Classeur Excel généré avec succès : {p.name}", type_msg="success")
+            NotificationManager.show_toast(parent_widget, I18nManager.tr("ex_excel_done").format(name=p.name), type_msg="success")
             return True
         except Exception as err:
             logger.warning(f"Pandas/Openpyxl non disponible, repli sur CSV : {err}")
@@ -85,7 +94,7 @@ class ExportManager:
         Copie les données tabulées dans le presse-papier système.
         """
         if not data:
-            NotificationManager.show_warning(parent_widget, "Presse-papier", "Aucune donnée à copier.")
+            NotificationManager.show_warning(parent_widget, I18nManager.tr("ex_clip_title"), I18nManager.tr("ex_clip_none"))
             return False
 
         try:
@@ -101,7 +110,7 @@ class ExportManager:
                 if clipboard:
                     clipboard.setText(text)
 
-            NotificationManager.show_toast(parent_widget, f"{len(data)} ligne(s) copiée(s) dans le presse-papier !", type_msg="info")
+            NotificationManager.show_toast(parent_widget, I18nManager.tr("ex_clip_done").format(count=len(data)), type_msg="info")
             return True
         except Exception as err:
             logger.error(f"Échec du copier dans le presse-papier : {err}")

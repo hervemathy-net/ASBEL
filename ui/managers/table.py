@@ -4,6 +4,7 @@ ASB€L v0.7.64
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+from core.managers.i18n import I18nManager
 from ui.components.material_table import MaterialTable
 from ui.managers.factory import create_button
 from ui.qt_compat import QPushButton, Qt, QTableWidgetItem
@@ -74,11 +75,12 @@ class TableManager:
         return btn
 
     @staticmethod
-    def populate_table(table: MaterialTable, rows_data: list, empty_message: str = "Aucune donnée disponible."):
+    def populate_table(table: MaterialTable, rows_data: list, empty_message: str | None = None):
         if not table:
             return
 
         table.clearContents()
+        empty_message = empty_message or I18nManager.tr("tb_empty")
 
         if rows_data:
             table.setRowCount(len(rows_data))

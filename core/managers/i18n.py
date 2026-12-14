@@ -4089,6 +4089,316 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "<b>Haushaltsplan erfolgreich gespeichert!</b>",
         "en": "<b>Forecast budget saved successfully!</b>",
     },
+    # Generic messages and dialogs (messages.py)
+    "ms_dup_title": {
+        "fr": "Doublons d'Importation Détectés",
+        "nl": "Gedetecteerde Dubbele Imports",
+        "de": "Erkannte Import-Duplikate",
+        "en": "Import Duplicates Detected",
+    },
+    "ms_dup_all": {
+        "fr": "<b>Doublons d'importation identifiés :</b><br><br>"
+        "Les <b>{count} opération(s)</b> de ce fichier existent DÉJÀ à l'identique dans votre Livre-Journal.<br><br>"
+        "Voulez-vous forcer quand même leur ré-importation en double ?",
+        "nl": "<b>Dubbele imports vastgesteld:</b><br><br>"
+        "De <b>{count} verrichting(en)</b> van dit bestand bestaan REEDS identiek in uw Dagboek.<br><br>"
+        "Wilt u ze toch dubbel opnieuw importeren?",
+        "de": "<b>Import-Duplikate erkannt:</b><br><br>"
+        "Die <b>{count} Vorgang/Vorgänge</b> dieser Datei existieren BEREITS identisch in Ihrem Journal.<br><br>"
+        "Möchten Sie sie trotzdem doppelt erneut importieren?",
+        "en": "<b>Import duplicates identified:</b><br><br>"
+        "The <b>{count} transaction(s)</b> of this file ALREADY exist identically in your Journal.<br><br>"
+        "Do you want to force their re-import as duplicates anyway?",
+    },
+    "ms_dup_ignored_title": {
+        "fr": "Importation Ignorée",
+        "nl": "Import Genegeerd",
+        "de": "Import Ignoriert",
+        "en": "Import Ignored",
+    },
+    "ms_dup_ignored": {
+        "fr": "Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.",
+        "nl": "Er is geen dubbel opnieuw geïmporteerd. Uw Dagboek behoudt zijn gegevens ongewijzigd.",
+        "de": "Es wurde kein Duplikat erneut importiert. Ihr Journal behält seine Daten unverändert.",
+        "en": "No duplicate was re-imported. Your Journal keeps its data intact.",
+    },
+    "ms_dup_partial_window": {
+        "fr": "ASB€L — Doublons Partiels Détectés",
+        "nl": "ASB€L — Gedeeltelijke Dubbels Gedetecteerd",
+        "de": "ASB€L — Teilweise Duplikate Erkannt",
+        "en": "ASB€L — Partial Duplicates Detected",
+    },
+    "ms_dup_partial": {
+        "fr": "<b>Des doublons ont été identifiés dans le fichier :</b><br><br>"
+        "• <b>{new_count} nouvelle(s) opération(s)</b> inédite(s)<br>"
+        "• <b>{duplicate_count} doublon(s)</b> déjà présent(s) dans le journal<br><br>"
+        "Voulez-vous <b>ignorer les {duplicate_count} doublon(s)</b> et n'importer que les "
+        "<b>{new_count} nouvelle(s) écriture(s)</b> ?",
+        "nl": "<b>In het bestand zijn dubbels vastgesteld:</b><br><br>"
+        "• <b>{new_count} nieuwe verrichting(en)</b> die nog niet bestaan<br>"
+        "• <b>{duplicate_count} dubbel(s)</b> die al in het dagboek staan<br><br>"
+        "Wilt u <b>de {duplicate_count} dubbel(s) negeren</b> en enkel de "
+        "<b>{new_count} nieuwe inschrijving(en)</b> importeren?",
+        "de": "<b>In der Datei wurden Duplikate erkannt:</b><br><br>"
+        "• <b>{new_count} neue Vorgänge</b>, die noch nicht existieren<br>"
+        "• <b>{duplicate_count} Duplikat(e)</b>, bereits im Journal vorhanden<br><br>"
+        "Möchten Sie <b>die {duplicate_count} Duplikat(e) ignorieren</b> und nur die "
+        "<b>{new_count} neuen Einträge</b> importieren?",
+        "en": "<b>Duplicates were identified in the file:</b><br><br>"
+        "• <b>{new_count} new transaction(s)</b> not yet recorded<br>"
+        "• <b>{duplicate_count} duplicate(s)</b> already present in the journal<br><br>"
+        "Do you want to <b>ignore the {duplicate_count} duplicate(s)</b> and import only the "
+        "<b>{new_count} new entry/entries</b>?",
+    },
+    "ms_dup_ignore": {
+        "fr": "Ignorer doublons",
+        "nl": "Dubbels negeren",
+        "de": "Duplikate ignorieren",
+        "en": "Ignore duplicates",
+    },
+    "ms_dup_ignore_tooltip": {
+        "fr": "Ignorer les doublons et n'importer que les nouvelles écritures (recommandé)",
+        "nl": "De dubbels negeren en enkel de nieuwe inschrijvingen importeren (aanbevolen)",
+        "de": "Die Duplikate ignorieren und nur die neuen Einträge importieren (empfohlen)",
+        "en": "Ignore the duplicates and import only the new entries (recommended)",
+    },
+    "ms_dup_import_all": {
+        "fr": "Tout importer",
+        "nl": "Alles importeren",
+        "de": "Alle importieren",
+        "en": "Import all",
+    },
+    "ms_dup_import_all_tooltip": {
+        "fr": "Importer toutes les opérations, doublons compris",
+        "nl": "Alle verrichtingen importeren, dubbels inbegrepen",
+        "de": "Alle Vorgänge importieren, einschließlich der Duplikate",
+        "en": "Import all the transactions, duplicates included",
+    },
+    "ms_pick_window": {
+        "fr": "ASB€L — Sélection Ligne par Ligne des Doublons",
+        "nl": "ASB€L — Selectie per Rij van de Dubbels",
+        "de": "ASB€L — Zeilenweise Auswahl der Duplikate",
+        "en": "ASB€L — Line-by-Line Selection of Duplicates",
+    },
+    "ms_pick_header": {
+        "fr": "<b>Sélection Individuelle des Doublons à Importer</b>",
+        "nl": "<b>Individuele Selectie van de te Importeren Dubbels</b>",
+        "de": "<b>Einzelauswahl der zu Importierenden Duplikate</b>",
+        "en": "<b>Individual Selection of the Duplicates to Import</b>",
+    },
+    "ms_pick_hint": {
+        "fr": "<i>Cochez uniquement les opérations spécifiques que vous souhaitez ré-importer dans le Livre-Journal.</i>",
+        "nl": "<i>Vink enkel de specifieke verrichtingen aan die u opnieuw in het Dagboek wilt importeren.</i>",
+        "de": "<i>Markieren Sie nur die bestimmten Vorgänge, die Sie erneut in das Journal importieren möchten.</i>",
+        "en": "<i>Tick only the specific transactions you want to re-import into the Journal.</i>",
+    },
+    "ms_check_all": {"fr": "Tout cocher", "nl": "Alles aanvinken", "de": "Alle markieren", "en": "Check all"},
+    "ms_check_none": {"fr": "Tout décocher", "nl": "Niets aanvinken", "de": "Keine markieren", "en": "Uncheck all"},
+    "ms_validate_selection": {
+        "fr": "Valider sélection",
+        "nl": "Selectie bevestigen",
+        "de": "Auswahl bestätigen",
+        "en": "Confirm selection",
+    },
+    "ms_validate_selection_tooltip": {
+        "fr": "Importer les doublons cochés",
+        "nl": "De aangevinkte dubbels importeren",
+        "de": "Die markierten Duplikate importieren",
+        "en": "Import the ticked duplicates",
+    },
+    "ms_layout_model_1": {
+        "fr": "Modèle 1 (2 coupons par page A4 Paysage)",
+        "nl": "Model 1 (2 coupons per A4-pagina Liggend)",
+        "de": "Modell 1 (2 Abschnitte pro A4-Seite Querformat)",
+        "en": "Model 1 (2 coupons per A4 Landscape page)",
+    },
+    "ms_layout_model_2": {
+        "fr": "Modèle 2 (1 coupon par page A4 Paysage)",
+        "nl": "Model 2 (1 coupon per A4-pagina Liggend)",
+        "de": "Modell 2 (1 Abschnitt pro A4-Seite Querformat)",
+        "en": "Model 2 (1 coupon per A4 Landscape page)",
+    },
+    "ms_layout_window": {
+        "fr": "ASB€L — Schéma Explicatif : {title}",
+        "nl": "ASB€L — Verklarend Schema: {title}",
+        "de": "ASB€L — Erläuterndes Schema: {title}",
+        "en": "ASB€L — Explanatory Diagram: {title}",
+    },
+    "ms_layout_header": {
+        "fr": "<b>Schéma Explicatif de Disposition — {title}</b>",
+        "nl": "<b>Verklarend Indelingsschema — {title}</b>",
+        "de": "<b>Erläuterndes Anordnungsschema — {title}</b>",
+        "en": "<b>Explanatory Layout Diagram — {title}</b>",
+    },
+    "ms_layout_desc": {
+        "fr": "Ce schéma illustre l'organisation des zones (Descriptif et Bon de commande à découper) "
+        "à prévoir lors de la création de votre fichier modèle PDF de fond.",
+        "nl": "Dit schema toont de indeling van de zones (Beschrijving en uit te knippen bestelbon) "
+        "waarmee u rekening moet houden bij het maken van uw PDF-achtergrondsjabloon.",
+        "de": "Dieses Schema zeigt die Anordnung der Bereiche (Beschreibung und abzutrennender Bestellschein), "
+        "die Sie bei der Erstellung Ihrer PDF-Hintergrundvorlage vorsehen müssen.",
+        "en": "This diagram shows the layout of the areas (Description and order form to cut out) "
+        "to plan for when creating your background PDF template.",
+    },
+    "ms_layout_load_failed": {
+        "fr": "Impossible de charger le visuel du schéma.",
+        "nl": "De afbeelding van het schema kan niet worden geladen.",
+        "de": "Die Grafik des Schemas kann nicht geladen werden.",
+        "en": "Unable to load the diagram image.",
+    },
+    "ms_layout_missing": {
+        "fr": "L'image du schéma explicatif '{name}' est introuvable.",
+        "nl": "De afbeelding van het verklarend schema '{name}' is niet gevonden.",
+        "de": "Die Grafik des erläuternden Schemas '{name}' wurde nicht gefunden.",
+        "en": "The explanatory diagram image '{name}' was not found.",
+    },
+    # Print manager
+    "pm_not_found_title": {
+        "fr": "Document Introuvable",
+        "nl": "Document Niet Gevonden",
+        "de": "Dokument Nicht Gefunden",
+        "en": "Document Not Found",
+    },
+    "pm_not_found": {
+        "fr": "Le fichier PDF <b>'{name}'</b> n'existe pas ou ne peut pas être lu.",
+        "nl": "Het PDF-bestand <b>'{name}'</b> bestaat niet of kan niet worden gelezen.",
+        "de": "Die PDF-Datei <b>'{name}'</b> existiert nicht oder kann nicht gelesen werden.",
+        "en": "The PDF file <b>'{name}'</b> does not exist or cannot be read.",
+    },
+    "pm_opened": {
+        "fr": "Document '{name}' ouvert dans la visionneuse PDF",
+        "nl": "Document '{name}' geopend in de PDF-viewer",
+        "de": "Dokument '{name}' im PDF-Betrachter geöffnet",
+        "en": "Document '{name}' opened in the PDF viewer",
+    },
+    "pm_open_failed_title": {
+        "fr": "Erreur d'Ouverture",
+        "nl": "Openingsfout",
+        "de": "Öffnungsfehler",
+        "en": "Opening Error",
+    },
+    "pm_open_failed": {
+        "fr": "Impossible d'ouvrir le document PDF :<br>{error}",
+        "nl": "Het PDF-document kan niet worden geopend:<br>{error}",
+        "de": "Das PDF-Dokument kann nicht geöffnet werden:<br>{error}",
+        "en": "Unable to open the PDF document:<br>{error}",
+    },
+    "pm_print_default": {"fr": "Impression ASB€L", "nl": "Afdruk ASB€L", "de": "Druck ASB€L", "en": "ASB€L Printing"},
+    "pm_print_heading": {"fr": "Impression", "nl": "Afdrukken", "de": "Drucken", "en": "Printing"},
+    "pm_print_unavailable": {
+        "fr": "Le module d'impression n'est pas disponible dans cet environnement.",
+        "nl": "De afdrukmodule is niet beschikbaar in deze omgeving.",
+        "de": "Das Druckmodul ist in dieser Umgebung nicht verfügbar.",
+        "en": "The printing module is not available in this environment.",
+    },
+    "pm_print_sent": {
+        "fr": "Impression envoyée à l'imprimante avec succès !",
+        "nl": "Afdruk succesvol naar de printer gestuurd!",
+        "de": "Druck erfolgreich an den Drucker gesendet!",
+        "en": "Print job sent to the printer successfully!",
+    },
+    "pm_print_failed_title": {
+        "fr": "Erreur d'Impression",
+        "nl": "Afdrukfout",
+        "de": "Druckfehler",
+        "en": "Printing Error",
+    },
+    "pm_print_failed": {
+        "fr": "L'impression a échoué :<br>{error}",
+        "nl": "Het afdrukken is mislukt:<br>{error}",
+        "de": "Der Druck ist fehlgeschlagen:<br>{error}",
+        "en": "Printing failed:<br>{error}",
+    },
+    "pm_preview_default": {
+        "fr": "Prévisualisation d'impression",
+        "nl": "Afdrukvoorbeeld",
+        "de": "Druckvorschau",
+        "en": "Print preview",
+    },
+    "pm_preview_heading": {"fr": "Prévisualisation", "nl": "Voorbeeld", "de": "Vorschau", "en": "Preview"},
+    "pm_preview_unavailable": {
+        "fr": "La prévisualisation d'impression n'est pas disponible dans cet environnement.",
+        "nl": "Het afdrukvoorbeeld is niet beschikbaar in deze omgeving.",
+        "de": "Die Druckvorschau ist in dieser Umgebung nicht verfügbar.",
+        "en": "The print preview is not available in this environment.",
+    },
+    "pm_preview_failed_title": {
+        "fr": "Erreur de Prévisualisation",
+        "nl": "Voorbeeldfout",
+        "de": "Vorschaufehler",
+        "en": "Preview Error",
+    },
+    "pm_preview_failed": {
+        "fr": "Impossible d'afficher la prévisualisation :<br>{error}",
+        "nl": "Het voorbeeld kan niet worden getoond:<br>{error}",
+        "de": "Die Vorschau kann nicht angezeigt werden:<br>{error}",
+        "en": "Unable to display the preview:<br>{error}",
+    },
+    "pm_report_failed_title": {
+        "fr": "Erreur de Génération",
+        "nl": "Generatiefout",
+        "de": "Erstellungsfehler",
+        "en": "Generation Error",
+    },
+    "pm_report_failed": {
+        "fr": "Impossible de générer le rapport '{name}' :<br>{error}",
+        "nl": "Het rapport '{name}' kan niet worden gegenereerd:<br>{error}",
+        "de": "Der Bericht '{name}' kann nicht erstellt werden:<br>{error}",
+        "en": "Unable to generate the report '{name}':<br>{error}",
+    },
+    # Export manager
+    "ex_csv_title": {"fr": "Exportation CSV", "nl": "CSV-export", "de": "CSV-Export", "en": "CSV Export"},
+    "ex_excel_title": {"fr": "Exportation Excel", "nl": "Excel-export", "de": "Excel-Export", "en": "Excel Export"},
+    "ex_none": {
+        "fr": "Aucune donnée à exporter.",
+        "nl": "Geen gegevens om te exporteren.",
+        "de": "Keine Daten zum Exportieren.",
+        "en": "No data to export.",
+    },
+    "ex_csv_done": {
+        "fr": "Exportation CSV réussie ({count} ligne(s)) : {name}",
+        "nl": "CSV-export geslaagd ({count} rij(en)): {name}",
+        "de": "CSV-Export erfolgreich ({count} Zeile(n)): {name}",
+        "en": "CSV export successful ({count} row(s)): {name}",
+    },
+    "ex_failed_title": {
+        "fr": "Erreur d'Exportation",
+        "nl": "Exportfout",
+        "de": "Exportfehler",
+        "en": "Export Error",
+    },
+    "ex_csv_failed": {
+        "fr": "Impossible d'enregistrer le fichier CSV :<br>{error}",
+        "nl": "Het CSV-bestand kan niet worden opgeslagen:<br>{error}",
+        "de": "Die CSV-Datei kann nicht gespeichert werden:<br>{error}",
+        "en": "Unable to save the CSV file:<br>{error}",
+    },
+    "ex_excel_done": {
+        "fr": "Classeur Excel généré avec succès : {name}",
+        "nl": "Excel-werkmap succesvol aangemaakt: {name}",
+        "de": "Excel-Arbeitsmappe erfolgreich erstellt: {name}",
+        "en": "Excel workbook generated successfully: {name}",
+    },
+    "ex_clip_title": {"fr": "Presse-papier", "nl": "Klembord", "de": "Zwischenablage", "en": "Clipboard"},
+    "ex_clip_none": {
+        "fr": "Aucune donnée à copier.",
+        "nl": "Geen gegevens om te kopiëren.",
+        "de": "Keine Daten zum Kopieren.",
+        "en": "No data to copy.",
+    },
+    "ex_clip_done": {
+        "fr": "{count} ligne(s) copiée(s) dans le presse-papier !",
+        "nl": "{count} rij(en) naar het klembord gekopieerd!",
+        "de": "{count} Zeile(n) in die Zwischenablage kopiert!",
+        "en": "{count} row(s) copied to the clipboard!",
+    },
+    # Table manager
+    "tb_empty": {
+        "fr": "Aucune donnée disponible.",
+        "nl": "Geen gegevens beschikbaar.",
+        "de": "Keine Daten verfügbar.",
+        "en": "No data available.",
+    },
     # Regulatory tools screen
     "rt_subtitle": {
         "fr": "<b>Calculateurs Réglementaires Belges :</b>",

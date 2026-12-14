@@ -7,6 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import os
 from pathlib import Path
 
+from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from ui.managers.notification import NotificationManager
 from ui.qt_compat import (
@@ -36,7 +37,11 @@ class PrintManager:
         """
         p = Path(pdf_path).resolve()
         if not p.exists() or not p.is_file():
-            NotificationManager.show_error(parent_widget, "Document Introuvable", f"Le fichier PDF <b>'{p.name}'</b> n'existe pas ou ne peut pas être lu.")
+            NotificationManager.show_error(
+                parent_widget,
+                I18nManager.tr("pm_not_found_title"),
+                I18nManager.tr("pm_not_found").format(name=p.name),
+            )
             return False
 
         try:
@@ -54,22 +59,31 @@ class PrintManager:
                 else:
                     subprocess.Popen(["xdg-open", str(p)])
 
-            NotificationManager.show_toast(parent_widget, f"Document '{p.name}' ouvert dans la visionneuse PDF", type_msg="info")
+            NotificationManager.show_toast(parent_widget, I18nManager.tr("pm_opened").format(name=p.name), type_msg="info")
             return True
         except Exception as err:
-            NotificationManager.show_error(parent_widget, "Erreur d'Ouverture", f"Impossible d'ouvrir le document PDF :<br>{err}")
+            NotificationManager.show_error(
+                parent_widget,
+                I18nManager.tr("pm_open_failed_title"),
+                I18nManager.tr("pm_open_failed").format(error=err),
+            )
             return False
 
     @classmethod
-    def print_widget(cls, widget, title: str = "Impression ASB€L") -> bool:
+    def print_widget(cls, widget, title: str | None = None) -> bool:
         """
         Print a widget (or table) through the system print dialog.
+
+        Args:
+            widget: Widget to print.
+            title: Title of the document (generic label when omitted).
 
         Returns:
             True when the document was sent to the printer.
         """
+        title = title or I18nManager.tr("pm_print_default")
         if not QT_AVAILABLE or QPrinter is None or QPrintDialog is None:
-            NotificationManager.show_info(widget, "Impression", "Le module d'impression n'est pas disponible dans cet environnement.")
+            NotificationManager.show_info(widget, I18nManager.tr("pm_print_heading"), I18nManager.tr("pm_print_unavailable"))
             return False
 
         try:
@@ -85,25 +99,30 @@ class PrintManager:
                 if hasattr(widget, "render"):
                     widget.render(painter)
                 painter.end()
-                NotificationManager.show_toast(widget, "Impression envoyée à l'imprimante avec succès !", type_msg="success")
+                NotificationManager.show_toast(widget, I18nManager.tr("pm_print_sent"), type_msg="success")
                 return True
         except Exception as err:
-            NotificationManager.show_error(widget, "Erreur d'Impression", f"L'impression a échoué :<br>{err}")
+            NotificationManager.show_error(
+                widget,
+                I18nManager.tr("pm_print_failed_title"),
+                I18nManager.tr("pm_print_failed").format(error=err),
+            )
 
         return False
 
     @classmethod
-    def show_print_preview(cls, parent_widget, render_callback, title: str = "Prévisualisation d'impression") -> bool:
+    def show_print_preview(cls, parent_widget, render_callback, title: str | None = None) -> bool:
         """
         Show the Qt print preview dialog.
 
         Args:
             parent_widget: Parent of the dialog.
             render_callback: Called with the printer when the preview needs to be painted.
-            title: Title of the dialog.
+            title: Title of the dialog (generic label when omitted).
         """
+        title = title or I18nManager.tr("pm_preview_default")
         if not QT_AVAILABLE or QPrinter is None or QPrintPreviewDialog is None:
-            NotificationManager.show_info(parent_widget, "Prévisualisation", "La prévisualisation d'impression n'est pas disponible dans cet environnement.")
+            NotificationManager.show_info(parent_widget, I18nManager.tr("pm_preview_heading"), I18nManager.tr("pm_preview_unavailable"))
             return False
 
         try:
@@ -117,7 +136,11 @@ class PrintManager:
             preview_dlg.exec()
             return True
         except Exception as err:
-            NotificationManager.show_error(parent_widget, "Erreur de Prévisualisation", f"Impossible d'afficher la prévisualisation :<br>{err}")
+            NotificationManager.show_error(
+                parent_widget,
+                I18nManager.tr("pm_preview_failed_title"),
+                I18nManager.tr("pm_preview_failed").format(error=err),
+            )
             return False
 
     @classmethod
@@ -139,5 +162,9 @@ class PrintManager:
             cls.preview_pdf(parent_widget, str(target_path))
             return str(target_path)
         except Exception as err:
-            NotificationManager.show_error(parent_widget, "Erreur de Génération", f"Impossible de générer le rapport '{default_filename}' :<br>{err}")
+            NotificationManager.show_error(
+                parent_widget,
+                I18nManager.tr("pm_report_failed_title"),
+                I18nManager.tr("pm_report_failed").format(name=default_filename, error=err),
+            )
             return ""
