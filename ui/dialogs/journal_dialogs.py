@@ -45,11 +45,11 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         on_updated: callback called once the journal has been modified.
     """
     is_edit = item_to_edit is not None
-    if not require_fiscal_year(parent_widget, "Encodage du Livre-Journal"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("jr_entry_title")):
         return
 
-    dlg = DialogManager.create_dialog(parent_widget, "Saisie d'Écriture Comptable")
-    dlg.setWindowTitle("ASB€L — Modifier une Écriture" if is_edit else "ASB€L — Encodage d'une Nouvelle Écriture")
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("jr_form_dialog"))
+    dlg.setWindowTitle(I18nManager.tr("jr_form_title_edit" if is_edit else "jr_form_title_new"))
     dlg.resize(540, 500)
     apply_window_icon(dlg)
 
@@ -57,7 +57,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Modification d'une Écriture Comptable</b>" if is_edit else "<b>Saisie d'une Nouvelle Écriture au Livre-Journal</b>")
+    hdr = QLabel(I18nManager.tr("jr_form_header_edit" if is_edit else "jr_form_header_new"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
@@ -68,7 +68,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     txt_date = QLineEdit(default_date)
 
     txt_counterparty = QLineEdit(str(item_to_edit.get("counterparty", "")) if is_edit else "")
-    txt_counterparty.setPlaceholderText("ex. Proximus / SPF Finances / Famille Martin")
+    txt_counterparty.setPlaceholderText(I18nManager.tr("jr_form_counterparty_hint"))
 
     reasons = load_reasons_categories()
     all_reasons = sorted(reasons.keys())
@@ -106,7 +106,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         update_categories()
 
     combo_type = QComboBox()
-    combo_type.addItems(["Recette", "Dépense"])
+    combo_type.addItems([I18nManager.tr("income"), I18nManager.tr("expense")])
     if is_edit and float(item_to_edit.get("expense", 0)) > 0:
         combo_type.setCurrentIndex(1)
 
@@ -144,7 +144,9 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     spn_amount.setSuffix("€")
 
     combo_account = QComboBox()
-    combo_account.addItems(["Banque", "Caisse"])
+    # The stored value stays "Banque" / "Caisse", only the displayed label is translated
+    combo_account.addItem(I18nManager.tr("bank"), "Banque")
+    combo_account.addItem(I18nManager.tr("cash"), "Caisse")
     if is_edit and "Caisse" in str(item_to_edit.get("account", "")):
         combo_account.setCurrentIndex(1)
 
@@ -152,12 +154,12 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     txt_supporting_doc = QLineEdit(str(item_to_edit.get("supporting_doc", "")) if is_edit else "")
     txt_supporting_doc.setReadOnly(True)
 
-    btn_browse_doc = create_button("Joindre une Pièce...", role="secondary", icon="open")
+    btn_browse_doc = create_button(I18nManager.tr("attach_doc"), role="secondary", icon="open")
 
     pending_doc = {"source": None}
 
     def browse_document():
-        source = ask_file_path(dlg, "Sélectionner la pièce justificative", "Documents (*.pdf *.png *.jpg *.jpeg *.csv *.txt)", mode="open")
+        source = ask_file_path(dlg, I18nManager.tr("jr_form_pick_doc"), I18nManager.tr("jr_form_doc_filter"), mode="open")
         if source and os.path.exists(source):
             # The file is copied and renamed on save, once the order number of the entry is known
             pending_doc["source"] = source
@@ -173,18 +175,18 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     FormManager.validate_date_field(txt_date, lbl_date_feedback, required=True)
     FormManager.validate_amount_field(spn_amount, lbl_amount_feedback, min_amount=0.01, required=True)
 
-    f_lay.addRow("Date (AAAA-MM-JJ) :", txt_date)
+    f_lay.addRow(I18nManager.tr("jr_form_date"), txt_date)
     f_lay.addRow("", lbl_date_feedback)
-    f_lay.addRow("Tiers / Contact :", txt_counterparty)
-    f_lay.addRow("Motif / Libellé :", combo_reason)
-    f_lay.addRow("Sous-catégorie :", combo_category)
-    f_lay.addRow("Type d'opération :", combo_type)
-    f_lay.addRow("Montant (€) :", spn_amount)
+    f_lay.addRow(I18nManager.tr("jr_form_counterparty"), txt_counterparty)
+    f_lay.addRow(I18nManager.tr("jr_form_reason"), combo_reason)
+    f_lay.addRow(I18nManager.tr("jr_form_category"), combo_category)
+    f_lay.addRow(I18nManager.tr("jr_form_type"), combo_type)
+    f_lay.addRow(I18nManager.tr("jr_form_amount"), spn_amount)
     f_lay.addRow("", lbl_amount_feedback)
-    f_lay.addRow("Compte PCMN (AR/CSA) :", combo_pcmn)
-    f_lay.addRow("Compte :", combo_account)
-    f_lay.addRow("Note / Remarque :", txt_note)
-    f_lay.addRow("Pièce Justificative :", txt_supporting_doc)
+    f_lay.addRow(I18nManager.tr("jr_form_pcmn"), combo_pcmn)
+    f_lay.addRow(I18nManager.tr("jr_form_account"), combo_account)
+    f_lay.addRow(I18nManager.tr("jr_form_note"), txt_note)
+    f_lay.addRow(I18nManager.tr("jr_form_doc"), txt_supporting_doc)
     f_lay.addRow("", btn_browse_doc)
 
     lay.addLayout(f_lay)
@@ -208,7 +210,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
             pcmn_code=combo_pcmn.currentData() or "610000",
             income=amount if is_income else Decimal("0.00"),
             expense=Decimal("0.00") if is_income else amount,
-            account=combo_account.currentText(),
+            account=combo_account.currentData(),
             note=txt_note.text().strip(),
             supporting_doc=previous_doc,
             number=str(item_to_edit.get("number", "")) if is_edit else "",
@@ -228,12 +230,16 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
             try:
                 entry["supporting_doc"] = copy_document(pending_doc["source"], entry["number"], entry["counterparty"], documents_dir)
             except OSError as err:
-                show_message(dlg, "Pièce non jointe", f"La pièce justificative n'a pas pu être copiée : {err}", "warning")
+                show_message(dlg, I18nManager.tr("jr_attach_fail_title"), I18nManager.tr("jr_attach_fail").format(error=err), "warning")
 
         if on_updated:
             on_updated()
+        amount_text = f"{amount_value:.2f}".replace(".", ",")
         show_message(
-            dlg, "Écriture Enregistrée", f"<b>Écriture de {amount_value:,.2f} € enregistrée avec succès !</b>".replace(",", "").replace(".", ","), "success"
+            dlg,
+            I18nManager.tr("jr_form_saved_title"),
+            I18nManager.tr("jr_form_saved").format(amount=amount_text),
+            "success",
         )
         dlg.accept()
 
