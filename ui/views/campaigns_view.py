@@ -43,7 +43,7 @@ class CampaignsView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.title_label = QLabel("Campagnes de Vente et Précommandes")
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
@@ -51,27 +51,41 @@ class CampaignsView(BaseResponsiveView):
         actions_frame.setProperty("class", "card-frame")
         actions_layout = QVBoxLayout(actions_frame)
 
-        subtitle = QLabel("<b>Gestion des Campagnes de Vente, Bons de Commande et Rapprochements :</b>")
-        actions_layout.addWidget(subtitle)
+        self.subtitle_label = QLabel()
+        actions_layout.addWidget(self.subtitle_label)
 
-        btn_launch = create_button(I18nManager.tr("launch_campaign"), role="secondary", icon="campaign")
-        btn_match = create_button(I18nManager.tr("reconcile_payments"), role="secondary", icon="refresh")
-        btn_summary = create_button(I18nManager.tr("supplier_summary"), role="secondary", icon="reports")
-        btn_close = create_button(I18nManager.tr("close_campaign"), role="secondary", icon="lock")
-        btn_delete = create_button(I18nManager.tr("delete_campaign"), role="secondary", icon="delete")
-        btn_export = create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export")
-        btn_merge = create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import")
+        self.launch_button = create_button(
+            I18nManager.tr("launch_campaign"), role="secondary", icon="campaign", on_click=self._launch_campaign_action
+        )
+        self.match_button = create_button(
+            I18nManager.tr("reconcile_payments"), role="secondary", icon="refresh", on_click=self._match_payments_action
+        )
+        self.summary_button = create_button(
+            I18nManager.tr("supplier_summary"), role="secondary", icon="reports", on_click=self._supplier_summary_action
+        )
+        self.close_button = create_button(
+            I18nManager.tr("close_campaign"), role="secondary", icon="lock", on_click=self._close_campaign_action
+        )
+        self.delete_button = create_button(
+            I18nManager.tr("delete_campaign"), role="secondary", icon="delete", on_click=self._delete_campaign_action
+        )
+        self.export_button = create_button(
+            I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_campaign_action
+        )
+        self.merge_button = create_button(
+            I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_campaign_action
+        )
 
-        btn_launch.clicked.connect(self._launch_campaign_action)
-        btn_match.clicked.connect(self._match_payments_action)
-        btn_summary.clicked.connect(self._supplier_summary_action)
-        btn_close.clicked.connect(self._close_campaign_action)
-        btn_delete.clicked.connect(self._delete_campaign_action)
-        btn_export.clicked.connect(self._export_campaign_action)
-        btn_merge.clicked.connect(self._merge_campaign_action)
-
-        grid = ResponsiveGrid([btn_launch, btn_match, btn_summary, btn_close, btn_delete, btn_export, btn_merge], actions_frame)
-        actions_layout.addWidget(grid)
+        buttons = [
+            self.launch_button,
+            self.match_button,
+            self.summary_button,
+            self.close_button,
+            self.delete_button,
+            self.export_button,
+            self.merge_button,
+        ]
+        actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
         self.content_layout.addWidget(actions_frame)
 
         # Filter bar on the campaign status
@@ -80,20 +94,65 @@ class CampaignsView(BaseResponsiveView):
         filter_layout.setContentsMargins(4, 2, 4, 2)
         filter_layout.setSpacing(8)
 
-        filter_label = QLabel("<b>Affichage des Campagnes :</b>")
+        self.filter_label = QLabel()
         self.combo_status_filter = QComboBox()
-        self.combo_status_filter.addItems(["Campagnes Actives (En cours)", "Campagnes Clôturées (Archivées)", "Toutes les Campagnes"])
+        self.combo_status_filter.addItems(self._get_filter_labels())
         self.combo_status_filter.currentIndexChanged.connect(lambda _: self.refresh_data())
 
-        filter_layout.addWidget(filter_label)
+        filter_layout.addWidget(self.filter_label)
         filter_layout.addWidget(self.combo_status_filter, 1)
         self.content_layout.addWidget(filter_frame)
 
-        self.material_table = MaterialTable(["Référence", "Date", "Client / Contact", "Motif", "Montant (€)", "Bon Rendu", "Statut Paiement"])
+        self.material_table = MaterialTable(self._get_headers())
         table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
+
+    def _get_headers(self) -> list[str]:
+        """Return the translated column headers of the orders table."""
+        keys = ("cp_col_ref", "col_date", "cp_col_client", "col_reason", "col_amount", "cp_col_form", "cp_col_payment")
+        return [I18nManager.tr(key) for key in keys]
+
+    def _get_filter_labels(self) -> list[str]:
+        """Return the translated entries of the status filter."""
+        return [I18nManager.tr(key) for key in ("cp_filter_active", "cp_filter_closed", "cp_filter_all")]
+
+    def _get_status_label(self, status: str) -> str:
+        """Return the translated label of a stored order status (the stored value stays in French)."""
+        if status == "Payé (Virement)":
+            return I18nManager.tr("cp_status_paid_transfer")
+        if "Payé" in status:
+            return I18nManager.tr("mb_status_paid")
+        if "attente" in status:
+            return I18nManager.tr("mb_status_pending")
+        return status
+
+    def retranslate_ui(self):
+        """Apply the active language to the static texts of the view."""
+        self.title_label.setText(I18nManager.tr("campaigns"))
+        self.subtitle_label.setText(I18nManager.tr("cp_subtitle"))
+        self.filter_label.setText(I18nManager.tr("cp_filter_label"))
+
+        buttons = (
+            (self.launch_button, "launch_campaign", "cp_launch_tooltip"),
+            (self.match_button, "reconcile_payments", None),
+            (self.summary_button, "supplier_summary", "cp_summary_tooltip"),
+            (self.close_button, "close_campaign", None),
+            (self.delete_button, "delete_campaign", "cp_delete_tooltip"),
+            (self.export_button, "nomad_export", "cp_export_tooltip"),
+            (self.merge_button, "nomad_merge", "cp_merge_tooltip"),
+        )
+        for button, label_key, tooltip_key in buttons:
+            button.setText(I18nManager.tr(label_key))
+            if tooltip_key:
+                button.setToolTip(I18nManager.tr(tooltip_key))
+
+        # setItemText does not emit currentIndexChanged, so no refresh loop is triggered.
+        for index, label in enumerate(self._get_filter_labels()):
+            self.combo_status_filter.setItemText(index, label)
+
+        self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
     def _on_cell_double_clicked(self, row, col):
         source = getattr(self, "filtered_campaigns_data", self.campaigns_data)
@@ -125,15 +184,14 @@ class CampaignsView(BaseResponsiveView):
             self.campaigns_data.remove(order)
             self._save_campaigns()
             self.refresh_data()
-            show_message(self, "Suppression", "La commande a été supprimée avec succès.", "success")
+            show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("cp_order_deleted"), "success")
 
     def _save_campaigns(self):
         write_session_json(CAMPAIGNS_FILE, self.campaigns_data)
 
     def refresh_data(self):
         """Reload the orders from the session and refill the table according to the status filter."""
-        if hasattr(self, "title_label") and self.title_label:
-            self.title_label.setText(I18nManager.tr("campaigns"))
+        self.retranslate_ui()
 
         data = read_session_json(CAMPAIGNS_FILE, [])
         self.campaigns_data = data
@@ -151,9 +209,9 @@ class CampaignsView(BaseResponsiveView):
         if visible_data:
             rows = []
             for order in visible_data:
-                status_text = str(order.get("status", "En attente"))
+                status_text = self._get_status_label(str(order.get("status", "En attente")))
                 if order.get("closed"):
-                    status_text += " (Clôturée)"
+                    status_text += f" ({I18nManager.tr('cp_closed')})"
                 rows.append(
                     [
                         TableManager.format_cell_item(order.get("ref", "—"), align="center"),
@@ -161,26 +219,24 @@ class CampaignsView(BaseResponsiveView):
                         TableManager.format_cell_item(str(order.get("name", "—"))),
                         TableManager.format_cell_item(order.get("campaign", "—")),
                         TableManager.format_amount_item(order.get("amount", 0)),
-                        TableManager.format_status_item(order.get("form_status", "En attente"), align="center"),
+                        TableManager.format_status_item(
+                            self._get_status_label(str(order.get("form_status", "En attente"))), align="center"
+                        ),
                         TableManager.format_status_item(status_text, align="center"),
                     ]
                 )
             TableManager.populate_table(self.material_table, rows)
         else:
-            empty_message = (
-                "Aucune campagne active. Clôturez vos précommandes ou basculez le filtre sur 'Toutes'."
-                if filter_index == 0
-                else ("Aucune campagne clôturée." if filter_index == 1 else "Aucune campagne enregistrée.")
-            )
-            TableManager.populate_table(self.material_table, [], empty_message=empty_message)
+            empty_keys = ("cp_empty_active", "cp_empty_closed", "cp_empty_all")
+            TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr(empty_keys[filter_index]))
 
     def _launch_campaign_action(self):
-        if not require_fiscal_year(self, "Lancement d'une Campagne de Précommandes"):
+        if not require_fiscal_year(self, I18nManager.tr("cp_launch_title")):
             return
         launch_campaign(self, on_updated=self.refresh_data)
 
     def _match_payments_action(self):
-        if not require_fiscal_year(self, "Rapprochement bancaire VCS"):
+        if not require_fiscal_year(self, I18nManager.tr("cp_match_title")):
             return
         match_payments(self, on_updated=self.refresh_data)
 
@@ -188,7 +244,7 @@ class CampaignsView(BaseResponsiveView):
         show_supplier_summary(self)
 
     def _close_campaign_action(self):
-        if not require_fiscal_year(self, "Clôture d'opération"):
+        if not require_fiscal_year(self, I18nManager.tr("cp_close_title")):
             return
         close_campaign(self, on_updated=self.refresh_data)
 
