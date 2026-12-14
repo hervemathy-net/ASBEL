@@ -31,12 +31,12 @@ from ui.managers.table import TableManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
 from ui.utils.background import run_in_background
 
-# Reports of the table: key -> (file name without year and extension, title, description)
+# Reports of the table: key -> (file name without year and extension, title key, description key)
 REPORTS = {
-    "annex_8": ("Annexe_8_Recettes_Depenses", "Annexe 8 — Recettes et Dépenses PDF", "Compte de résultats légal A4 Portrait (PCMN)"),
-    "annex_7": ("Annexe_7_Etat_Patrimoine", "Annexe 7 — État du Patrimoine PDF", "Bilan synthétique simplifié A4 Portrait"),
-    "journal": ("Livre_Journal_Complet", "Livre-Journal Annuel PDF", "Chronologie complète A4 Paysage"),
-    "budget": ("Budget_Previsionnel", "Budget Prévisionnel PDF", "Recettes et dépenses prévues par compte A4 Portrait"),
+    "annex_8": ("Annexe_8_Recettes_Depenses", "report_title_annex_8", "report_desc_annex_8"),
+    "annex_7": ("Annexe_7_Etat_Patrimoine", "report_title_annex_7", "report_desc_annex_7"),
+    "journal": ("Livre_Journal_Complet", "report_title_journal", "report_desc_journal"),
+    "budget": ("Budget_Previsionnel", "report_title_budget", "report_desc_budget"),
 }
 
 
@@ -49,7 +49,8 @@ class ReportsView(BaseResponsiveView):
         self._build_contents()
 
     def _build_contents(self):
-        self.title_label = QLabel("Générateur de Rapports et Annexes PDF")
+        # The texts are written by retranslate_ui, called by refresh_data.
+        self.title_label = QLabel()
         self.title_label.setObjectName("viewTitle")
         self.content_layout.addWidget(self.title_label)
 
@@ -57,25 +58,46 @@ class ReportsView(BaseResponsiveView):
         actions_frame.setProperty("class", "card-frame")
         actions_layout = QVBoxLayout(actions_frame)
 
-        subtitle = QLabel("<b>Édition des Documents Légalement Requis :</b>")
-        actions_layout.addWidget(subtitle)
+        self.subtitle = QLabel()
+        actions_layout.addWidget(self.subtitle)
 
-        btn_journal = create_button(I18nManager.tr("full_journal_pdf"), role="secondary", icon="journal", on_click=self._journal_pdf_action)
-        btn_annex_8 = create_button(I18nManager.tr("annex_8_pdf"), role="secondary", icon="reports", on_click=self._annex_8_action)
-        btn_annex_7 = create_button(I18nManager.tr("annex_7_pdf"), role="secondary", icon="governance", on_click=self._annex_7_action)
-        btn_budget_edit = create_button("Saisir le Budget Prévisionnel", role="secondary", icon="cash", on_click=self._budget_edit_action)
-        btn_budget = create_button("Budget Prévisionnel Exercice PDF", role="secondary", icon="pdf", on_click=self._budget_pdf_action)
+        self.btn_journal = create_button(I18nManager.tr("full_journal_pdf"), role="secondary", icon="journal", on_click=self._journal_pdf_action)
+        self.btn_annex_8 = create_button(I18nManager.tr("annex_8_pdf"), role="secondary", icon="reports", on_click=self._annex_8_action)
+        self.btn_annex_7 = create_button(I18nManager.tr("annex_7_pdf"), role="secondary", icon="governance", on_click=self._annex_7_action)
+        self.btn_budget_edit = create_button(I18nManager.tr("budget_enter"), role="secondary", icon="cash", on_click=self._budget_edit_action)
+        self.btn_budget = create_button(I18nManager.tr("budget_pdf"), role="secondary", icon="pdf", on_click=self._budget_pdf_action)
 
-        grid = ResponsiveGrid([btn_journal, btn_annex_8, btn_annex_7, btn_budget_edit, btn_budget], actions_frame)
+        grid = ResponsiveGrid([self.btn_journal, self.btn_annex_8, self.btn_annex_7, self.btn_budget_edit, self.btn_budget], actions_frame)
         actions_layout.addWidget(grid)
         self.content_layout.addWidget(actions_frame)
         self.actions_frame = actions_frame
 
-        self.material_table = MaterialTable(["Titre du Rapport / Document", "Date Génération", "Description / Format", "Montant Clé (€)", "Statut Impression"])
+        self.material_table = MaterialTable(self._column_titles())
         table_widget = self.material_table.get_widget(self.container)
         table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
         self.content_layout.addWidget(table_widget)
         self.refresh_data()
+
+    def _column_titles(self) -> list:
+        """Return the headers of the table of reports in the active language."""
+        return [
+            I18nManager.tr("report_col_title"),
+            I18nManager.tr("report_col_date"),
+            I18nManager.tr("report_col_description"),
+            I18nManager.tr("report_col_amount"),
+            I18nManager.tr("report_col_status"),
+        ]
+
+    def retranslate_ui(self):
+        """Write the texts of the active language into the title, the buttons and the table headers."""
+        self.title_label.setText(I18nManager.tr("reports"))
+        self.subtitle.setText(I18nManager.tr("reports_subtitle"))
+        self.btn_journal.setText(I18nManager.tr("full_journal_pdf"))
+        self.btn_annex_8.setText(I18nManager.tr("annex_8_pdf"))
+        self.btn_annex_7.setText(I18nManager.tr("annex_7_pdf"))
+        self.btn_budget_edit.setText(I18nManager.tr("budget_enter"))
+        self.btn_budget.setText(I18nManager.tr("budget_pdf"))
+        self.material_table.setHorizontalHeaderLabels(self._column_titles())
 
     def _on_cell_double_clicked(self, row, col):
         if not self.reports_data or row < 0 or row >= len(self.reports_data):
@@ -130,22 +152,24 @@ class ReportsView(BaseResponsiveView):
         totals = FiscalYearManager.calculate_totals_and_carryover(journal, initial_bank, initial_cash)
         return to_money(totals["net_result"] if key == "annex_8" else totals["total_treasury"])
 
-    def _export_report(self, action_title, dialog_title, default_name, generate, message_title, success_text):
+    def _export_report(self, key, generate):
         """
         Ask where to save a PDF report, generate it, archive a copy in the session and preview it.
 
+        The texts come from the translation keys ``report_action_<key>``, ``report_dialog_<key>``,
+        ``report_name_<key>`` and ``report_done_<key>``.
+
         Args:
-            action_title: Action name shown when no fiscal year is open.
-            dialog_title: Title of the file picker.
-            default_name: Suggested file name, also the name of the copy archived in the session.
+            key: Report key, see ``REPORTS``.
             generate: Function taking the target path and returning the path of the generated PDF.
-            message_title: Title of the confirmation message.
-            success_text: Sentence announcing the success, shown in bold.
         """
-        if not require_fiscal_year(self, action_title):
+        if not require_fiscal_year(self, I18nManager.tr(f"report_action_{key}")):
             return
 
-        target_path = ask_file_path(self, dialog_title, "Fichiers PDF (*.pdf)", mode="save", default_name=default_name)
+        default_name = self._file_name(key)
+        target_path = ask_file_path(
+            self, I18nManager.tr(f"report_dialog_{key}"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name
+        )
         if not target_path:
             return
 
@@ -156,13 +180,14 @@ class ReportsView(BaseResponsiveView):
         self.actions_frame.setEnabled(False)
         run_in_background(
             lambda: generate(target_path),
-            lambda out_file: self._finish_export(out_file, default_name, message_title, success_text),
+            lambda out_file: self._finish_export(out_file, key),
             self._fail_export,
         )
 
-    def _finish_export(self, out_file, default_name, message_title, success_text):
+    def _finish_export(self, out_file, key):
         """Archive a copy of the generated PDF in the session, refresh the table and preview the report."""
         self.actions_frame.setEnabled(True)
+        default_name = self._file_name(key)
 
         # Copy kept in the .asbel container under the standard name, so that the table can find it
         docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
@@ -172,42 +197,35 @@ class ReportsView(BaseResponsiveView):
             shutil.copy(out_file, archive_path)
 
         self.refresh_data()
-        show_message(self, message_title, f"<b>{success_text}</b><br><br><b>Emplacement :</b><br>{out_file}", "success")
+        show_message(
+            self,
+            I18nManager.tr(f"report_name_{key}"),
+            f"<b>{I18nManager.tr(f'report_done_{key}')}</b><br><br><b>{I18nManager.tr('location')}</b><br>{out_file}",
+            "success",
+        )
         PrintManager.preview_pdf(self, out_file)
 
     def _fail_export(self, err):
         """Re-enable the actions and report the failure of the generation."""
         self.actions_frame.setEnabled(True)
-        show_message(self, "Erreur", f"Impossible de générer le PDF : {err}", "error")
+        show_message(self, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
 
     def _journal_pdf_action(self):
         self._export_report(
-            "Génération du Livre-Journal PDF",
-            "Sélectionner l'emplacement de sauvegarde du Livre-Journal PDF",
-            self._file_name("journal"),
+            "journal",
             lambda path: PdfReportManager.generate_journal_pdf(self._load_journal(), get_organization_metadata(), path),
-            "Livre-Journal PDF",
-            "Livre-Journal PDF sauvegardé avec succès !",
         )
 
     def _annex_8_action(self):
         self._export_report(
-            "Génération Annexe 8 PDF",
-            "Sélectionner l'emplacement de sauvegarde de l'Annexe 8 PDF",
-            self._file_name("annex_8"),
+            "annex_8",
             lambda path: PdfReportManager.generate_annex_8_pdf(self._load_journal(), get_organization_metadata(), path),
-            "Annexe 8 PDF",
-            "Rapport Annexe 8 PDF sauvegardé avec succès !",
         )
 
     def _annex_7_action(self):
         self._export_report(
-            "Génération Annexe 7 PDF",
-            "Sélectionner l'emplacement de sauvegarde de l'Annexe 7 PDF",
-            self._file_name("annex_7"),
+            "annex_7",
             lambda path: PdfReportManager.generate_annex_7_pdf(get_organization_metadata(), path, self._load_journal(), *self._opening_balances()),
-            "Annexe 7 PDF",
-            "Rapport Annexe 7 PDF sauvegardé avec succès !",
         )
 
     def _budget_edit_action(self):
@@ -216,26 +234,26 @@ class ReportsView(BaseResponsiveView):
     def _budget_pdf_action(self):
         amounts = BudgetManager.load_amounts()
         if not amounts:
-            show_message(self, "Budget Prévisionnel", "Aucun budget prévisionnel n'est saisi pour cet exercice. Utilisez « Saisir le Budget Prévisionnel ».", "info")
+            show_message(
+                self,
+                I18nManager.tr("budget_forecast_title"),
+                I18nManager.tr("budget_missing").format(button=I18nManager.tr("budget_enter")),
+                "info",
+            )
             return
 
         self._export_report(
-            "Génération du Budget Prévisionnel",
-            "Sélectionner l'emplacement de sauvegarde du Budget Prévisionnel PDF",
-            self._file_name("budget"),
+            "budget",
             lambda path: PdfReportManager.generate_budget_pdf(get_organization_metadata(), path, amounts),
-            "Budget PDF",
-            "Budget Prévisionnel PDF sauvegardé avec succès !",
         )
 
     def refresh_data(self):
         """Rebuild the table of reports (empty when no fiscal year is open)."""
-        if hasattr(self, "title_label") and self.title_label:
-            self.title_label.setText(I18nManager.tr("reports"))
+        self.retranslate_ui()
 
         reports = []
         docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
-        for key, (_name, title, description) in REPORTS.items():
+        for key, (_name, title_key, description_key) in REPORTS.items():
             file_name = self._file_name(key)
             pdf_path = docs_dir / file_name
             if not pdf_path.is_file():
@@ -246,9 +264,9 @@ class ReportsView(BaseResponsiveView):
             is_current = not source_path.exists() or source_path.stat().st_mtime <= pdf_path.stat().st_mtime
             reports.append(
                 {
-                    "title": title,
+                    "title": I18nManager.tr(title_key),
                     "date": datetime.date.fromtimestamp(pdf_path.stat().st_mtime).strftime("%Y-%m-%d"),
-                    "description": description,
+                    "description": I18nManager.tr(description_key),
                     "amount": float(self._key_amount(key)),
                     "status": "À jour" if is_current else "À régénérer",
                     "file_name": file_name,
@@ -271,4 +289,4 @@ class ReportsView(BaseResponsiveView):
                 )
             TableManager.populate_table(self.material_table, rows)
         else:
-            TableManager.populate_table(self.material_table, [], empty_message="Aucun rapport généré pour cet exercice.")
+            TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("reports_empty"))
