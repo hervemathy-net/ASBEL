@@ -18,11 +18,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Symptôme** : L'icône de logo verte (`icon.png`) s'efface sur le fond vert clair de la bannière.
 - **Piste de correction** : Ajuster `palette['header_bg']` sur un vert forêt/ardoise très sombre (`#064e3b` ou `#0f172a`) pour faire ressortir l'icône et les textes blancs.
 
-### 2.2 Réapparition du fond gris sur `QScrollArea` et `QDialog`
-- **Fichiers concernés** : `ui/components/responsive_scroll.py`, `ui/dialogs/detail_dialogs.py`, `ui/managers/theme.py`.
-- **Symptôme** : Fond gris système (`#f1f5f9`) visible derrière les cartes et les dialogues.
-- **Piste de correction** : Appliquer explicitement `QScrollArea#responsiveScroll { background-color: transparent; }` et `QDialog { background-color: palette(dialog_bg); }` dans la feuille de style globale QSS.
-
 ---
 
 ## 🧹 Priorité 3 : NETTOYAGE ET FUITES MÉMOIRE POTENTIELLES
