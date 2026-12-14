@@ -1,107 +1,178 @@
-# 🇧🇪 ASB€L — Comptabilité et Gestion simplifiée des Nano-ASBL Belges
+**English** | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Deutsch](README.de.md)
 
-**Logiciel libre de bureau (Desktop) 100 % local, hors-ligne et conforme au Code des sociétés et des associations (CSA) belge.**
+# ASB€L — Simplified Accounting and Management for Belgian Nano-NPOs
 
----
+**Free desktop software, 100% local, offline, and designed around the Belgian Code of Companies and Associations (CCA).**
 
-## 📌 Présentation et Philosophie
-
-**ASB€L** est une suite de gestion intégrée conçue spécifiquement pour répondre aux obligations légales, comptables et administratives des petites et nano-associations sans but lucratif (ASBL) belges.
-
-### 🎯 Pourquoi ASB€L ?
-Les petites associations (écoles, clubs sportifs, comités de quartier, cercles culturels) manquent souvent d'outils simples, gratuits et adaptés aux spécificités réglementaires belges. ASB€L propose une alternative éthique et souveraine :
-
-* **100 % Locale et Confidentielle :** Aucune dépendance à un serveur web externe. Toutes les données financières, le registre des membres et les pièces justificatives restent sous le contrôle exclusif des administrateurs.
-* **Conteneur d'exercice autonome (`.asbel`) :** L'ensemble d'un exercice comptable annuel (comptabilité, coordonnées, registre des membres, PV et fichiers joints) est empaqueté dans un fichier unique avec contrôle d'intégrité cryptographique SHA-256.
-* **Respect strict de la législation belge :**
-  * Comptabilité simplifiée recettes / dépenses conforme à l'Annexe 8 PDF (A4 Paysage).
-  * État du patrimoine à la clôture conforme à l'Annexe 7 PDF (A4 Portrait).
-  * Génération de bulletins de virement avec QR Code EPC-SEPA conforme aux standards bancaires européens.
-  * Suivi automatique des seuils légaux : Franchise TVA Art. 56bis (25 000 €), Exonération IPM Taxe Patrimoine (50 000 €), Plafonds d'indemnités de volontaires (41,48 € / jour).
+In Belgium the legal form is called ASBL in French, VZW in Dutch and WBO in German. This document uses the English term "NPO" (non-profit organization).
 
 ---
 
-## 💡 Origine du projet et Transparence
+## Overview and philosophy
 
-> **Note de l'auteur :**  
-> Ce logiciel est conçu sur le plan fonctionnel et métier par un instituteur primaire belge, administrateur de l'ASBL de son établissement scolaire.  
-> L'intégralité de l'architecture et du code Python / Qt est développée de manière itérative en collaboration avec l'intelligence artificielle (Gemini Notebook).  
-> 
-> Chaque module et chaque calculateur fait l'objet de tests automatisés et de vérifications rigoureuses.
+**ASB€L** is an integrated management suite built to cover the legal, accounting and administrative duties of small and nano Belgian non-profit organizations.
 
----
+### Why ASB€L?
 
-## ✨ Modules et Fonctionnalités Clés
+Small associations (schools, sports clubs, neighbourhood committees, cultural circles) often lack simple, free tools adapted to Belgian regulations. ASB€L is an ethical, sovereign alternative:
 
-| Module | Icône | Description et Fonctionnalités |
-| :--- | :---: | :--- |
-| **Tableau de Bord** | 📊 | Synthèse visuelle des solde de trésorerie (Banque et Caisse), dernières opérations du livre-journal et rappel des prochaines formalités légales. |
-| **Livre-Journal** | 📖 | Encodage chronologique des recettes et dépenses, recherche multi-critères, raccordement des pièces justificatives et calcul du bilan d'exercice net. |
-| **Ventes et Caisse** | 🛒 | Encodage des bons de commande, gestion de comptoir caisse événementiel et export des registres de ventes. |
-| **Membres et Cotisations** | 👥 | Registre des membres effectifs et adhérents, édition d'appels de cotisation avec QR Code EPC-SEPA dynamique et impression du registre officiel PDF. |
-| **Fiscalité et Satellites** | 🛡️ | Simulateurs réglementaires belges : Seuil de franchise TVA (25k€), Taxe sur le Patrimoine IPM (50k€), Plafond Volontaires (41,48€/j) et Amortissements. |
-| **Gouvernance et AG** | 📜 | Modèles officiels de convocations d'AG, procès-verbaux, formulaires de présence et procurations. |
-| **Documents et Archives** | 📁 | Classement et archivage des pièces justificatives physiques, sauvegarde et vérification d'empreinte SHA-256. |
-| **Rapports PDF** | 🖨️ | Éditeur haute définition d'Annexe 8 PDF (Comptes annuels), Annexe 7 PDF (Patrimoine) et Livre-Journal complet. |
-| **Paramètres et Thème** | ⚙️ | Personnalisation visuelle réactive : Thème Clair (Slate Material), Sombre (Dark Mode) et Haute Lisibilité (Contraste). |
-
-### 📑 Assistant de Création et Reprise d'Exercice
-Lors du passage à une nouvelle année, l'assistant guidé vous permet de :
-1. Calculer et reporter le Solde Initial / Report à Nouveau de trésorerie au 01/01 sans polluer l'historique du livre-journal.
-2. Déclarer directement un Solde initial Banque et Caisse pour les exercices vierges.
-3. Sélectionner au cas par cas les documents joints et catégories à dupliquer de l'exercice précédent.
+* **100% local and confidential:** no external web server is involved. Financial data, the members register and supporting documents stay under the exclusive control of the directors.
+* **Self-contained fiscal year container (`.asbel`):** a whole annual fiscal year (accounts, contact details, members register, minutes and attached files) is packed into a single file, with SHA-256 integrity checks.
+* **Built around Belgian rules:**
+  * Simplified income / expense accounting, with the Annex 8 PDF (A4 landscape).
+  * Statement of assets at closing, with the Annex 7 PDF (A4 portrait).
+  * Payment slips with an EPC-SEPA QR code, following the European banking standards.
+  * Follow-up of the legal thresholds: VAT exemption Art. 56bis (EUR 25,000), heritage tax (IPM) exemption (EUR 50,000), volunteer allowance ceilings (EUR 41.48 per day).
+* **Four interface languages:** French, Dutch, German and English, switchable from the settings. The acronym of the association follows the language (ASBL, VZW, WBO, NPO).
 
 ---
 
-## 🛠️ Architecture Technique et Organisation du Code
+## Origin of the project and transparency
 
-L'application respecte un découplage strict entre la couche métier (`core/`) et l'interface utilisateur (`ui/`), garantissant une excellente lisibilité et maintenabilité du code :
+> **Author's note:**
+> This software was designed, from the functional and business point of view, by a Belgian primary school teacher who is a director of his school's non-profit organization.
+> The whole architecture and the Python / Qt code are developed iteratively in collaboration with artificial intelligence (Gemini Notebook).
+>
+> Every module and every calculator is covered by automated tests and carefully checked.
+
+---
+
+## Modules and key features
+
+The application has ten main views, reachable from the sidebar.
+
+| View | Description |
+| :--- | :--- |
+| **Dashboard** | Cash balances (bank and cash), latest journal entries and reminder of the next legal formalities. |
+| **Journal** | Chronological entry of income and expenses, multi-criteria search, attachment of supporting documents, bank statement import (CSV) with reusable import presets, reasons and categories, net result of the fiscal year. |
+| **Campaigns** | Order forms with structured references (VCS), payment matching against the bank statement, campaign closing, and export for use on the go. |
+| **Counter** | Event cash desk: tickets, cash float, session opening and closing, cash sheet and export. |
+| **Members and dues** | Register of members, yearly dues, dues call with an EPC-SEPA QR code, official register as PDF, CSV export of contacts. |
+| **Governance** | General assembly acts, quorum check, publication requirements, minutes as PDF. |
+| **Documents** | Filing of supporting documents by category, SHA-256 fingerprints, external backup. |
+| **Regulatory tools** | Belgian calculators: VAT exemption threshold, heritage tax (IPM), volunteer allowances and depreciation of fixed assets. |
+| **Reports** | PDF reports: Annex 8 (annual accounts), Annex 7 (assets), complete journal and forecast budget, with an indicator showing whether each report is up to date. |
+| **Settings** | Language, theme (light, dark, high readability), font size and other preferences. |
+
+Across the application you will also find:
+
+* a **legal calendar** of Belgian formalities and deadlines (general assembly, registry, VAT, IPM, UBO);
+* the **PCMN** chart of accounts (Belgian standard accounting plan), with automatic account suggestion;
+* a **forecast budget** with its PDF;
+* **freezing** of a fiscal year, which makes it read-only;
+* automatic **safety backups** (`.bak`) of the working files;
+* keyboard shortcuts (summary with `F1` or `Ctrl+H`).
+
+### Fiscal year creation and carry-over wizard
+
+When you start a new year, the guided wizard lets you:
+
+1. Compute and carry over the opening cash balance (carryover) at 01/01 without polluting the history of the journal.
+2. Enter an opening bank and cash balance directly for a blank fiscal year.
+3. Choose, case by case, which attached documents and categories to copy from the previous fiscal year.
+
+---
+
+## Installation and launch
+
+### Requirements
+
+* **Python 3.10 or newer** (development is done with Python 3.15).
+* [uv](https://docs.astral.sh/uv/), which creates the virtual environment and installs the dependencies (PySide6, ReportLab, pandas...).
+
+### From the sources
+
+Clone the repository, then, from its root folder:
+
+```bash
+uv sync
+uv run python main.py
+```
+
+### Ready-to-run executables
+
+Executables built automatically by GitHub (GitHub Actions) are planned, so that no Python installation is needed. They are not available yet.
+
+---
+
+## Automated tests
+
+The tests (unit, integration and static checks) run offline. The `offscreen` platform lets the Qt tests run without a display:
+
+```bash
+QT_QPA_PLATFORM=offscreen uv run pytest
+```
+
+---
+
+## Technical architecture
+
+The business layer (`core/`) is strictly separated from the user interface (`ui/`). `core/` never depends on Qt nor on `ui/`.
 
 ```text
 asbel/
-├── main.py                    # Point d'entrée principal et lanceur de tests (--test)
-├── README.md                  # Présentation et manuel d'utilisation
-├── ARCHITECTURE.md            # Spécifications de l'architecture technique
-├── assets/                    # Polices TTF (Andika, Noto Emoji, Hack) et icônes
-├── core/                      # Moteur métier indépendant de toute GUI
-│   ├── calculators/           # Simulateurs légaux belges (TVA, IPM, Volontaires, Amortissements)
-│   ├── sepa/                  # Générateur du QR Code EPC-SEPA
-│   ├── storage/               # Gestionnaires de session temporaire et de conteneurs .asbel
-│   └── utils/                 # Validateurs (BCE modulo 97, IBAN, Comm. structurée, NRN) et Formatters
-├── ui/                        # Interface Graphique (PySide6 / PyQt6)
-│   ├── components/            # Composants réutilisables (MaterialTable, ResponsiveGrid, StatCard)
-│   ├── dialogs/               # Assistant de reprise, Échéancier, Pop-ups et Fiches
-│   ├── styles/                # Feuille de style QSS centralisée (Thèmes Clair, Sombre, Contraste)
-│   ├── utils/                 # Utilitaires de polices et d'icônes
-│   └── views/                 # Les 9 vues principales de l'application
-└── tests/                     # Suite de tests automatisés modulaires
-    ├── unit/                  # Tests unitaires ciblés (Validateurs, Calculateurs, QR SEPA, Thèmes)
-    ├── integration/           # Tests d'intégration (Conteneurs, Reprise, Interface)
-    └── static/                # Contrôle de syntaxe AST et vérification des ressources
+├── main.py                    # Entry point
+├── assets/                    # Embedded resources
+│   ├── fonts/                 # TTF fonts (Andika, Hack) and their licenses
+│   └── icons/lucide/          # Lucide SVG icons and their license
+├── core/                      # Business engine, without any GUI dependency
+│   ├── calculators/           # Belgian regulatory calculators (VAT, IPM, volunteers, depreciation)
+│   ├── managers/              # Business managers (session, container, PCMN, PDF reports...)
+│   ├── models/                # Typed data models (Decimal, dataclasses)
+│   ├── regulatory/            # Legal PCMN nomenclature (JSON)
+│   └── utils/                 # Validators (CBE, IBAN, structured reference), money, file names, JSON
+├── ui/                        # Graphical interface (PySide6 / PyQt6)
+│   ├── components/            # Reusable components (tables, responsive grid, KPI card)
+│   ├── dialogs/               # Entry dialogs and modal windows
+│   ├── managers/              # Graphical managers (theme, icons, forms...)
+│   ├── styles/                # QSS theme engine (light, dark, high readability)
+│   ├── utils/                 # Font, asset and background task helpers
+│   └── views/                 # The main views
+├── tests/                     # Automated tests
+│   ├── unit/                  # Targeted unit tests
+│   ├── integration/           # Integration tests (containers, interface)
+│   └── static/                # AST checks and resource verification
+└── CONVENTIONS.md             # Architecture, style and business rules (in French)
 ```
+
+Monetary amounts always use `decimal.Decimal` rounded to 2 decimals (`ROUND_HALF_UP`). The coding rules are detailed in [`CONVENTIONS.md`](CONVENTIONS.md), and the technical details in [`ARCHITECTURE.md`](ARCHITECTURE.md) (both in French).
+
+### Content of a `.asbel` container
+
+| File | Content |
+| :--- | :--- |
+| `meta.json` | Association details and fiscal year information. |
+| `journal.json` | Journal entries. |
+| `members.json` | Members and dues. |
+| `deadlines.json` | Legal deadlines. |
+| `campaigns.json`, `campaign_export.json` | Campaigns and orders. |
+| `counter_tickets.json`, `counter_session.json`, `counter_export.json` | Counter tickets, session and export. |
+| `governance.json` | General assembly acts. |
+| `budget.json` | Forecast budget. |
+| `import_presets.json` | Bank import presets. |
+| `reasons.json` | Reasons and categories. |
+| `documents_meta.json`, `documents/` | Supporting documents and their metadata. |
+| `asbel_session.log` | Session log. |
+
+The user preferences (language, theme...) are stored apart, in `config.json`.
 
 ---
 
-## 🧪 Suite de Tests Automatisés
+## Credits
 
-Le projet intègre une suite de **21 tests automatisés** exécutables hors-ligne :
+ASB€L embeds the following third-party resources, which keep their own licenses:
 
-```bash
-python main.py --test
-```
+| Resource | Use | License |
+| :--- | :--- | :--- |
+| [Hack](https://sourcefoundry.org/hack/) | Monospaced font | MIT License, together with the Bitstream Vera License for the glyphs it derives from. See [`assets/fonts/LICENSE.md`](assets/fonts/LICENSE.md). |
+| [Andika](https://software.sil.org/andika/) | Main font | SIL Open Font License 1.1, copyright SIL Global. See [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt). |
+| [Lucide](https://lucide.dev/) | Icons (SVG) | ISC License, and MIT License for the icons derived from Feather. See [`assets/icons/lucide/LICENSE`](assets/icons/lucide/LICENSE). |
 
----
-
-## 🚀 Installation et Démarrage Rapide
-
-### 1. Démarrage
-```bash
-python main.py
-```
+The interface is built with [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/) and the PDF documents with [ReportLab](https://www.reportlab.com/).
 
 ---
 
-## 📄 Licence
+## License
 
-Ce projet est distribué sous licence libre **GNU General Public License v3.0 (GPLv3)**.  
+This project is released under the **GNU General Public License v3.0 (GPLv3)**.
 *Copyright (C) 2026 Hervé Mathy.*
