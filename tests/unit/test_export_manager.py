@@ -1,11 +1,13 @@
 """
-Unit tests for ExportManager (CSV export)
+Unit tests for ExportManager (CSV and Excel exports)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import os
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from openpyxl import load_workbook
 
@@ -51,6 +53,25 @@ class TestExportManager(unittest.TestCase):
                     ("Martin", "Liège", 30.0),
                 ],
             )
+        finally:
+            if os.path.exists(f_path):
+                os.unlink(f_path)
+
+    def test_export_to_excel_fallback(self):
+        data = [{"Nom": "Dupont", "Ville": "Bruxelles"}, {"Nom": "Martin", "Ville": "Liège"}]
+        with tempfile.NamedTemporaryFile("w", suffix=".xlsx", delete=False) as f:
+            f_path = f.name
+
+        try:
+            # A None entry in sys.modules makes "import openpyxl" raise ImportError.
+            with patch.dict(sys.modules, {"openpyxl": None}), self.assertLogs("ASBEL.ExportManager", level="WARNING"):
+                ok = ExportManager.export_to_excel(None, data, f_path)
+
+            self.assertTrue(ok)
+            with open(f_path, encoding="utf-8-sig", newline="") as f:
+                lines = f.read().splitlines()
+            self.assertEqual(lines[0], "Nom;Ville")
+            self.assertEqual(len(lines), 3)
         finally:
             if os.path.exists(f_path):
                 os.unlink(f_path)
