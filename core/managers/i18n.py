@@ -4046,6 +4046,49 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "<b>Are you sure you want to permanently delete this item?</b><br><br>"
         "This action cannot be undone.",
     },
+    # Budget dialog
+    "bd_window": {
+        "fr": "ASB€L — Budget Prévisionnel de l'Exercice",
+        "nl": "ASB€L — Begroting van het Boekjaar",
+        "de": "ASB€L — Haushaltsplan des Geschäftsjahres",
+        "en": "ASB€L — Fiscal Year Forecast Budget",
+    },
+    "bd_header": {
+        "fr": "<b>Saisie du Budget Prévisionnel</b>",
+        "nl": "<b>Invoer van de Begroting</b>",
+        "de": "<b>Erfassung des Haushaltsplans</b>",
+        "en": "<b>Forecast Budget Entry</b>",
+    },
+    "bd_hint": {
+        "fr": "Indiquez le montant prévu pour chaque compte. Un montant à 0 signifie que le compte n'est pas budgété.",
+        "nl": "Geef het geplande bedrag voor elke rekening op. Een bedrag van 0 betekent dat de rekening niet begroot is.",
+        "de": "Geben Sie den geplanten Betrag für jedes Konto an. Ein Betrag von 0 bedeutet, dass das Konto nicht budgetiert ist.",
+        "en": "Enter the planned amount for each account. An amount of 0 means that the account is not budgeted.",
+    },
+    "bd_col_label": {"fr": "Libellé", "nl": "Omschrijving", "de": "Bezeichnung", "en": "Label"},
+    "bd_col_type": {"fr": "Type", "nl": "Type", "de": "Art", "en": "Type"},
+    "bd_col_amount": {
+        "fr": "Montant prévu (€)",
+        "nl": "Gepland bedrag (€)",
+        "de": "Geplanter Betrag (€)",
+        "en": "Planned amount (€)",
+    },
+    "bd_totals": {
+        "fr": "<b>Recettes prévues :</b> {income} | <b>Dépenses prévues :</b> {expense} | "
+        "<b>Solde prévisionnel :</b> {balance}",
+        "nl": "<b>Geplande ontvangsten:</b> {income} | <b>Geplande uitgaven:</b> {expense} | "
+        "<b>Verwacht saldo:</b> {balance}",
+        "de": "<b>Geplante Einnahmen:</b> {income} | <b>Geplante Ausgaben:</b> {expense} | "
+        "<b>Voraussichtlicher Saldo:</b> {balance}",
+        "en": "<b>Planned income:</b> {income} | <b>Planned expenses:</b> {expense} | "
+        "<b>Forecast balance:</b> {balance}",
+    },
+    "bd_saved": {
+        "fr": "<b>Budget prévisionnel enregistré avec succès !</b>",
+        "nl": "<b>Begroting succesvol opgeslagen!</b>",
+        "de": "<b>Haushaltsplan erfolgreich gespeichert!</b>",
+        "en": "<b>Forecast budget saved successfully!</b>",
+    },
     # Regulatory tools screen
     "rt_subtitle": {
         "fr": "<b>Calculateurs Réglementaires Belges :</b>",

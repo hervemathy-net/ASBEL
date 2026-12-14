@@ -34,22 +34,24 @@ def edit_budget(parent_widget, on_updated=None):
         parent_widget: widget the dialog is attached to.
         on_updated: callback called once the budget has been saved.
     """
-    if not require_fiscal_year(parent_widget, "Budget prévisionnel"):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("budget_forecast_title")):
         return
 
-    dlg = DialogManager.create_dialog(parent_widget, "Budget Prévisionnel", min_width=720, min_height=560)
-    dlg.setWindowTitle("ASB€L — Budget Prévisionnel de l'Exercice")
+    dlg = DialogManager.create_dialog(
+        parent_widget, I18nManager.tr("budget_forecast_title"), min_width=720, min_height=560
+    )
+    dlg.setWindowTitle(I18nManager.tr("bd_window"))
     apply_window_icon(dlg)
 
     lay = QVBoxLayout(dlg)
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    hdr = QLabel("<b>Saisie du Budget Prévisionnel</b>")
+    hdr = QLabel(I18nManager.tr("bd_header"))
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    hint = QLabel("Indiquez le montant prévu pour chaque compte. Un montant à 0 signifie que le compte n'est pas budgété.")
+    hint = QLabel(I18nManager.tr("bd_hint"))
     hint.setObjectName("subText")
     hint.setWordWrap(True)
     lay.addWidget(hint)
@@ -58,7 +60,14 @@ def edit_budget(parent_widget, on_updated=None):
     amounts = BudgetManager.load_amounts()
     spinners = {}
 
-    table = MaterialTable(["Compte", "Libellé", "Type", "Montant prévu (€)"])
+    table = MaterialTable(
+        [
+            I18nManager.tr("col_account"),
+            I18nManager.tr("bd_col_label"),
+            I18nManager.tr("bd_col_type"),
+            I18nManager.tr("bd_col_amount"),
+        ]
+    )
     table.setRowCount(len(accounts))
 
     lbl_totals = QLabel()
@@ -74,15 +83,18 @@ def edit_budget(parent_widget, on_updated=None):
             else:
                 total_expense += value
         lbl_totals.setText(
-            f"<b>Recettes prévues :</b> {_format_euro(total_income)} | "
-            f"<b>Dépenses prévues :</b> {_format_euro(total_expense)} | "
-            f"<b>Solde prévisionnel :</b> {_format_euro(total_income - total_expense)}"
+            I18nManager.tr("bd_totals").format(
+                income=_format_euro(total_income),
+                expense=_format_euro(total_expense),
+                balance=_format_euro(total_income - total_expense),
+            )
         )
 
     for row, account in enumerate(accounts):
         table.setItem(row, 0, TableManager.format_cell_item(account["code"]))
         table.setItem(row, 1, TableManager.format_cell_item(account["label"]))
-        table.setItem(row, 2, TableManager.format_cell_item("Recette" if account["kind"] == "income" else "Dépense"))
+        kind_label = I18nManager.tr("income" if account["kind"] == "income" else "expense")
+        table.setItem(row, 2, TableManager.format_cell_item(kind_label))
 
         spin = QDoubleSpinBox()
         spin.setRange(0.0, 1000000.0)
@@ -105,7 +117,7 @@ def edit_budget(parent_widget, on_updated=None):
         BudgetManager.save_amounts({code: to_money(spin.value()) for code, spin in spinners.items()})
         if on_updated:
             on_updated()
-        show_message(dlg, "Budget Prévisionnel", "<b>Budget prévisionnel enregistré avec succès !</b>", "success")
+        show_message(dlg, I18nManager.tr("budget_forecast_title"), I18nManager.tr("bd_saved"), "success")
         dlg.accept()
 
     btn_save = create_button(I18nManager.tr("save"), role="primary", icon="save", on_click=save_budget)
