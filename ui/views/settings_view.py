@@ -236,7 +236,7 @@ class SettingsView(BaseResponsiveView):
         shortcuts_layout.addStretch()
         shortcuts_form.addRow("", shortcuts_layout)
 
-        self.content_layout.addWidget(shortcuts_group)
+        self.content_layout.addWidget(self.shortcuts_group)
 
         self.content_layout.addStretch()
         self.retranslate_ui()
