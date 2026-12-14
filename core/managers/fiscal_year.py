@@ -10,12 +10,11 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from core.models.journal_entry import ACCOUNT_CASH
 from core.utils.filenames import JOURNAL_FILE, META_FILE
 from core.utils.money import to_money
 
 logger = logging.getLogger("ASBEL.FiscalYearManager")
-
-_CASH_ACCOUNT_MARKERS = ("Espèces", "Caisse", "Cash")
 
 
 class FiscalYearManager:
@@ -31,8 +30,8 @@ class FiscalYearManager:
         """
         Compute the totals of a journal and the closing balances to carry over to year N+1.
 
-        An entry belongs to the cash account when its ``account`` contains "Espèces", "Caisse"
-        or "Cash"; every other entry is counted on the bank account.
+        An entry belongs to the cash account when its ``account`` is ``ACCOUNT_CASH``;
+        every other entry is counted on the bank account.
 
         Args:
             journal_data: Journal entries (dictionaries with ``income``, ``expense`` and ``account``).
@@ -54,8 +53,7 @@ class FiscalYearManager:
             total_income += income
             total_expense += expense
 
-            account = str(item.get("account", ""))
-            if any(marker in account for marker in _CASH_ACCOUNT_MARKERS):
+            if item.get("account") == ACCOUNT_CASH:
                 cash_ops += income - expense
             else:
                 bank_ops += income - expense

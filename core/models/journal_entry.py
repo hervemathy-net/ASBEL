@@ -8,6 +8,10 @@ from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+# Language-independent codes of the treasury accounts stored in ``JournalEntry.account``.
+ACCOUNT_BANK = "bank"
+ACCOUNT_CASH = "cash"
+
 
 @dataclass
 class JournalEntry:
@@ -26,7 +30,7 @@ class JournalEntry:
         income: Amount received (0.00 for an expense).
         expense: Amount paid (0.00 for an income).
         balance: Account balance after the operation, when provided by a bank statement.
-        account: Treasury account used ("Banque" or "Caisse").
+        account: Treasury account used (``ACCOUNT_BANK`` or ``ACCOUNT_CASH``).
         note: Free remark.
         supporting_doc: File name of the supporting document, or "—" when there is none.
         number: Sequential order number of the entry in the journal ("" until assigned by the view).
@@ -34,14 +38,14 @@ class JournalEntry:
 
     entry_id: int | None = None
     date: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
-    counterparty: str = "Divers"
-    reason: str = "Opération comptable"
-    category: str = "Général"
+    counterparty: str = ""
+    reason: str = ""
+    category: str = ""
     pcmn_code: str = "610000"
     income: Decimal = Decimal("0.00")
     expense: Decimal = Decimal("0.00")
     balance: Decimal = Decimal("0.00")
-    account: str = "Banque"
+    account: str = ACCOUNT_BANK
     note: str = ""
     supporting_doc: str = "—"
     number: str = ""
@@ -113,14 +117,14 @@ class JournalEntry:
         return cls(
             entry_id=data.get("entry_id"),
             date=str(data.get("date", datetime.date.today().strftime("%Y-%m-%d"))),
-            counterparty=str(data.get("counterparty", "Divers")),
-            reason=str(data.get("reason", "Opération comptable")),
-            category=str(data.get("category", "Général")),
+            counterparty=str(data.get("counterparty", "")),
+            reason=str(data.get("reason", "")),
+            category=str(data.get("category", "")),
             pcmn_code=str(data.get("pcmn_code", "700000" if float(data.get("income", 0) or 0) > 0 else "610000")),
             income=Decimal(str(data.get("income", 0.0) or 0.0)).quantize(Decimal("0.01")),
             expense=Decimal(str(data.get("expense", 0.0) or 0.0)).quantize(Decimal("0.01")),
             balance=Decimal(str(data.get("balance", 0.0) or 0.0)).quantize(Decimal("0.01")),
-            account=str(data.get("account", "Banque")),
+            account=str(data.get("account", ACCOUNT_BANK)),
             note=str(data.get("note", "")),
             supporting_doc=str(data.get("supporting_doc", "—")),
             number=str(data.get("number", "")),

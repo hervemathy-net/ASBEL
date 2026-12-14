@@ -12,9 +12,10 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import Any, ClassVar
 
+from core.managers.i18n import I18nManager
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
-from core.models.journal_entry import JournalEntry
+from core.models.journal_entry import ACCOUNT_BANK, JournalEntry
 from core.utils.filenames import IMPORT_PRESETS_FILE
 from core.utils.money import quantize_money
 
@@ -355,7 +356,7 @@ class BankParserManager:
         Parse a bank statement CSV into journal entries.
 
         Rows without a date or without a non-zero amount are skipped. Each entry is posted on the
-        bank account, with the category "Banque" and a PCMN code guessed from its reason.
+        bank account, with the translated "bank" category and a PCMN code guessed from its reason.
 
         Args:
             filepath: Path of the CSV file.
@@ -420,8 +421,8 @@ class BankParserManager:
                 continue
 
             date_value = cls.normalize_date(row[idx_date].strip() if idx_date < len(row) else "", date_format)
-            counterparty = row[idx_counterparty].strip() if idx_counterparty < len(row) else "Divers"
-            reason = row[idx_reason].strip() if idx_reason < len(row) else "Import CSV"
+            counterparty = row[idx_counterparty].strip() if idx_counterparty < len(row) else I18nManager.tr("jr_default_counterparty")
+            reason = row[idx_reason].strip() if idx_reason < len(row) else I18nManager.tr("jr_import_reason")
             balance = cell(row, idx_balance) or Decimal("0.00")
 
             income = Decimal("0.00")
@@ -448,13 +449,13 @@ class BankParserManager:
                         date=date_value,
                         counterparty=counterparty,
                         reason=reason,
-                        category="Banque",
+                        category=I18nManager.tr("bank"),
                         pcmn_code=PCMNManager.detect_pcmn_code(reason, counterparty, is_income=income > Decimal("0.00")),
                         income=income,
                         expense=expense,
                         balance=balance,
-                        account="Banque",
-                        note=f"Import {config.get('preset', 'CSV')}",
+                        account=ACCOUNT_BANK,
+                        note=I18nManager.tr("jr_import_note").format(preset=config.get("preset", "CSV")),
                         supporting_doc="—",
                     )
                 )

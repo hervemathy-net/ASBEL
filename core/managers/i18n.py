@@ -798,6 +798,21 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "<b>Eintrag über {amount} € erfolgreich gespeichert!</b>",
         "en": "<b>Entry of {amount} € saved successfully!</b>",
     },
+    "jr_default_counterparty": {"fr": "Divers", "nl": "Diversen", "de": "Verschiedenes", "en": "Miscellaneous"},
+    "jr_default_reason": {
+        "fr": "Opération comptable",
+        "nl": "Boekhoudkundige verrichting",
+        "de": "Buchhaltungsvorgang",
+        "en": "Accounting transaction",
+    },
+    "jr_default_category": {"fr": "Général", "nl": "Algemeen", "de": "Allgemein", "en": "General"},
+    "jr_import_reason": {"fr": "Import CSV", "nl": "CSV-import", "de": "CSV-Import", "en": "CSV import"},
+    "jr_import_note": {
+        "fr": "Import {preset}",
+        "nl": "Import {preset}",
+        "de": "Import {preset}",
+        "en": "Import {preset}",
+    },
     # Generic labels shared by the journal dialogs
     "add": {"fr": "Ajouter", "nl": "Toevoegen", "de": "Hinzufügen", "en": "Add"},
     "rename": {"fr": "Renommer", "nl": "Hernoemen", "de": "Umbenennen", "en": "Rename"},

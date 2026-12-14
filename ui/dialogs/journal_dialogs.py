@@ -12,7 +12,7 @@ from core.managers.i18n import I18nManager
 from core.managers.journal_numbering import renumber_entries
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
-from core.models.journal_entry import JournalEntry
+from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH, JournalEntry
 from core.utils.filenames import DOCUMENTS_DIR, META_FILE
 from core.utils.session_files import read_session_json
 from core.utils.supporting_docs import copy_document
@@ -144,10 +144,9 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     spn_amount.setSuffix("€")
 
     combo_account = QComboBox()
-    # The stored value stays "Banque" / "Caisse", only the displayed label is translated
-    combo_account.addItem(I18nManager.tr("bank"), "Banque")
-    combo_account.addItem(I18nManager.tr("cash"), "Caisse")
-    if is_edit and "Caisse" in str(item_to_edit.get("account", "")):
+    combo_account.addItem(I18nManager.tr("bank"), ACCOUNT_BANK)
+    combo_account.addItem(I18nManager.tr("cash"), ACCOUNT_CASH)
+    if is_edit and item_to_edit.get("account") == ACCOUNT_CASH:
         combo_account.setCurrentIndex(1)
 
     txt_note = QLineEdit(str(item_to_edit.get("note", "")) if is_edit else "")
@@ -194,8 +193,8 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     def save_entry():
         amount_value = spn_amount.value()
         is_income = combo_type.currentIndex() == 0
-        reason = combo_reason.currentText().strip() or "Opération comptable"
-        category = combo_category.currentText().strip() or "Général"
+        reason = combo_reason.currentText().strip() or I18nManager.tr("jr_default_reason")
+        category = combo_category.currentText().strip() or I18nManager.tr("jr_default_category")
 
         add_or_update_reason_category(reason, category)
 
@@ -204,7 +203,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         journal_entry = JournalEntry(
             entry_id=item_to_edit.get("entry_id") if is_edit else None,
             date=txt_date.text().strip(),
-            counterparty=txt_counterparty.text().strip() or "Divers",
+            counterparty=txt_counterparty.text().strip() or I18nManager.tr("jr_default_counterparty"),
             reason=reason,
             category=category,
             pcmn_code=combo_pcmn.currentData() or "610000",
