@@ -203,7 +203,7 @@ class GovernanceView(BaseResponsiveView):
             assembly = GeneralAssembly(
                 assembly_type=kind.upper(),
                 meeting_date=date_text,
-                location="Siège Social",
+                location=I18nManager.tr("gov_default_location"),
                 members_present=present,
                 members_represented=represented,
                 registry_status=REGISTRY_TO_FILE if status == "to_publish" else REGISTRY_NOT_REQUIRED,
@@ -212,7 +212,9 @@ class GovernanceView(BaseResponsiveView):
 
             lines = txt_resolutions.toPlainText().strip().split("\n")
             resolutions = [
-                AssemblyResolution(title="Décision AG", description=line.strip(), status=RESOLUTION_APPROVED)
+                AssemblyResolution(
+                    title=I18nManager.tr("gov_resolution_default_title"), description=line.strip(), status=RESOLUTION_APPROVED
+                )
                 for line in lines
                 if line.strip()
             ]
@@ -220,8 +222,8 @@ class GovernanceView(BaseResponsiveView):
             if not resolutions:
                 resolutions.append(
                     AssemblyResolution(
-                        title="Approbation générale",
-                        description="Acceptation des rapports d'activité et de comptabilité.",
+                        title=I18nManager.tr("gov_resolution_fallback_title"),
+                        description=I18nManager.tr("gov_resolution_fallback_text"),
                         status=RESOLUTION_APPROVED,
                     )
                 )

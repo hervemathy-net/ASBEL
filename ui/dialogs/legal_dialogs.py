@@ -142,7 +142,7 @@ def edit_organization_details(parent_widget):
         cbe_value = txt_cbe.text().strip()
         iban_value = txt_iban.text().strip()
 
-        meta_data["org_name"] = txt_name.text().strip() or "Votre ASBL"
+        meta_data["org_name"] = txt_name.text().strip() or I18nManager.tr("org_default_name")
         meta_data["cbe_number"] = cbe_value
         meta_data["iban"] = iban_value
         meta_data["description"] = txt_description.toPlainText().strip()

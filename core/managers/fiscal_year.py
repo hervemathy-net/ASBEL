@@ -10,6 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from core.managers.i18n import I18nManager
 from core.models.journal_entry import ACCOUNT_CASH
 from core.utils.filenames import JOURNAL_FILE, META_FILE
 from core.utils.money import to_money
@@ -108,7 +109,7 @@ class FiscalYearManager:
 
         return {
             "year": int(meta_data.get("year", 2026)),
-            "org_name": str(meta_data.get("org_name", "Votre ASBL")),
+            "org_name": str(meta_data.get("org_name", I18nManager.tr("org_default_name"))),
             "cbe_number": str(meta_data.get("cbe_number", "")),
             "iban": str(meta_data.get("iban", "")),
             "frozen": bool(meta_data.get("frozen", False)),

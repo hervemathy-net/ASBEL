@@ -552,7 +552,7 @@ def launch_campaign(parent_widget, on_updated=None):
 
         if not catalog_items:
             # Default product when the user has not built a catalog
-            catalog_items.append({"name": "Souscription Événement", "price": 5.0})
+            catalog_items.append({"name": I18nManager.tr("cp_default_product"), "price": 5.0})
 
         catalog = {product["name"]: float(product["price"]) for product in catalog_items}
 
@@ -568,7 +568,7 @@ def launch_campaign(parent_widget, on_updated=None):
         if not output_path.lower().endswith(".pdf"):
             output_path += ".pdf"
 
-        recipients = _read_recipients(csv_file) or ["Participant 1"]
+        recipients = _read_recipients(csv_file) or [I18nManager.tr("cp_default_participant").format(number=1)]
 
         today = datetime.date.today().strftime("%Y-%m-%d")
         year = _active_year(parent_widget)
@@ -818,24 +818,8 @@ def close_campaign(parent_widget, on_updated=None):
 
     total_collected = sum(float(x.get("amount", 0) or 0) for x in orders)
 
-    report = (
-        "======================================================================\n"
-        "ASB€L — BILAN DE SYNTHÈSE NUMÉRIQUE DE CLÔTURE DE CAMPAGNE\n"
-        "======================================================================\n\n"
-        f"Campagne / Motif : {campaign_name}\n"
-        f"Date de Clôture : {today}\n"
-        "Statut : CLÔTURÉE ET CERTIFIÉE NUMÉRIQUEMENT\n\n"
-        "1. RÉSULTATS FINANCIERS :\n"
-        "----------------------------------------------------------------------\n"
-        f"Nombre de commandes traitées : {len(orders)}\n"
-        f"Montant total encaissé : {_format_euro(total_collected)}\n\n"
-        "2. ATTESTATION DE CONFORMITÉ NUMÉRIQUE :\n"
-        "----------------------------------------------------------------------\n"
-        "Le présent bilan récapitule l'ensemble des souscriptions et encaissements\n"
-        f"réalisés pour la campagne '{campaign_name}'. Il est archivé en toute sécurité\n"
-        "dans le conteneur d'exercice .asbel et fait office de pièce justificative\n"
-        "numérique certifiée pour la comptabilité simplifiée (AR CSA).\n\n"
-        "[Document généré automatiquement par ASB€L — Sans signature physique]\n"
+    report = I18nManager.tr("cp_close_report").format(
+        name=campaign_name, date=today, count=len(orders), total=_format_euro(total_collected)
     )
 
     with open(pdf_path, "w", encoding="utf-8") as f:

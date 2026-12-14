@@ -6,6 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import contextlib
 import json
 
+from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import META_FILE
 
@@ -46,7 +47,7 @@ def get_organization_metadata() -> dict:
     """
     meta = load_metadata()
     return {
-        "name": meta.get("org_name") or "Votre ASBL",
+        "name": meta.get("org_name") or I18nManager.tr("org_default_name"),
         "cbe_number": meta.get("cbe_number") or "0000.000.000",
         "iban": meta.get("iban") or "BE68 0000 0000 0000",
         "year": int(meta.get("year", 2026) or 2026),

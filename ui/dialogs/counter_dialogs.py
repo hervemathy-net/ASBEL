@@ -148,7 +148,7 @@ def _float_entry(event_name: str, initial_float: float) -> dict:
     return {
         "ticket_id": _FLOAT_TICKET_ID,
         "timestamp": datetime.datetime.now().strftime(_TIMESTAMP_FORMAT),
-        "detail": f"Fond de caisse initial — {event_name}",
+        "detail": I18nManager.tr("cd_float_detail").format(event=event_name),
         "mode": PAYMENT_CASH,
         "total": initial_float,
         "status": TICKET_INITIAL_FLOAT,
@@ -173,7 +173,7 @@ def open_counter(parent_widget, on_updated=None):
     action_mode = ["new"]  # "new" or "update"
 
     if is_open or parent_widget.counter_data:
-        current_event = parent_widget.session_config.get("event_name", "Comptoir Active")
+        current_event = parent_widget.session_config.get("event_name", I18nManager.tr("cd_default_counter"))
         dlg_ask = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
         dlg_ask.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_session_running')}")
         dlg_ask.resize(480, 260)
@@ -227,10 +227,10 @@ def open_counter(parent_widget, on_updated=None):
     f_lay = QFormLayout()
     f_lay.setVerticalSpacing(12)
 
-    default_event = parent_widget.session_config.get("event_name") if action_mode[0] == "update" else "Bar / Buvette"
+    default_event = parent_widget.session_config.get("event_name") if action_mode[0] == "update" else ""
     default_float = float(parent_widget.session_config.get("initial_float", 100.0))
 
-    txt_event = QLineEdit(default_event or "Bar / Buvette")
+    txt_event = QLineEdit(default_event or I18nManager.tr("cd_default_event"))
     spn_float = QDoubleSpinBox()
     spn_float.setRange(0, 5000)
     spn_float.setValue(default_float)
@@ -263,7 +263,7 @@ def open_counter(parent_widget, on_updated=None):
     lay.addWidget(lbl_products_desc)
 
     def start_session():
-        event_name = txt_event.text().strip() or "Comptoir"
+        event_name = txt_event.text().strip() or I18nManager.tr("cd_default_counter")
         initial_float = spn_float.value()
         formula = "products" if rad_products.isChecked() else "tickets"
 
@@ -274,7 +274,7 @@ def open_counter(parent_widget, on_updated=None):
         else:
             float_ticket = next((t for t in parent_widget.counter_data if t.get("ticket_id") == _FLOAT_TICKET_ID), None)
             if float_ticket:
-                float_ticket["detail"] = f"Fond de caisse initial — {event_name}"
+                float_ticket["detail"] = I18nManager.tr("cd_float_detail").format(event=event_name)
                 float_ticket["total"] = initial_float
             else:
                 parent_widget.counter_data.insert(0, _float_entry(event_name, initial_float))
@@ -367,11 +367,11 @@ def _sell_tickets(parent_widget, on_updated=None):
             show_message(dlg, I18nManager.tr("error"), I18nManager.tr("cd_amount_positive"), "error")
             return
         dlg.accept()
-        _show_sepa_qr(parent_widget, amount, "Tickets / Buvette", on_updated)
+        _show_sepa_qr(parent_widget, amount, I18nManager.tr("cd_detail_tickets"), on_updated)
 
     def pay_cash():
         amount = spn_amount.value()
-        ticket = _new_ticket(parent_widget, "Tickets / Buvette", PAYMENT_CASH, amount, TICKET_COLLECTED_CASH)
+        ticket = _new_ticket(parent_widget, I18nManager.tr("cd_detail_tickets"), PAYMENT_CASH, amount, TICKET_COLLECTED_CASH)
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
             dlg,
@@ -405,11 +405,11 @@ def _sell_products(parent_widget, on_updated=None):
     lay.addWidget(hdr)
 
     catalog = [
-        ("Confiture Artisanale", 4.00),
-        ("Jus de Pomme 1L", 3.50),
-        ("Livre Souvenir ASBL", 10.00),
-        ("T-Shirt / Goodies", 15.00),
-        ("Article Divers / Custom", 1.00),
+        (I18nManager.tr("cd_item_jam"), 4.00),
+        (I18nManager.tr("cd_item_juice"), 3.50),
+        (I18nManager.tr("cd_item_book"), 10.00),
+        (I18nManager.tr("cd_item_shirt"), 15.00),
+        (I18nManager.tr("cd_item_misc"), 1.00),
     ]
 
     basket = {}  # (name, unit price) -> quantity
@@ -481,7 +481,7 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
     """Show the SEPA QR code payment window, with a unique structured reference."""
     organization = get_organization_metadata()
     iban = organization.get("iban") or "BE00 0000 0000 0000"
-    beneficiary_name = organization.get("name") or "Votre ASBL"
+    beneficiary_name = organization.get("name") or I18nManager.tr("org_default_name")
 
     sequence = len(parent_widget.counter_data) + 1
     check_digits = sequence % 97 or 97
@@ -639,7 +639,7 @@ def close_counter(parent_widget):
     def generate_report():
         counted, net_cash, global_receipts = totals()
 
-        event_name = parent_widget.session_config.get("event_name", "Comptoir Caisse")
+        event_name = parent_widget.session_config.get("event_name", I18nManager.tr("cd_default_counter"))
         date_text = datetime.date.today().strftime("%d/%m/%Y")
         slug = event_name.replace(" ", "_").replace("'", "_")
         file_name = f"{_fiscal_year()}-PJ_Feuille_Caisse_{slug}.pdf"
@@ -655,24 +655,14 @@ def close_counter(parent_widget):
 
         SessionManager.get_path(DOCUMENTS_DIR).mkdir(parents=True, exist_ok=True)
 
-        report = (
-            "======================================================================\n"
-            "ASB€L — FEUILLE DE CAISSE NUMÉRIQUE ET DÉCOMPTE D'ARRÊTÉ (AR CSA)\n"
-            "======================================================================\n\n"
-            f"Événement / Comptoir : {event_name}\n"
-            f"Date d'Arrêté : {date_text}\n\n"
-            "1. DÉCOMPTE DES ESPÈCES (FOND ET RECETTES) :\n"
-            "----------------------------------------------------------------------\n"
-            f"Fond de Caisse Initial [A] : {_euro(initial_float)}\n"
-            f"Total Espèces Physiques Comptées [B] : {_euro(counted)}\n"
-            f"Recette Nette Espèces [B - A] : {_euro(net_cash)}\n\n"
-            "2. ENCAISSEMENTS ÉLECTRONIQUES CERTIFIÉS (QR SEPA / CARTE) :\n"
-            "----------------------------------------------------------------------\n"
-            f"Total Ventes QR Code SEPA / Carte [C] : {_euro(electronic_total)}\n\n"
-            "3. RECETTE GLOBALE CERTIFIÉE D'ÉVÉNEMENT [ (B - A) + C ] :\n"
-            "----------------------------------------------------------------------\n"
-            f"TOTAL GÉNÉRAL DE SESSION : {_euro(global_receipts)}\n\n"
-            "[Document d'arrêté généré automatiquement par ASB€L — Pièce justificative certifiée]\n"
+        report = I18nManager.tr("cd_report_text").format(
+            event=event_name,
+            date=date_text,
+            initial=_euro(initial_float),
+            counted=_euro(counted),
+            net=_euro(net_cash),
+            electronic=_euro(electronic_total),
+            total=_euro(global_receipts),
         )
         Path(target_path).write_text(report, encoding="utf-8")
 

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.models.governance import (
     MAJORITY_SIMPLE,
@@ -25,22 +26,28 @@ from core.models.member import BOARD_ROLES, ROLE_ASSOCIATE, ROLE_EFFECTIVE
 from core.utils.filenames import DOCUMENTS_DIR, GOVERNANCE_FILE
 from core.utils.pdf_fonts import get_pdf_fonts
 
-# Text printed in the minutes PDF (still in French) for each stored status code.
-_REGISTRY_STATUS_TEXTS = {
-    REGISTRY_TO_FILE: "À déposer",
-    REGISTRY_FILED: "Déposé",
-    REGISTRY_NOT_REQUIRED: "Non requis",
+# Translation key of the text printed in the minutes PDF for each stored code.
+_REGISTRY_STATUS_KEYS = {
+    REGISTRY_TO_FILE: "gov_pdf_registry_to_file",
+    REGISTRY_FILED: "gov_pdf_registry_filed",
+    REGISTRY_NOT_REQUIRED: "gov_pdf_registry_not_required",
 }
-_RESOLUTION_STATUS_TEXTS = {
-    RESOLUTION_APPROVED: "Approuvée",
-    RESOLUTION_REJECTED: "Rejetée",
-    RESOLUTION_POSTPONED: "Reportée",
+_RESOLUTION_STATUS_KEYS = {
+    RESOLUTION_APPROVED: "gov_pdf_resolution_approved",
+    RESOLUTION_REJECTED: "gov_pdf_resolution_rejected",
+    RESOLUTION_POSTPONED: "gov_pdf_resolution_postponed",
 }
-_MAJORITY_TEXTS = {
-    MAJORITY_UNANIMITY: "Unanimité",
-    MAJORITY_SIMPLE: "Majorité simple",
-    MAJORITY_TWO_THIRDS: "Deux tiers",
+_MAJORITY_KEYS = {
+    MAJORITY_UNANIMITY: "gov_pdf_majority_unanimity",
+    MAJORITY_SIMPLE: "gov_pdf_majority_simple",
+    MAJORITY_TWO_THIRDS: "gov_pdf_majority_two_thirds",
 }
+
+
+def _code_text(keys: dict[str, str], code: str) -> str:
+    """Return the translated text of a stored code, or the code itself when unknown."""
+    key = keys.get(code)
+    return I18nManager.tr(key) if key else code
 
 
 class GovernanceManager:
@@ -194,21 +201,25 @@ class GovernanceManager:
         from reportlab.pdfgen import canvas
 
         pdf = canvas.Canvas(str(target_path), pagesize=A4)
-        pdf.setTitle(f"PV {assembly.assembly_type} - {org_info.get('name', 'ASBL')}")
+        org_name = str(org_info.get("name", I18nManager.tr("org_default_name")))
+        pdf.setTitle(I18nManager.tr("gov_pdf_doc_title").format(type=assembly.assembly_type, name=org_name))
 
         # Official header
         fonts = get_pdf_fonts()
         pdf.setFont(fonts["bold"], 16)
         pdf.setFillColor(HexColor("#047857"))
-        pdf.drawString(20 * mm, 275 * mm, f"PROCÈS-VERBAL — {assembly.assembly_type.upper()}")
+        pdf.drawString(20 * mm, 275 * mm, I18nManager.tr("gov_pdf_title").format(type=assembly.assembly_type.upper()))
 
         pdf.setFont(fonts["bold"], 11)
         pdf.setFillColor(HexColor("#0f172a"))
-        pdf.drawString(20 * mm, 265 * mm, str(org_info.get("name", "Votre ASBL")))
+        pdf.drawString(20 * mm, 265 * mm, org_name)
 
         pdf.setFont(fonts["main"], 9)
         pdf.setFillColor(HexColor("#64748b"))
-        pdf.drawString(20 * mm, 259 * mm, f"BCE : {org_info.get('cbe_number', '—')} | Date séance : {assembly.meeting_date} | Lieu : {assembly.location}")
+        header_text = I18nManager.tr("gov_pdf_header").format(
+            cbe=org_info.get("cbe_number", "—"), date=assembly.meeting_date, location=assembly.location
+        )
+        pdf.drawString(20 * mm, 259 * mm, header_text)
 
         pdf.setStrokeColor(HexColor("#e2e8f0"))
         pdf.setLineWidth(1)
@@ -218,21 +229,24 @@ class GovernanceManager:
         y = 244 * mm
         pdf.setFont(fonts["bold"], 11)
         pdf.setFillColor(HexColor("#0f172a"))
-        pdf.drawString(20 * mm, y, "1. Présences et Constatation du Quorum")
+        pdf.drawString(20 * mm, y, I18nManager.tr("gov_pdf_attendance"))
         y -= 6 * mm
 
         pdf.setFont(fonts["main"], 10)
-        pdf.drawString(20 * mm, y, f"Membres présents : {assembly.members_present}  |  Membres représentés : {assembly.members_represented}")
+        members_text = I18nManager.tr("gov_pdf_members").format(
+            present=assembly.members_present, represented=assembly.members_represented
+        )
+        pdf.drawString(20 * mm, y, members_text)
         y -= 6 * mm
-        pdf.drawString(20 * mm, y, f"Organe / Participants : {assembly.body or '—'}")
+        pdf.drawString(20 * mm, y, I18nManager.tr("gov_pdf_body").format(body=assembly.body or "—"))
         y -= 6 * mm
-        registry_text = _REGISTRY_STATUS_TEXTS.get(assembly.registry_status, assembly.registry_status)
-        pdf.drawString(20 * mm, y, f"Statut publication Greffe / Moniteur : {registry_text}")
+        registry_text = _code_text(_REGISTRY_STATUS_KEYS, assembly.registry_status)
+        pdf.drawString(20 * mm, y, I18nManager.tr("gov_pdf_registry").format(status=registry_text))
         y -= 12 * mm
 
         # 2. Resolutions
         pdf.setFont(fonts["bold"], 11)
-        pdf.drawString(20 * mm, y, "2. Résolutions Adoptées")
+        pdf.drawString(20 * mm, y, I18nManager.tr("gov_pdf_resolutions"))
         y -= 8 * mm
 
         for number, resolution in enumerate(resolutions, 1):
@@ -242,8 +256,9 @@ class GovernanceManager:
 
             pdf.setFont(fonts["bold"], 10)
             pdf.setFillColor(HexColor("#047857"))
-            status_text = _RESOLUTION_STATUS_TEXTS.get(resolution.status, resolution.status)
-            pdf.drawString(20 * mm, y, f"Résolution N°{number} : {resolution.title} ({status_text})")
+            status_text = _code_text(_RESOLUTION_STATUS_KEYS, resolution.status)
+            resolution_text = I18nManager.tr("gov_pdf_resolution").format(number=number, title=resolution.title, status=status_text)
+            pdf.drawString(20 * mm, y, resolution_text)
             y -= 5 * mm
 
             pdf.setFont(fonts["main"], 9)
@@ -255,8 +270,8 @@ class GovernanceManager:
 
             pdf.setFont(fonts["italic"], 9)
             pdf.setFillColor(HexColor("#64748b"))
-            majority_text = _MAJORITY_TEXTS.get(resolution.majority, resolution.majority)
-            pdf.drawString(24 * mm, y, f"Majorité : {majority_text}")
+            majority_text = _code_text(_MAJORITY_KEYS, resolution.majority)
+            pdf.drawString(24 * mm, y, I18nManager.tr("gov_pdf_majority").format(majority=majority_text))
             y -= 7 * mm
 
         # Signatures
@@ -267,12 +282,12 @@ class GovernanceManager:
         y -= 10 * mm
         pdf.setFont(fonts["bold"], 10)
         pdf.setFillColor(HexColor("#0f172a"))
-        pdf.drawString(20 * mm, y, "Signatures des Administrateurs / Scrutateurs :")
+        pdf.drawString(20 * mm, y, I18nManager.tr("gov_pdf_signatures"))
         y -= 20 * mm
 
         pdf.setFont(fonts["main"], 9)
-        pdf.drawString(25 * mm, y, "Pour le Bureau :")
-        pdf.drawString(120 * mm, y, "Pour l'Assemblée :")
+        pdf.drawString(25 * mm, y, I18nManager.tr("gov_pdf_for_bureau"))
+        pdf.drawString(120 * mm, y, I18nManager.tr("gov_pdf_for_assembly"))
 
         pdf.save()
         return str(target_path)

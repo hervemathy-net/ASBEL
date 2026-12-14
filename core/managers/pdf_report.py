@@ -49,7 +49,7 @@ def _org_fields(org_meta: dict[str, Any]) -> tuple[str, str, str, int]:
     Accepts either the dictionary returned by ``get_organization_metadata()`` (``name`` key) or the raw
     content of ``meta.json`` (``org_name`` key).
     """
-    name = org_meta.get("name") or org_meta.get("org_name") or "Votre ASBL"
+    name = org_meta.get("name") or org_meta.get("org_name") or I18nManager.tr("org_default_name")
     return name, org_meta.get("cbe_number", "—"), org_meta.get("iban", "—"), org_meta.get("year", 2026)
 
 

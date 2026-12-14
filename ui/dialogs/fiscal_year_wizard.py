@@ -439,7 +439,7 @@ def new_fiscal_year_wizard(parent_widget):
             I18nManager.tr("fw_save_dialog").format(year=new_year),
             I18nManager.tr("fw_container_filter"),
             mode="save",
-            default_name=f"exercice_{new_year}.asbel",
+            default_name=I18nManager.tr("fw_default_filename").format(year=new_year),
         )
         if not destination:
             return
@@ -454,10 +454,10 @@ def new_fiscal_year_wizard(parent_widget):
 
         meta_data = {
             "year": new_year,
-            "org_name": "Votre Nano-ASBL",
+            "org_name": I18nManager.tr("org_default_name"),
             "cbe_number": "0000.000.000",
             "iban": "BE00 0000 0000 0000",
-            "description": f"Exercice comptable {new_year}",
+            "description": I18nManager.tr("fw_default_description").format(year=new_year),
             "initial_bank_balance": 0.0,
             "initial_cash_balance": 0.0,
         }

@@ -6028,6 +6028,372 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "AUFGETAUT (Änderungen erlaubt)",
         "en": "UNFROZEN (changes allowed)",
     },
+    # Default texts, written in the active language when the data is created
+    "org_default_name": {"fr": "Votre ASBL", "nl": "Uw VZW", "de": "Ihre WBO", "en": "Your NPO"},
+    "fw_default_description": {
+        "fr": "Exercice comptable {year}",
+        "nl": "Boekjaar {year}",
+        "de": "Geschäftsjahr {year}",
+        "en": "Fiscal year {year}",
+    },
+    "fw_default_filename": {
+        "fr": "exercice_{year}.asbel",
+        "nl": "boekjaar_{year}.asbel",
+        "de": "geschaeftsjahr_{year}.asbel",
+        "en": "fiscal_year_{year}.asbel",
+    },
+    "cp_default_participant": {
+        "fr": "Participant {number}",
+        "nl": "Deelnemer {number}",
+        "de": "Teilnehmer {number}",
+        "en": "Participant {number}",
+    },
+    "cp_default_product": {
+        "fr": "Souscription Événement",
+        "nl": "Inschrijving Evenement",
+        "de": "Zeichnung Veranstaltung",
+        "en": "Event subscription",
+    },
+    "cd_default_event": {
+        "fr": "Bar / Buvette",
+        "nl": "Bar / Drankstand",
+        "de": "Bar / Getränkestand",
+        "en": "Bar / Refreshment bar",
+    },
+    "cd_default_counter": {"fr": "Comptoir", "nl": "Kassa", "de": "Kasse", "en": "Counter"},
+    "cd_float_detail": {
+        "fr": "Fond de caisse initial — {event}",
+        "nl": "Beginkasgeld — {event}",
+        "de": "Anfangsbestand der Kasse — {event}",
+        "en": "Initial cash float — {event}",
+    },
+    "cd_detail_tickets": {
+        "fr": "Tickets / Buvette",
+        "nl": "Tickets / Drankstand",
+        "de": "Tickets / Getränkestand",
+        "en": "Tickets / Refreshment bar",
+    },
+    "cd_item_jam": {
+        "fr": "Confiture Artisanale",
+        "nl": "Ambachtelijke jam",
+        "de": "Handgemachte Marmelade",
+        "en": "Homemade jam",
+    },
+    "cd_item_juice": {"fr": "Jus de Pomme 1L", "nl": "Appelsap 1L", "de": "Apfelsaft 1 l", "en": "Apple juice 1L"},
+    "cd_item_book": {
+        "fr": "Livre Souvenir ASBL",
+        "nl": "Aandenkenboek VZW",
+        "de": "Erinnerungsbuch WBO",
+        "en": "NPO souvenir book",
+    },
+    "cd_item_shirt": {
+        "fr": "T-Shirt / Goodies",
+        "nl": "T-shirt / Goodies",
+        "de": "T-Shirt / Goodies",
+        "en": "T-shirt / Goodies",
+    },
+    "cd_item_misc": {
+        "fr": "Article Divers / Custom",
+        "nl": "Diverse artikelen / Aangepast",
+        "de": "Verschiedene Artikel / Individuell",
+        "en": "Miscellaneous item / Custom",
+    },
+    "gov_default_location": {
+        "fr": "Siège Social",
+        "nl": "Maatschappelijke zetel",
+        "de": "Gesellschaftssitz",
+        "en": "Registered office",
+    },
+    "gov_resolution_default_title": {"fr": "Décision AG", "nl": "Besluit AV", "de": "GV-Beschluss", "en": "AG decision"},
+    "gov_resolution_fallback_title": {
+        "fr": "Approbation générale",
+        "nl": "Algemene goedkeuring",
+        "de": "Allgemeine Genehmigung",
+        "en": "General approval",
+    },
+    "gov_resolution_fallback_text": {
+        "fr": "Acceptation des rapports d'activité et de comptabilité.",
+        "nl": "Aanvaarding van de activiteiten- en boekhoudverslagen.",
+        "de": "Annahme der Tätigkeits- und Buchhaltungsberichte.",
+        "en": "Acceptance of the activity and accounting reports.",
+    },
+    # Content of the minutes PDF
+    "gov_pdf_doc_title": {
+        "fr": "PV {type} - {name}",
+        "nl": "Notulen {type} - {name}",
+        "de": "Protokoll {type} - {name}",
+        "en": "Minutes {type} - {name}",
+    },
+    "gov_pdf_title": {
+        "fr": "PROCÈS-VERBAL — {type}",
+        "nl": "NOTULEN — {type}",
+        "de": "PROTOKOLL — {type}",
+        "en": "MINUTES — {type}",
+    },
+    "gov_pdf_header": {
+        "fr": "BCE : {cbe} | Date séance : {date} | Lieu : {location}",
+        "nl": "KBO: {cbe} | Datum zitting: {date} | Plaats: {location}",
+        "de": "ZDU: {cbe} | Sitzungsdatum: {date} | Ort: {location}",
+        "en": "CBE: {cbe} | Meeting date: {date} | Location: {location}",
+    },
+    "gov_pdf_attendance": {
+        "fr": "1. Présences et Constatation du Quorum",
+        "nl": "1. Aanwezigheden en Vaststelling van het Quorum",
+        "de": "1. Anwesenheit und Feststellung der Beschlussfähigkeit",
+        "en": "1. Attendance and Quorum Check",
+    },
+    "gov_pdf_members": {
+        "fr": "Membres présents : {present}  |  Membres représentés : {represented}",
+        "nl": "Aanwezige leden: {present}  |  Vertegenwoordigde leden: {represented}",
+        "de": "Anwesende Mitglieder: {present}  |  Vertretene Mitglieder: {represented}",
+        "en": "Members present: {present}  |  Members represented: {represented}",
+    },
+    "gov_pdf_body": {
+        "fr": "Organe / Participants : {body}",
+        "nl": "Orgaan / Deelnemers: {body}",
+        "de": "Organ / Teilnehmer: {body}",
+        "en": "Body / Participants: {body}",
+    },
+    "gov_pdf_registry": {
+        "fr": "Statut publication Greffe / Moniteur : {status}",
+        "nl": "Publicatiestatus Griffie / Staatsblad: {status}",
+        "de": "Veröffentlichungsstatus Kanzlei / Staatsblatt: {status}",
+        "en": "Registry / Gazette publication status: {status}",
+    },
+    "gov_pdf_resolutions": {
+        "fr": "2. Résolutions Adoptées",
+        "nl": "2. Goedgekeurde Besluiten",
+        "de": "2. Angenommene Beschlüsse",
+        "en": "2. Adopted Resolutions",
+    },
+    "gov_pdf_resolution": {
+        "fr": "Résolution N°{number} : {title} ({status})",
+        "nl": "Besluit nr. {number}: {title} ({status})",
+        "de": "Beschluss Nr. {number}: {title} ({status})",
+        "en": "Resolution No. {number}: {title} ({status})",
+    },
+    "gov_pdf_majority": {
+        "fr": "Majorité : {majority}",
+        "nl": "Meerderheid: {majority}",
+        "de": "Mehrheit: {majority}",
+        "en": "Majority: {majority}",
+    },
+    "gov_pdf_signatures": {
+        "fr": "Signatures des Administrateurs / Scrutateurs :",
+        "nl": "Handtekeningen van de Bestuurders / Stemopnemers:",
+        "de": "Unterschriften der Verwalter / Stimmenzähler:",
+        "en": "Signatures of the Directors / Scrutineers:",
+    },
+    "gov_pdf_for_bureau": {"fr": "Pour le Bureau :", "nl": "Voor het Bureau:", "de": "Für das Büro:", "en": "For the Bureau:"},
+    "gov_pdf_for_assembly": {
+        "fr": "Pour l'Assemblée :",
+        "nl": "Voor de Vergadering:",
+        "de": "Für die Versammlung:",
+        "en": "For the Assembly:",
+    },
+    "gov_pdf_registry_to_file": {"fr": "À déposer", "nl": "Neer te leggen", "de": "Zu hinterlegen", "en": "To be filed"},
+    "gov_pdf_registry_filed": {"fr": "Déposé", "nl": "Neergelegd", "de": "Hinterlegt", "en": "Filed"},
+    "gov_pdf_registry_not_required": {
+        "fr": "Non requis",
+        "nl": "Niet vereist",
+        "de": "Nicht erforderlich",
+        "en": "Not required",
+    },
+    "gov_pdf_resolution_approved": {"fr": "Approuvée", "nl": "Goedgekeurd", "de": "Genehmigt", "en": "Approved"},
+    "gov_pdf_resolution_rejected": {"fr": "Rejetée", "nl": "Verworpen", "de": "Abgelehnt", "en": "Rejected"},
+    "gov_pdf_resolution_postponed": {"fr": "Reportée", "nl": "Uitgesteld", "de": "Vertagt", "en": "Postponed"},
+    "gov_pdf_majority_unanimity": {
+        "fr": "Unanimité",
+        "nl": "Eenparigheid",
+        "de": "Einstimmigkeit",
+        "en": "Unanimity",
+    },
+    "gov_pdf_majority_simple": {
+        "fr": "Majorité simple",
+        "nl": "Gewone meerderheid",
+        "de": "Einfache Mehrheit",
+        "en": "Simple majority",
+    },
+    "gov_pdf_majority_two_thirds": {"fr": "Deux tiers", "nl": "Twee derde", "de": "Zwei Drittel", "en": "Two thirds"},
+    # Closing report of a campaign (text archived as a supporting document)
+    "cp_close_report": {
+        "fr": "======================================================================\n"
+        "ASB€L — BILAN DE SYNTHÈSE NUMÉRIQUE DE CLÔTURE DE CAMPAGNE\n"
+        "======================================================================\n\n"
+        "Campagne / Motif : {name}\n"
+        "Date de Clôture : {date}\n"
+        "Statut : CLÔTURÉE ET CERTIFIÉE NUMÉRIQUEMENT\n\n"
+        "1. RÉSULTATS FINANCIERS :\n"
+        "----------------------------------------------------------------------\n"
+        "Nombre de commandes traitées : {count}\n"
+        "Montant total encaissé : {total}\n\n"
+        "2. ATTESTATION DE CONFORMITÉ NUMÉRIQUE :\n"
+        "----------------------------------------------------------------------\n"
+        "Le présent bilan récapitule l'ensemble des souscriptions et encaissements\n"
+        "réalisés pour la campagne '{name}'. Il est archivé en toute sécurité\n"
+        "dans le conteneur d'exercice .asbel et fait office de pièce justificative\n"
+        "numérique certifiée pour la comptabilité simplifiée (AR CSA).\n\n"
+        "[Document généré automatiquement par ASB€L — Sans signature physique]\n",
+        "nl": "======================================================================\n"
+        "ASB€L — DIGITALE SAMENVATTENDE BALANS BIJ DE AFSLUITING VAN DE CAMPAGNE\n"
+        "======================================================================\n\n"
+        "Campagne / Reden: {name}\n"
+        "Afsluitingsdatum: {date}\n"
+        "Status: AFGESLOTEN EN DIGITAAL GECERTIFICEERD\n\n"
+        "1. FINANCIËLE RESULTATEN:\n"
+        "----------------------------------------------------------------------\n"
+        "Aantal verwerkte bestellingen: {count}\n"
+        "Totaal geïnd bedrag: {total}\n\n"
+        "2. VERKLARING VAN DIGITALE CONFORMITEIT:\n"
+        "----------------------------------------------------------------------\n"
+        "Deze balans vat alle inschrijvingen en inningen samen\n"
+        "voor de campagne '{name}'. Ze is veilig gearchiveerd\n"
+        "in de .asbel-boekjaarcontainer en geldt als gecertificeerd\n"
+        "digitaal bewijsstuk voor de vereenvoudigde boekhouding (KB WVV).\n\n"
+        "[Automatisch gegenereerd door ASB€L — Zonder fysieke handtekening]\n",
+        "de": "======================================================================\n"
+        "ASB€L — DIGITALE ZUSAMMENFASSENDE ABSCHLUSSBILANZ DER AKTION\n"
+        "======================================================================\n\n"
+        "Aktion / Motiv: {name}\n"
+        "Abschlussdatum: {date}\n"
+        "Status: ABGESCHLOSSEN UND DIGITAL BESTÄTIGT\n\n"
+        "1. FINANZERGEBNISSE:\n"
+        "----------------------------------------------------------------------\n"
+        "Anzahl bearbeiteter Bestellungen: {count}\n"
+        "Gesamtbetrag der Einnahmen: {total}\n\n"
+        "2. BESCHEINIGUNG DER DIGITALEN KONFORMITÄT:\n"
+        "----------------------------------------------------------------------\n"
+        "Diese Bilanz fasst alle Zeichnungen und Einnahmen zusammen,\n"
+        "die für die Aktion '{name}' erzielt wurden. Sie ist sicher\n"
+        "im .asbel-Geschäftsjahrcontainer archiviert und dient als bestätigter\n"
+        "digitaler Beleg für die vereinfachte Buchführung (KE GVG).\n\n"
+        "[Automatisch von ASB€L erstellt — Ohne physische Unterschrift]\n",
+        "en": "======================================================================\n"
+        "ASB€L — DIGITAL SUMMARY REPORT FOR CAMPAIGN CLOSING\n"
+        "======================================================================\n\n"
+        "Campaign / Reason: {name}\n"
+        "Closing date: {date}\n"
+        "Status: CLOSED AND DIGITALLY CERTIFIED\n\n"
+        "1. FINANCIAL RESULTS:\n"
+        "----------------------------------------------------------------------\n"
+        "Number of orders processed: {count}\n"
+        "Total amount collected: {total}\n\n"
+        "2. DIGITAL COMPLIANCE STATEMENT:\n"
+        "----------------------------------------------------------------------\n"
+        "This report summarizes all the subscriptions and payments\n"
+        "made for the campaign '{name}'. It is securely archived\n"
+        "in the .asbel fiscal year container and serves as a certified\n"
+        "digital supporting document for the simplified accounting (CSA Royal Decree).\n\n"
+        "[Automatically generated by ASB€L — No physical signature]\n",
+    },
+    # Cash sheet of the counter (text archived as a supporting document)
+    "cd_report_text": {
+        "fr": "======================================================================\n"
+        "ASB€L — FEUILLE DE CAISSE NUMÉRIQUE ET DÉCOMPTE D'ARRÊTÉ (AR CSA)\n"
+        "======================================================================\n\n"
+        "Événement / Comptoir : {event}\n"
+        "Date d'Arrêté : {date}\n\n"
+        "1. DÉCOMPTE DES ESPÈCES (FOND ET RECETTES) :\n"
+        "----------------------------------------------------------------------\n"
+        "Fond de Caisse Initial [A] : {initial}\n"
+        "Total Espèces Physiques Comptées [B] : {counted}\n"
+        "Recette Nette Espèces [B - A] : {net}\n\n"
+        "2. ENCAISSEMENTS ÉLECTRONIQUES CERTIFIÉS (QR SEPA / CARTE) :\n"
+        "----------------------------------------------------------------------\n"
+        "Total Ventes QR Code SEPA / Carte [C] : {electronic}\n\n"
+        "3. RECETTE GLOBALE CERTIFIÉE D'ÉVÉNEMENT [ (B - A) + C ] :\n"
+        "----------------------------------------------------------------------\n"
+        "TOTAL GÉNÉRAL DE SESSION : {total}\n\n"
+        "[Document d'arrêté généré automatiquement par ASB€L — Pièce justificative certifiée]\n",
+        "nl": "======================================================================\n"
+        "ASB€L — DIGITAAL KASBLAD EN AFSLUITINGSTELLING (KB WVV)\n"
+        "======================================================================\n\n"
+        "Evenement / Kassa: {event}\n"
+        "Datum van afsluiting: {date}\n\n"
+        "1. TELLING VAN HET CONTANT GELD (BEGINKASGELD EN ONTVANGSTEN):\n"
+        "----------------------------------------------------------------------\n"
+        "Beginkasgeld [A]: {initial}\n"
+        "Totaal fysiek getelde contanten [B]: {counted}\n"
+        "Netto contante ontvangst [B - A]: {net}\n\n"
+        "2. GECERTIFICEERDE ELEKTRONISCHE ONTVANGSTEN (SEPA-QR / KAART):\n"
+        "----------------------------------------------------------------------\n"
+        "Totaal verkopen SEPA-QR-code / kaart [C]: {electronic}\n\n"
+        "3. GECERTIFICEERDE GLOBALE ONTVANGST VAN HET EVENEMENT [ (B - A) + C ]:\n"
+        "----------------------------------------------------------------------\n"
+        "ALGEMEEN TOTAAL VAN DE SESSIE: {total}\n\n"
+        "[Automatisch door ASB€L gegenereerd afsluitingsdocument — Gecertificeerd bewijsstuk]\n",
+        "de": "======================================================================\n"
+        "ASB€L — DIGITALES KASSENBLATT UND ABSCHLUSSZÄHLUNG (KE GVG)\n"
+        "======================================================================\n\n"
+        "Veranstaltung / Kasse: {event}\n"
+        "Abschlussdatum: {date}\n\n"
+        "1. BARGELDZÄHLUNG (ANFANGSBESTAND UND EINNAHMEN):\n"
+        "----------------------------------------------------------------------\n"
+        "Anfangsbestand der Kasse [A]: {initial}\n"
+        "Insgesamt gezähltes Bargeld [B]: {counted}\n"
+        "Netto-Bareinnahme [B - A]: {net}\n\n"
+        "2. BESTÄTIGTE ELEKTRONISCHE EINNAHMEN (SEPA-QR / KARTE):\n"
+        "----------------------------------------------------------------------\n"
+        "Gesamtverkäufe SEPA-QR-Code / Karte [C]: {electronic}\n\n"
+        "3. BESTÄTIGTE GESAMTEINNAHME DER VERANSTALTUNG [ (B - A) + C ]:\n"
+        "----------------------------------------------------------------------\n"
+        "GESAMTSUMME DER SITZUNG: {total}\n\n"
+        "[Von ASB€L automatisch erstellter Abschlussbeleg — Bestätigter Beleg]\n",
+        "en": "======================================================================\n"
+        "ASB€L — DIGITAL CASH SHEET AND CLOSING COUNT (CSA ROYAL DECREE)\n"
+        "======================================================================\n\n"
+        "Event / Counter: {event}\n"
+        "Closing date: {date}\n\n"
+        "1. CASH COUNT (FLOAT AND RECEIPTS):\n"
+        "----------------------------------------------------------------------\n"
+        "Initial Cash Float [A]: {initial}\n"
+        "Total Physical Cash Counted [B]: {counted}\n"
+        "Net Cash Receipts [B - A]: {net}\n\n"
+        "2. CERTIFIED ELECTRONIC RECEIPTS (SEPA QR / CARD):\n"
+        "----------------------------------------------------------------------\n"
+        "Total SEPA QR Code / Card Sales [C]: {electronic}\n\n"
+        "3. CERTIFIED GLOBAL EVENT RECEIPTS [ (B - A) + C ]:\n"
+        "----------------------------------------------------------------------\n"
+        "SESSION GRAND TOTAL: {total}\n\n"
+        "[Closing document automatically generated by ASB€L — Certified supporting document]\n",
+    },
+    # Messages returned by the order form exporter
+    "of_csv_missing": {
+        "fr": "Le fichier CSV est introuvable : {path}",
+        "nl": "Het CSV-bestand is niet gevonden: {path}",
+        "de": "Die CSV-Datei wurde nicht gefunden: {path}",
+        "en": "The CSV file was not found: {path}",
+    },
+    "of_template_missing": {
+        "fr": "Le modèle PDF de fond est introuvable : {path}",
+        "nl": "Het PDF-achtergrondsjabloon is niet gevonden: {path}",
+        "de": "Die PDF-Hintergrundvorlage wurde nicht gefunden: {path}",
+        "en": "The background PDF template was not found: {path}",
+    },
+    "of_csv_empty": {
+        "fr": "Le fichier CSV est vide ou son format n'est pas reconnu.",
+        "nl": "Het CSV-bestand is leeg of het formaat wordt niet herkend.",
+        "de": "Die CSV-Datei ist leer oder ihr Format wird nicht erkannt.",
+        "en": "The CSV file is empty or its format is not recognized.",
+    },
+    "of_pypdf_missing": {
+        "fr": "pypdf n'est pas installé ou le modèle n'est pas un fichier PDF.",
+        "nl": "pypdf is niet geïnstalleerd of het sjabloon is geen PDF-bestand.",
+        "de": "pypdf ist nicht installiert oder die Vorlage ist keine PDF-Datei.",
+        "en": "pypdf is not installed or the template is not a PDF file.",
+    },
+    "of_done": {
+        "fr": "Bons de commande générés avec succès ({count} participant(s), {pages} page(s) au total).",
+        "nl": "Bestelbonnen succesvol gegenereerd ({count} deelnemer(s), {pages} pagina('s) in totaal).",
+        "de": "Bestellscheine erfolgreich erstellt ({count} Teilnehmer, insgesamt {pages} Seite(n)).",
+        "en": "Order forms generated successfully ({count} participant(s), {pages} page(s) in total).",
+    },
+    "of_failed": {
+        "fr": "Impossible de traiter le modèle PDF ({detail}).",
+        "nl": "Het PDF-sjabloon kan niet worden verwerkt ({detail}).",
+        "de": "Die PDF-Vorlage kann nicht verarbeitet werden ({detail}).",
+        "en": "Unable to process the PDF template ({detail}).",
+    },
 }
 
 

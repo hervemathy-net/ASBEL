@@ -17,6 +17,7 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
+from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.sepa.qr_generator import generate_sepa_qr, strip_accents_qr
 from core.utils.organization import get_organization_metadata
@@ -216,15 +217,15 @@ class OrderFormPdfExporter:
         """
         organization = get_organization_metadata()
         if not org_name or org_name in ["ASBL", "ASBL Belge", "Votre Nano-ASBL"]:
-            org_name = organization["name"] or "Votre ASBL"
+            org_name = organization["name"] or I18nManager.tr("org_default_name")
         if not org_iban or org_iban in ["BE68 0000 0000 0000", "BE00 0000 0000 0000"]:
             org_iban = organization["iban"] or "BE00 0000 0000 0000"
 
         if not os.path.exists(csv_path):
-            return False, f"Le fichier CSV est introuvable : {csv_path}"
+            return False, I18nManager.tr("of_csv_missing").format(path=csv_path)
 
         if not os.path.exists(template_pdf_path):
-            return False, f"Le modèle PDF de fond est introuvable : {template_pdf_path}"
+            return False, I18nManager.tr("of_template_missing").format(path=template_pdf_path)
 
         # The encoding and the separator are unknown: keep the reading that yields the most columns.
         best_df = None
@@ -240,7 +241,7 @@ class OrderFormPdfExporter:
                     _log_ignored(err)
 
         if best_df is None or len(best_df) == 0:
-            return False, "Le fichier CSV est vide ou son format n'est pas reconnu."
+            return False, I18nManager.tr("of_csv_empty")
 
         def _is_header(first_row):
             combined = " ".join(str(c).lower() for c in first_row.values)
@@ -260,7 +261,7 @@ class OrderFormPdfExporter:
 
             for idx, row in best_df.iterrows():
                 values = [str(v).strip() for v in row.values if str(v).strip()]
-                label = build_label(values) if values else f"Participant {idx + 1}"
+                label = build_label(values) if values else I18nManager.tr("cp_default_participant").format(number=idx + 1)
 
                 reference = next_structured_reference()
                 qr_path = os.path.join(temp_dir, f"qr_{idx}.png")
@@ -278,7 +279,7 @@ class OrderFormPdfExporter:
                     progress_callback(idx + 1, len(best_df))
 
             participant_count = len(participants)
-            failure_detail = "pypdf n'est pas installé ou le modèle n'est pas un fichier PDF."
+            failure_detail = I18nManager.tr("of_pypdf_missing")
 
             if PYPDF_AVAILABLE and template_pdf_path.lower().endswith(".pdf"):
                 try:
@@ -332,13 +333,13 @@ class OrderFormPdfExporter:
                         writer.write(f)
 
                     total_pages = len(writer.pages)
-                    return True, f"Bons de commande générés avec succès ({participant_count} participant(s), {total_pages} page(s) au total)."
+                    return True, I18nManager.tr("of_done").format(count=participant_count, pages=total_pages)
 
                 except Exception as pdf_err:
                     _log_ignored(f"Vector merge with pypdf failed: {pdf_err}")
                     failure_detail = f"{type(pdf_err).__name__} : {pdf_err}"
 
-            return False, f"Impossible de traiter le modèle PDF ({failure_detail})."
+            return False, I18nManager.tr("of_failed").format(detail=failure_detail)
 
         finally:
             shutil.rmtree(temp_dir, ignore_errors=True)

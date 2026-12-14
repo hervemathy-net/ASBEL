@@ -17,8 +17,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **État** : toutes les vues et tous les dialogues passent par `I18nManager.tr()`, le contrôle par `grep` des textes en dur de `ui/` est terminé et le chapitre 4 de `CONVENTIONS.md` est à jour. Les clés NL et DE n'ont pas été relues par un locuteur de ces langues (relecture jugée acceptée).
 - **Reste en français** (hors messages de journalisation, volontairement en français) :
   - `TableManager.format_status_item` ne colore pas encore selon `status_type`.
-  - Le contenu du PDF du procès-verbal (`GovernanceManager.generate_pv_pdf` : résolutions « Décision AG » / « Approuvée », lieu « Siège Social »), du bilan de clôture des campagnes, de la feuille de caisse et du détail des tickets, ainsi que le message renvoyé par `OrderFormPdfExporter`.
-  - Les valeurs par défaut « Participant 1 », « Souscription Événement », « Bar / Buvette » et « Votre ASBL », le nom des articles du catalogue du comptoir, les valeurs par défaut de `meta.json` (« Votre Nano-ASBL », « Exercice comptable AAAA ») et le nom de fichier proposé « exercice_AAAA.asbel ».
+  - Le contenu des PDF de `PdfReportManager` (journal, annexes, budget), le recto/verso des bons de commande (`OrderFormPdfExporter._draw_sepa_block`) et les messages de `GovernanceManager` (`verify_quorum`, `check_publication_requirements`).
+  - Les valeurs par défaut des classes de `core/models` (« Siège Social », « Résolution »), les valeurs stockées « Ventes », « Campagne », « Clôturée » et les noms de fichiers proposés `..-PJ_Bilan_...` et `..-PJ_Feuille_Caisse_...`.
 - **Limite du contrôle de longueur des boutons** : `tests/unit/test_factory.py` ne voit que les clés passées directement à `create_button`, pas celles passées par variable (la règle elle-même figure au chapitre 4 de `CONVENTIONS.md`).
 
 ---
