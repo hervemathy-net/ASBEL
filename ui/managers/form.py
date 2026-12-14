@@ -77,12 +77,12 @@ class FormValidator:
 
             if is_valid:
                 if feedback_label:
-                    feedback_label.setText(f"<font color='{colors['accent']}'>✓ {msg or 'Valide'}</font>")
+                    feedback_label.setText(f"<font color='{colors['accent']}'>{msg or 'Valide'}</font>")
                 if hasattr(widget, "setStyleSheet"):
                     widget.setStyleSheet(f"border: 1.5px solid {colors['accent']} !important;")
             else:
                 if feedback_label:
-                    feedback_label.setText(f"<font color='{colors['danger_bg']}'>✗ {msg or 'Invalide'}</font>")
+                    feedback_label.setText(f"<font color='{colors['danger_bg']}'>{msg or 'Invalide'}</font>")
                 if hasattr(widget, "setStyleSheet"):
                     widget.setStyleSheet("border: 1.5px solid #dc2626 !important;")
 

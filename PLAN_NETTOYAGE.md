@@ -11,15 +11,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 3. **Prévention de la dérive (Anti-Scope Creep) :** N'ajoute de nouvelles tâches ou idées que si elles apportent une valeur directe et mesurable aux objectifs actuels des modules. Évite la sur-ingénierie, les optimisations prématurées ou les fonctionnalités secondaires non demandées.
 4. **Format des ajouts :** Toute nouvelle entrée ajoutée ici doit être concise, actionnable et justifiée par un besoin réel constaté dans le code. Reformule éventuellement le contenu déjà présent.
 
-## 🧹 Priorité 3 : NETTOYAGE ET FUITES MÉMOIRE POTENTIELLES
-
-### 3.2 Nettoyage des caractères émojis résiduels
-- **Fichiers concernés** : `ui/dialogs/detail_dialogs.py`, `ui/dialogs/messages.py`.
-- **Symptôme** : Présence de caractères émojis Unicode masqués (ex. `ℹ️`, `️`) dans les boîtes de message.
-- **Piste de correction** : Remplacer l'ensemble des chaînes par les fonctions d'icônes vectorielles Lucide HD `get_hd_action_icon()`.
-
----
-
 ## 🌐 Priorité 4 : DÉPLOIEMENT TRADUCTION MULTILINGUE (FR / NL / DE / EN)
 
 ### 4.1 Couverture incomplète du dictionnaire `TRANSLATIONS`
