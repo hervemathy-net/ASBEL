@@ -945,7 +945,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "fr": "Aucun fichier CSV sélectionné. Cliquez sur « {button} ».",
         "nl": "Geen CSV-bestand geselecteerd. Klik op «{button}».",
         "de": "Keine CSV-Datei ausgewählt. Klicken Sie auf „{button}“.",
-        "en": "No CSV file selected. Click \"{button}\".",
+        "en": 'No CSV file selected. Click "{button}".',
     },
     "ip_no_file_status": {
         "fr": "<i>Aucun fichier d'extrait chargé actuellement.</i>",
@@ -1888,14 +1888,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Legal Deadline Added",
     },
     "mb_leave_added": {
-        "fr": "<b>Rappel d'échéance légale ajouté à votre Échéancier !</b><br><br>"
-        "• Formalité : Publication Moniteur et Registre UBO (Départ de {name})",
+        "fr": "<b>Rappel d'échéance légale ajouté à votre Échéancier !</b><br><br>• Formalité : Publication Moniteur et Registre UBO (Départ de {name})",
         "nl": "<b>Herinnering aan wettelijke deadline toegevoegd aan uw kalender!</b><br><br>"
         "• Formaliteit: Publicatie Staatsblad en UBO-register (Vertrek van {name})",
         "de": "<b>Erinnerung an gesetzliche Frist zu Ihrem Kalender hinzugefügt!</b><br><br>"
         "• Formalität: Veröffentlichung Staatsblatt und UBO-Register (Austritt von {name})",
-        "en": "<b>Legal deadline reminder added to your calendar!</b><br><br>"
-        "• Formality: Gazette publication and UBO Register (Departure of {name})",
+        "en": "<b>Legal deadline reminder added to your calendar!</b><br><br>• Formality: Gazette publication and UBO Register (Departure of {name})",
     },
     "mb_leave_failed": {
         "fr": "Impossible d'enregistrer l'échéance.",
@@ -2681,7 +2679,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "fr": "Aucun comptoir ouvert actuellement. Cliquez sur « {button} » pour démarrer une session.",
         "nl": "Momenteel is er geen kassa geopend. Klik op «{button}» om een sessie te starten.",
         "de": "Derzeit ist keine Kasse geöffnet. Klicken Sie auf „{button}“, um eine Sitzung zu starten.",
-        "en": "No counter is currently open. Click \"{button}\" to start a session.",
+        "en": 'No counter is currently open. Click "{button}" to start a session.',
     },
     "ct_session_active": {"fr": "Session Active :", "nl": "Actieve Sessie:", "de": "Aktive Sitzung:", "en": "Active Session:"},
     "ct_formula_label": {"fr": "Formule :", "nl": "Formule:", "de": "Formel:", "en": "Formula:"},
@@ -2741,15 +2739,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "fr": "<b>Une session de comptoir est actuellement ouverte :</b><br>"
         "<font color='#059669' size='3'><b>{event}</b></font><br><br>"
         "Que souhaitez-vous faire ?",
-        "nl": "<b>Er is momenteel een kassasessie geopend:</b><br>"
-        "<font color='#059669' size='3'><b>{event}</b></font><br><br>"
-        "Wat wilt u doen?",
-        "de": "<b>Derzeit ist eine Kassensitzung geöffnet:</b><br>"
-        "<font color='#059669' size='3'><b>{event}</b></font><br><br>"
-        "Was möchten Sie tun?",
-        "en": "<b>A counter session is currently open:</b><br>"
-        "<font color='#059669' size='3'><b>{event}</b></font><br><br>"
-        "What do you want to do?",
+        "nl": "<b>Er is momenteel een kassasessie geopend:</b><br><font color='#059669' size='3'><b>{event}</b></font><br><br>Wat wilt u doen?",
+        "de": "<b>Derzeit ist eine Kassensitzung geöffnet:</b><br><font color='#059669' size='3'><b>{event}</b></font><br><br>Was möchten Sie tun?",
+        "en": "<b>A counter session is currently open:</b><br><font color='#059669' size='3'><b>{event}</b></font><br><br>What do you want to do?",
     },
     "cd_new_session": {"fr": "Nouvelle session", "nl": "Nieuwe sessie", "de": "Neue Sitzung", "en": "New session"},
     "cd_new_tooltip": {
@@ -2814,8 +2806,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "• SEPA-QR-code: snel numeriek toetsenbord om de QR-code onmiddellijk te genereren.</i>",
         "de": "<i>• Bargeld: keine Erfassung pro Glas (Zählung beim Abendabschluss).<br>"
         "• SEPA-QR-Code: schnelles Zahlenfeld, um den QR-Code sofort zu erzeugen.</i>",
-        "en": "<i>• Physical cash: no entry per glass (counted at the evening count).<br>"
-        "• SEPA QR code: quick keypad to generate the QR code instantly.</i>",
+        "en": "<i>• Physical cash: no entry per glass (counted at the evening count).<br>• SEPA QR code: quick keypad to generate the QR code instantly.</i>",
     },
     "cd_formula_b": {
         "fr": "Formule B : Caisse Produits / Marché (Catalogue et Articles)",
@@ -2849,15 +2840,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "fr": "<b>Comptoir caisse ouvert avec succès pour '{event}' !</b><br><br>"
         "• <b>Formule choisie :</b> {formula}<br>"
         "• <b>Fond de caisse initial :</b> {initial}",
-        "nl": "<b>Kassa succesvol geopend voor '{event}'!</b><br><br>"
-        "• <b>Gekozen formule:</b> {formula}<br>"
-        "• <b>Beginkasgeld:</b> {initial}",
-        "de": "<b>Kasse erfolgreich geöffnet für '{event}'!</b><br><br>"
-        "• <b>Gewählte Formel:</b> {formula}<br>"
-        "• <b>Anfangsbestand der Kasse:</b> {initial}",
-        "en": "<b>Cash counter opened successfully for '{event}'!</b><br><br>"
-        "• <b>Chosen formula:</b> {formula}<br>"
-        "• <b>Initial cash float:</b> {initial}",
+        "nl": "<b>Kassa succesvol geopend voor '{event}'!</b><br><br>• <b>Gekozen formule:</b> {formula}<br>• <b>Beginkasgeld:</b> {initial}",
+        "de": "<b>Kasse erfolgreich geöffnet für '{event}'!</b><br><br>• <b>Gewählte Formel:</b> {formula}<br>• <b>Anfangsbestand der Kasse:</b> {initial}",
+        "en": "<b>Cash counter opened successfully for '{event}'!</b><br><br>• <b>Chosen formula:</b> {formula}<br>• <b>Initial cash float:</b> {initial}",
     },
     # Counter dialogs — quick sale (tickets)
     "cd_tickets_window": {
@@ -2913,12 +2898,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "cd_cash_sale": {
         "fr": "<b>{amount} encaissés en liquide !</b><br><br>"
         "<i>Les espèces s'accumulent dans le tiroir-caisse et seront certifiées lors du comptage de clôture.</i>",
-        "nl": "<b>{amount} cash geïnd!</b><br><br>"
-        "<i>Het cash geld stapelt zich op in de kassalade en wordt gecertificeerd bij het afsluitingstellen.</i>",
-        "de": "<b>{amount} bar kassiert!</b><br><br>"
-        "<i>Das Bargeld sammelt sich in der Kassenlade und wird beim Abschlusszählen bestätigt.</i>",
-        "en": "<b>{amount} collected in cash!</b><br><br>"
-        "<i>The cash accumulates in the cash drawer and will be certified during the closing count.</i>",
+        "nl": "<b>{amount} cash geïnd!</b><br><br><i>Het cash geld stapelt zich op in de kassalade en wordt gecertificeerd bij het afsluitingstellen.</i>",
+        "de": "<b>{amount} bar kassiert!</b><br><br><i>Das Bargeld sammelt sich in der Kassenlade und wird beim Abschlusszählen bestätigt.</i>",
+        "en": "<b>{amount} collected in cash!</b><br><br><i>The cash accumulates in the cash drawer and will be certified during the closing count.</i>",
     },
     # Counter dialogs — products sale (market)
     "cd_products_window": {
@@ -4165,12 +4147,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "fw_required_text": {
         "fr": "L'action <b>'{action}'</b> nécessite un exercice comptable actif (.asbel).<br><br>"
         "Voulez-vous ouvrir un exercice existant ou en créer un nouveau ?",
-        "nl": "De actie <b>'{action}'</b> vereist een actief boekjaar (.asbel).<br><br>"
-        "Wilt u een bestaand boekjaar openen of een nieuw aanmaken?",
+        "nl": "De actie <b>'{action}'</b> vereist een actief boekjaar (.asbel).<br><br>Wilt u een bestaand boekjaar openen of een nieuw aanmaken?",
         "de": "Die Aktion <b>'{action}'</b> erfordert ein aktives Geschäftsjahr (.asbel).<br><br>"
         "Möchten Sie ein vorhandenes Geschäftsjahr öffnen oder ein neues anlegen?",
-        "en": "The action <b>'{action}'</b> requires an active fiscal year (.asbel).<br><br>"
-        "Do you want to open an existing fiscal year or create a new one?",
+        "en": "The action <b>'{action}'</b> requires an active fiscal year (.asbel).<br><br>Do you want to open an existing fiscal year or create a new one?",
     },
     "fw_frozen_text": {
         "fr": "<b>L'exercice comptable est actuellement GELÉ (lecture seule).</b><br><br>"
@@ -4574,14 +4554,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Delete this item",
     },
     "dt_delete_confirm": {
-        "fr": "<b>Êtes-vous sûr de vouloir supprimer définitivement cet élément ?</b><br><br>"
-        "Cette action ne peut pas être annulée.",
-        "nl": "<b>Weet u zeker dat u dit element definitief wilt verwijderen?</b><br><br>"
-        "Deze actie kan niet ongedaan worden gemaakt.",
-        "de": "<b>Sind Sie sicher, dass Sie dieses Element endgültig löschen möchten?</b><br><br>"
-        "Diese Aktion kann nicht rückgängig gemacht werden.",
-        "en": "<b>Are you sure you want to permanently delete this item?</b><br><br>"
-        "This action cannot be undone.",
+        "fr": "<b>Êtes-vous sûr de vouloir supprimer définitivement cet élément ?</b><br><br>Cette action ne peut pas être annulée.",
+        "nl": "<b>Weet u zeker dat u dit element definitief wilt verwijderen?</b><br><br>Deze actie kan niet ongedaan worden gemaakt.",
+        "de": "<b>Sind Sie sicher, dass Sie dieses Element endgültig löschen möchten?</b><br><br>Diese Aktion kann nicht rückgängig gemacht werden.",
+        "en": "<b>Are you sure you want to permanently delete this item?</b><br><br>This action cannot be undone.",
     },
     # Budget dialog
     "bd_window": {
@@ -4611,14 +4587,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Planned amount (€)",
     },
     "bd_totals": {
-        "fr": "<b>Recettes prévues :</b> {income} | <b>Dépenses prévues :</b> {expense} | "
-        "<b>Solde prévisionnel :</b> {balance}",
-        "nl": "<b>Geplande ontvangsten:</b> {income} | <b>Geplande uitgaven:</b> {expense} | "
-        "<b>Verwacht saldo:</b> {balance}",
-        "de": "<b>Geplante Einnahmen:</b> {income} | <b>Geplante Ausgaben:</b> {expense} | "
-        "<b>Voraussichtlicher Saldo:</b> {balance}",
-        "en": "<b>Planned income:</b> {income} | <b>Planned expenses:</b> {expense} | "
-        "<b>Forecast balance:</b> {balance}",
+        "fr": "<b>Recettes prévues :</b> {income} | <b>Dépenses prévues :</b> {expense} | <b>Solde prévisionnel :</b> {balance}",
+        "nl": "<b>Geplande ontvangsten:</b> {income} | <b>Geplande uitgaven:</b> {expense} | <b>Verwacht saldo:</b> {balance}",
+        "de": "<b>Geplante Einnahmen:</b> {income} | <b>Geplante Ausgaben:</b> {expense} | <b>Voraussichtlicher Saldo:</b> {balance}",
+        "en": "<b>Planned income:</b> {income} | <b>Planned expenses:</b> {expense} | <b>Forecast balance:</b> {balance}",
     },
     "bd_saved": {
         "fr": "<b>Budget prévisionnel enregistré avec succès !</b>",
@@ -4774,8 +4746,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "waarmee u rekening moet houden bij het maken van uw PDF-achtergrondsjabloon.",
         "de": "Dieses Schema zeigt die Anordnung der Bereiche (Beschreibung und abzutrennender Bestellschein), "
         "die Sie bei der Erstellung Ihrer PDF-Hintergrundvorlage vorsehen müssen.",
-        "en": "This diagram shows the layout of the areas (Description and order form to cut out) "
-        "to plan for when creating your background PDF template.",
+        "en": "This diagram shows the layout of the areas (Description and order form to cut out) to plan for when creating your background PDF template.",
     },
     "ms_layout_load_failed": {
         "fr": "Impossible de charger le visuel du schéma.",
@@ -5268,7 +5239,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "fr": "Aucun budget prévisionnel n'est saisi pour cet exercice. Utilisez « {button} ».",
         "nl": "Voor dit boekjaar is geen begroting ingevoerd. Gebruik «{button}».",
         "de": "Für dieses Geschäftsjahr wurde kein Haushaltsplan erfasst. Verwenden Sie „{button}“.",
-        "en": "No forecast budget has been entered for this fiscal year. Use \"{button}\".",
+        "en": 'No forecast budget has been entered for this fiscal year. Use "{button}".',
     },
     "report_col_title": {
         "fr": "Titre du Rapport / Document",
