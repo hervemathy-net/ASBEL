@@ -28,6 +28,7 @@ from core.utils.filenames import (
 )
 from core.utils.money import to_money
 from core.utils.session_files import read_json_file
+from core.utils.supporting_docs import is_managed_name
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
@@ -324,7 +325,7 @@ def new_fiscal_year_wizard(parent_widget):
             found_any = False
             if doc_dir.exists():
                 for doc_file in doc_dir.glob("*"):
-                    if doc_file.is_file() and not doc_file.name.startswith("pj_"):
+                    if doc_file.is_file() and not is_managed_name(doc_file.name):
                         item = QListWidgetItem(doc_file.name)
                         if hasattr(Qt, "ItemIsUserCheckable"):
                             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
