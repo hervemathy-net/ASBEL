@@ -110,7 +110,9 @@ class MainWindow(QMainWindow):
                 lbl_logo.setPixmap(pix.scaled(36, 36, Qt.KeepAspectRatio, Qt.SmoothTransformation))
                 header_lay.addWidget(lbl_logo)
 
-        lbl_title = QLabel("<b>ASB€L</b><font color='#ffffff' size='3'>v0.7.73</font>")
+        app = QApplication.instance()
+        version = app.applicationVersion() if app else ""
+        lbl_title = QLabel(f"<b>ASB€L</b><font color='#ffffff' size='3'>{version}</font>")
         lbl_title.setObjectName("headerTitle")
         header_lay.addWidget(lbl_title)
 

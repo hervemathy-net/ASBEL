@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "asbel"
-version = "0.7.73"
+dynamic = ["version"]
 description = "Comptabilité et Gestion simplifiée pour Nano-ASBL Belges"
 readme = "README.md"
 authors = [
@@ -49,6 +49,9 @@ asbel = "main:main"
 
 [tool.setuptools]
 packages = ["core", "ui", "assets"]
+
+[tool.setuptools.dynamic]
+version = {attr = "main.APP_VERSION"}
 
 [tool.ruff]
 target-version = "py310"
