@@ -150,7 +150,7 @@ class MainWindow(QMainWindow):
         )
         for attribute, text_key, icon_key, tooltip_key, handler in menu_entries:
             action = self.file_menu.addAction(I18nManager.tr(text_key))
-            action.triggered.connect(lambda _checked=False, slot=handler: slot())
+            action.triggered.connect(handler)
             action.setToolTip(I18nManager.tr(tooltip_key))
             icon = get_hd_action_icon(icon_key)
             if icon:
