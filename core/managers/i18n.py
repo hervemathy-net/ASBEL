@@ -5519,6 +5519,499 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p><i><b>Tip:</b> all your data is stored locally in secure <b>.asbel</b> containers. No data ever leaves your computer.</i></p>
 """,
     },
+    # Help center — Dashboard
+    "help_title_tableau_bord": {
+        "fr": "Module Tableau de Bord",
+        "nl": "Module Dashboard",
+        "de": "Modul Dashboard",
+        "en": "Dashboard Module",
+    },
+    "help_content_tableau_bord": {
+        "fr": """
+<h3><b>Tableau de Bord</b></h3>
+<p>Vue d'ensemble de l'exercice actif, dès l'ouverture d'un conteneur <b>.asbel</b>.</p>
+<ul>
+  <li><b>Cartes de synthèse :</b> solde de la banque, solde de la caisse et trésorerie totale, avec le résultat net de l'exercice.</li>
+  <li><b>Prochaine échéance :</b> la prochaine formalité légale à accomplir. Les formalités en retard sont signalées avec leur nombre.</li>
+  <li><b>Dernières écritures :</b> les opérations les plus récentes du Livre-Journal.</li>
+  <li><b>Import d'extrait bancaire :</b> importez directement un fichier CSV ou TXT de votre banque depuis le tableau de bord.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Dashboard</b></h3>
+<p>Overzicht van het actieve boekjaar, zodra een <b>.asbel</b>-container is geopend.</p>
+<ul>
+  <li><b>Samenvattingskaarten:</b> saldo van de bank, saldo van de kas en totale treasury, met het nettoresultaat van het boekjaar.</li>
+  <li><b>Eerstvolgende deadline:</b> de eerstvolgende wettelijke formaliteit. Formaliteiten met achterstand worden met hun aantal gemeld.</li>
+  <li><b>Laatste inschrijvingen:</b> de meest recente verrichtingen van het Dagboek.</li>
+  <li><b>Import van bankuittreksel:</b> importeer rechtstreeks een CSV- of TXT-bestand van uw bank vanuit het dashboard.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Dashboard</b></h3>
+<p>Überblick über das aktive Geschäftsjahr, sobald ein <b>.asbel</b>-Container geöffnet ist.</p>
+<ul>
+  <li><b>Übersichtskarten:</b> Banksaldo, Kassensaldo und gesamte Finanzmittel mit dem Nettoergebnis des Geschäftsjahres.</li>
+  <li><b>Nächste Fälligkeit:</b> die nächste gesetzliche Formalität. Überfällige Formalitäten werden mit ihrer Anzahl angezeigt.</li>
+  <li><b>Letzte Einträge:</b> die jüngsten Vorgänge des Journals.</li>
+  <li><b>Import von Kontoauszügen:</b> Importieren Sie direkt vom Dashboard aus eine CSV- oder TXT-Datei Ihrer Bank.</li>
+</ul>
+""",
+        "en": """
+<h3><b>Dashboard</b></h3>
+<p>Overview of the active fiscal year, as soon as an <b>.asbel</b> container is open.</p>
+<ul>
+  <li><b>Summary cards:</b> bank balance, cash balance and total treasury, with the net result of the fiscal year.</li>
+  <li><b>Next deadline:</b> the next legal formality to complete. Overdue formalities are reported with their count.</li>
+  <li><b>Recent entries:</b> the latest transactions of the Journal.</li>
+  <li><b>Bank statement import:</b> import a CSV or TXT file from your bank directly from the dashboard.</li>
+</ul>
+""",
+    },
+    # Help center — Journal
+    "help_title_journal": {
+        "fr": "Module Livre-Journal",
+        "nl": "Module Dagboek",
+        "de": "Modul Journal",
+        "en": "Journal Module",
+    },
+    "help_content_journal": {
+        "fr": """
+<h3><b>Livre-Journal des Recettes et Dépenses</b></h3>
+<p>Le cœur de la comptabilité simplifiée : chaque opération est enregistrée avec sa date, son tiers, son motif et son compte PCMN.</p>
+<ul>
+  <li><b>Saisie :</b> utilisez « Saisie caisse/banque » (Ctrl+N). Le motif choisi adapte la liste des sous-catégories et propose un compte PCMN.</li>
+  <li><b>Import d'extrait :</b> importez un CSV de votre banque. Les modèles d'import (Beobank, Belfius, BNP Paribas Fortis, KBC, ING, Argenta ou personnalisé) fixent la correspondance des colonnes. Les doublons sont détectés avant l'import.</li>
+  <li><b>Pièces justificatives :</b> glissez un fichier sur une ligne pour le rattacher. « Pièces manquantes » liste les écritures sans pièce.</li>
+  <li><b>Recherche et filtres :</b> Ctrl+F, par mot-clé, période, montant, motif ou compte, avec export PDF du résultat.</li>
+  <li><b>Renumérotation :</b> remet les numéros d'ordre en séquence chronologique, et les pièces suivent.</li>
+</ul>
+<p><i>Un exercice gelé est en lecture seule : dégelez-le dans le menu Fichier pour modifier le journal.</i></p>
+""",
+        "nl": """
+<h3><b>Dagboek van Ontvangsten en Uitgaven</b></h3>
+<p>Het hart van de vereenvoudigde boekhouding: elke verrichting wordt geregistreerd met datum, tegenpartij, reden en PCMN-rekening.</p>
+<ul>
+  <li><b>Invoer:</b> gebruik «Invoer kas/bank» (Ctrl+N). De gekozen reden past de lijst van subcategorieën aan en stelt een PCMN-rekening voor.</li>
+  <li><b>Import van uittreksel:</b> importeer een CSV van uw bank. De importsjablonen (Beobank, Belfius, BNP Paribas Fortis, KBC, ING, Argenta of aangepast) leggen de koppeling van de kolommen vast. Dubbels worden vóór de import opgespoord.</li>
+  <li><b>Bewijsstukken:</b> sleep een bestand op een rij om het te koppelen. «Ontbrekende stukken» toont de inschrijvingen zonder bewijsstuk.</li>
+  <li><b>Zoeken en filters:</b> Ctrl+F, op trefwoord, periode, bedrag, reden of rekening, met PDF-export van het resultaat.</li>
+  <li><b>Hernummering:</b> zet de volgnummers in chronologische volgorde, de stukken volgen mee.</li>
+</ul>
+<p><i>Een bevroren boekjaar is alleen-lezen: ontdooi het in het menu Bestand om het dagboek te wijzigen.</i></p>
+""",
+        "de": """
+<h3><b>Einnahmen- und Ausgabenbuch</b></h3>
+<p>Das Herzstück der vereinfachten Buchführung: Jeder Vorgang wird mit Datum, Partei, Motiv und PCMN-Konto erfasst.</p>
+<ul>
+  <li><b>Erfassung:</b> Verwenden Sie „Kasse/Bank erfassen“ (Strg+N). Das gewählte Motiv passt die Liste der Unterkategorien an und schlägt ein PCMN-Konto vor.</li>
+  <li><b>Import von Auszügen:</b> Importieren Sie eine CSV-Datei Ihrer Bank. Die Importvorlagen (Beobank, Belfius, BNP Paribas Fortis, KBC, ING, Argenta oder benutzerdefiniert) legen die Zuordnung der Spalten fest. Duplikate werden vor dem Import erkannt.</li>
+  <li><b>Belege:</b> Ziehen Sie eine Datei auf eine Zeile, um sie zuzuordnen. „Fehlende Belege“ listet die Einträge ohne Beleg auf.</li>
+  <li><b>Suche und Filter:</b> Strg+F, nach Stichwort, Zeitraum, Betrag, Motiv oder Konto, mit PDF-Export des Ergebnisses.</li>
+  <li><b>Neunummerierung:</b> bringt die laufenden Nummern in chronologische Reihenfolge, die Belege folgen.</li>
+</ul>
+<p><i>Ein eingefrorenes Geschäftsjahr ist schreibgeschützt: Tauen Sie es im Menü Datei auf, um das Journal zu ändern.</i></p>
+""",
+        "en": """
+<h3><b>Income and Expense Journal</b></h3>
+<p>The core of simplified accounting: every transaction is recorded with its date, counterparty, reason and PCMN account.</p>
+<ul>
+  <li><b>Entry:</b> use "Cash/bank entry" (Ctrl+N). The chosen reason adapts the list of subcategories and suggests a PCMN account.</li>
+  <li><b>Statement import:</b> import a CSV from your bank. The import presets (Beobank, Belfius, BNP Paribas Fortis, KBC, ING, Argenta or custom) define the column mapping. Duplicates are detected before the import.</li>
+  <li><b>Supporting documents:</b> drag a file onto a row to attach it. "Missing vouchers" lists the entries without a document.</li>
+  <li><b>Search and filters:</b> Ctrl+F, by keyword, period, amount, reason or account, with a PDF export of the result.</li>
+  <li><b>Renumbering:</b> puts the sequence numbers back in chronological order, and the documents follow.</li>
+</ul>
+<p><i>A frozen fiscal year is read-only: unfreeze it in the File menu to edit the journal.</i></p>
+""",
+    },
+    # Help center — Members
+    "help_title_membres": {
+        "fr": "Module Membres et Cotisations",
+        "nl": "Module Leden en Bijdragen",
+        "de": "Modul Mitglieder und Beiträge",
+        "en": "Members and Dues Module",
+    },
+    "help_content_membres": {
+        "fr": """
+<h3><b>Membres et Registre des Cotisations</b></h3>
+<p>Tenez le registre officiel des membres et suivez le paiement des cotisations.</p>
+<ul>
+  <li><b>Fiche membre :</b> nom, qualité (membre effectif, administrateur, président, trésorier, secrétaire, membre adhérent ou d'honneur), contacts, date d'admission, montant et statut de la cotisation.</li>
+  <li><b>Appel de cotisation :</b> génère un PDF pour le membre sélectionné.</li>
+  <li><b>Registre des membres :</b> génère le registre officiel en PDF.</li>
+  <li><b>Export des contacts :</b> exporte la liste au format CSV.</li>
+  <li><b>Départ d'un membre :</b> à la suppression d'un administrateur ou d'un membre effectif, ASB€L propose d'ajouter un rappel (Moniteur belge et Registre UBO) à l'échéancier légal.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Leden en Bijdragenregister</b></h3>
+<p>Houd het officiële ledenregister bij en volg de betaling van de bijdragen op.</p>
+<ul>
+  <li><b>Ledenfiche:</b> naam, hoedanigheid (werkend lid, bestuurder, voorzitter, penningmeester, secretaris, toegetreden lid of erelid), contactgegevens, datum van toelating, bedrag en status van de bijdrage.</li>
+  <li><b>Bijdrageverzoek:</b> genereert een PDF voor het geselecteerde lid.</li>
+  <li><b>Ledenregister:</b> genereert het officiële register als PDF.</li>
+  <li><b>Export van contacten:</b> exporteert de lijst als CSV.</li>
+  <li><b>Vertrek van een lid:</b> bij het verwijderen van een bestuurder of werkend lid stelt ASB€L voor een herinnering (Staatsblad en UBO-register) aan de wettelijke kalender toe te voegen.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Mitglieder und Beitragsregister</b></h3>
+<p>Führen Sie das offizielle Mitgliederregister und verfolgen Sie die Zahlung der Beiträge.</p>
+<ul>
+  <li><b>Mitgliedskarte:</b> Name, Eigenschaft (ordentliches Mitglied, Verwalter, Vorsitzender, Schatzmeister, Schriftführer, beitretendes Mitglied oder Ehrenmitglied), Kontaktdaten, Aufnahmedatum, Betrag und Status des Beitrags.</li>
+  <li><b>Beitragsaufruf:</b> erstellt ein PDF für das ausgewählte Mitglied.</li>
+  <li><b>Mitgliederregister:</b> erstellt das offizielle Register als PDF.</li>
+  <li><b>Kontakte exportieren:</b> exportiert die Liste im CSV-Format.</li>
+  <li><b>Austritt eines Mitglieds:</b> Beim Löschen eines Verwalters oder ordentlichen Mitglieds schlägt ASB€L vor, eine Erinnerung (Staatsblatt und UBO-Register) im gesetzlichen Fristenkalender hinzuzufügen.</li>
+</ul>
+""",
+        "en": """
+<h3><b>Members and Dues Register</b></h3>
+<p>Keep the official member register and follow the payment of dues.</p>
+<ul>
+  <li><b>Member record:</b> name, status (effective member, director, chairperson, treasurer, secretary, associate or honorary member), contact details, admission date, dues amount and status.</li>
+  <li><b>Dues call:</b> generates a PDF for the selected member.</li>
+  <li><b>Member register:</b> generates the official register as a PDF.</li>
+  <li><b>Contact export:</b> exports the list as a CSV file.</li>
+  <li><b>Member departure:</b> when a director or an effective member is deleted, ASB€L offers to add a reminder (Gazette and UBO Register) to the legal calendar.</li>
+</ul>
+""",
+    },
+    # Help center — Campaigns
+    "help_title_campagnes": {
+        "fr": "Module Campagnes de Vente",
+        "nl": "Module Verkoopcampagnes",
+        "de": "Modul Verkaufsaktionen",
+        "en": "Sales Campaigns Module",
+    },
+    "help_content_campagnes": {
+        "fr": """
+<h3><b>Campagnes de Vente et Précommandes</b></h3>
+<p>Organisez une vente avec bons de commande, paiement par virement et rapprochement automatique.</p>
+<ul>
+  <li><b>Lancer une campagne :</b> choisissez un fichier CSV de participants, définissez le catalogue (produits et prix), le modèle de mise en page et votre PDF de fond. ASB€L génère un bon par participant, avec une communication structurée (VCS) unique et un code QR de paiement SEPA.</li>
+  <li><b>Rapprocher les paiements :</b> les virements importés dans le Livre-Journal sont associés aux commandes grâce à leur VCS.</li>
+  <li><b>Synthèse fournisseur :</b> totalise les commandes à transmettre au fournisseur.</li>
+  <li><b>Clôturer la campagne :</b> génère un bilan PDF, rattaché comme pièce justificative aux écritures liées.</li>
+  <li><b>Export et fusion nomades :</b> encodez des commandes sur un autre appareil, puis fusionnez-les.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Verkoopcampagnes en Voorbestellingen</b></h3>
+<p>Organiseer een verkoop met bestelbonnen, betaling per overschrijving en automatische afstemming.</p>
+<ul>
+  <li><b>Een campagne starten:</b> kies een CSV-bestand met deelnemers, bepaal de catalogus (producten en prijzen), het opmaaksjabloon en uw PDF-achtergrond. ASB€L genereert een bon per deelnemer, met een unieke gestructureerde mededeling (OGM) en een SEPA-QR-betaalcode.</li>
+  <li><b>Betalingen afstemmen:</b> de in het Dagboek geïmporteerde overschrijvingen worden via hun OGM aan de bestellingen gekoppeld.</li>
+  <li><b>Besteloverzicht:</b> telt de bestellingen op die aan de leverancier moeten worden bezorgd.</li>
+  <li><b>De campagne afsluiten:</b> genereert een PDF-balans, als bewijsstuk gekoppeld aan de bijbehorende inschrijvingen.</li>
+  <li><b>Mobiele export en samenvoeging:</b> voer bestellingen in op een ander toestel en voeg ze daarna samen.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Verkaufsaktionen und Vorbestellungen</b></h3>
+<p>Organisieren Sie einen Verkauf mit Bestellscheinen, Zahlung per Überweisung und automatischem Abgleich.</p>
+<ul>
+  <li><b>Eine Aktion starten:</b> Wählen Sie eine CSV-Datei der Teilnehmer, legen Sie den Katalog (Produkte und Preise), die Layoutvorlage und Ihr PDF-Hintergrundmuster fest. ASB€L erstellt für jeden Teilnehmer einen Schein mit eindeutiger strukturierter Mitteilung und SEPA-QR-Zahlungscode.</li>
+  <li><b>Zahlungen abgleichen:</b> Die ins Journal importierten Überweisungen werden anhand ihrer strukturierten Mitteilung den Bestellungen zugeordnet.</li>
+  <li><b>Lieferantenübersicht:</b> summiert die an den Lieferanten weiterzugebenden Bestellungen.</li>
+  <li><b>Die Aktion abschließen:</b> erstellt eine PDF-Bilanz, die als Beleg den zugehörigen Einträgen zugeordnet wird.</li>
+  <li><b>Mobiler Export und Zusammenführung:</b> Erfassen Sie Bestellungen auf einem anderen Gerät und führen Sie sie anschließend zusammen.</li>
+</ul>
+""",
+        "en": """
+<h3><b>Sales Campaigns and Pre-orders</b></h3>
+<p>Organize a sale with order forms, payment by bank transfer and automatic reconciliation.</p>
+<ul>
+  <li><b>Launch a campaign:</b> choose a participants CSV file, define the catalog (products and prices), the layout template and your background PDF. ASB€L generates one form per participant, with a unique structured reference (VCS) and a SEPA payment QR code.</li>
+  <li><b>Reconcile payments:</b> the transfers imported into the Journal are matched to the orders through their VCS.</li>
+  <li><b>Supplier summary:</b> totals the orders to send to the supplier.</li>
+  <li><b>Close the campaign:</b> generates a PDF report, attached as a supporting document to the related entries.</li>
+  <li><b>Nomad export and merge:</b> enter orders on another device, then merge them.</li>
+</ul>
+""",
+    },
+    # Help center — Counter
+    "help_title_comptoir": {
+        "fr": "Module Comptoir Caisse",
+        "nl": "Module Kassa",
+        "de": "Modul Kasse",
+        "en": "Cash Counter Module",
+    },
+    "help_content_comptoir": {
+        "fr": """
+<h3><b>Comptoir Caisse et Ventes Directes</b></h3>
+<p>Encaissez les ventes d'un événement (bar, marché, stand) puis clôturez la caisse.</p>
+<ul>
+  <li><b>Ouvrir le comptoir :</b> indiquez l'événement et le fond de caisse initial, puis choisissez une formule.
+    <ul>
+      <li><b>Formule A (tickets / buvette) :</b> encaissement ultra-rapide. Les espèces sont comptées le soir, le code QR SEPA sert aux paiements électroniques.</li>
+      <li><b>Formule B (produits / marché) :</b> catalogue d'articles, panier et paiement en espèces, par QR SEPA ou par carte.</li>
+    </ul>
+  </li>
+  <li><b>Clôture et comptage :</b> saisissez le décompte des billets et pièces. ASB€L génère une feuille de caisse PDF, qui sert de pièce justificative.</li>
+  <li><b>Supprimer :</b> retire une ligne ou réinitialise toute la session.</li>
+  <li><b>Export et fusion nomades :</b> encodez des ventes sur un autre appareil, puis fusionnez-les.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Kassa en Directe Verkoop</b></h3>
+<p>Inn de verkopen van een evenement (bar, markt, stand) en sluit daarna de kassa af.</p>
+<ul>
+  <li><b>De kassa openen:</b> geef het evenement en het beginkasgeld op en kies een formule.
+    <ul>
+      <li><b>Formule A (tickets / drankstand):</b> ultrasnelle inning. Het cash geld wordt 's avonds geteld, de SEPA-QR-code dient voor elektronische betalingen.</li>
+      <li><b>Formule B (producten / markt):</b> artikelcatalogus, winkelmandje en betaling in cash, met SEPA-QR of met kaart.</li>
+    </ul>
+  </li>
+  <li><b>Afsluiting en telling:</b> voer de telling van de biljetten en munten in. ASB€L genereert een kasblad als PDF, dat als bewijsstuk dient.</li>
+  <li><b>Verwijderen:</b> wist één rij of herstelt de hele sessie.</li>
+  <li><b>Mobiele export en samenvoeging:</b> voer verkopen in op een ander toestel en voeg ze daarna samen.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Kasse und Direktverkauf</b></h3>
+<p>Kassieren Sie die Verkäufe einer Veranstaltung (Bar, Markt, Stand) und schließen Sie danach die Kasse ab.</p>
+<ul>
+  <li><b>Die Kasse öffnen:</b> Geben Sie die Veranstaltung und den Anfangsbestand an und wählen Sie eine Formel.
+    <ul>
+      <li><b>Formel A (Tickets / Getränkestand):</b> ultraschnelles Kassieren. Das Bargeld wird abends gezählt, der SEPA-QR-Code dient für elektronische Zahlungen.</li>
+      <li><b>Formel B (Produkte / Markt):</b> Artikelkatalog, Warenkorb und Zahlung bar, per SEPA-QR oder mit Karte.</li>
+    </ul>
+  </li>
+  <li><b>Abschluss und Zählung:</b> Erfassen Sie die Zählung der Scheine und Münzen. ASB€L erstellt ein Kassenblatt als PDF, das als Beleg dient.</li>
+  <li><b>Löschen:</b> entfernt eine Zeile oder setzt die gesamte Sitzung zurück.</li>
+  <li><b>Mobiler Export und Zusammenführung:</b> Erfassen Sie Verkäufe auf einem anderen Gerät und führen Sie sie anschließend zusammen.</li>
+</ul>
+""",
+        "en": """
+<h3><b>Cash Counter and Direct Sales</b></h3>
+<p>Collect the sales of an event (bar, market, stand), then close the counter.</p>
+<ul>
+  <li><b>Open the counter:</b> enter the event and the initial cash float, then choose a formula.
+    <ul>
+      <li><b>Formula A (tickets / refreshment bar):</b> ultra-fast collection. Cash is counted in the evening, the SEPA QR code is used for electronic payments.</li>
+      <li><b>Formula B (products / market):</b> catalog of items, basket and payment by cash, SEPA QR or card.</li>
+    </ul>
+  </li>
+  <li><b>Closing and count:</b> enter the count of banknotes and coins. ASB€L generates a cash sheet PDF, which serves as a supporting document.</li>
+  <li><b>Delete:</b> removes one row or resets the whole session.</li>
+  <li><b>Nomad export and merge:</b> enter sales on another device, then merge them.</li>
+</ul>
+""",
+    },
+    # Help center — Governance
+    "help_title_gouvernance": {
+        "fr": "Module Gouvernance et AG",
+        "nl": "Module Bestuur en AV",
+        "de": "Modul Governance und GV",
+        "en": "Governance and AG Module",
+    },
+    "help_content_gouvernance": {
+        "fr": """
+<h3><b>Gouvernance, Assemblées Générales et Formalités</b></h3>
+<p>Rédigez et conservez les procès-verbaux de vos réunions, et suivez vos obligations légales.</p>
+<ul>
+  <li><b>Rédaction de PV d'AG :</b> nature de la séance (AG ordinaire, AG extraordinaire, conseil d'administration, bureau), date, participants, résolutions et statut. ASB€L vérifie le quorum d'après les membres effectifs enregistrés et génère le PV en PDF, archivé avec l'acte.</li>
+  <li><b>Publier au Moniteur :</b> un guide indique le formulaire à déposer selon le contenu des résolutions (statuts, administrateurs, siège).</li>
+  <li><b>Échéances légales :</b> le calendrier des formalités (AG, dépôt des comptes, TVA, IPM, UBO). Double-cliquez sur une ligne pour changer son statut, ou ajoutez vos propres échéances.</li>
+  <li><b>Administrateurs UBO :</b> rappel de la confirmation annuelle du registre.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Bestuur, Algemene Vergaderingen en Formaliteiten</b></h3>
+<p>Stel de notulen van uw vergaderingen op en bewaar ze, en volg uw wettelijke verplichtingen op.</p>
+<ul>
+  <li><b>AV-notulen opstellen:</b> aard van de zitting (gewone AV, buitengewone AV, raad van bestuur, bureau), datum, deelnemers, besluiten en status. ASB€L controleert het quorum op basis van de geregistreerde werkende leden en genereert de notulen als PDF, gearchiveerd met de akte.</li>
+  <li><b>Naar Staatsblad:</b> een gids geeft het neer te leggen formulier aan volgens de inhoud van de besluiten (statuten, bestuurders, zetel).</li>
+  <li><b>Wettelijke kalender:</b> de kalender van de formaliteiten (AV, neerlegging van de rekeningen, btw, RPB, UBO). Dubbelklik op een rij om de status te wijzigen, of voeg uw eigen deadlines toe.</li>
+  <li><b>UBO-bestuurders:</b> herinnering aan de jaarlijkse bevestiging van het register.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Governance, Generalversammlungen und Formalitäten</b></h3>
+<p>Verfassen und bewahren Sie die Protokolle Ihrer Sitzungen und verfolgen Sie Ihre gesetzlichen Pflichten.</p>
+<ul>
+  <li><b>GV-Protokoll:</b> Art der Sitzung (ordentliche GV, außerordentliche GV, Verwaltungsrat, Büro), Datum, Teilnehmer, Beschlüsse und Status. ASB€L prüft die Beschlussfähigkeit anhand der erfassten ordentlichen Mitglieder und erstellt das Protokoll als PDF, archiviert mit dem Akt.</li>
+  <li><b>Im Staatsblatt:</b> Ein Leitfaden nennt das je nach Inhalt der Beschlüsse (Satzung, Verwalter, Sitz) einzureichende Formular.</li>
+  <li><b>Gesetzl. Kalender:</b> der Kalender der Formalitäten (GV, Hinterlegung der Konten, MwSt., IPM, UBO). Doppelklicken Sie auf eine Zeile, um den Status zu ändern, oder fügen Sie eigene Fristen hinzu.</li>
+  <li><b>UBO-Verwalter:</b> Erinnerung an die jährliche Bestätigung des Registers.</li>
+</ul>
+""",
+        "en": """
+<h3><b>Governance, General Assemblies and Formalities</b></h3>
+<p>Draft and keep the minutes of your meetings, and follow your legal obligations.</p>
+<ul>
+  <li><b>Draft AG minutes:</b> nature of the meeting (ordinary AG, extraordinary AG, board of directors, bureau), date, participants, resolutions and status. ASB€L checks the quorum from the recorded effective members and generates the minutes as a PDF, archived with the act.</li>
+  <li><b>Publish in Gazette:</b> a guide indicates the form to file depending on the content of the resolutions (articles, directors, registered office).</li>
+  <li><b>Legal calendar:</b> the calendar of formalities (AG, filing of accounts, VAT, IPM, UBO). Double-click a row to change its status, or add your own deadlines.</li>
+  <li><b>UBO directors:</b> reminder of the annual confirmation of the register.</li>
+</ul>
+""",
+    },
+    # Help center — Documents
+    "help_title_documents": {
+        "fr": "Module Documents et Archives",
+        "nl": "Module Documenten en Archief",
+        "de": "Modul Dokumente und Archiv",
+        "en": "Documents and Archive Module",
+    },
+    "help_content_documents": {
+        "fr": """
+<h3><b>Archivage et Documents Officiels</b></h3>
+<p>Conservez les pièces de l'exercice dans le conteneur <b>.asbel</b>, classées par catégorie.</p>
+<ul>
+  <li><b>Joindre un document :</b> bouton dédié, ou glisser-déposer d'un fichier. Choisissez sa catégorie et ajoutez une note.</li>
+  <li><b>Catégories :</b> pièces justificatives, statuts et Moniteur, extraits bancaires, membres et cotisations, rapports et annexes, divers. Vous pouvez en ajouter, les renommer ou les supprimer.</li>
+  <li><b>Empreinte SHA-256 :</b> calcule l'empreinte cryptographique des documents, pour prouver qu'ils n'ont pas été modifiés.</li>
+  <li><b>Sauvegarde cloud :</b> crée une copie externe du conteneur <b>.asbel</b>, à déposer sur le support de votre choix.</li>
+  <li><b>Supprimer :</b> retire définitivement le document sélectionné de l'archive.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Archivering en Officiële Documenten</b></h3>
+<p>Bewaar de stukken van het boekjaar in de <b>.asbel</b>-container, ingedeeld per categorie.</p>
+<ul>
+  <li><b>Een document toevoegen:</b> via de knop of door een bestand te slepen en neer te zetten. Kies de categorie en voeg een nota toe.</li>
+  <li><b>Categorieën:</b> bewijsstukken, statuten en Staatsblad, bankuittreksels, leden en bijdragen, rapporten en bijlagen, diversen. U kunt ze toevoegen, hernoemen of verwijderen.</li>
+  <li><b>SHA-256-vingerafdruk:</b> berekent de cryptografische vingerafdruk van de documenten, om te bewijzen dat ze niet zijn gewijzigd.</li>
+  <li><b>Cloud back-up:</b> maakt een externe kopie van de <b>.asbel</b>-container, die u op het medium van uw keuze kunt plaatsen.</li>
+  <li><b>Verwijderen:</b> verwijdert het geselecteerde document definitief uit het archief.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Archivierung und Offizielle Dokumente</b></h3>
+<p>Bewahren Sie die Belege des Geschäftsjahres im <b>.asbel</b>-Container auf, nach Kategorien geordnet.</p>
+<ul>
+  <li><b>Ein Dokument anhängen:</b> über die Schaltfläche oder per Drag and Drop. Wählen Sie die Kategorie und fügen Sie eine Notiz hinzu.</li>
+  <li><b>Kategorien:</b> Belege, Satzung und Staatsblatt, Kontoauszüge, Mitglieder und Beiträge, Berichte und Anlagen, Sonstiges. Sie können Kategorien hinzufügen, umbenennen oder löschen.</li>
+  <li><b>SHA-256-Abdruck:</b> berechnet den kryptografischen Fingerabdruck der Dokumente, um nachzuweisen, dass sie nicht verändert wurden.</li>
+  <li><b>Cloud-Sicherung:</b> erstellt eine externe Kopie des <b>.asbel</b>-Containers, die Sie auf einem Datenträger Ihrer Wahl ablegen können.</li>
+  <li><b>Löschen:</b> entfernt das ausgewählte Dokument endgültig aus dem Archiv.</li>
+</ul>
+""",
+        "en": """
+<h3><b>Archiving and Official Documents</b></h3>
+<p>Keep the documents of the fiscal year in the <b>.asbel</b> container, filed by category.</p>
+<ul>
+  <li><b>Attach a document:</b> with the button, or by dragging and dropping a file. Choose its category and add a note.</li>
+  <li><b>Categories:</b> supporting documents, articles and Gazette, bank statements, members and dues, reports and annexes, miscellaneous. You can add, rename or delete categories.</li>
+  <li><b>SHA-256 fingerprint:</b> computes the cryptographic fingerprint of the documents, to prove they have not been modified.</li>
+  <li><b>Cloud backup:</b> creates an external copy of the <b>.asbel</b> container, to store on the medium of your choice.</li>
+  <li><b>Delete:</b> permanently removes the selected document from the archive.</li>
+</ul>
+""",
+    },
+    # Help center — Reports
+    "help_title_rapports": {
+        "fr": "Module Rapports PDF",
+        "nl": "Module PDF Rapporten",
+        "de": "Modul PDF Berichte",
+        "en": "PDF Reports Module",
+    },
+    "help_content_rapports": {
+        "fr": """
+<h3><b>Rapports et Annexes Légales PDF</b></h3>
+<p>Générez les documents à présenter à l'Assemblée Générale et à déposer au greffe.</p>
+<ul>
+  <li><b>Livre-Journal PDF :</b> chronologie complète de l'exercice, en A4 paysage.</li>
+  <li><b>Annexe 8 :</b> compte de résultats (recettes et dépenses par compte PCMN).</li>
+  <li><b>Annexe 7 :</b> état du patrimoine (avoirs en banque et en caisse, créances, dettes et report à nouveau).</li>
+  <li><b>Budget prévisionnel :</b> « Saisir le budget » enregistre les montants prévus par compte, puis « Budget PDF » produit le document pour l'Assemblée.</li>
+</ul>
+<p><i>La colonne « Statut Impression » indique si un rapport est à jour ou à régénérer après une modification du journal.</i></p>
+""",
+        "nl": """
+<h3><b>PDF-rapporten en Wettelijke Bijlagen</b></h3>
+<p>Genereer de documenten die aan de Algemene Vergadering worden voorgelegd en bij de griffie worden neergelegd.</p>
+<ul>
+  <li><b>Dagboek PDF:</b> volledige chronologie van het boekjaar, in A4 liggend.</li>
+  <li><b>Bijlage 8:</b> resultatenrekening (ontvangsten en uitgaven per PCMN-rekening).</li>
+  <li><b>Bijlage 7:</b> staat van het vermogen (tegoeden op bank en in kas, vorderingen, schulden en overdracht).</li>
+  <li><b>Begroting:</b> «Begroting invoeren» registreert de geplande bedragen per rekening, daarna levert «Begroting PDF» het document voor de Vergadering.</li>
+</ul>
+<p><i>De kolom «Afdrukstatus» geeft aan of een rapport actueel is of opnieuw moet worden gegenereerd na een wijziging van het dagboek.</i></p>
+""",
+        "de": """
+<h3><b>PDF-Berichte und Gesetzliche Anlagen</b></h3>
+<p>Erstellen Sie die Dokumente, die der Hauptversammlung vorzulegen und bei der Kanzlei zu hinterlegen sind.</p>
+<ul>
+  <li><b>Journal PDF:</b> vollständige Chronologie des Geschäftsjahres, im A4-Querformat.</li>
+  <li><b>Anlage 8:</b> Erfolgsrechnung (Einnahmen und Ausgaben je PCMN-Konto).</li>
+  <li><b>Anlage 7:</b> Vermögensaufstellung (Guthaben bei Bank und in der Kasse, Forderungen, Verbindlichkeiten und Vortrag).</li>
+  <li><b>Haushaltsplan:</b> „Haushalt erfassen“ speichert die geplanten Beträge je Konto, danach erstellt „Haushalt PDF“ das Dokument für die Versammlung.</li>
+</ul>
+<p><i>Die Spalte „Druckstatus“ zeigt an, ob ein Bericht aktuell ist oder nach einer Änderung des Journals neu erstellt werden muss.</i></p>
+""",
+        "en": """
+<h3><b>PDF Reports and Legal Annexes</b></h3>
+<p>Generate the documents to present to the General Assembly and to file with the registry.</p>
+<ul>
+  <li><b>Journal PDF:</b> full chronology of the fiscal year, in A4 landscape.</li>
+  <li><b>Annex 8:</b> income statement (income and expenses by PCMN account).</li>
+  <li><b>Annex 7:</b> statement of assets (bank and cash holdings, receivables, debts and carryover).</li>
+  <li><b>Forecast budget:</b> "Enter budget" records the planned amounts per account, then "Budget PDF" produces the document for the Assembly.</li>
+</ul>
+<p><i>The "Print Status" column shows whether a report is up to date or must be regenerated after a change in the journal.</i></p>
+""",
+    },
+    # Help center — Settings
+    "help_title_parametres": {
+        "fr": "Module Paramètres et Thème",
+        "nl": "Module Instellingen",
+        "de": "Modul Einstellungen",
+        "en": "Settings Module",
+    },
+    "help_content_parametres": {
+        "fr": """
+<h3><b>Paramètres et Apparence</b></h3>
+<p>Ces préférences sont propres à votre ordinateur et valables pour tous les exercices.</p>
+<ul>
+  <li><b>Langue :</b> français, néerlandais, allemand ou anglais. L'acronyme de l'association s'adapte (ASBL, VZW, WBO, NPO). Les textes par défaut créés ensuite suivent la langue choisie.</li>
+  <li><b>Thème :</b> clair, sombre ou haute lisibilité (contraste renforcé).</li>
+  <li><b>Échelle des polices :</b> normale, grande ou très grande.</li>
+  <li><b>Densité d'affichage :</b> confortable, ou compacte pour gagner de la place verticalement.</li>
+  <li><b>Rappels d'échéance :</b> affiche, à l'ouverture d'un exercice, les formalités légales en retard.</li>
+  <li><b>Raccourcis :</b> affiche la liste complète des raccourcis clavier.</li>
+</ul>
+""",
+        "nl": """
+<h3><b>Instellingen en Weergave</b></h3>
+<p>Deze voorkeuren gelden voor uw computer en voor alle boekjaren.</p>
+<ul>
+  <li><b>Taal:</b> Frans, Nederlands, Duits of Engels. Het acroniem van de vereniging past zich aan (ASBL, VZW, WBO, NPO). De daarna aangemaakte standaardteksten volgen de gekozen taal.</li>
+  <li><b>Thema:</b> licht, donker of hoge leesbaarheid (versterkt contrast).</li>
+  <li><b>Lettergrootte:</b> normaal, groot of zeer groot.</li>
+  <li><b>Weergavedichtheid:</b> comfortabel, of compact om verticale ruimte te winnen.</li>
+  <li><b>Deadlineherinneringen:</b> toont bij het openen van een boekjaar de wettelijke formaliteiten met achterstand.</li>
+  <li><b>Sneltoetsen:</b> toont de volledige lijst van de sneltoetsen.</li>
+</ul>
+""",
+        "de": """
+<h3><b>Einstellungen und Erscheinungsbild</b></h3>
+<p>Diese Einstellungen gelten für Ihren Computer und für alle Geschäftsjahre.</p>
+<ul>
+  <li><b>Sprache:</b> Französisch, Niederländisch, Deutsch oder Englisch. Das Akronym der Vereinigung passt sich an (ASBL, VZW, WBO, NPO). Danach erstellte Standardtexte folgen der gewählten Sprache.</li>
+  <li><b>Thema:</b> hell, dunkel oder hohe Lesbarkeit (verstärkter Kontrast).</li>
+  <li><b>Schriftgröße:</b> normal, groß oder sehr groß.</li>
+  <li><b>Anzeigedichte:</b> komfortabel oder kompakt, um vertikalen Platz zu sparen.</li>
+  <li><b>Fristerinnerungen:</b> zeigt beim Öffnen eines Geschäftsjahres die überfälligen gesetzlichen Formalitäten an.</li>
+  <li><b>Tastenkürzel:</b> zeigt die vollständige Liste der Tastaturkürzel an.</li>
+</ul>
+""",
+        "en": """
+<h3><b>Settings and Appearance</b></h3>
+<p>These preferences belong to your computer and apply to all fiscal years.</p>
+<ul>
+  <li><b>Language:</b> French, Dutch, German or English. The acronym of the association adapts (ASBL, VZW, WBO, NPO). Default texts created afterwards follow the chosen language.</li>
+  <li><b>Theme:</b> light, dark or high legibility (reinforced contrast).</li>
+  <li><b>Font scale:</b> normal, large or extra large.</li>
+  <li><b>Display density:</b> comfortable, or compact to save vertical space.</li>
+  <li><b>Deadline reminders:</b> shows the overdue legal formalities when a fiscal year is opened.</li>
+  <li><b>Shortcuts:</b> shows the full list of keyboard shortcuts.</li>
+</ul>
+""",
+    },
     # Help center — Shortcuts
     "help_title_raccourcis": {
         "fr": "Raccourcis Clavier et Navigation Rapide",

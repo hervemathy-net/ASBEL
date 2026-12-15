@@ -25,6 +25,15 @@ from ui.qt_compat import (
 # Les textes se trouvent dans I18nManager : help_title_<sujet> et help_content_<sujet>.
 HELP_TOPICS = {
     "guide_general": {"icon": "book-open"},
+    "tableau_bord": {"icon": "layout-dashboard"},
+    "journal": {"icon": "file-text"},
+    "membres": {"icon": "users"},
+    "campagnes": {"icon": "shopping-cart"},
+    "comptoir": {"icon": "calculator"},
+    "gouvernance": {"icon": "scale"},
+    "documents": {"icon": "folder"},
+    "rapports": {"icon": "printer"},
+    "parametres": {"icon": "settings"},
     "raccourcis": {"icon": "keyboard"},
     "tva": {"icon": "pie-chart"},
     "ipm": {"icon": "building"},
