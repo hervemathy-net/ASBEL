@@ -4680,35 +4680,17 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "ms_dup_all": {
         "fr": "<b>Doublons d'importation identifiés :</b><br><br>"
-        "Les <b>{count} opération(s)</b> de ce fichier existent DÉJÀ à l'identique dans votre Livre-Journal.<br><br>"
-        "Voulez-vous forcer quand même leur ré-importation en double ?",
+        "Les <b>{count} opération(s)</b> de ce fichier existent déjà à l'identique dans votre Livre-Journal.<br><br>"
+        "Rien n'a été importé.",
         "nl": "<b>Dubbele imports vastgesteld:</b><br><br>"
-        "De <b>{count} verrichting(en)</b> van dit bestand bestaan REEDS identiek in uw Dagboek.<br><br>"
-        "Wilt u ze toch dubbel opnieuw importeren?",
+        "De <b>{count} verrichting(en)</b> van dit bestand bestaan reeds identiek in uw Dagboek.<br><br>"
+        "Er is niets geïmporteerd.",
         "de": "<b>Import-Duplikate erkannt:</b><br><br>"
-        "Die <b>{count} Vorgang/Vorgänge</b> dieser Datei existieren BEREITS identisch in Ihrem Journal.<br><br>"
-        "Möchten Sie sie trotzdem doppelt erneut importieren?",
+        "Die <b>{count} Vorgang/Vorgänge</b> dieser Datei existieren bereits identisch in Ihrem Journal.<br><br>"
+        "Es wurde nichts importiert.",
         "en": "<b>Import duplicates identified:</b><br><br>"
-        "The <b>{count} transaction(s)</b> of this file ALREADY exist identically in your Journal.<br><br>"
-        "Do you want to force their re-import as duplicates anyway?",
-    },
-    "ms_dup_ignored_title": {
-        "fr": "Importation Ignorée",
-        "nl": "Import Genegeerd",
-        "de": "Import Ignoriert",
-        "en": "Import Ignored",
-    },
-    "ms_dup_ignored": {
-        "fr": "Aucun doublon n'a été ré-importé. Votre Livre-Journal conserve ses données intactes.",
-        "nl": "Er is geen dubbel opnieuw geïmporteerd. Uw Dagboek behoudt zijn gegevens ongewijzigd.",
-        "de": "Es wurde kein Duplikat erneut importiert. Ihr Journal behält seine Daten unverändert.",
-        "en": "No duplicate was re-imported. Your Journal keeps its data intact.",
-    },
-    "ms_dup_partial_window": {
-        "fr": "ASB€L — Doublons Partiels Détectés",
-        "nl": "ASB€L — Gedeeltelijke Dubbels Gedetecteerd",
-        "de": "ASB€L — Teilweise Duplikate Erkannt",
-        "en": "ASB€L — Partial Duplicates Detected",
+        "The <b>{count} transaction(s)</b> of this file already exist identically in your Journal.<br><br>"
+        "Nothing was imported.",
     },
     "ms_dup_partial": {
         "fr": "<b>Des doublons ont été identifiés dans le fichier :</b><br><br>"
@@ -4731,62 +4713,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "• <b>{duplicate_count} duplicate(s)</b> already present in the journal<br><br>"
         "Do you want to <b>ignore the {duplicate_count} duplicate(s)</b> and import only the "
         "<b>{new_count} new entry/entries</b>?",
-    },
-    "ms_dup_ignore": {
-        "fr": "Ignorer doublons",
-        "nl": "Dubbels negeren",
-        "de": "Duplikate ignorieren",
-        "en": "Ignore duplicates",
-    },
-    "ms_dup_ignore_tooltip": {
-        "fr": "Ignorer les doublons et n'importer que les nouvelles écritures (recommandé)",
-        "nl": "De dubbels negeren en enkel de nieuwe inschrijvingen importeren (aanbevolen)",
-        "de": "Die Duplikate ignorieren und nur die neuen Einträge importieren (empfohlen)",
-        "en": "Ignore the duplicates and import only the new entries (recommended)",
-    },
-    "ms_dup_import_all": {
-        "fr": "Tout importer",
-        "nl": "Alles importeren",
-        "de": "Alle importieren",
-        "en": "Import all",
-    },
-    "ms_dup_import_all_tooltip": {
-        "fr": "Importer toutes les opérations, doublons compris",
-        "nl": "Alle verrichtingen importeren, dubbels inbegrepen",
-        "de": "Alle Vorgänge importieren, einschließlich der Duplikate",
-        "en": "Import all the transactions, duplicates included",
-    },
-    "ms_pick_window": {
-        "fr": "ASB€L — Sélection Ligne par Ligne des Doublons",
-        "nl": "ASB€L — Selectie per Rij van de Dubbels",
-        "de": "ASB€L — Zeilenweise Auswahl der Duplikate",
-        "en": "ASB€L — Line-by-Line Selection of Duplicates",
-    },
-    "ms_pick_header": {
-        "fr": "<b>Sélection Individuelle des Doublons à Importer</b>",
-        "nl": "<b>Individuele Selectie van de te Importeren Dubbels</b>",
-        "de": "<b>Einzelauswahl der zu Importierenden Duplikate</b>",
-        "en": "<b>Individual Selection of the Duplicates to Import</b>",
-    },
-    "ms_pick_hint": {
-        "fr": "<i>Cochez uniquement les opérations spécifiques que vous souhaitez ré-importer dans le Livre-Journal.</i>",
-        "nl": "<i>Vink enkel de specifieke verrichtingen aan die u opnieuw in het Dagboek wilt importeren.</i>",
-        "de": "<i>Markieren Sie nur die bestimmten Vorgänge, die Sie erneut in das Journal importieren möchten.</i>",
-        "en": "<i>Tick only the specific transactions you want to re-import into the Journal.</i>",
-    },
-    "ms_check_all": {"fr": "Tout cocher", "nl": "Alles aanvinken", "de": "Alle markieren", "en": "Check all"},
-    "ms_check_none": {"fr": "Tout décocher", "nl": "Niets aanvinken", "de": "Keine markieren", "en": "Uncheck all"},
-    "ms_validate_selection": {
-        "fr": "Valider sélection",
-        "nl": "Selectie bevestigen",
-        "de": "Auswahl bestätigen",
-        "en": "Confirm selection",
-    },
-    "ms_validate_selection_tooltip": {
-        "fr": "Importer les doublons cochés",
-        "nl": "De aangevinkte dubbels importeren",
-        "de": "Die markierten Duplikate importieren",
-        "en": "Import the ticked duplicates",
     },
     "ms_layout_model_1": {
         "fr": "Modèle 1 (2 coupons par page A4 Paysage)",

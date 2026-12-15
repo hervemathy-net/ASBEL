@@ -86,6 +86,18 @@ class TestImportPresets(unittest.TestCase):
         self.assertEqual(len(non_duplicates), 1)
         self.assertEqual(non_duplicates[0]["counterparty"], "Proximus")
 
+    def test_identical_operations_of_the_same_day(self):
+        def operation():
+            return {"date": "2026-02-05", "counterparty": "Café Central", "reason": "Boissons", "income": 0.0, "expense": 12.50}
+
+        # Each entry already in the journal matches only one identical line of the file
+        for existing_count, expected_new in ((0, 2), (1, 1), (2, 0)):
+            with self.subTest(existing=existing_count):
+                existing = [operation() for _ in range(existing_count)]
+                non_duplicates, duplicates = filter_import_duplicates(existing, [operation(), operation()])
+                self.assertEqual(len(non_duplicates), expected_new)
+                self.assertEqual(len(duplicates), 2 - expected_new)
+
     def test_edit_import_preset_function_exists(self):
         self.assertTrue(callable(edit_import_preset))
 

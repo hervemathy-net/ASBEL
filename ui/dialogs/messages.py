@@ -9,21 +9,18 @@ import os
 
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
-from core.utils.formatters import filter_import_duplicates, format_euro
+from core.utils.formatters import filter_import_duplicates
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.icons import get_icon
 from ui.qt_compat import (
     QT_AVAILABLE,
-    QCheckBox,
     QDialog,
     QFileDialog,
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QMessageBox,
     QPixmap,
-    QScrollArea,
     QSpinBox,
     Qt,
     QVBoxLayout,
@@ -304,159 +301,42 @@ def ask_file_path(parent_widget, title: str, filter_str: str | None = None, mode
 
 def handle_import_duplicates(parent, existing_entries: list[dict], new_entries: list[dict]) -> list[dict]:
     """
-    Detect the duplicates between imported entries and the entries already in the journal, and ask what to do.
+    Remove from an import the entries already present in the journal.
+
+    Duplicates are never imported. When some of the entries are duplicates, the user confirms the
+    import of the remaining ones; when all of them are, a message says that nothing is imported.
 
     Args:
-        parent: Parent widget of the confirmation dialogs.
+        parent: Parent widget of the dialogs.
         existing_entries: Entries already present in the journal.
         new_entries: Freshly imported entries.
 
     Returns:
-        The entries to add to the journal: all of them when there is no duplicate, otherwise
-        the selection made by the user (only the new ones, all of them, or none).
+        The entries to add to the journal (empty when there is nothing new or the user cancels).
     """
     if not new_entries:
         return []
-
-    if not existing_entries:
-        return list(new_entries)
 
     non_duplicates, duplicates = filter_import_duplicates(existing_entries, new_entries)
 
     if not duplicates:
         return list(new_entries)
 
-    new_count = len(non_duplicates)
-    duplicate_count = len(duplicates)
-
-    if new_count == 0:
-        force_import = ask_confirmation(
+    if not non_duplicates:
+        show_message(
             parent,
             I18nManager.tr("ms_dup_title"),
-            I18nManager.tr("ms_dup_all").format(count=duplicate_count),
+            I18nManager.tr("ms_dup_all").format(count=len(duplicates)),
+            "info",
         )
-        if force_import:
-            return list(new_entries)
-        show_message(parent, I18nManager.tr("ms_dup_ignored_title"), I18nManager.tr("ms_dup_ignored"), "info")
         return []
 
-    if QT_AVAILABLE:
-        parent_widget = _get_valid_parent_widget(parent)
-        msg_box = QMessageBox(parent_widget) if parent_widget else QMessageBox()
-        msg_box.setWindowTitle(I18nManager.tr("ms_dup_partial_window"))
-        msg_box.setText(I18nManager.tr("ms_dup_partial").format(new_count=new_count, duplicate_count=duplicate_count))
-        btn_ignore = msg_box.addButton(I18nManager.tr("ms_dup_ignore"), QMessageBox.YesRole)
-        btn_ignore.setToolTip(I18nManager.tr("ms_dup_ignore_tooltip"))
-        btn_all = msg_box.addButton(I18nManager.tr("ms_dup_import_all"), QMessageBox.NoRole)
-        btn_all.setToolTip(I18nManager.tr("ms_dup_import_all_tooltip"))
-        msg_box.addButton(I18nManager.tr("cancel"), QMessageBox.RejectRole)
-        msg_box.setDefaultButton(btn_ignore)
-        msg_box.exec()
-
-        clicked = msg_box.clickedButton()
-        if clicked == btn_ignore:
-            return non_duplicates
-        if clicked == btn_all:
-            return list(new_entries)
-        return []
-
-    return non_duplicates
-
-
-def choose_duplicates_to_keep_dialog(parent_widget, duplicates: list[dict]) -> list[dict]:
-    """
-    Let the user pick, line by line, the import duplicates to keep and import anyway.
-
-    Args:
-        parent_widget: Parent widget.
-        duplicates: Entries detected as duplicates (dictionaries).
-
-    Returns:
-        The duplicates ticked by the user (none when the dialog is cancelled).
-    """
-    if not duplicates:
-        return []
-
-    dlg = QDialog(parent_widget)
-    dlg.setWindowTitle(I18nManager.tr("ms_pick_window"))
-    dlg.resize(600, 420)
-    apply_window_icon(dlg)
-
-    lay = QVBoxLayout(dlg)
-    lay.setContentsMargins(18, 16, 18, 16)
-    lay.setSpacing(12)
-
-    hdr = QLabel(I18nManager.tr("ms_pick_header"))
-    hdr.setObjectName("viewTitle")
-    lay.addWidget(hdr)
-
-    sub = QLabel(I18nManager.tr("ms_pick_hint"))
-    sub.setObjectName("subText")
-    sub.setWordWrap(True)
-    lay.addWidget(sub)
-
-    scroll = QScrollArea(dlg)
-    scroll.setWidgetResizable(True)
-    scroll.setStyleSheet("QScrollArea { border: 1.5px solid #cbd5e1; border-radius: 6px; background: transparent; }")
-
-    scroll_content = QWidget()
-    s_lay = QVBoxLayout(scroll_content)
-    s_lay.setContentsMargins(12, 12, 12, 12)
-    s_lay.setSpacing(10)
-
-    checkboxes = []
-    for op in duplicates:
-        date_text = str(op.get("date", "—"))
-        counterparty = str(op.get("counterparty", "—"))
-        reason = str(op.get("reason", "—"))
-        income = float(op.get("income", 0) or 0)
-        expense = float(op.get("expense", 0) or 0)
-        amount_text = format_euro(income, show_sign=True) if income > 0 else format_euro(-expense)
-
-        chk = QCheckBox(f"<b>{date_text}</b> | {counterparty} | {reason} | <b>{amount_text}</b>")
-        chk.setChecked(False)  # Unticked by default, for safety
-        s_lay.addWidget(chk)
-        checkboxes.append(chk)
-
-    s_lay.addStretch()
-    scroll.setWidget(scroll_content)
-    lay.addWidget(scroll, 1)
-
-    # The callbacks must be defined BEFORE the buttons using them.
-    def check_all():
-        for chk in checkboxes:
-            chk.setChecked(True)
-
-    def check_none():
-        for chk in checkboxes:
-            chk.setChecked(False)
-
-    btn_sel_lay = QHBoxLayout()
-    btn_all = create_button(I18nManager.tr("ms_check_all"), role="secondary", icon="check", on_click=check_all)
-    btn_none = create_button(I18nManager.tr("ms_check_none"), role="secondary", icon="close", on_click=check_none)
-
-    btn_sel_lay.addWidget(btn_all)
-    btn_sel_lay.addWidget(btn_none)
-    btn_sel_lay.addStretch()
-    lay.addLayout(btn_sel_lay)
-
-    b_lay = QHBoxLayout()
-    btn_validate = create_button(
-        I18nManager.tr("ms_validate_selection"),
-        role="primary",
-        icon="save",
-        tooltip=I18nManager.tr("ms_validate_selection_tooltip"),
-        on_click=dlg.accept,
+    confirmed = ask_confirmation(
+        parent,
+        I18nManager.tr("ms_dup_title"),
+        I18nManager.tr("ms_dup_partial").format(new_count=len(non_duplicates), duplicate_count=len(duplicates)),
     )
-    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
-
-    b_lay.addWidget(btn_validate, 2)
-    b_lay.addWidget(btn_cancel, 1)
-    lay.addLayout(b_lay)
-
-    if dlg.exec() == QDialog.Accepted:
-        return [duplicates[row] for row, chk in enumerate(checkboxes) if chk.isChecked()]
-    return []
+    return non_duplicates if confirmed else []
 
 
 def show_layout_preview_dialog(mode_num: int, parent_dialog=None):
