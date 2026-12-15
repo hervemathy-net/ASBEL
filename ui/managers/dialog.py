@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
+import os
 
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
@@ -20,11 +21,17 @@ from ui.qt_compat import (
     QPushButton,
     QSize,
     QSizeGrip,
+    QStandardPaths,
     Qt,
     QTimer,
     QToolButton,
+    QUrl,
     QVBoxLayout,
+    QWidget,
 )
+
+# Width in pixels given to the side bar of the file picker
+SIDEBAR_WIDTH = 190
 
 
 def _log_ignored(err):
@@ -217,6 +224,42 @@ class DialogManager:
         for signal in (dlg.currentChanged, dlg.directoryEntered, dlg.filterSelected):
             signal.connect(schedule)
 
+    @staticmethod
+    def _setup_sidebar(dlg: QFileDialog):
+        """
+        Fill the side bar of a non-native ``QFileDialog`` with the usual folders and widen it.
+
+        The existing shortcuts are kept; the home, documents, desktop and downloads folders are added
+        when they exist.
+        """
+        try:
+            locations = (
+                QStandardPaths.StandardLocation.HomeLocation,
+                QStandardPaths.StandardLocation.DocumentsLocation,
+                QStandardPaths.StandardLocation.DesktopLocation,
+                QStandardPaths.StandardLocation.DownloadLocation,
+            )
+            urls = list(dlg.sidebarUrls())
+            known = {url.toLocalFile() for url in urls}
+            for location in locations:
+                path = QStandardPaths.writableLocation(location)
+                if path and path not in known and os.path.isdir(path):
+                    urls.append(QUrl.fromLocalFile(path))
+                    known.add(path)
+            dlg.setSidebarUrls(urls)
+        except Exception as err:
+            _log_ignored(err)
+
+        try:
+            sidebar = dlg.findChild(QWidget, "sidebar")
+            if sidebar is not None:
+                sidebar.setMinimumWidth(SIDEBAR_WIDTH)
+            splitter = dlg.findChild(QWidget, "splitter")
+            if splitter is not None and hasattr(splitter, "setSizes"):
+                splitter.setSizes([SIDEBAR_WIDTH, max(dlg.width() - SIDEBAR_WIDTH, 400)])
+        except Exception as err:
+            _log_ignored(err)
+
     @classmethod
     def configure_file_dialog(cls, dlg: QFileDialog):
         """Translate (language of the application) and theme a non-native ``QFileDialog`` (labels, icons, navigation buttons)."""
@@ -261,6 +304,8 @@ class DialogManager:
                 box.setStyleSheet("QDialogButtonBox { margin-right: 14px; margin-bottom: 4px; }")
         except Exception as err:
             _log_ignored(err)
+
+        cls._setup_sidebar(dlg)
 
         from ui.managers.icons import get_icon
 
