@@ -15,6 +15,7 @@ from ui.qt_compat import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QSize,
     Qt,
     QTextEdit,
     QVBoxLayout,
@@ -80,15 +81,18 @@ class HelpManager:
 
         # Liste latérale des sujets
         topic_list = QListWidget(dlg)
-        topic_list.setFixedWidth(300)
-        topic_list.setSpacing(4)
+        topic_list.setFixedWidth(320)
+        topic_list.setSpacing(6)
+        topic_list.setIconSize(QSize(24, 24))
+        topic_list.setWordWrap(True)
 
         selected_row = 0
         for idx, key in enumerate(HELP_TOPICS):
             info = cls.get_topic_info(key)
             item = QListWidgetItem(info["title"])
             item.setData(Qt.UserRole, key)
-            ic = get_icon(info["icon"], size=20)
+            item.setSizeHint(QSize(280, 56))
+            ic = get_icon(info["icon"], size=24)
             if ic:
                 item.setIcon(ic)
             topic_list.addItem(item)
