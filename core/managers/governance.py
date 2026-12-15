@@ -144,7 +144,7 @@ class GovernanceManager:
     @classmethod
     def check_publication_requirements(cls, assembly_type: str, resolutions: list[AssemblyResolution]) -> dict[str, Any]:
         """
-        Tell whether the adopted resolutions require a filing at the registry (Belgian Official Gazette)
+        Tell whether the adopted resolutions require an electronic filing on JustAct (Belgian Official Gazette)
         or an update of the UBO register.
 
         Args:
@@ -153,7 +153,7 @@ class GovernanceManager:
                 (director, appointment, resignation, registered office...).
 
         Returns:
-            A dictionary with ``gazette_required``, ``form`` (translated name of the form to file, or the translated "None"),
+            A dictionary with ``gazette_required``, ``form`` (translated description of the JustAct filing, or the translated "None"),
             ``ubo_required`` and ``reasons`` (list of messages).
         """
         no_form = I18nManager.tr("gov_form_none")
