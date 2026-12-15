@@ -30,6 +30,7 @@ from ui.qt_compat import (
     QWidget,
 )
 
+
 def _log_ignored(err):
     """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
@@ -162,9 +163,7 @@ def edit_organization_details(parent_widget):
             show_message(dlg, I18nManager.tr("error"), I18nManager.tr("ld_org_save_failed").format(error=err), "error")
 
     btn_lay = QHBoxLayout()
-    btn_help_ubo = HelpManager.create_help_button(
-        dlg, "ubo", text=I18nManager.tr("ld_help_ubo"), tooltip=I18nManager.tr("ld_help_ubo_tooltip")
-    )
+    btn_help_ubo = HelpManager.create_help_button(dlg, "ubo", text=I18nManager.tr("ld_help_ubo"), tooltip=I18nManager.tr("ld_help_ubo_tooltip"))
     btn_lay.addWidget(btn_help_ubo)
     btn_lay.addStretch()
     btn_save = create_button(
