@@ -12,7 +12,7 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import Any, ClassVar
 
-from core.managers.i18n import I18nManager
+from core.managers.i18n import SUPPORTED_LANGUAGES, I18nManager
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import ACCOUNT_BANK, JournalEntry
@@ -47,6 +47,9 @@ class BankParserManager:
     column, "double" = separate debit and credit columns) and the 1-based column numbers ``col_date``,
     ``col_counterparty``, ``col_reason``, ``col_amount``, ``col_debit``, ``col_credit`` and ``col_balance``
     (0 = column not used).
+
+    A preset created by the user may also carry ``header``: the normalised header row of the file it was
+    made for, used to recognise that layout again.
     """
 
     DEFAULT_IMPORT_PRESETS: ClassVar[dict[str, dict[str, Any]]] = {
@@ -156,7 +159,8 @@ class BankParserManager:
         Return the presets saved in the active container, completed with the built-in ones.
 
         The built-in bank presets always override the saved ones so that they stay up to date;
-        the custom preset and the presets created by the user are kept as saved.
+        the custom preset and the presets created by the user are kept as saved. A saved preset
+        whose settings are invalid (unknown date format or amount mode) is ignored.
         """
         path = SessionManager.get_path(IMPORT_PRESETS_FILE)
         if path.exists():
@@ -164,16 +168,101 @@ class BankParserManager:
                 with open(path, encoding="utf-8") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
-                        merged = dict(data)
-                        for name, preset in cls.DEFAULT_IMPORT_PRESETS.items():
-                            if name == CUSTOM_PRESET:
-                                merged.setdefault(name, preset)
-                            else:
+                        merged = dict(cls.DEFAULT_IMPORT_PRESETS)
+                        for name, preset in data.items():
+                            if cls.is_builtin_preset(name) and name != CUSTOM_PRESET:
+                                continue
+                            if cls._is_valid_preset(preset):
                                 merged[name] = preset
+                            else:
+                                logger.warning(f"Ignored invalid import preset: {name}")
                         return merged
             except Exception as err:
                 logger.warning(f"Cannot read {IMPORT_PRESETS_FILE}: {err}")
         return dict(cls.DEFAULT_IMPORT_PRESETS)
+
+    @classmethod
+    def is_builtin_preset(cls, code: str) -> bool:
+        """Return True when the code is one of the built-in presets (banks and custom)."""
+        return code in cls.DEFAULT_IMPORT_PRESETS
+
+    @staticmethod
+    def _is_valid_preset(preset: Any) -> bool:
+        """Return True when a saved preset carries a known date format and amount mode."""
+        return (
+            isinstance(preset, dict)
+            and preset.get("date_format") in (DATE_FORMAT_DMY_SLASH, DATE_FORMAT_YMD_DASH, DATE_FORMAT_DMY_DASH)
+            and preset.get("amount_mode") in ("single", "double")
+        )
+
+    @classmethod
+    def validate_preset_name(cls, name: str, presets: dict[str, dict[str, Any]]) -> str | None:
+        """
+        Check the name given to a new preset.
+
+        Args:
+            name: Name typed by the user.
+            presets: Presets already known.
+
+        Returns:
+            The ``TRANSLATIONS`` key of the error message, or None when the name is acceptable.
+        """
+        clean = str(name or "").strip()
+        if not clean:
+            return "ip_name_empty"
+
+        reserved = {code.casefold() for code in cls.DEFAULT_IMPORT_PRESETS}
+        for code in cls.DEFAULT_IMPORT_PRESETS:
+            reserved.update(I18nManager.tr(f"ip_preset_{code}", lang).casefold() for lang in SUPPORTED_LANGUAGES)
+        if clean.casefold() in reserved:
+            return "ip_name_reserved"
+
+        if clean.casefold() in {str(code).casefold() for code in presets}:
+            return "ip_name_exists"
+        return None
+
+    @classmethod
+    def read_header(cls, filepath: str, preset: dict[str, Any]) -> list[str]:
+        """
+        Read the header row of a statement, with the delimiter, encoding and start line of a preset.
+
+        Args:
+            filepath: Path of the CSV file.
+            preset: Column mapping giving ``delimiter``, ``encoding`` and ``start_line``.
+
+        Returns:
+            The cells of the line before the first data row, stripped and lowercased
+            (empty when the file has no header line or cannot be read).
+        """
+        start_line = int(preset.get("start_line", 2))
+        if start_line < 2 or not filepath or not os.path.exists(filepath):
+            return []
+        try:
+            with open(filepath, encoding=preset.get("encoding", "ISO-8859-1"), errors="replace") as f:
+                lines = f.readlines()
+            if start_line - 2 >= len(lines):
+                return []
+            row = next(csv.reader([lines[start_line - 2]], delimiter=preset.get("delimiter", ";")), [])
+        except (OSError, LookupError, csv.Error) as err:
+            logger.debug(f"Cannot read the header of {filepath}: {err}")
+            return []
+        return [cell.replace("\ufeff", "").strip().lower() for cell in row]
+
+    @classmethod
+    def find_user_preset(cls, filepath: str) -> tuple[str, dict[str, Any]] | None:
+        """
+        Find the preset created by the user whose stored header row matches the file.
+
+        Returns:
+            A tuple ``(preset name, preset)``, or None when no preset matches.
+        """
+        for code, preset in cls.load_import_presets().items():
+            if cls.is_builtin_preset(code):
+                continue
+            header = preset.get("header")
+            if header and cls.read_header(filepath, preset) == header:
+                return code, preset
+        return None
 
     @classmethod
     def save_import_presets(cls, presets: dict[str, dict[str, Any]]):
@@ -481,7 +570,8 @@ class BankParserManager:
     @classmethod
     def parse_known_file(cls, filepath: str) -> tuple[str, list[JournalEntry]] | None:
         """
-        Parse a bank statement CSV only when its layout matches a built-in bank preset.
+        Parse a bank statement CSV only when its layout matches a preset created by the user
+        (same header row) or a built-in bank preset.
 
         Args:
             filepath: Path of the CSV file.
@@ -492,9 +582,13 @@ class BankParserManager:
             carry a valid date.
         """
         try:
-            config = cls.auto_detect_config(filepath)
-            if not config or config.get("preset") == CUSTOM_PRESET:
-                return None
+            user_match = cls.find_user_preset(filepath)
+            if user_match:
+                config = {**user_match[1], "preset": user_match[0]}
+            else:
+                config = cls.auto_detect_config(filepath)
+                if not config or config.get("preset") == CUSTOM_PRESET:
+                    return None
             entries = cls.parse_file(filepath, config)
         except Exception as err:
             logger.warning(f"Cannot read {filepath} with a known preset: {err}")

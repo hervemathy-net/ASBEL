@@ -3,11 +3,15 @@ Unit tests of the bank CSV import preset editor: default presets, auto-detection
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import json
 import os
 import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from core.managers.bank_parser import BankParserManager
+from core.managers.session import SessionManager
 from core.utils.formatters import filter_import_duplicates
 from ui.dialogs.import_preset_dialogs import edit_import_preset
 
@@ -97,6 +101,71 @@ class TestImportPresets(unittest.TestCase):
                 non_duplicates, duplicates = filter_import_duplicates(existing, [operation(), operation()])
                 self.assertEqual(len(non_duplicates), expected_new)
                 self.assertEqual(len(duplicates), 2 - expected_new)
+
+    @staticmethod
+    def _user_preset() -> dict:
+        return {
+            "delimiter": ";",
+            "start_line": 2,
+            "date_format": "dmy_slash",
+            "encoding": "UTF-8",
+            "amount_mode": "single",
+            "col_date": 1,
+            "col_counterparty": 2,
+            "col_reason": 3,
+            "col_amount": 4,
+            "col_debit": 0,
+            "col_credit": 0,
+            "col_balance": 0,
+            "header": ["jour", "qui", "pourquoi", "somme"],
+        }
+
+    def _write_csv(self, content: str) -> str:
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as f:
+            f.write(content)
+        self.addCleanup(os.unlink, f.name)
+        return f.name
+
+    def test_preset_name_validation(self):
+        presets = {"beobank": {}, "Mon relevé": {}}
+        validate = BankParserManager.validate_preset_name
+        self.assertEqual(validate("", presets), "ip_name_empty")
+        self.assertEqual(validate("   ", presets), "ip_name_empty")
+        self.assertEqual(validate("Beobank", presets), "ip_name_reserved")
+        self.assertEqual(validate("Beobank CSV", presets), "ip_name_reserved")
+        self.assertEqual(validate("mon relevé", presets), "ip_name_exists")
+        self.assertIsNone(validate("Caisse locale", presets))
+
+    def test_invalid_saved_presets_are_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "import_presets.json"
+            saved = {"Beobank CSV": {"date_format": "JJ/MM/AAAA", "amount_mode": "double"}, "Mon relevé": self._user_preset()}
+            path.write_text(json.dumps(saved), encoding="utf-8")
+            with patch.object(SessionManager, "get_path", return_value=path):
+                presets = BankParserManager.load_import_presets()
+        self.assertNotIn("Beobank CSV", presets)
+        self.assertIn("Mon relevé", presets)
+        self.assertIn("beobank", presets)
+
+    def test_user_preset_is_detected_by_header(self):
+        path = self._write_csv("Jour;Qui;Pourquoi;Somme\n05/02/2026;Café Central;Boissons;-12,50\n")
+        with patch.object(BankParserManager, "load_import_presets", return_value={"Caisse locale": self._user_preset()}):
+            match = BankParserManager.find_user_preset(path)
+            known = BankParserManager.parse_known_file(path)
+
+        self.assertIsNotNone(match)
+        self.assertEqual(match[0], "Caisse locale")
+        self.assertIsNotNone(known)
+        preset_name, entries = known
+        self.assertEqual(preset_name, "Caisse locale")
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].date, "2026-02-05")
+        self.assertEqual(float(entries[0].expense), 12.5)
+
+    def test_user_preset_ignores_other_headers(self):
+        path = self._write_csv("Date;Montant\n05/02/2026;-12,50\n")
+        with patch.object(BankParserManager, "load_import_presets", return_value={"Caisse locale": self._user_preset()}):
+            self.assertIsNone(BankParserManager.find_user_preset(path))
 
     def test_edit_import_preset_function_exists(self):
         self.assertTrue(callable(edit_import_preset))

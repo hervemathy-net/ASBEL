@@ -13,7 +13,7 @@ from core.managers.bank_parser import (
     BankParserManager,
 )
 from core.managers.i18n import I18nManager
-from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.messages import ask_confirmation, ask_file_path, ask_text, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
@@ -185,6 +185,13 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     btn_browse_csv = create_button(I18nManager.tr("ip_browse"), role="secondary", icon="open", tooltip=I18nManager.tr("ip_browse_tooltip"))
     btn_browse_csv.setMinimumHeight(34)
 
+    btn_new_preset = create_button(
+        I18nManager.tr("ip_new_preset"), role="secondary", icon="edit", tooltip=I18nManager.tr("ip_new_preset_tooltip")
+    )
+    btn_delete_preset = create_button(
+        I18nManager.tr("ip_delete_preset"), role="secondary", icon="delete", tooltip=I18nManager.tr("ip_delete_preset_tooltip")
+    )
+
     f_file.addWidget(lbl_preset, 0, 0)
     f_file.addWidget(combo_preset, 0, 1)
     f_file.addWidget(lbl_enc, 0, 2)
@@ -193,6 +200,13 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     f_file.addWidget(lbl_path, 1, 0)
     f_file.addWidget(txt_file_path, 1, 1, 1, 2)
     f_file.addWidget(btn_browse_csv, 1, 3)
+
+    preset_buttons = QHBoxLayout()
+    preset_buttons.setSpacing(10)
+    preset_buttons.addWidget(btn_new_preset)
+    preset_buttons.addWidget(btn_delete_preset)
+    preset_buttons.addStretch()
+    f_file.addLayout(preset_buttons, 2, 1, 1, 3)
 
     main_lay.addWidget(card_file)
 
@@ -461,6 +475,11 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         if selected_path and os.path.exists(selected_path):
             current_file[0] = selected_path
             txt_file_path.setText(selected_path)
+            user_match = BankParserManager.find_user_preset(selected_path)
+            if user_match:
+                select_preset(user_match[0])
+                load_preset_into_form(user_match[0])
+                return
             auto_cfg = BankParserManager.auto_detect_config(selected_path)
             if auto_cfg:
                 delimiter = auto_cfg.get("delimiter", ";")
@@ -478,11 +497,11 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
 
     btn_browse_csv.clicked.connect(browse_file)
 
-    def save_preset():
-        preset_code = combo_preset.currentData() or CUSTOM_PRESET
+    def read_form() -> dict:
+        """Return the settings shown in the form, with the header row of the loaded file."""
         delimiter = ";" if combo_delim.currentIndex() == 0 else ("," if combo_delim.currentIndex() == 1 else "\t")
         encoding = "ISO-8859-1" if combo_encoding.currentIndex() == 0 else ("UTF-8" if combo_encoding.currentIndex() == 1 else "CP1252")
-        presets[preset_code] = {
+        settings = {
             "delimiter": delimiter,
             "start_line": spn_start.value(),
             "date_format": combo_fmt.currentData(),
@@ -496,8 +515,53 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
             "col_amount": spn_amount.value(),
             "col_balance": spn_balance.value(),
         }
+        header = BankParserManager.read_header(current_file[0], settings)
+        if header:
+            settings["header"] = header
+        return settings
+
+    def save_preset():
+        preset_code = combo_preset.currentData() or CUSTOM_PRESET
+        presets[preset_code] = read_form()
         BankParserManager.save_import_presets(presets)
         show_message(dlg, I18nManager.tr("ip_saved_title"), I18nManager.tr("ip_saved").format(name=BankParserManager.get_preset_label(preset_code)), "success")
+
+    def update_delete_button():
+        """Only the presets created by the user can be deleted."""
+        btn_delete_preset.setEnabled(not BankParserManager.is_builtin_preset(combo_preset.currentData()))
+
+    def new_preset():
+        name, accepted = ask_text(dlg, I18nManager.tr("ip_new_title"), I18nManager.tr("ip_new_prompt"))
+        if not accepted:
+            return
+        error_key = BankParserManager.validate_preset_name(name, presets)
+        if error_key:
+            show_message(dlg, I18nManager.tr("ip_name_invalid_title"), I18nManager.tr(error_key), "warning")
+            return
+        presets[name] = read_form()
+        BankParserManager.save_import_presets(presets)
+        combo_preset.blockSignals(True)
+        combo_preset.addItem(name, name)
+        combo_preset.setCurrentIndex(combo_preset.count() - 1)
+        combo_preset.blockSignals(False)
+        update_delete_button()
+        show_message(dlg, I18nManager.tr("ip_saved_title"), I18nManager.tr("ip_saved").format(name=name), "success")
+
+    def delete_preset():
+        code = combo_preset.currentData()
+        if BankParserManager.is_builtin_preset(code):
+            return
+        if not ask_confirmation(dlg, I18nManager.tr("ip_delete_title"), I18nManager.tr("ip_delete_confirm").format(name=code)):
+            return
+        presets.pop(code, None)
+        BankParserManager.save_import_presets(presets)
+        # Removing the current item selects another one, which reloads the form and the button state
+        combo_preset.removeItem(combo_preset.currentIndex())
+
+    btn_new_preset.clicked.connect(new_preset)
+    btn_delete_preset.clicked.connect(delete_preset)
+    combo_preset.currentIndexChanged.connect(lambda _: update_delete_button())
+    update_delete_button()
 
     # 5. FIXED FOOTER
     btn_save_preset = create_button(
@@ -542,7 +606,10 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         current_file[0] = file_to_import
         txt_file_path.setText(file_to_import)
         fn_lower = os.path.basename(file_to_import).lower()
-        if "beobank" in fn_lower:
+        user_match = BankParserManager.find_user_preset(file_to_import)
+        if user_match:
+            select_preset(user_match[0])
+        elif "beobank" in fn_lower:
             select_preset("beobank")
         elif "fortis" in fn_lower or "bnp" in fn_lower:
             select_preset("bnp_paribas_fortis")

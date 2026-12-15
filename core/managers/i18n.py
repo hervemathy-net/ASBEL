@@ -1049,6 +1049,67 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Den Vorlageneditor öffnen, um die Zuordnung der Spalten zu prüfen",
         "en": "Open the preset editor to check the column mapping",
     },
+    "ip_new_preset": {"fr": "Nouveau modèle", "nl": "Nieuw sjabloon", "de": "Neue Vorlage", "en": "New preset"},
+    "ip_new_preset_tooltip": {
+        "fr": "Enregistrer les réglages affichés sous un nouveau nom. Le modèle sera reconnu automatiquement "
+        "si un fichier CSV est chargé.",
+        "nl": "De getoonde instellingen onder een nieuwe naam opslaan. Het sjabloon wordt automatisch herkend "
+        "als een CSV-bestand is geladen.",
+        "de": "Die angezeigten Einstellungen unter einem neuen Namen speichern. Die Vorlage wird automatisch erkannt, "
+        "wenn eine CSV-Datei geladen ist.",
+        "en": "Save the displayed settings under a new name. The preset will be recognised automatically "
+        "when a CSV file is loaded.",
+    },
+    "ip_delete_preset": {"fr": "Supprimer modèle", "nl": "Sjabloon wissen", "de": "Vorlage löschen", "en": "Delete preset"},
+    "ip_delete_preset_tooltip": {
+        "fr": "Supprimer le modèle sélectionné (les modèles de banque ne peuvent pas être supprimés)",
+        "nl": "Het geselecteerde sjabloon verwijderen (banksjablonen kunnen niet worden verwijderd)",
+        "de": "Die ausgewählte Vorlage löschen (Bankvorlagen können nicht gelöscht werden)",
+        "en": "Delete the selected preset (bank presets cannot be deleted)",
+    },
+    "ip_new_title": {
+        "fr": "Nouveau modèle d'importation",
+        "nl": "Nieuw importsjabloon",
+        "de": "Neue Importvorlage",
+        "en": "New import preset",
+    },
+    "ip_new_prompt": {
+        "fr": "Nom du nouveau modèle (ex. Compte de la section jeunesse) :",
+        "nl": "Naam van het nieuwe sjabloon (bv. Rekening van de jeugdafdeling):",
+        "de": "Name der neuen Vorlage (z. B. Konto der Jugendabteilung):",
+        "en": "Name of the new preset (e.g. Youth section account):",
+    },
+    "ip_name_invalid_title": {"fr": "Nom invalide", "nl": "Ongeldige naam", "de": "Ungültiger Name", "en": "Invalid name"},
+    "ip_name_empty": {
+        "fr": "Le nom du modèle est obligatoire.",
+        "nl": "De naam van het sjabloon is verplicht.",
+        "de": "Der Name der Vorlage ist erforderlich.",
+        "en": "The preset name is required.",
+    },
+    "ip_name_exists": {
+        "fr": "Un modèle porte déjà ce nom.",
+        "nl": "Er bestaat al een sjabloon met deze naam.",
+        "de": "Eine Vorlage mit diesem Namen existiert bereits.",
+        "en": "A preset with this name already exists.",
+    },
+    "ip_name_reserved": {
+        "fr": "Ce nom est réservé à un modèle de banque.",
+        "nl": "Deze naam is voorbehouden aan een banksjabloon.",
+        "de": "Dieser Name ist einer Bankvorlage vorbehalten.",
+        "en": "This name is reserved for a bank preset.",
+    },
+    "ip_delete_title": {
+        "fr": "Suppression du modèle",
+        "nl": "Verwijdering van het sjabloon",
+        "de": "Löschen der Vorlage",
+        "en": "Preset deletion",
+    },
+    "ip_delete_confirm": {
+        "fr": "Voulez-vous supprimer le modèle '{name}' ?",
+        "nl": "Wilt u het sjabloon '{name}' verwijderen?",
+        "de": "Möchten Sie die Vorlage '{name}' löschen?",
+        "en": "Do you want to delete the preset '{name}'?",
+    },
     # Journal search dialog
     "sr_window": {
         "fr": "ASB€L — Recherche Globale et Filtres Avancés (Livre-Journal)",
