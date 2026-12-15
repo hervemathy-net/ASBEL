@@ -21,7 +21,7 @@ from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
-from ui.dialogs.import_preset_dialogs import edit_import_preset
+from ui.dialogs.import_preset_dialogs import edit_import_preset, import_statement_file
 from ui.dialogs.journal_dialogs import edit_journal_entry
 from ui.dialogs.messages import (
     ask_confirmation,
@@ -298,7 +298,7 @@ class JournalView(BaseResponsiveView):
         path = ask_file_path(self, I18nManager.tr("dash_import_dialog"), I18nManager.tr("dash_import_filter"), mode="open")
         if path and os.path.exists(path):
             if path.lower().endswith((".csv", ".txt")):
-                entries, accepted = edit_import_preset(self, file_to_import=path)
+                entries, accepted = import_statement_file(self, path)
                 if accepted and entries:
                     new_entries = handle_import_duplicates(self, self.journal_data, entries)
                     if new_entries:

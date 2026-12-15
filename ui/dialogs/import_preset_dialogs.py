@@ -29,8 +29,24 @@ from ui.qt_compat import (
     QLineEdit,
     QSpinBox,
     QTableWidgetItem,
-    QVBoxLayout,
 )
+
+
+def import_statement_file(parent_widget, file_path: str) -> tuple[list[dict], bool]:
+    """
+    Read a bank statement, opening the preset editor only when its layout is not recognised.
+
+    Args:
+        parent_widget: Parent widget of the dialog.
+        file_path: CSV file to import.
+
+    Returns:
+        A tuple ``(extracted entries as dictionaries, accepted)``.
+    """
+    entries = BankParserManager.parse_known_file(file_path)
+    if entries:
+        return [entry.to_dict() for entry in entries], True
+    return edit_import_preset(parent_widget, file_to_import=file_path)
 
 
 def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], bool]:
@@ -54,9 +70,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("ip_dialog"))
 
-    main_lay = QVBoxLayout(dlg)
-    main_lay.setContentsMargins(18, 18, 18, 18)
-    main_lay.setSpacing(12)
+    main_lay = DialogManager.setup_scroll(dlg)
 
     # 1. Header
     hdr = QLabel(I18nManager.tr("ip_header"))
@@ -439,7 +453,9 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
     b_lay.addWidget(btn_save_preset)
     b_lay.addWidget(btn_import_now)
     b_lay.addWidget(btn_cancel)
-    main_lay.addLayout(b_lay)
+    # The buttons stay below the scroll area, always visible
+    b_lay.setContentsMargins(18, 6, 18, 18)
+    dlg.layout().addLayout(b_lay)
 
     def select_preset(code):
         """Select a preset in the combo box when it exists."""

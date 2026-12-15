@@ -18,9 +18,11 @@ from ui.qt_compat import (
     QDialog,
     QDialogButtonBox,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QScrollArea,
     QSize,
     QSizeGrip,
     QStandardPaths,
@@ -34,6 +36,37 @@ from ui.qt_compat import (
 
 # Width in pixels given to the side bar of the file picker
 SIDEBAR_WIDTH = 190
+
+# Share of the available screen a dialog may take, so that its title bar and buttons stay reachable
+SCREEN_WIDTH_SHARE = 0.95
+SCREEN_HEIGHT_SHARE = 0.85
+
+# Largest size Qt accepts for a widget (no limit)
+NO_SIZE_LIMIT = 16777215
+
+
+class _FitScrollArea(QScrollArea):
+    """Scroll area asking for the size of its content, without ever exceeding a maximum size."""
+
+    def __init__(self, max_size: QSize, parent=None):
+        super().__init__(parent)
+        self._max_size = max_size
+
+    def _limit(self, size: QSize) -> QSize:
+        """Return the size bounded by the maximum size."""
+        return QSize(min(size.width(), self._max_size.width()), min(size.height(), self._max_size.height()))
+
+    def sizeHint(self):
+        widget = self.widget()
+        if widget is None:
+            return super().sizeHint()
+        return self._limit(widget.sizeHint())
+
+    def minimumSizeHint(self):
+        widget = self.widget()
+        if widget is None:
+            return super().minimumSizeHint()
+        return self._limit(widget.minimumSizeHint())
 
 
 def _log_ignored(err):
@@ -193,6 +226,49 @@ class DialogManager:
 
         return dlg
 
+    @staticmethod
+    def _get_screen_limit(dlg: QDialog) -> QSize:
+        """Return the largest content size a dialog may ask for: a share of the available screen."""
+        with contextlib.suppress(Exception):
+            screen = dlg.screen()
+            if screen is not None:
+                area = screen.availableGeometry()
+                return QSize(int(area.width() * SCREEN_WIDTH_SHARE), int(area.height() * SCREEN_HEIGHT_SHARE))
+        return QSize(NO_SIZE_LIMIT, NO_SIZE_LIMIT)
+
+    @classmethod
+    def setup_scroll(cls, dlg: QDialog) -> QVBoxLayout:
+        """
+        Install a scrollable content area filling the dialog.
+
+        The area never asks for more than the available screen: on a small screen the content
+        scrolls, on a large one the dialog keeps the size of its content. A fixed footer (buttons)
+        can be added below the area with ``dlg.layout().addLayout(...)``.
+
+        Returns:
+            The vertical layout of the scrollable content.
+        """
+        outer = QVBoxLayout(dlg)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        scroll = _FitScrollArea(cls._get_screen_limit(dlg))
+        scroll.setObjectName("dialogScroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setStyleSheet("QScrollArea#dialogScroll { background: transparent; border: none; } QWidget#dialogBody { background: transparent; }")
+        scroll.viewport().setAutoFillBackground(False)
+
+        body = QWidget()
+        body.setObjectName("dialogBody")
+        lay = QVBoxLayout(body)
+        lay.setContentsMargins(18, 18, 18, 18)
+        lay.setSpacing(12)
+
+        scroll.setWidget(body)
+        outer.addWidget(scroll, 1)
+        return lay
+
     @classmethod
     def setup_header(cls, dlg: QDialog, title: str, icon_key: str | None = None, subtext: str | None = None) -> QVBoxLayout:
         """
@@ -201,9 +277,7 @@ class DialogManager:
         Returns:
             The main vertical layout, ready to receive the content of the dialog.
         """
-        lay = QVBoxLayout(dlg)
-        lay.setContentsMargins(18, 18, 18, 18)
-        lay.setSpacing(12)
+        lay = cls.setup_scroll(dlg)
 
         hdr_lay = QHBoxLayout()
         hdr_lay.setContentsMargins(0, 0, 0, 0)

@@ -32,6 +32,9 @@ _DAY_FIRST_DATE_FORMATS = (DATE_FORMAT_DMY_SLASH, DATE_FORMAT_DMY_DASH)
 # Code of the generic preset: kept as saved when the presets are loaded (its label is the ``ip_preset_custom`` key).
 CUSTOM_PRESET = "custom"
 
+# Date as stored in a journal entry.
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
 
 class BankParserManager:
     """
@@ -473,4 +476,24 @@ class BankParserManager:
                     )
                 )
 
+        return entries
+
+    @classmethod
+    def parse_known_file(cls, filepath: str) -> list[JournalEntry]:
+        """
+        Parse a bank statement CSV only when its layout matches a built-in bank preset.
+
+        Args:
+            filepath: Path of the CSV file.
+
+        Returns:
+            The entries found, or an empty list when the layout is unknown (or only a generic guess)
+            or when a row does not carry a valid date.
+        """
+        config = cls.auto_detect_config(filepath)
+        if not config or config.get("preset") == CUSTOM_PRESET:
+            return []
+        entries = cls.parse_file(filepath, config)
+        if any(not _ISO_DATE.match(str(entry.date)) for entry in entries):
+            return []
         return entries
