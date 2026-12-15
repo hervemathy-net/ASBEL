@@ -88,7 +88,6 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
-from decimal import Decimal
 
 from core.models.counter import CounterSession
 from core.models.fixed_asset import FixedAsset
