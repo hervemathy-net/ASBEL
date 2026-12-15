@@ -31,7 +31,6 @@ from core.utils.session_files import read_json_file
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
-from ui.utils.background import run_in_background
 from ui.qt_compat import (
     QCheckBox,
     QDoubleSpinBox,
@@ -50,6 +49,7 @@ from ui.qt_compat import (
     QVBoxLayout,
     QWidget,
 )
+from ui.utils.background import run_in_background
 
 
 def _log_ignored(err):
@@ -275,9 +275,7 @@ def new_fiscal_year_wizard(parent_widget):
     else:
         txt_source_file.setText(I18nManager.tr("fw_no_year"))
 
-    btn_browse_source = create_button(
-        I18nManager.tr("ip_browse"), role="primary", icon="open", tooltip=I18nManager.tr("fw_browse_tooltip")
-    )
+    btn_browse_source = create_button(I18nManager.tr("ip_browse"), role="primary", icon="open", tooltip=I18nManager.tr("fw_browse_tooltip"))
     btn_browse_source.setMinimumWidth(135)
     btn_browse_source.setMinimumHeight(36)
     if hasattr(QSizePolicy, "Fixed"):
