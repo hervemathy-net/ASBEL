@@ -50,6 +50,12 @@ class TestI18nManager(unittest.TestCase):
             for lang, text in texts.items():
                 self.assertEqual(set(pattern.findall(text)), expected, f"Placeholders of '{key}' differ in '{lang}'")
 
+    def test_save_and_export_texts_are_distinct(self):
+        for lang in ("fr", "nl", "de", "en"):
+            save_text = I18nManager.tr("sc_desc_save_exercise", lang)
+            export_text = I18nManager.tr("mw_export_title", lang)
+            self.assertNotEqual(save_text, export_text, f"Save and export texts are identical in '{lang}'")
+
     def test_settings_message_with_placeholder(self):
         for lang in ("fr", "nl", "de", "en"):
             self.assertIn("Sombre", I18nManager.tr("theme_applied", "fr").format(theme="Sombre"))
