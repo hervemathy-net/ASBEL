@@ -6,8 +6,10 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import datetime
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from core.managers import legal_calendar
 from core.managers.i18n import SUPPORTED_LANGUAGES, I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
 from core.managers.session import SessionManager
@@ -17,6 +19,19 @@ from core.models.deadline import DEADLINE_DONE, DEADLINE_TODO, LegalDeadline
 def in_language(lang: str):
     """Make ``I18nManager`` use the given language, without touching the configuration file."""
     return patch.object(I18nManager, "get_current_language", return_value=lang)
+
+
+class FixedDate(datetime.date):
+    """Date class whose ``today`` is always 15 December 2026."""
+
+    @classmethod
+    def today(cls):
+        return cls(2026, 12, 15)
+
+
+def on_december_15():
+    """Make ``LegalCalendarManager`` believe that today is 15 December 2026."""
+    return patch.object(legal_calendar, "datetime", SimpleNamespace(date=FixedDate))
 
 
 class TestLegalCalendarManager(unittest.TestCase):
@@ -115,6 +130,40 @@ class TestLegalCalendarManager(unittest.TestCase):
         self.assertFalse(summary["has_overdue"])
         self.assertEqual(summary["next_title"], I18nManager.tr("ld_all_done", "nl"))
         self.assertEqual(summary["next_date"], "—")
+
+    def test_next_deadline_is_upcoming_not_overdue(self):
+        with on_december_15():
+            next_deadline = LegalCalendarManager.get_next_upcoming_deadline(2026)
+            self.assertEqual(next_deadline.title, "ubo_confirmation")
+            self.assertEqual(LegalCalendarManager.format_due_date(next_deadline), "31/12")
+
+    def test_next_deadline_ignores_list_order(self):
+        with on_december_15():
+            LegalCalendarManager.add_deadline("custom", "12-20", "administration", 2026)
+            self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2026).title, "custom")
+
+    def test_next_deadline_falls_back_to_earliest_overdue(self):
+        with on_december_15():
+            deadlines = LegalCalendarManager.load_deadlines(2026)
+            for deadline in deadlines:
+                if deadline.title == "ubo_confirmation":
+                    deadline.status = DEADLINE_DONE
+            LegalCalendarManager.save_deadlines(deadlines)
+            self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2026).title, "ipm_return")
+
+    def test_next_deadline_is_none_when_all_done(self):
+        deadlines = LegalCalendarManager.load_deadlines(2026)
+        for deadline in deadlines:
+            deadline.status = DEADLINE_DONE
+        LegalCalendarManager.save_deadlines(deadlines)
+        self.assertIsNone(LegalCalendarManager.get_next_upcoming_deadline(2026))
+
+    def test_summary_counts_overdue_but_shows_upcoming_date(self):
+        with on_december_15():
+            summary = LegalCalendarManager.get_summary(2026)
+        self.assertTrue(summary["has_overdue"])
+        self.assertEqual(summary["overdue_count"], 4)
+        self.assertEqual(summary["next_date"], "31/12")
 
 
 if __name__ == "__main__":

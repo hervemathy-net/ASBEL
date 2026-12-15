@@ -118,15 +118,21 @@ class LegalCalendarManager:
 
     @classmethod
     def get_next_upcoming_deadline(cls, active_year: int = 2026) -> LegalDeadline | None:
-        """Return the most urgent deadline: the first overdue one, else the first pending one, else None."""
-        overdue = cls.get_overdue_deadlines(active_year)
-        if overdue:
-            return overdue[0]
+        """
+        Return the next deadline to fulfil.
 
+        The unfulfilled deadlines are sorted by date. The first one that is not overdue is returned;
+        when all of them are overdue (past fiscal year), the earliest one is returned instead.
+        Returns None when every deadline is done.
+        """
         pending = [d for d in cls.load_deadlines(active_year) if d.status != DEADLINE_DONE]
-        if pending:
-            return pending[0]
-        return None
+        if not pending:
+            return None
+
+        # Sort is stable: deadlines with an unreadable date go last, in their stored order.
+        pending.sort(key=lambda d: cls.get_due_date(d, active_year) or datetime.date.max)
+        upcoming = [d for d in pending if not cls.is_overdue(d, active_year)]
+        return upcoming[0] if upcoming else pending[0]
 
     @classmethod
     def get_summary(cls, active_year: int = 2026) -> dict[str, Any]:
