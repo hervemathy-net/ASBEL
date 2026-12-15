@@ -1,5 +1,5 @@
 """
-ASB€L v0.7.64 — Belgian business validators (modulo 97, CBE, IBAN, NRN, e-mail, postal code)
+ASB€L — Belgian business validators (modulo 97, CBE, IBAN, NRN, e-mail, postal code)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

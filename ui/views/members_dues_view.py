@@ -1,5 +1,5 @@
 """
-Members Dues View — ASB€L v0.7.64
+Members Dues View — ASB€L
 Member register and dues, with editing, dedicated columns and legal deadline reminders (Gazette / UBO).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """

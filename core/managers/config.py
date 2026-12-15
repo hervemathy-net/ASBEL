@@ -1,6 +1,6 @@
 """
 ConfigManager — Global application preferences stored in a JSON file
-ASB€L v0.7.73
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

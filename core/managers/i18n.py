@@ -1,6 +1,6 @@
 """
 I18nManager — Centralized translation and internationalization manager (FR / NL / DE / EN)
-ASB€L v0.7.73
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

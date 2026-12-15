@@ -1,5 +1,5 @@
 """
-Regulatory Tools View — ASB€L v0.7.64
+Regulatory Tools View — ASB€L
 Belgian regulatory calculators: VAT franchise, heritage tax, volunteer allowances and depreciation.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """

@@ -1,5 +1,5 @@
 """
-Reports View — ASB€L v0.7.64
+Reports View — ASB€L
 Generation of the legally required PDF reports and annexes (journal, annexes 7 and 8, budget).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """

@@ -1,6 +1,6 @@
 """
 NotificationManager — Centralized messages, floating toasts and confirmation dialogs
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

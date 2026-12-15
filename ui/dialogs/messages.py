@@ -1,6 +1,6 @@
 """
 Messages and interactive dialogs — Message boxes, confirmations, prompts and file picker
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

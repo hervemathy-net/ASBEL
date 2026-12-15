@@ -1,5 +1,5 @@
 """
-Main Window — ASB€L v0.7.73
+Main Window — ASB€L
 Collapsible sidebar (icons only / expanded), smooth scrolling and fiscal year (.asbel container) management.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -67,7 +67,7 @@ class MainWindow(QMainWindow):
         self.resize(1180, 800)
         apply_window_icon(self)
 
-        self.active_year = 2026
+        self.active_year = None
         self.container_path = None
         self.fiscal_year_frozen = False
         self._sidebar_collapsed_val = False

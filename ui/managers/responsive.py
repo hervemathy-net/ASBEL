@@ -1,6 +1,6 @@
 """
 ResponsiveManager — Central management of the responsive behaviour and of the screen breakpoints
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

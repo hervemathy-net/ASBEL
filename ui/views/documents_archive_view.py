@@ -1,5 +1,5 @@
 """
-Documents Archive View — ASB€L v0.7.64
+Documents Archive View — ASB€L
 Archiving of the documents of the fiscal year, with categories, filtering and drag and drop.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """

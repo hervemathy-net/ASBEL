@@ -1,6 +1,6 @@
 """
 HelpManager — Gestionnaire Centralisé de l'Aide Contextuelle, des Guides Réglementaires et des Raccourcis Clavier
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 Les titres et contenus des fiches proviennent de I18nManager (clés help_title_* et help_content_*),

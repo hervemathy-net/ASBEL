@@ -1,6 +1,6 @@
 """
 SearchFilterManager — Centralized multi-criteria search and filtering manager
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

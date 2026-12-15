@@ -1,5 +1,5 @@
 """
-Counter View — ASB€L v0.7.64
+Counter View — ASB€L
 Real-time cash counter and direct sales module.
 Supports 2 counter formulas:
  1) Formula A: tickets / refreshment bar (ultra-fast mode: free cash amount and SEPA QR code)

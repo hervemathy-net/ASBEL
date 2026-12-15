@@ -1,6 +1,6 @@
 """
 PdfReportManager — Official PDF reports (journal, annexes 7 and 8, budget)
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ASB€L v0.7.73 — Main entry point
+ASB€L — Main entry point
 Simplified accounting and management for Belgian nano non-profit associations.
 
 Design, review and tests: Hervé Mathy.

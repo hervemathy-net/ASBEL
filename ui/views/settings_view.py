@@ -1,5 +1,5 @@
 """
-Settings View — ASB€L v0.7.72
+Settings View — ASB€L
 User preferences: theme, language, display options and keyboard shortcuts help.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """

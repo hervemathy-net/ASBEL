@@ -1,6 +1,6 @@
 """
 FiscalYearManager — Life cycle of a fiscal year: totals, carry-over, freezing and summary
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

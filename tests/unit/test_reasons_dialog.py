@@ -1,6 +1,6 @@
 """
 Unit tests for the default reasons and the reason presets (translated in the active language)
-ASB€L v0.7.73
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

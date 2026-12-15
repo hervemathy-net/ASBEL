@@ -1,6 +1,6 @@
 """
 ContainerManager — ``.asbel`` fiscal year containers (ZIP archives): packing, unpacking and integrity checks
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

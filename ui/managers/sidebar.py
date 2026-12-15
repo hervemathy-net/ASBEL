@@ -1,6 +1,6 @@
 """
 SidebarManager — Manager of the navigation sidebar
-ASB€L v0.7.73
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

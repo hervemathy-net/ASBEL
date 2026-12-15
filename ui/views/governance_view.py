@@ -1,5 +1,5 @@
 """
-Governance View — ASB€L v0.7.64
+Governance View — ASB€L
 Register of general assemblies and board minutes, with legal formalities shortcuts.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """

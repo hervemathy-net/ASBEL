@@ -83,7 +83,7 @@ if __name__ == "__main__":
     unittest.main()
 """
 Unit tests for the data models: derived properties and safe setters
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

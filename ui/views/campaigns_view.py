@@ -1,5 +1,5 @@
 """
-Campaigns View — ASB€L v0.7.64
+Campaigns View — ASB€L
 Sales campaigns and batch pre-orders, with a structured catalogue and a unique structured reference.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """

@@ -1,6 +1,6 @@
 """
 FormManager — Reactive visual validation and safe input of forms
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

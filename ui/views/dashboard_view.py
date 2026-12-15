@@ -1,5 +1,5 @@
 """
-Dashboard View — ASB€L v0.7.64
+Dashboard View — ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

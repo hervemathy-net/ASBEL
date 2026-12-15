@@ -1,5 +1,5 @@
 """
-Journal View — ASB€L v0.7.64
+Journal View — ASB€L
 Journal with a responsive action grid, quick filter, opening balance banner,
 yearly summary banner and automatic duplicate filtering on import.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3

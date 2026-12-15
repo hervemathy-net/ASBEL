@@ -1,4 +1,4 @@
-# 🏗️ Architecture du Projet ASB€L (v0.7.73)
+# 🏗️ Architecture du Projet ASB€L
 
 ## 📌 Principes Fondamentaux
 

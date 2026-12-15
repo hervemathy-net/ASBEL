@@ -1,6 +1,6 @@
 """
 Counter dialogs — Dialogs of the cash counter (configuration, sales, closing, export and merge)
-ASB€L v0.7.64
+ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
