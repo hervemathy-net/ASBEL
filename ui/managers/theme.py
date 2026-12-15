@@ -634,6 +634,40 @@ class ThemeManager:
             color: #ffffff !important;
         }}
 
+        /* Drop-down menus: same spacing as the other controls */
+        QMenu {{
+            background-color: {palette["card_bg"]};
+            color: {palette["text"]};
+            border: 1.5px solid {palette["border"]};
+            border-radius: 6px;
+            padding: 4px;
+        }}
+
+        QMenu::item {{
+            background-color: transparent;
+            color: {palette["text"]};
+            padding: {input_padding};
+            padding-left: 12px;
+            padding-right: 28px;
+            min-height: {btn_min_h};
+            border-radius: 4px;
+        }}
+
+        QMenu::item:selected {{
+            background-color: {palette["accent"]};
+            color: #ffffff;
+        }}
+
+        QMenu::icon {{
+            padding-left: 8px;
+        }}
+
+        QMenu::separator {{
+            height: 1px;
+            background-color: {palette["border"]};
+            margin: 4px 8px;
+        }}
+
         QSpinBox, QDoubleSpinBox {{
             background-color: {palette["card_bg"]};
             color: {palette["text"]};
