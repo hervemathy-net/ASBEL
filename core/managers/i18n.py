@@ -1016,6 +1016,39 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Keine Daten extrahiert. Bitte prüfen Sie die Datei und die Konfiguration der Spalten.",
         "en": "No data extracted. Please check the file and the column configuration.",
     },
+    "ip_confirm_title": {
+        "fr": "Modèle bancaire reconnu",
+        "nl": "Banksjabloon herkend",
+        "de": "Bankvorlage erkannt",
+        "en": "Bank preset recognised",
+    },
+    "ip_confirm_text": {
+        "fr": "Le fichier <b>{file}</b> correspond au modèle <b>{preset}</b>.<br><br>"
+        "<b>{count} opération(s)</b> peuvent être importées.<br><br>"
+        "Voulez-vous les importer directement ou vérifier la correspondance des colonnes dans l'éditeur de modèles ?",
+        "nl": "Het bestand <b>{file}</b> komt overeen met het sjabloon <b>{preset}</b>.<br><br>"
+        "<b>{count} verrichting(en)</b> kunnen worden geïmporteerd.<br><br>"
+        "Wilt u ze rechtstreeks importeren of de koppeling van de kolommen controleren in de sjabloneditor?",
+        "de": "Die Datei <b>{file}</b> entspricht der Vorlage <b>{preset}</b>.<br><br>"
+        "<b>{count} Vorgang/Vorgänge</b> können importiert werden.<br><br>"
+        "Möchten Sie sie direkt importieren oder die Zuordnung der Spalten im Vorlageneditor prüfen?",
+        "en": "The file <b>{file}</b> matches the preset <b>{preset}</b>.<br><br>"
+        "<b>{count} transaction(s)</b> can be imported.<br><br>"
+        "Do you want to import them right away or check the column mapping in the preset editor?",
+    },
+    "ip_confirm_import_tooltip": {
+        "fr": "Importer directement les opérations détectées, sans vérification",
+        "nl": "De gedetecteerde verrichtingen rechtstreeks importeren, zonder controle",
+        "de": "Die erkannten Vorgänge direkt und ohne Prüfung importieren",
+        "en": "Import the detected transactions right away, without checking",
+    },
+    "ip_confirm_check": {"fr": "Vérifier", "nl": "Controleren", "de": "Prüfen", "en": "Check"},
+    "ip_confirm_check_tooltip": {
+        "fr": "Ouvrir l'éditeur de modèles pour vérifier la correspondance des colonnes",
+        "nl": "De sjabloneditor openen om de koppeling van de kolommen te controleren",
+        "de": "Den Vorlageneditor öffnen, um die Zuordnung der Spalten zu prüfen",
+        "en": "Open the preset editor to check the column mapping",
+    },
     # Journal search dialog
     "sr_window": {
         "fr": "ASB€L — Recherche Globale et Filtres Avancés (Livre-Journal)",

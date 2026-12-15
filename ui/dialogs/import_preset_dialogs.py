@@ -32,9 +32,78 @@ from ui.qt_compat import (
 )
 
 
+# Choices of the confirmation shown when the layout of a statement is recognised
+CHOICE_IMPORT = "import"
+CHOICE_CHECK = "check"
+
+
+def _ask_detected_import(parent_widget, file_path: str, preset_code: str, count: int) -> str | None:
+    """
+    Ask what to do with a statement whose layout matches a built-in preset.
+
+    Args:
+        parent_widget: Parent widget of the dialog.
+        file_path: CSV file recognised.
+        preset_code: Code of the recognised preset.
+        count: Number of operations found in the file.
+
+    Returns:
+        ``CHOICE_IMPORT`` to import right away, ``CHOICE_CHECK`` to review the preset, None when cancelled.
+    """
+    title = I18nManager.tr("ip_confirm_title")
+    dlg = DialogManager.create_dialog(parent_widget, title, min_width=460)
+    lay = DialogManager.setup_header(dlg, title)
+
+    lbl_text = QLabel(
+        I18nManager.tr("ip_confirm_text").format(
+            file=os.path.basename(file_path),
+            preset=BankParserManager.get_preset_label(preset_code),
+            count=count,
+        )
+    )
+    lbl_text.setWordWrap(True)
+    lay.addWidget(lbl_text)
+
+    choice = []
+
+    def pick(code):
+        choice.append(code)
+        dlg.accept()
+
+    btn_import = create_button(
+        I18nManager.tr("import"),
+        role="primary",
+        icon="import",
+        tooltip=I18nManager.tr("ip_confirm_import_tooltip"),
+        on_click=lambda: pick(CHOICE_IMPORT),
+    )
+    btn_check = create_button(
+        I18nManager.tr("ip_confirm_check"),
+        role="secondary",
+        icon="settings",
+        tooltip=I18nManager.tr("ip_confirm_check_tooltip"),
+        on_click=lambda: pick(CHOICE_CHECK),
+    )
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
+
+    b_lay = QHBoxLayout()
+    b_lay.setSpacing(10)
+    b_lay.setContentsMargins(18, 6, 18, 18)
+    b_lay.addWidget(btn_import)
+    b_lay.addWidget(btn_check)
+    b_lay.addWidget(btn_cancel)
+    dlg.layout().addLayout(b_lay)
+
+    dlg.exec()
+    return choice[0] if choice else None
+
+
 def import_statement_file(parent_widget, file_path: str) -> tuple[list[dict], bool]:
     """
-    Read a bank statement, opening the preset editor only when its layout is not recognised.
+    Read a bank statement and ask how to import it when its layout is recognised.
+
+    The preset editor opens when the layout is not recognised, when the file cannot be read, or when
+    the user chooses to review the preset.
 
     Args:
         parent_widget: Parent widget of the dialog.
@@ -43,9 +112,14 @@ def import_statement_file(parent_widget, file_path: str) -> tuple[list[dict], bo
     Returns:
         A tuple ``(extracted entries as dictionaries, accepted)``.
     """
-    entries = BankParserManager.parse_known_file(file_path)
-    if entries:
-        return [entry.to_dict() for entry in entries], True
+    known = BankParserManager.parse_known_file(file_path)
+    if known:
+        preset_code, entries = known
+        choice = _ask_detected_import(parent_widget, file_path, preset_code, len(entries))
+        if choice is None:
+            return [], False
+        if choice == CHOICE_IMPORT:
+            return [entry.to_dict() for entry in entries], True
     return edit_import_preset(parent_widget, file_to_import=file_path)
 
 

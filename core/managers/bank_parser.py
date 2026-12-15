@@ -479,7 +479,7 @@ class BankParserManager:
         return entries
 
     @classmethod
-    def parse_known_file(cls, filepath: str) -> list[JournalEntry]:
+    def parse_known_file(cls, filepath: str) -> tuple[str, list[JournalEntry]] | None:
         """
         Parse a bank statement CSV only when its layout matches a built-in bank preset.
 
@@ -487,13 +487,18 @@ class BankParserManager:
             filepath: Path of the CSV file.
 
         Returns:
-            The entries found, or an empty list when the layout is unknown (or only a generic guess)
-            or when a row does not carry a valid date.
+            A tuple ``(preset code, entries)``, or None when the layout is unknown (or only a generic
+            guess), when the file cannot be read, when no row is extracted or when a row does not
+            carry a valid date.
         """
-        config = cls.auto_detect_config(filepath)
-        if not config or config.get("preset") == CUSTOM_PRESET:
-            return []
-        entries = cls.parse_file(filepath, config)
-        if any(not _ISO_DATE.match(str(entry.date)) for entry in entries):
-            return []
-        return entries
+        try:
+            config = cls.auto_detect_config(filepath)
+            if not config or config.get("preset") == CUSTOM_PRESET:
+                return None
+            entries = cls.parse_file(filepath, config)
+        except Exception as err:
+            logger.warning(f"Cannot read {filepath} with a known preset: {err}")
+            return None
+        if not entries or any(not _ISO_DATE.match(str(entry.date)) for entry in entries):
+            return None
+        return config["preset"], entries
