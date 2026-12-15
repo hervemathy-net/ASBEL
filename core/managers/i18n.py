@@ -4175,20 +4175,20 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "fw_frozen_text": {
         "fr": "<b>L'exercice comptable est actuellement GELÉ (lecture seule).</b><br><br>"
         "L'action <b>'{action}'</b> est bloquée pour préserver l'intégrité de cet exercice clôturé.<br><br>"
-        "Pour effectuer cette modification, veuillez d'abord dégeler l'exercice via le bouton "
-        "<b>'Gelé / Dégelé'</b> dans la barre supérieure.",
+        "Pour effectuer cette modification, veuillez d'abord dégeler l'exercice via l'entrée "
+        "<b>'Exercice gelé'</b> du menu <b>Fichier</b> dans la barre supérieure.",
         "nl": "<b>Het boekjaar is momenteel BEVROREN (alleen-lezen).</b><br><br>"
         "De actie <b>'{action}'</b> is geblokkeerd om de integriteit van dit afgesloten boekjaar te bewaren.<br><br>"
-        "Om deze wijziging door te voeren, moet u het boekjaar eerst ontdooien via de knop "
-        "<b>'Bevroren / Ontdooid'</b> in de bovenste balk.",
+        "Om deze wijziging door te voeren, moet u het boekjaar eerst ontdooien via de optie "
+        "<b>'Boekjaar bevroren'</b> in het menu <b>Bestand</b> in de bovenste balk.",
         "de": "<b>Das Geschäftsjahr ist derzeit EINGEFROREN (nur Lesen).</b><br><br>"
         "Die Aktion <b>'{action}'</b> ist gesperrt, um die Integrität dieses abgeschlossenen Geschäftsjahres zu wahren.<br><br>"
-        "Um diese Änderung vorzunehmen, tauen Sie das Geschäftsjahr bitte zuerst über die Schaltfläche "
-        "<b>'Eingefroren / Aufgetaut'</b> in der oberen Leiste auf.",
+        "Um diese Änderung vorzunehmen, tauen Sie das Geschäftsjahr bitte zuerst über den Eintrag "
+        "<b>'Jahr eingefroren'</b> im Menü <b>Datei</b> in der oberen Leiste auf.",
         "en": "<b>The fiscal year is currently FROZEN (read-only).</b><br><br>"
         "The action <b>'{action}'</b> is blocked to preserve the integrity of this closed fiscal year.<br><br>"
         "To make this change, please first unfreeze the fiscal year with the "
-        "<b>'Frozen / Unfrozen'</b> button in the top bar.",
+        "<b>'Fiscal year frozen'</b> entry of the <b>File</b> menu in the top bar.",
     },
     "fw_wizard_dialog": {
         "fr": "Assistant de Création d'un Nouvel Exercice",
@@ -5533,7 +5533,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li><b>Ctrl + N :</b> Créer / Encoder immédiatement une nouvelle écriture ou fiche dans le module actif.</li>
   <li><b>Ctrl + F :</b> Ouvrir la recherche globale et les filtres avancés du Livre-Journal.</li>
-  <li><b>Ctrl + S :</b> Enregistrer l'exercice comptable actif sous forme de conteneur <b>.asbel</b>.</li>
+  <li><b>Ctrl + S :</b> Enregistrer l'exercice actif dans son conteneur <b>.asbel</b>. Pour changer de nom ou d'emplacement, utilisez « Exporter » dans le menu <b>Fichier</b>.</li>
   <li><b>Ctrl + O :</b> Ouvrir et charger un conteneur d'exercice <b>.asbel</b>.</li>
   <li><b>Ctrl + Shift + N :</b> Lancer l'assistant de création d'un nouvel exercice comptable.</li>
   <li><b>F1 ou Ctrl + H :</b> Ouvrir ce guide d'aide et le récapitulatif interactif.</li>
@@ -5547,7 +5547,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li><b>Ctrl + N:</b> Onmiddellijk een nieuwe inschrijving of fiche aanmaken in de actieve module.</li>
   <li><b>Ctrl + F:</b> De algemene zoekfunctie en de geavanceerde filters van het Dagboek openen.</li>
-  <li><b>Ctrl + S:</b> Het actieve boekjaar opslaan als <b>.asbel</b>-container.</li>
+  <li><b>Ctrl + S:</b> Het actieve boekjaar opslaan in zijn <b>.asbel</b>-container. Om van naam of locatie te veranderen, gebruikt u «Exporteren» in het menu <b>Bestand</b>.</li>
   <li><b>Ctrl + O:</b> Een <b>.asbel</b>-boekjaarcontainer openen en laden.</li>
   <li><b>Ctrl + Shift + N:</b> De wizard voor het aanmaken van een nieuw boekjaar starten.</li>
   <li><b>F1 of Ctrl + H:</b> Deze helpgids en het interactieve overzicht openen.</li>
@@ -5561,7 +5561,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li><b>Strg + N:</b> Sofort einen neuen Eintrag oder eine neue Karte im aktiven Modul anlegen.</li>
   <li><b>Strg + F:</b> Die globale Suche und die erweiterten Filter des Journals öffnen.</li>
-  <li><b>Strg + S:</b> Das aktive Geschäftsjahr als <b>.asbel</b>-Container speichern.</li>
+  <li><b>Strg + S:</b> Das aktive Geschäftsjahr in seinem <b>.asbel</b>-Container speichern. Um Namen oder Ort zu ändern, verwenden Sie „Exportieren“ im Menü <b>Datei</b>.</li>
   <li><b>Strg + O:</b> Einen <b>.asbel</b>-Geschäftsjahrcontainer öffnen und laden.</li>
   <li><b>Strg + Umschalt + N:</b> Den Assistenten zur Erstellung eines neuen Geschäftsjahres starten.</li>
   <li><b>F1 oder Strg + H:</b> Diesen Hilfeleitfaden und die interaktive Übersicht öffnen.</li>
@@ -5575,7 +5575,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li><b>Ctrl + N:</b> Immediately create / enter a new entry or record in the active module.</li>
   <li><b>Ctrl + F:</b> Open the global search and the advanced filters of the Journal.</li>
-  <li><b>Ctrl + S:</b> Save the active fiscal year as an <b>.asbel</b> container.</li>
+  <li><b>Ctrl + S:</b> Save the active fiscal year in its <b>.asbel</b> container. To change the name or the location, use "Export" in the <b>File</b> menu.</li>
   <li><b>Ctrl + O:</b> Open and load an <b>.asbel</b> fiscal year container.</li>
   <li><b>Ctrl + Shift + N:</b> Start the wizard for creating a new fiscal year.</li>
   <li><b>F1 or Ctrl + H:</b> Open this help guide and the interactive summary.</li>
@@ -5859,7 +5859,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <h4><b>Fonctionnalités Principales :</b></h4>
 <ul>
   <li><b>Archivage Autonome :</b> Le conteneur regroupe les écritures du journal, les fiches membres, les modèles CSV, la configuration et les pièces justificatives numérisées.</li>
-  <li><b>Gel d'Exercice (Lecture seule) :</b> Lorsque les comptes annuels sont approuvés en Assemblée Générale, geler l'exercice empêche toute modification accidentelle des écritures.</li>
+  <li><b>Enregistrer et Exporter :</b> Le menu <b>Fichier</b> regroupe Nouveau, Ouvrir, <b>Enregistrer</b> (Ctrl+S, dans le conteneur actuel) et <b>Exporter</b> (sous un autre nom ou à un autre emplacement). L'exercice est aussi enregistré automatiquement à la fermeture de l'application.</li>
+  <li><b>Gel d'Exercice (Lecture seule) :</b> Lorsque les comptes annuels sont approuvés en Assemblée Générale, geler l'exercice (menu <b>Fichier</b>) empêche toute modification accidentelle des écritures.</li>
   <li><b>Report à Nouveau Automatique :</b> Lors de la création de l'exercice N+1, l'assistant calcule automatiquement les soldes de clôture de banque et de caisse pour les reporter au 1er janvier.</li>
 </ul>
 """,
@@ -5870,7 +5871,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <h4><b>Belangrijkste Functies:</b></h4>
 <ul>
   <li><b>Zelfstandige Archivering:</b> De container bevat de inschrijvingen van het dagboek, de ledenfiches, de CSV-sjablonen, de configuratie en de gescande bewijsstukken.</li>
-  <li><b>Boekjaar Bevriezen (Alleen-lezen):</b> Zodra de jaarrekening door de Algemene Vergadering is goedgekeurd, voorkomt het bevriezen van het boekjaar elke onbedoelde wijziging van de inschrijvingen.</li>
+  <li><b>Opslaan en Exporteren:</b> Het menu <b>Bestand</b> bundelt Nieuw, Openen, <b>Opslaan</b> (Ctrl+S, in de huidige container) en <b>Exporteren</b> (onder een andere naam of op een andere locatie). Het boekjaar wordt ook automatisch opgeslagen wanneer de applicatie wordt gesloten.</li>
+  <li><b>Boekjaar Bevriezen (Alleen-lezen):</b> Zodra de jaarrekening door de Algemene Vergadering is goedgekeurd, voorkomt het bevriezen van het boekjaar (menu <b>Bestand</b>) elke onbedoelde wijziging van de inschrijvingen.</li>
   <li><b>Automatische Overdracht:</b> Bij het aanmaken van boekjaar N+1 berekent de wizard automatisch de eindsaldi van bank en kas om ze over te dragen naar 1 januari.</li>
 </ul>
 """,
@@ -5881,7 +5883,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <h4><b>Hauptfunktionen:</b></h4>
 <ul>
   <li><b>Eigenständige Archivierung:</b> Der Container enthält die Journaleinträge, die Mitgliederkarten, die CSV-Vorlagen, die Konfiguration und die eingescannten Belege.</li>
-  <li><b>Geschäftsjahr Einfrieren (Nur Lesen):</b> Sobald der Jahresabschluss von der Hauptversammlung genehmigt wurde, verhindert das Einfrieren des Geschäftsjahres jede versehentliche Änderung der Einträge.</li>
+  <li><b>Speichern und Exportieren:</b> Das Menü <b>Datei</b> bündelt Neu, Öffnen, <b>Speichern</b> (Strg+S, im aktuellen Container) und <b>Exportieren</b> (unter anderem Namen oder an einem anderen Ort). Das Geschäftsjahr wird beim Schließen der Anwendung außerdem automatisch gespeichert.</li>
+  <li><b>Geschäftsjahr Einfrieren (Nur Lesen):</b> Sobald der Jahresabschluss von der Hauptversammlung genehmigt wurde, verhindert das Einfrieren des Geschäftsjahres (Menü <b>Datei</b>) jede versehentliche Änderung der Einträge.</li>
   <li><b>Automatischer Saldovortrag:</b> Beim Anlegen des Geschäftsjahres N+1 berechnet der Assistent automatisch die Schlusssalden von Bank und Kasse und überträgt sie auf den 1. Januar.</li>
 </ul>
 """,
@@ -5892,7 +5895,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <h4><b>Main Features:</b></h4>
 <ul>
   <li><b>Standalone Archiving:</b> The container gathers the journal entries, member records, CSV templates, configuration and scanned supporting documents.</li>
-  <li><b>Fiscal Year Freeze (Read-only):</b> Once the annual accounts are approved by the General Assembly, freezing the fiscal year prevents any accidental modification of the entries.</li>
+  <li><b>Save and Export:</b> The <b>File</b> menu gathers New, Open, <b>Save</b> (Ctrl+S, in the current container) and <b>Export</b> (under another name or to another location). The fiscal year is also saved automatically when the application is closed.</li>
+  <li><b>Fiscal Year Freeze (Read-only):</b> Once the annual accounts are approved by the General Assembly, freezing the fiscal year (<b>File</b> menu) prevents any accidental modification of the entries.</li>
   <li><b>Automatic Carry-over:</b> When creating fiscal year N+1, the wizard automatically calculates the closing balances of bank and cash and carries them over to 1 January.</li>
 </ul>
 """,
