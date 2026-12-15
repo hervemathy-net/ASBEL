@@ -32,6 +32,8 @@ class MaterialTable(QTableWidget):
         self._has_manual_widths = False
         # True once a view has set explicit column ratios
         self._has_ratios = False
+        # True while the columns are wider than the viewport (horizontal scrolling)
+        self._is_scrolling = False
         if headers:
             self.setColumnCount(len(headers))
             self.setHorizontalHeaderLabels(headers)
@@ -53,6 +55,10 @@ class MaterialTable(QTableWidget):
         header.setSectionResizeMode(QHeaderView.Interactive)
         header.setStretchLastSection(False)
         header.sectionResized.connect(self._on_section_resized)
+
+        # Smooth horizontal scrolling when the columns are wider than the viewport
+        if hasattr(self, "setHorizontalScrollMode") and hasattr(QTableWidget, "ScrollPerPixel"):
+            self.setHorizontalScrollMode(QTableWidget.ScrollPerPixel)
 
         self.setAlternatingRowColors(True)
         self.setMinimumHeight(180)
@@ -105,9 +111,19 @@ class MaterialTable(QTableWidget):
         self._adapt_column_widths()
 
     def _on_section_resized(self, _column, old_size, new_size):
-        """Remember that the user resized a column by hand."""
-        if not self._is_adapting and old_size != new_size:
-            self._has_manual_widths = True
+        """
+        Remember that the user resized a column by hand.
+
+        When the columns become wider than the viewport, the table switches to horizontal
+        scrolling and keeps the widths chosen by the user.
+        """
+        if self._is_adapting or old_size == new_size:
+            return
+        self._has_manual_widths = True
+        viewport = self.viewport()
+        viewport_width = viewport.width() if viewport else self.width()
+        total_width = sum(self.columnWidth(c) for c in range(self.columnCount()))
+        self._is_scrolling = total_width > viewport_width
 
     def dragEnterEvent(self, event):
         if event.mimeData() and event.mimeData().hasUrls():
@@ -159,6 +175,8 @@ class MaterialTable(QTableWidget):
         self._adapt_column_widths()
 
     def _adapt_column_widths(self):
+        if self._is_scrolling:
+            return
         self._is_adapting = True
         try:
             self._scale_widths()
