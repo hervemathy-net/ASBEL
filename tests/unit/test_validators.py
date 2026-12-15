@@ -17,7 +17,10 @@ from core.utils.validators import (
 
 class TestValidators(unittest.TestCase):
     def test_cbe_validation(self):
-        self.assertTrue(validate_cbe_number("0909337513"))
+        self.assertTrue(validate_cbe_number("0909337584"))
+        self.assertTrue(validate_cbe_number("0460.172.354"))
+        self.assertTrue(validate_cbe_number("460.172.354"))
+        self.assertFalse(validate_cbe_number("0909337513"))
         self.assertFalse(validate_cbe_number("1234567890"))
 
     def test_iban_validation(self):
@@ -29,7 +32,9 @@ class TestValidators(unittest.TestCase):
         self.assertFalse(validate_structured_communication("+++123/4567/89000+++"))
 
     def test_nrn_validation(self):
-        self.assertTrue(validate_nrn("85.04.12-123.28"))
+        self.assertTrue(validate_nrn("85.04.12-123.69"))
+        self.assertTrue(validate_nrn("05.01.01-001.13"))
+        self.assertFalse(validate_nrn("85.04.12-123.28"))
         self.assertFalse(validate_nrn("00.00.00-000.00"))
 
     def test_email_and_postal_code(self):
