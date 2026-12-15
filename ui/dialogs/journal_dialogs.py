@@ -14,14 +14,18 @@ from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH, JournalEntry
 from core.utils.filenames import DOCUMENTS_DIR, META_FILE
+from core.utils.formatters import format_euro
+from core.utils.money import to_money
 from core.utils.session_files import read_session_json
 from core.utils.supporting_docs import copy_document
+from ui.components.material_table import MaterialTable
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.dialogs.reasons_dialog import add_or_update_reason_category, load_reasons_categories
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.form import FormManager
+from ui.managers.table import TableManager
 from ui.qt_compat import (
     QComboBox,
     QDoubleSpinBox,
@@ -250,4 +254,118 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     btn_lay.addWidget(btn_cancel, 1)
     lay.addLayout(btn_lay)
 
+    dlg.exec()
+
+
+def is_doc_missing(entry: dict) -> bool:
+    """Return True when a journal entry has no supporting document attached."""
+    return str(entry.get("supporting_doc") or "") in ("", "—", "-", "None", "null")
+
+
+def attach_missing_docs(parent_widget, journal_data: list, on_updated=None):
+    """
+    Show the entries without supporting document and let the user attach one to each.
+
+    A document is attached to the selected entry (button or double-click), or by dropping
+    a file onto its row.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
+        journal_data: list of entry dictionaries, modified in place.
+        on_updated: callback called after each document attached (to save the journal).
+    """
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("missing_vouchers"))
+    dlg.setWindowTitle(I18nManager.tr("missing_vouchers"))
+    dlg.resize(760, 480)
+    apply_window_icon(dlg)
+
+    lay = QVBoxLayout(dlg)
+    lay.setContentsMargins(18, 18, 18, 18)
+    lay.setSpacing(12)
+
+    hdr = QLabel(I18nManager.tr("md_header"))
+    hdr.setObjectName("viewTitle")
+    lay.addWidget(hdr)
+
+    lbl_hint = QLabel(I18nManager.tr("md_hint"))
+    lbl_hint.setWordWrap(True)
+    lay.addWidget(lbl_hint)
+
+    lbl_count = QLabel()
+    lay.addWidget(lbl_count)
+
+    headers = [I18nManager.tr(key) for key in ("col_date", "col_counterparty", "col_reason", "col_amount")]
+    table = MaterialTable(headers)
+    lay.addWidget(table.get_widget(dlg), 1)
+
+    missing = []
+
+    def refresh():
+        missing[:] = [entry for entry in journal_data if is_doc_missing(entry)]
+        if not missing:
+            lbl_count.setText(I18nManager.tr("jr_vouchers_all"))
+            TableManager.populate_table(table, [], empty_message=I18nManager.tr("jr_vouchers_all"))
+            return
+        lbl_count.setText(I18nManager.tr("jr_vouchers_missing").format(count=len(missing)))
+        rows = []
+        for entry in missing:
+            amount = to_money(entry.get("income")) or to_money(entry.get("expense"))
+            rows.append(
+                [
+                    TableManager.format_cell_item(entry.get("date", "—"), align="center"),
+                    TableManager.format_cell_item(entry.get("counterparty", "—")),
+                    TableManager.format_cell_item(entry.get("reason", "—")),
+                    TableManager.format_cell_item(format_euro(amount), align="right"),
+                ]
+            )
+        TableManager.populate_table(table, rows)
+
+    def attach(entry, source):
+        if not require_fiscal_year(dlg, I18nManager.tr("md_action")):
+            return
+        try:
+            entry["supporting_doc"] = copy_document(
+                source, entry.get("number", ""), entry.get("counterparty", ""), SessionManager.get_path(DOCUMENTS_DIR)
+            )
+        except OSError as err:
+            show_message(dlg, I18nManager.tr("jr_attach_fail_title"), I18nManager.tr("jr_attach_fail").format(error=err), "warning")
+            return
+        if on_updated:
+            on_updated()
+        refresh()
+
+    def pick_document(row):
+        if not 0 <= row < len(missing):
+            show_message(dlg, I18nManager.tr("jr_select_title"), I18nManager.tr("md_select"), "info")
+            return
+        source = ask_file_path(dlg, I18nManager.tr("jr_form_pick_doc"), I18nManager.tr("jr_form_doc_filter"), mode="open")
+        if source and os.path.exists(source):
+            attach(missing[row], source)
+
+    def on_files_dropped(file_paths, row=-1, col=-1):
+        if not 0 <= row < len(missing):
+            return
+        for path in file_paths:
+            if os.path.isfile(path):
+                attach(missing[row], path)
+                break
+
+    table.set_file_drop_callback(on_files_dropped)
+    table.cellDoubleClicked.connect(lambda row, _col: pick_document(row))
+
+    btn_attach = create_button(
+        I18nManager.tr("md_attach"),
+        role="primary",
+        icon="open",
+        tooltip=I18nManager.tr("md_attach_tooltip"),
+        on_click=lambda: pick_document(table.currentRow()),
+    )
+    btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
+
+    btn_lay = QHBoxLayout()
+    btn_lay.addWidget(btn_attach, 2)
+    btn_lay.addWidget(btn_close, 1)
+    lay.addLayout(btn_lay)
+
+    refresh()
     dlg.exec()

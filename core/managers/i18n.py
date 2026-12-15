@@ -692,6 +692,47 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Beleg <b>{name}</b> dem Eintrag zugeordnet!",
         "en": "Supporting document <b>{name}</b> attached to the entry!",
     },
+    # Missing supporting documents dialog
+    "md_header": {
+        "fr": "<b>Écritures sans pièce justificative</b>",
+        "nl": "<b>Inschrijvingen zonder bewijsstuk</b>",
+        "de": "<b>Einträge ohne Beleg</b>",
+        "en": "<b>Entries without a supporting document</b>",
+    },
+    "md_hint": {
+        "fr": "<i>Sélectionnez une écriture puis joignez sa pièce, ou glissez un fichier sur sa ligne. "
+        "Un double-clic sur une ligne ouvre aussi le choix du fichier.</i>",
+        "nl": "<i>Selecteer een inschrijving en voeg het bewijsstuk toe, of sleep een bestand op de rij. "
+        "Dubbelklikken op een rij opent ook de bestandskeuze.</i>",
+        "de": "<i>Wählen Sie einen Eintrag aus und fügen Sie den Beleg hinzu, oder ziehen Sie eine Datei auf die Zeile. "
+        "Ein Doppelklick auf eine Zeile öffnet ebenfalls die Dateiauswahl.</i>",
+        "en": "<i>Select an entry then attach its document, or drag a file onto its row. "
+        "Double-clicking a row also opens the file picker.</i>",
+    },
+    "md_attach": {
+        "fr": "Joindre la pièce",
+        "nl": "Stuk koppelen",
+        "de": "Beleg anhängen",
+        "en": "Attach document",
+    },
+    "md_attach_tooltip": {
+        "fr": "Joindre une pièce justificative à l'écriture sélectionnée",
+        "nl": "Een bewijsstuk koppelen aan de geselecteerde inschrijving",
+        "de": "Der ausgewählten Buchung einen Beleg zuordnen",
+        "en": "Attach a supporting document to the selected entry",
+    },
+    "md_select": {
+        "fr": "Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de joindre une pièce.",
+        "nl": "Klik op een rij van de tabel om ze te selecteren vóór het koppelen van een bewijsstuk.",
+        "de": "Klicken Sie auf eine Zeile der Tabelle, um sie auszuwählen, bevor Sie einen Beleg anhängen.",
+        "en": "Click a table row to select it before attaching a document.",
+    },
+    "md_action": {
+        "fr": "ajout d'une pièce justificative",
+        "nl": "toevoeging van een bewijsstuk",
+        "de": "Hinzufügen eines Belegs",
+        "en": "adding a supporting document",
+    },
     # Journal entry dialog
     "jr_form_dialog": {
         "fr": "Saisie d'Écriture Comptable",

@@ -22,7 +22,7 @@ from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.import_preset_dialogs import edit_import_preset, import_statement_file
-from ui.dialogs.journal_dialogs import edit_journal_entry
+from ui.dialogs.journal_dialogs import attach_missing_docs, edit_journal_entry
 from ui.dialogs.messages import (
     ask_confirmation,
     ask_file_path,
@@ -315,19 +315,8 @@ class JournalView(BaseResponsiveView):
                 show_message(self, I18nManager.tr("dash_import_title"), I18nManager.tr("dash_import_unsupported"), "warning")
 
     def _missing_docs_action(self):
-        missing = [entry for entry in self.journal_data if not entry.get("supporting_doc") or str(entry.get("supporting_doc")) in ["—", "-", "None", "null"]]
-        if not missing:
-            show_message(self, I18nManager.tr("jr_vouchers_title"), I18nManager.tr("jr_vouchers_all"), "success")
-            return
-
-        message = I18nManager.tr("jr_vouchers_missing").format(count=len(missing)) + "<br><br>"
-        for entry in missing[:8]:
-            amount = to_money(entry.get("income")) or to_money(entry.get("expense"))
-            message += f"• <b>{entry.get('date', '—')} :</b> {entry.get('counterparty', '—')} ({entry.get('reason', '—')}) — {format_euro(amount)}<br>"
-        if len(missing) > 8:
-            message += f"<br><i>{I18nManager.tr('jr_vouchers_more').format(count=len(missing) - 8)}</i>"
-
-        show_message(self, I18nManager.tr("missing_vouchers"), message, "warning")
+        attach_missing_docs(self, self.journal_data, on_updated=self._save_journal)
+        self.refresh_data()
 
     def _renumber_journal(self, interactive=True):
         if not self.journal_data and interactive:
