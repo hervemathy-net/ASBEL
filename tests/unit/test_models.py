@@ -7,8 +7,9 @@ import unittest
 from decimal import Decimal
 
 from core.managers.pcmn import PCMNManager
-from core.models import JournalEntry, LegalDeadline, Member
+from core.models import LegalDeadline, Member
 from core.models.deadline import DEADLINE_TODO
+from core.models.journal_entry import JournalEntry
 
 
 class TestModels(unittest.TestCase):
@@ -91,7 +92,6 @@ import unittest
 
 from core.models.counter import CounterSession
 from core.models.fixed_asset import FixedAsset
-from core.models.journal_entry import JournalEntry
 
 
 class TestModelSetters(unittest.TestCase):
