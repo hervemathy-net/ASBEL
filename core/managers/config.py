@@ -15,6 +15,7 @@ DEFAULT_CONFIG = {
     "density": "comfortable",  # "comfortable", "compact"
     "language": "fr",  # "fr", "nl", "de", "en"
     "show_legal_reminders": True,
+    "reason_presets": {},  # {preset name: {reason: [category, ...]}}
 }
 
 

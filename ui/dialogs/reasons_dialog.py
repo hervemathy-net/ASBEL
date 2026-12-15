@@ -4,6 +4,7 @@ ASB€L v0.6.5
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+from core.managers.config import ConfigManager
 from core.managers.i18n import I18nManager
 from core.utils.filenames import REASONS_CATEGORIES_FILE
 from core.utils.session_files import read_session_json, write_session_json
@@ -82,6 +83,48 @@ def get_reason_presets() -> dict[str, dict[str, list[str]]]:
         A dictionary ``{preset name: {reason: [category, ...]}}``.
     """
     return {I18nManager.tr(name): _build_reasons(structure) for name, structure in _PRESET_STRUCTURES}
+
+
+def load_user_presets() -> dict[str, dict[str, list[str]]]:
+    """
+    Load the presets of reasons created by the user (shared by all the fiscal years).
+
+    Returns:
+        A dictionary ``{preset name: {reason: [category, ...]}}``. Invalid entries are ignored.
+    """
+    data = ConfigManager.get("reason_presets")
+    presets: dict[str, dict[str, list[str]]] = {}
+    if not isinstance(data, dict):
+        return presets
+    for name, reasons in data.items():
+        if isinstance(reasons, dict):
+            presets[str(name)] = {str(reason): [str(category) for category in categories] for reason, categories in reasons.items() if isinstance(categories, list)}
+    return presets
+
+
+def save_user_preset(name: str, reasons: dict):
+    """
+    Save a preset of reasons under a name, replacing any user preset with the same name.
+
+    Args:
+        name: name of the preset.
+        reasons: dictionary ``{reason: [category, ...]}``.
+    """
+    presets = load_user_presets()
+    presets[name] = {reason: list(categories) for reason, categories in reasons.items()}
+    ConfigManager.set("reason_presets", presets)
+
+
+def delete_user_preset(name: str):
+    """
+    Delete a user preset of reasons.
+
+    Args:
+        name: name of the preset; nothing is done when it does not exist.
+    """
+    presets = load_user_presets()
+    if presets.pop(name, None) is not None:
+        ConfigManager.set("reason_presets", presets)
 
 
 def load_reasons_categories() -> dict:
@@ -181,6 +224,17 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
 
     btn_preset = create_button(I18nManager.tr("rs_load_preset"), role="secondary", icon="import", tooltip=I18nManager.tr("rs_load_preset_tooltip"))
     left_lay.addWidget(btn_preset)
+
+    preset_btn_lay = QHBoxLayout()
+    btn_save_preset = create_button(
+        I18nManager.tr("rs_save_preset"), role="secondary", icon="save", tooltip=I18nManager.tr("rs_save_preset_tooltip")
+    )
+    btn_delete_preset = create_button(
+        I18nManager.tr("rs_delete_preset"), role="secondary", icon="delete", tooltip=I18nManager.tr("rs_delete_preset_tooltip")
+    )
+    preset_btn_lay.addWidget(btn_save_preset)
+    preset_btn_lay.addWidget(btn_delete_preset)
+    left_lay.addLayout(preset_btn_lay)
 
     group_lay.addLayout(left_lay, 1)
 
@@ -290,7 +344,7 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
             refresh_categories()
 
     def load_preset():
-        presets = get_reason_presets()
+        presets = {**get_reason_presets(), **load_user_presets()}
         name, ok = QInputDialog.getItem(dlg, I18nManager.tr("rs_preset_title"), I18nManager.tr("rs_preset_prompt"), list(presets), 0, False)
         if ok and name in presets:
             for reason, categories in presets[name].items():
@@ -303,6 +357,33 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
             refresh_reasons()
             show_message(dlg, I18nManager.tr("rs_preset_done_title"), I18nManager.tr("rs_preset_done").format(name=name), "success")
 
+    def save_preset():
+        title = I18nManager.tr("rs_preset_name_title")
+        name, ok = QInputDialog.getText(dlg, title, I18nManager.tr("rs_preset_name_prompt"))
+        if not ok:
+            return
+        name = name.strip()
+        if not name:
+            show_message(dlg, title, I18nManager.tr("rs_preset_name_empty"), "warning")
+            return
+        if name in get_reason_presets():
+            show_message(dlg, title, I18nManager.tr("rs_preset_name_reserved"), "warning")
+            return
+        if name in load_user_presets() and not ask_confirmation(dlg, title, I18nManager.tr("rs_preset_overwrite").format(name=name)):
+            return
+        save_user_preset(name, local_reasons)
+        show_message(dlg, title, I18nManager.tr("rs_preset_saved").format(name=name), "success")
+
+    def delete_preset():
+        title = I18nManager.tr("rs_preset_delete_title")
+        names = list(load_user_presets())
+        if not names:
+            show_message(dlg, title, I18nManager.tr("rs_preset_delete_none"), "info")
+            return
+        name, ok = QInputDialog.getItem(dlg, title, I18nManager.tr("rs_preset_delete_prompt"), names, 0, False)
+        if ok and ask_confirmation(dlg, title, I18nManager.tr("rs_preset_delete_confirm").format(name=name)):
+            delete_user_preset(name)
+
     btn_add_reason.clicked.connect(add_reason)
     btn_rename_reason.clicked.connect(rename_reason)
     btn_delete_reason.clicked.connect(delete_reason)
@@ -312,6 +393,8 @@ def edit_reasons_categories_dialog(parent_widget) -> bool:
     btn_delete_category.clicked.connect(delete_category)
 
     btn_preset.clicked.connect(load_preset)
+    btn_save_preset.clicked.connect(save_preset)
+    btn_delete_preset.clicked.connect(delete_preset)
 
     refresh_reasons()
 

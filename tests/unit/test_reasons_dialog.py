@@ -4,12 +4,22 @@ ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
+from core.managers.config import ConfigManager
 from core.managers.i18n import SUPPORTED_LANGUAGES, I18nManager
 from core.managers.pcmn import PCMNManager
-from ui.dialogs.reasons_dialog import get_default_reasons, get_reason_presets, load_reasons_categories
+from ui.dialogs.reasons_dialog import (
+    delete_user_preset,
+    get_default_reasons,
+    get_reason_presets,
+    load_reasons_categories,
+    load_user_presets,
+    save_user_preset,
+)
 
 OTHER_LANGUAGES = [lang for lang in SUPPORTED_LANGUAGES if lang != "fr"]
 
@@ -93,6 +103,47 @@ class TestReasonsTranslation(unittest.TestCase):
         with in_language("de"), patch("ui.dialogs.reasons_dialog.read_session_json", return_value=None):
             self.assertEqual(load_reasons_categories(), get_default_reasons())
             self.assertIn("Mitgliedsbeiträge", load_reasons_categories())
+
+
+class TestUserPresets(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self._previous = (ConfigManager._config_path, ConfigManager._cached_config)
+        ConfigManager.set_config_path(str(Path(self._tmp.name) / "config.json"))
+
+    def tearDown(self):
+        ConfigManager._config_path, ConfigManager._cached_config = self._previous
+        self._tmp.cleanup()
+
+    def test_no_preset_by_default(self):
+        self.assertEqual(load_user_presets(), {})
+
+    def test_round_trip_survives_a_reload(self):
+        save_user_preset("Jeunesse", {"Camps": ["Transport", "Repas"]})
+        ConfigManager._cached_config = None
+        self.assertEqual(load_user_presets(), {"Jeunesse": {"Camps": ["Transport", "Repas"]}})
+
+    def test_save_replaces_same_name(self):
+        save_user_preset("Jeunesse", {"Camps": ["Transport"]})
+        save_user_preset("Jeunesse", {"Fêtes": []})
+        self.assertEqual(load_user_presets(), {"Jeunesse": {"Fêtes": []}})
+
+    def test_saved_preset_is_a_copy(self):
+        reasons = {"Camps": ["Transport"]}
+        save_user_preset("Jeunesse", reasons)
+        reasons["Camps"].append("Repas")
+        self.assertEqual(load_user_presets()["Jeunesse"], {"Camps": ["Transport"]})
+
+    def test_delete_preset(self):
+        save_user_preset("Jeunesse", {"Camps": []})
+        save_user_preset("Sport", {"Matchs": []})
+        delete_user_preset("Jeunesse")
+        delete_user_preset("Inconnu")
+        self.assertEqual(list(load_user_presets()), ["Sport"])
+
+    def test_invalid_data_is_ignored(self):
+        ConfigManager.set("reason_presets", {"Bad": "text", "Half": {"A": ["x"], "B": "no"}})
+        self.assertEqual(load_user_presets(), {"Half": {"A": ["x"]}})
 
 
 if __name__ == "__main__":
