@@ -4474,11 +4474,30 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Vorlagen und Protokolle der Governance",
         "en": "Governance Templates and Minutes",
     },
-    "fw_check_reasons": {
-        "fr": "Modèle de Motifs et Sous-catégories d'opérations",
-        "nl": "Sjabloon van Redenen en Subcategorieën van verrichtingen",
-        "de": "Vorlage der Motive und Unterkategorien der Vorgänge",
-        "en": "Reasons Preset and transaction Subcategories",
+    "fw_group_reasons": {
+        "fr": "Motifs et sous-catégories d'opérations",
+        "nl": "Redenen en subcategorieën van verrichtingen",
+        "de": "Motive und Unterkategorien der Vorgänge",
+        "en": "Transaction reasons and subcategories",
+    },
+    "fw_field_reasons": {"fr": "Liste de départ :", "nl": "Startlijst:", "de": "Startliste:", "en": "Starting list:"},
+    "fw_reasons_source": {
+        "fr": "Reprendre ceux de l'exercice précédent",
+        "nl": "Die van het vorige boekjaar overnemen",
+        "de": "Die des vorherigen Geschäftsjahres übernehmen",
+        "en": "Carry over those of the previous fiscal year",
+    },
+    "fw_reasons_default": {
+        "fr": "Motifs par défaut",
+        "nl": "Standaardredenen",
+        "de": "Standardmotive",
+        "en": "Default reasons",
+    },
+    "fw_reasons_preset": {
+        "fr": "Mon modèle : {name}",
+        "nl": "Mijn sjabloon: {name}",
+        "de": "Meine Vorlage: {name}",
+        "en": "My preset: {name}",
     },
     "fw_check_presets": {
         "fr": "Modèles d'importation bancaire personnalisés (CSV)",

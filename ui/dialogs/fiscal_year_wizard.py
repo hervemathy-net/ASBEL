@@ -30,10 +30,12 @@ from core.utils.money import to_money
 from core.utils.session_files import read_json_file
 from core.utils.supporting_docs import is_managed_name
 from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.reasons_dialog import load_user_presets
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.qt_compat import (
     QCheckBox,
+    QComboBox,
     QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
@@ -230,6 +232,20 @@ def new_fiscal_year_wizard(parent_widget):
     grp_blank_balances.setVisible(False)
     s_lay.addWidget(grp_blank_balances)
 
+    # Reasons and sub-categories: previous fiscal year, default list or one of the user presets
+    grp_reasons = QGroupBox(I18nManager.tr("fw_group_reasons"))
+    r_lay = QFormLayout(grp_reasons)
+    combo_reasons = QComboBox()
+    combo_reasons.setMinimumHeight(34)
+    reasons_choices = [("source", ""), ("default", "")]
+    combo_reasons.addItem(I18nManager.tr("fw_reasons_source"))
+    combo_reasons.addItem(I18nManager.tr("fw_reasons_default"))
+    for preset_name in load_user_presets():
+        reasons_choices.append(("preset", preset_name))
+        combo_reasons.addItem(I18nManager.tr("fw_reasons_preset").format(name=preset_name))
+    r_lay.addRow(I18nManager.tr("fw_field_reasons"), combo_reasons)
+    s_lay.addWidget(grp_reasons)
+
     # 3. Items and metadata to carry over
     grp_opts = QGroupBox(I18nManager.tr("fw_group_items"))
     opts_lay = QVBoxLayout(grp_opts)
@@ -247,13 +263,10 @@ def new_fiscal_year_wizard(parent_widget):
     chk_governance = QCheckBox(I18nManager.tr("fw_check_governance"))
     chk_governance.setChecked(True)
 
-    chk_reasons = QCheckBox(I18nManager.tr("fw_check_reasons"))
-    chk_reasons.setChecked(True)
-
     chk_presets = QCheckBox(I18nManager.tr("fw_check_presets"))
     chk_presets.setChecked(True)
 
-    for chk in [chk_meta, chk_balance, chk_members, chk_governance, chk_reasons, chk_presets]:
+    for chk in [chk_meta, chk_balance, chk_members, chk_governance, chk_presets]:
         opts_lay.addWidget(chk)
 
     s_lay.addWidget(grp_opts)
@@ -383,6 +396,25 @@ def new_fiscal_year_wizard(parent_widget):
     scroll.setWidget(scroll_content)
     main_lay.addWidget(scroll, 1)
 
+    def write_reasons(target_dir: Path, source_dir: Path | None):
+        """
+        Write the reasons file of the new fiscal year according to the choice of the user.
+
+        Args:
+            target_dir: Directory of the new fiscal year.
+            source_dir: Extracted source fiscal year, or None when starting from scratch.
+        """
+        kind, name = reasons_choices[combo_reasons.currentIndex()]
+        target = target_dir / REASONS_CATEGORIES_FILE
+        if kind == "preset":
+            reasons = load_user_presets().get(name)
+            if reasons is not None:
+                with open(target, "w", encoding="utf-8") as f:
+                    json.dump(reasons, f, indent=2, ensure_ascii=False)
+        elif kind == "source" and not (source_dir and _copy_if_exists(source_dir / REASONS_CATEGORIES_FILE, target)):
+            _copy_if_exists(SessionManager.get_path(REASONS_CATEGORIES_FILE), target)
+        # "default": no file, the default reasons are built in the active language when needed
+
     def carry_over_from_source(source_dir: Path, target_dir: Path, meta_data: dict, checked_annexes: list):
         """Carry the data of the source fiscal year (already extracted in ``source_dir``) over to the new one."""
         source_meta = read_json_file(source_dir / META_FILE, {})
@@ -401,8 +433,7 @@ def new_fiscal_year_wizard(parent_widget):
         if chk_presets.isChecked() and not _copy_if_exists(source_dir / IMPORT_PRESETS_FILE, target_dir / IMPORT_PRESETS_FILE):
             _copy_if_exists(SessionManager.get_path(IMPORT_PRESETS_FILE), target_dir / IMPORT_PRESETS_FILE)
 
-        if chk_reasons.isChecked() and not _copy_if_exists(source_dir / REASONS_CATEGORIES_FILE, target_dir / REASONS_CATEGORIES_FILE):
-            _copy_if_exists(SessionManager.get_path(REASONS_CATEGORIES_FILE), target_dir / REASONS_CATEGORIES_FILE)
+        write_reasons(target_dir, source_dir)
 
         if chk_balance.isChecked():
             journal = read_json_file(source_dir / JOURNAL_FILE, [])
@@ -466,8 +497,7 @@ def new_fiscal_year_wizard(parent_widget):
             meta_data["initial_cash_balance"] = spin_initial_cash.value()
             if chk_presets.isChecked():
                 _copy_if_exists(SessionManager.get_path(IMPORT_PRESETS_FILE), tmp_path / IMPORT_PRESETS_FILE)
-            if chk_reasons.isChecked():
-                _copy_if_exists(SessionManager.get_path(REASONS_CATEGORIES_FILE), tmp_path / REASONS_CATEGORIES_FILE)
+            write_reasons(tmp_path, None)
         elif source_file and os.path.exists(source_file):
             source_tmp = tempfile.mkdtemp(prefix="asbel_src_import_")
             try:
