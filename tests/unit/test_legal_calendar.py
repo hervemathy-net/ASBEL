@@ -146,10 +146,10 @@ class TestLegalCalendarManager(unittest.TestCase):
             self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2026).title, "custom")
 
     def test_next_deadline_falls_back_to_earliest_overdue(self):
-        # Fiscal year 2025: every deadline (31/12/2025 and the 2026 ones) is past on 15 December 2026.
-        # The earliest one is the UBO confirmation of 31/12/2025.
+        # Fiscal year 2025: every deadline is past on 15 December 2026.
+        # The earliest ones are on 31/03/2025; the IPM comes first in the stored order.
         with on_december_15():
-            self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2025).title, "ubo_confirmation")
+            self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2025).title, "ipm_return")
 
     def test_next_deadline_is_none_when_all_done(self):
         deadlines = LegalCalendarManager.load_deadlines(2026)
@@ -158,24 +158,25 @@ class TestLegalCalendarManager(unittest.TestCase):
         LegalCalendarManager.save_deadlines(deadlines)
         self.assertIsNone(LegalCalendarManager.get_next_upcoming_deadline(2026))
 
-    def test_formalities_of_year_fall_in_next_year(self):
+    def test_deadlines_fall_in_fiscal_year(self):
+        ipm = LegalDeadline("03-31", "ipm_return", "fps_finance", DEADLINE_TODO)
+        self.assertEqual(LegalCalendarManager.get_due_date(ipm, 2026), datetime.date(2026, 3, 31))
+        self.assertEqual(LegalCalendarManager.get_due_date(ipm, 2027), datetime.date(2027, 3, 31))
+
+    def test_summary_on_december_15(self):
+        # Fiscal year 2026 on 15 December 2026: four deadlines are late, the UBO of 31/12 is next.
         with on_december_15():
             summary = LegalCalendarManager.get_summary(2026)
-        self.assertFalse(summary["has_overdue"])
-        self.assertEqual(summary["overdue_count"], 0)
+        self.assertTrue(summary["has_overdue"])
+        self.assertEqual(summary["overdue_count"], 4)
         self.assertEqual(summary["next_date"], "31/12")
 
-        ipm = LegalDeadline("03-31", "ipm_return", "fps_finance", DEADLINE_TODO)
-        self.assertEqual(LegalCalendarManager.get_due_date(ipm, 2026), datetime.date(2027, 3, 31))
-        ubo = LegalDeadline("12-31", "ubo_confirmation", "ubo_register", DEADLINE_TODO)
-        self.assertEqual(LegalCalendarManager.get_due_date(ubo, 2026), datetime.date(2026, 12, 31))
-
     def test_summary_counts_overdue_but_shows_upcoming_date(self):
-        # Fiscal year 2026 opened on 10 April 2027: UBO, IPM and VAT listing are late, the AG is next.
+        # Fiscal year 2027 on 10 April 2027: IPM and VAT listing are late, the AG of 30/06 is next.
         with on_date(2027, 4, 10):
-            summary = LegalCalendarManager.get_summary(2026)
+            summary = LegalCalendarManager.get_summary(2027)
         self.assertTrue(summary["has_overdue"])
-        self.assertEqual(summary["overdue_count"], 3)
+        self.assertEqual(summary["overdue_count"], 2)
         self.assertEqual(summary["next_date"], "30/06")
 
 

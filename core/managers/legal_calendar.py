@@ -17,9 +17,6 @@ from core.utils.session_files import read_session_json, write_session_json
 _STORED_DATE = re.compile(r"^(\d{2})-(\d{2})$")
 _TYPED_DATE = re.compile(r"^\s*(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*$")
 
-# Standard obligations of fiscal year N that fall due in year N+1 (the accounts are settled after the year ends).
-NEXT_YEAR_TITLES = frozenset({"ipm_return", "vat_listing", "general_assembly", "annual_accounts_filing"})
-
 # Recipient code used when the user does not give one.
 DEFAULT_RECIPIENT = "administration"
 
@@ -197,9 +194,9 @@ class LegalCalendarManager:
     @classmethod
     def get_due_date(cls, deadline: LegalDeadline, year: int) -> datetime.date | None:
         """
-        Return the real due date of a deadline for a fiscal year, or None when it is not a ``MM-DD`` date.
+        Return the due date of a deadline in the given year, or None when it is not a ``MM-DD`` date.
 
-        The standard obligations listed in ``NEXT_YEAR_TITLES`` fall due the year after the fiscal year.
+        Each container carries its own deadlines, so the year is always the one of its fiscal year.
         """
         match = _STORED_DATE.match(str(deadline.due_date or ""))
         if not match:
@@ -207,8 +204,7 @@ class LegalCalendarManager:
         month, day = int(match.group(1)), int(match.group(2))
         if not 1 <= month <= 12 or day < 1:
             return None
-        due_year = year + 1 if deadline.title in NEXT_YEAR_TITLES else year
-        return datetime.date(due_year, month, min(day, calendar.monthrange(due_year, month)[1]))
+        return datetime.date(year, month, min(day, calendar.monthrange(year, month)[1]))
 
     @classmethod
     def format_due_date(cls, deadline: LegalDeadline) -> str:
