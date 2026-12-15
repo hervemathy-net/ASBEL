@@ -7275,6 +7275,31 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Nettoergebnis = {amount}",
         "en": "Net Result = {amount}",
     },
+    # Journal PDF — filtered view (export from the search dialog)
+    "pr_filter_title": {
+        "fr": "VUE FILTRÉE — seules les écritures correspondant aux filtres suivants sont reprises :",
+        "nl": "GEFILTERDE WEERGAVE — enkel de inschrijvingen die overeenstemmen met de volgende filters zijn opgenomen:",
+        "de": "GEFILTERTE ANSICHT — nur die Einträge, die den folgenden Filtern entsprechen, sind enthalten:",
+        "en": "FILTERED VIEW — only the entries matching the following filters are included:",
+    },
+    "pr_filter_keyword": {"fr": "Mot-clé :", "nl": "Trefwoord:", "de": "Stichwort:", "en": "Keyword:"},
+    "pr_filter_type": {"fr": "Type d'écriture :", "nl": "Soort inschrijving:", "de": "Art des Eintrags:", "en": "Entry type:"},
+    "pr_filter_from": {"fr": "Période du :", "nl": "Periode van:", "de": "Zeitraum von:", "en": "Period from:"},
+    "pr_filter_to": {"fr": "Période au :", "nl": "Periode tot:", "de": "Zeitraum bis:", "en": "Period to:"},
+    "pr_filter_amount_min": {
+        "fr": "Montant minimum (€) :",
+        "nl": "Minimumbedrag (€):",
+        "de": "Mindestbetrag (€):",
+        "en": "Minimum amount (€):",
+    },
+    "pr_filter_amount_max": {
+        "fr": "Montant maximum (€) :",
+        "nl": "Maximumbedrag (€):",
+        "de": "Höchstbetrag (€):",
+        "en": "Maximum amount (€):",
+    },
+    "pr_filter_reason": {"fr": "Motif :", "nl": "Reden:", "de": "Motiv:", "en": "Reason:"},
+    "pr_filter_category": {"fr": "Sous-catégorie :", "nl": "Subcategorie:", "de": "Unterkategorie:", "en": "Subcategory:"},
     # Annex 8 PDF
     "pr_a8_title": {
         "fr": "Compte de Résultats — Recettes et Dépenses (Annexe 8 AR CSA)",

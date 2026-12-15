@@ -394,6 +394,28 @@ def search_journal(parent_widget, on_updated=None):
                     reload_journal()
                     run_search()
 
+    def describe_filters() -> list[tuple[str, str]]:
+        """Return the active filters as (label, value) pairs, for the PDF export."""
+        active = []
+        keyword = txt_keyword.text().strip()
+        if keyword:
+            active.append((I18nManager.tr("pr_filter_keyword"), keyword))
+        if combo_type.currentIndex() > 0:
+            active.append((I18nManager.tr("pr_filter_type"), combo_type.currentText()))
+        if txt_date_from.text().strip():
+            active.append((I18nManager.tr("pr_filter_from"), txt_date_from.text().strip()))
+        if txt_date_to.text().strip():
+            active.append((I18nManager.tr("pr_filter_to"), txt_date_to.text().strip()))
+        if txt_amount_min.text().strip():
+            active.append((I18nManager.tr("pr_filter_amount_min"), txt_amount_min.text().strip()))
+        if txt_amount_max.text().strip():
+            active.append((I18nManager.tr("pr_filter_amount_max"), txt_amount_max.text().strip()))
+        if combo_reason.currentIndex() > 0:
+            active.append((I18nManager.tr("pr_filter_reason"), combo_reason.currentText()))
+        if combo_category.currentIndex() > 0:
+            active.append((I18nManager.tr("pr_filter_category"), combo_category.currentText()))
+        return active
+
     def export_pdf():
         if not filtered:
             show_message(dlg, I18nManager.tr("sr_export_title"), I18nManager.tr("sr_export_empty"), "info")
@@ -411,6 +433,7 @@ def search_journal(parent_widget, on_updated=None):
         # The PDF is built in a worker thread; its inputs are read here, in the interface thread
         entries = list(filtered)
         org_meta = get_organization_metadata()
+        active_filters = describe_filters()
 
         def finish(_result):
             btn_export_pdf.setEnabled(True)
@@ -421,7 +444,7 @@ def search_journal(parent_widget, on_updated=None):
             show_message(dlg, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
 
         btn_export_pdf.setEnabled(False)
-        run_in_background(lambda: PdfReportManager.generate_journal_pdf(entries, org_meta, pdf_path), finish, fail)
+        run_in_background(lambda: PdfReportManager.generate_journal_pdf(entries, org_meta, pdf_path, active_filters), finish, fail)
 
     btn_edit.clicked.connect(edit_selection)
     btn_delete.clicked.connect(delete_selection)

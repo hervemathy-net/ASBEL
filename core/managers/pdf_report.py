@@ -7,6 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_RIGHT
@@ -132,7 +133,13 @@ class PdfReportManager:
         }
 
     @classmethod
-    def generate_journal_pdf(cls, journal_items: list[Any], org_meta: dict[str, Any], output_path: str | Path) -> str:
+    def generate_journal_pdf(
+        cls,
+        journal_items: list[Any],
+        org_meta: dict[str, Any],
+        output_path: str | Path,
+        filters: list[tuple[str, str]] | None = None,
+    ) -> str:
         """
         Generate the official journal in A4 landscape.
 
@@ -140,6 +147,8 @@ class PdfReportManager:
             journal_items: Journal entries (dictionaries or ``JournalEntry``).
             org_meta: Identity of the organization.
             output_path: File to create.
+            filters: Active filters as ``(label, value)`` pairs. When given and not empty, the report is
+                marked as a filtered view and lists them.
 
         Returns:
             The path of the created PDF.
@@ -159,6 +168,25 @@ class PdfReportManager:
 
         elements.append(Paragraph(I18nManager.tr("pr_journal_title").format(year=year), styles["title"]))
         elements.append(Paragraph(I18nManager.tr("pr_journal_subtitle"), styles["subtitle"]))
+
+        if filters:
+            lines = [f"<b>{I18nManager.tr('pr_filter_title')}</b>"]
+            lines += [f"• <b>{escape(label)}</b> {escape(value)}" for label, value in filters]
+            filter_box = Table([[Paragraph("<br/>".join(lines), styles["meta"])]], colWidths=[doc.width])
+            filter_box.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fef3c7")),
+                        ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#d97706")),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                        ("TOPPADDING", (0, 0), (-1, -1), 6),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
+            )
+            elements.append(filter_box)
+            elements.append(Spacer(1, 10))
 
         headers = [
             I18nManager.tr("pr_col_number"),
