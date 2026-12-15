@@ -142,7 +142,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "file_dialog_details": {"fr": "Affichage détaillé", "nl": "Gedetailleerde weergave", "de": "Detailansicht", "en": "Detailed view"},
     # Section Headers & Actions in Views
     "quick_actions": {"fr": "Actions Rapides :", "nl": "Snelle Acties:", "de": "Schnellaktionen:", "en": "Quick Actions:"},
-    "bank_account": {"fr": "Compte Bancaire (Banque)", "nl": "Bankrekening", "de": "Bankkonto", "en": "Bank Account"},
+    "bank_account": {"fr": "Compte Bancaire", "nl": "Bankrekening", "de": "Bankkonto", "en": "Bank Account"},
     "cash_account": {"fr": "Caisse Espèces", "nl": "Kasgeld", "de": "Barkasse", "en": "Cash Account"},
     "total_treasury": {"fr": "Trésorerie Totale", "nl": "Totale Kas/Bank", "de": "Gesamte Finanzmittel", "en": "Total Treasury"},
     "next_deadline": {"fr": "Prochaine Échéance", "nl": "Eerstvolgende Deadline", "de": "Nächste Fälligkeit", "en": "Next Deadline"},
