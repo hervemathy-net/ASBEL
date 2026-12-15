@@ -317,10 +317,7 @@ class DialogManager:
 
         # The cancel button is found by its role, whatever the language of its text
         reject_buttons = [
-            btn
-            for box in dlg.findChildren(QDialogButtonBox)
-            for btn in box.buttons()
-            if box.buttonRole(btn) == QDialogButtonBox.ButtonRole.RejectRole
+            btn for box in dlg.findChildren(QDialogButtonBox) for btn in box.buttons() if box.buttonRole(btn) == QDialogButtonBox.ButtonRole.RejectRole
         ]
         for btn in dlg.findChildren(QPushButton):
             txt = str(btn.text() or "").lower()
