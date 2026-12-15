@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
+import getpass
 import os
 
 from core.managers.i18n import I18nManager
@@ -38,6 +39,51 @@ def _log_ignored(err):
     """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Ignored incident in dialog.py: {err}")
+
+
+def _get_sidebar_folders() -> list[str]:
+    """
+    Return the existing folders to offer in the side bar of the file picker.
+
+    The real home folder comes from the user database, because ``HOME`` may be redefined (containers).
+    The standard folders (documents, desktop, downloads) and the usual mount points are added when they exist.
+    """
+    candidates = []
+    with contextlib.suppress(Exception):
+        import pwd
+
+        candidates.append(pwd.getpwuid(os.getuid()).pw_dir)
+    candidates.append(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.HomeLocation))
+    for location in (
+        QStandardPaths.StandardLocation.DocumentsLocation,
+        QStandardPaths.StandardLocation.DesktopLocation,
+        QStandardPaths.StandardLocation.DownloadLocation,
+    ):
+        candidates.append(QStandardPaths.writableLocation(location))
+
+    # Documents, desktop and downloads of the real home folder, when HOME points elsewhere
+    real_home = candidates[0] if candidates and candidates[0] else ""
+    if real_home:
+        for name in ("Documents", "Desktop", "Downloads"):
+            candidates.append(os.path.join(real_home, name))
+
+    user = ""
+    with contextlib.suppress(Exception):
+        user = getpass.getuser()
+    if user:
+        candidates.append(f"/run/media/{user}")
+    candidates.extend(["/media", "/mnt"])
+
+    folders = []
+    seen = set()
+    for path in candidates:
+        if not path or not os.path.isdir(path):
+            continue
+        real = os.path.realpath(path)
+        if real not in seen:
+            seen.add(real)
+            folders.append(path)
+    return folders
 
 
 class DialogManager:
@@ -233,19 +279,13 @@ class DialogManager:
         when they exist.
         """
         try:
-            locations = (
-                QStandardPaths.StandardLocation.HomeLocation,
-                QStandardPaths.StandardLocation.DocumentsLocation,
-                QStandardPaths.StandardLocation.DesktopLocation,
-                QStandardPaths.StandardLocation.DownloadLocation,
-            )
             urls = list(dlg.sidebarUrls())
-            known = {url.toLocalFile() for url in urls}
-            for location in locations:
-                path = QStandardPaths.writableLocation(location)
-                if path and path not in known and os.path.isdir(path):
+            known = {os.path.realpath(url.toLocalFile()) for url in urls if url.toLocalFile()}
+            for path in _get_sidebar_folders():
+                real = os.path.realpath(path)
+                if real not in known:
                     urls.append(QUrl.fromLocalFile(path))
-                    known.add(path)
+                    known.add(real)
             dlg.setSidebarUrls(urls)
         except Exception as err:
             _log_ignored(err)
