@@ -30,6 +30,7 @@ HELP_TOPICS = {
     "ubo": {"icon": "shield-check"},
     "volontaires": {"icon": "users"},
     "exercices": {"icon": "archive"},
+    "licences": {"icon": "shield-check"},
 }
 
 
@@ -64,22 +65,23 @@ class HelpManager:
         from ui.managers.icons import get_icon
         from ui.managers.shortcut import ShortcutManager
 
-        dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("help_dialog_title"), min_width=820, min_height=560)
+        dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("help_dialog_title"), min_width=980, min_height=680)
 
         main_lay = QVBoxLayout(dlg)
-        main_lay.setContentsMargins(18, 18, 18, 18)
-        main_lay.setSpacing(12)
+        main_lay.setContentsMargins(24, 24, 24, 24)
+        main_lay.setSpacing(16)
 
         hdr = QLabel(f"<b>{I18nManager.tr('help_center_header')}</b>")
         hdr.setObjectName("viewTitle")
         main_lay.addWidget(hdr)
 
         body_lay = QHBoxLayout()
-        body_lay.setSpacing(14)
+        body_lay.setSpacing(20)
 
         # Liste latérale des sujets
         topic_list = QListWidget(dlg)
-        topic_list.setFixedWidth(270)
+        topic_list.setFixedWidth(300)
+        topic_list.setSpacing(4)
 
         selected_row = 0
         for idx, key in enumerate(HELP_TOPICS):
@@ -99,7 +101,10 @@ class HelpManager:
         # Zone d'affichage du texte d'aide HTML
         txt_display = QTextEdit(dlg)
         txt_display.setReadOnly(True)
-        txt_display.setStyleSheet("font-size: 13px; line-height: 1.5; padding: 12px;")
+        txt_display.document().setDocumentMargin(20)
+        txt_display.document().setDefaultStyleSheet(
+            "p, li { line-height: 150%; } li { margin-bottom: 4px; } h3 { margin-top: 16px; margin-bottom: 6px; }"
+        )
 
         def update_content():
             cur_item = topic_list.currentItem()

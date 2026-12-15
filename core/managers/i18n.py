@@ -6013,6 +6013,53 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Export the fiscal year as (.asbel)",
     },
     "mw_file_button": {"fr": "Fichier", "nl": "Bestand", "de": "Datei", "en": "File"},
+    "help_title_licences": {"fr": "Licences", "nl": "Licenties", "de": "Lizenzen", "en": "Licenses"},
+    "help_content_licences": {
+        "fr": (
+            "<h3>ASB€L</h3>"
+            "<p>ASB€L est un logiciel libre distribué sous licence GNU GPL version 3 ou ultérieure. "
+            "Il fonctionne entièrement hors ligne.</p>"
+            "<h3>Bibliothèques utilisées</h3>"
+            "<ul><li>PySide6 et Qt : LGPL v3</li><li>ReportLab : BSD 3-Clause</li><li>pypdf : BSD 3-Clause</li>"
+            "<li>openpyxl : MIT</li><li>Pillow : MIT-CMU (HPND)</li></ul>"
+            "<h3>Polices et icônes</h3>"
+            "<ul><li>Andika : SIL Open Font License 1.1</li><li>Hack : licence MIT</li><li>Lucide : licence ISC</li></ul>"
+            "<p>Le détail figure dans le fichier THIRD_PARTY_LICENSES.md fourni avec le logiciel.</p>"
+        ),
+        "nl": (
+            "<h3>ASB€L</h3>"
+            "<p>ASB€L is vrije software onder de GNU GPL-licentie versie 3 of hoger. "
+            "Het werkt volledig offline.</p>"
+            "<h3>Gebruikte bibliotheken</h3>"
+            "<ul><li>PySide6 en Qt: LGPL v3</li><li>ReportLab: BSD 3-Clause</li><li>pypdf: BSD 3-Clause</li>"
+            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li></ul>"
+            "<h3>Lettertypen en pictogrammen</h3>"
+            "<ul><li>Andika: SIL Open Font License 1.1</li><li>Hack: MIT-licentie</li><li>Lucide: ISC-licentie</li></ul>"
+            "<p>De details staan in het bestand THIRD_PARTY_LICENSES.md dat met de software wordt geleverd.</p>"
+        ),
+        "de": (
+            "<h3>ASB€L</h3>"
+            "<p>ASB€L ist freie Software unter der GNU GPL Version 3 oder höher. "
+            "Es arbeitet vollständig offline.</p>"
+            "<h3>Verwendete Bibliotheken</h3>"
+            "<ul><li>PySide6 und Qt: LGPL v3</li><li>ReportLab: BSD 3-Clause</li><li>pypdf: BSD 3-Clause</li>"
+            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li></ul>"
+            "<h3>Schriftarten und Symbole</h3>"
+            "<ul><li>Andika: SIL Open Font License 1.1</li><li>Hack: MIT-Lizenz</li><li>Lucide: ISC-Lizenz</li></ul>"
+            "<p>Einzelheiten stehen in der mitgelieferten Datei THIRD_PARTY_LICENSES.md.</p>"
+        ),
+        "en": (
+            "<h3>ASB€L</h3>"
+            "<p>ASB€L is free software released under the GNU GPL version 3 or later. "
+            "It works entirely offline.</p>"
+            "<h3>Libraries used</h3>"
+            "<ul><li>PySide6 and Qt: LGPL v3</li><li>ReportLab: BSD 3-Clause</li><li>pypdf: BSD 3-Clause</li>"
+            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li></ul>"
+            "<h3>Fonts and icons</h3>"
+            "<ul><li>Andika: SIL Open Font License 1.1</li><li>Hack: MIT license</li><li>Lucide: ISC license</li></ul>"
+            "<p>Details are in the THIRD_PARTY_LICENSES.md file shipped with the software.</p>"
+        ),
+    },
     "mw_file_tooltip": {
         "fr": "Créer, ouvrir, enregistrer ou exporter un exercice, et le geler ou dégeler",
         "nl": "Een boekjaar aanmaken, openen, opslaan of exporteren, en bevriezen of ontdooien",
