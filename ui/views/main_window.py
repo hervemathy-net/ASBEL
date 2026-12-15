@@ -112,7 +112,7 @@ class MainWindow(QMainWindow):
 
         app = QApplication.instance()
         version = app.applicationVersion() if app else ""
-        lbl_title = QLabel(f"<b>ASB€L</b><font color='#ffffff' size='3'>{version}</font>")
+        lbl_title = QLabel(f"<font size='5'>ASB€L</font><font size='1'>&nbsp;&nbsp;{version}</font>")
         lbl_title.setObjectName("headerTitle")
         header_lay.addWidget(lbl_title)
 
@@ -134,7 +134,7 @@ class MainWindow(QMainWindow):
         bar_layout.setSpacing(6)
 
         self.new_button = create_button(
-            f"{I18nManager.tr('new')} (.asbel)",
+            f"{I18nManager.tr('new')}",
             role="secondary",
             icon="new",
             tooltip=I18nManager.tr("mw_new_tooltip"),
@@ -143,7 +143,7 @@ class MainWindow(QMainWindow):
         bar_layout.addWidget(self.new_button)
 
         self.open_button = create_button(
-            f"{I18nManager.tr('open')} (.asbel)",
+            f"{I18nManager.tr('open')}",
             role="secondary",
             icon="open",
             tooltip=I18nManager.tr("mw_open_tooltip"),
@@ -180,7 +180,7 @@ class MainWindow(QMainWindow):
         bar_layout.addWidget(self.deadlines_button)
 
         self.help_button = create_button(
-            f"{I18nManager.tr('help')} (F1)",
+            f"? (F1)",
             role="secondary",
             icon="search",
             tooltip=I18nManager.tr("mw_help_tooltip"),
