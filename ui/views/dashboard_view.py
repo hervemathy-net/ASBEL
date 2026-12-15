@@ -46,12 +46,8 @@ class DashboardView(BaseResponsiveView):
 
         # KPI row
         success_color = ThemeManager.get_color_hex("success")
-        self.card_bank = StatCard(
-            I18nManager.tr("bank_account"), "0,00 €", I18nManager.tr("dash_no_year_loaded"), "building", success_color
-        )
-        self.card_cash = StatCard(
-            I18nManager.tr("cash_account"), "0,00 €", I18nManager.tr("dash_initial_count"), "banknote", success_color
-        )
+        self.card_bank = StatCard(I18nManager.tr("bank_account"), "0,00 €", I18nManager.tr("dash_no_year_loaded"), "building", success_color)
+        self.card_cash = StatCard(I18nManager.tr("cash_account"), "0,00 €", I18nManager.tr("dash_initial_count"), "banknote", success_color)
         self.card_total = StatCard(
             I18nManager.tr("total_treasury"),
             "0,00 €",
@@ -78,18 +74,10 @@ class DashboardView(BaseResponsiveView):
         self.quick_actions_label = QLabel()
         act_layout.addWidget(self.quick_actions_label)
 
-        self.import_button = create_button(
-            I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._on_import
-        )
-        self.counter_button = create_button(
-            I18nManager.tr("nav_counter"), role="secondary", icon="counter", on_click=self._on_counter
-        )
-        self.campaigns_button = create_button(
-            I18nManager.tr("nav_campaigns"), role="secondary", icon="campaign", on_click=self._on_campaigns
-        )
-        self.calendar_button = create_button(
-            I18nManager.tr("calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self)
-        )
+        self.import_button = create_button(I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._on_import)
+        self.counter_button = create_button(I18nManager.tr("nav_counter"), role="secondary", icon="counter", on_click=self._on_counter)
+        self.campaigns_button = create_button(I18nManager.tr("nav_campaigns"), role="secondary", icon="campaign", on_click=self._on_campaigns)
+        self.calendar_button = create_button(I18nManager.tr("calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self))
         buttons = [self.import_button, self.counter_button, self.campaigns_button, self.calendar_button]
         act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
@@ -211,9 +199,7 @@ class DashboardView(BaseResponsiveView):
         if not require_fiscal_year(self, I18nManager.tr("dash_import_title")):
             return
 
-        path = ask_file_path(
-            self, I18nManager.tr("dash_import_dialog"), I18nManager.tr("dash_import_filter"), mode="open"
-        )
+        path = ask_file_path(self, I18nManager.tr("dash_import_dialog"), I18nManager.tr("dash_import_filter"), mode="open")
         if path and os.path.exists(path):
             if path.lower().endswith((".csv", ".txt")):
                 entries, accepted = edit_import_preset(self, file_to_import=path)
