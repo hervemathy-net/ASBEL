@@ -5134,10 +5134,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Tax due =",
     },
     "rt_tax_rate": {
-        "fr": "(taux de 0,17 % sur la partie au-delà de {threshold})",
-        "nl": "(tarief van 0,17 % op het deel boven {threshold})",
-        "de": "(Satz von 0,17 % auf den Teil über {threshold})",
-        "en": "(rate of 0.17 % on the portion above {threshold})",
+        "fr": "(taux par tranches de 0,15 %, 0,30 % et 0,45 % au-delà de {threshold})",
+        "nl": "(tarief per schijf van 0,15 %, 0,30 % en 0,45 % boven {threshold})",
+        "de": "(gestaffelte Sätze von 0,15 %, 0,30 % und 0,45 % über {threshold})",
+        "en": "(bracket rates of 0.15 %, 0.30 % and 0.45 % above {threshold})",
     },
     "rt_volunteer_window": {
         "fr": "Suivi des Plafonds d'Indemnités Volontaires",
@@ -6148,8 +6148,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <hr>
 <h4><b>Seuils et Exonération Légale :</b></h4>
 <ul>
-  <li><b>Abattement Légal :</b> les premiers <b>25 000,00 €</b> de patrimoine net global sont exonérés. Si votre patrimoine est sous ce seuil, aucune taxe n'est due.</li>
-  <li><b>Taux de Taxe (si patrimoine supérieur à 25 000 €) :</b> taux unique de <b>0,17 %</b> par an sur la partie du patrimoine qui dépasse 25 000 €.</li>
+  <li><b>Seuil d'Exonération Légal :</b> valeur vénale des biens taxables au 1er janvier inférieure ou égale à <b>50 000,00 €</b>. Sous ce seuil, aucune taxe n'est due et aucune déclaration n'est à déposer.</li>
+  <li><b>Taux de Taxe (par tranches, si patrimoine supérieur à 50 000 €) :</b>
+    <ul>
+      <li>De 0 € à 50 000 € : <b>0 %</b>.</li>
+      <li>De 50 000,01 € à 250 000 € : <b>0,15 %</b> par an.</li>
+      <li>De 250 000,01 € à 500 000 € : <b>0,30 %</b> par an.</li>
+      <li>Au-delà de 500 000 € : <b>0,45 %</b> par an.</li>
+    </ul>
+  </li>
+  <li><b>Réduction partielle (62,30 %) :</b> certains secteurs (soins de santé, enseignement, sport, culture, refuges pour animaux, archives) peuvent bénéficier, sous conditions, d'une base taxable ramenée à 37,70 %.</li>
   <li><b>Échéance Légale :</b> Déclaration à souscrire annuellement avant le 31 mars sur le portail Myminfin (SPF Finances).</li>
 </ul>
 """,
@@ -6159,8 +6167,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <hr>
 <h4><b>Drempels en Wettelijke Vrijstelling:</b></h4>
 <ul>
-  <li><b>Wettelijke Vrijstelling:</b> de eerste <b>25 000,00 €</b> van het totale netto-vermogen zijn vrijgesteld. Ligt uw vermogen onder deze drempel, dan is er geen taks verschuldigd.</li>
-  <li><b>Taksvoet (indien het vermogen hoger is dan 25 000 €):</b> één enkel tarief van <b>0,17 %</b> per jaar op het deel van het vermogen boven 25 000 €.</li>
+  <li><b>Wettelijke Vrijstellingsdrempel:</b> verkoopwaarde van de belastbare goederen op 1 januari kleiner dan of gelijk aan <b>50 000,00 €</b>. Onder deze drempel is er geen taks verschuldigd en moet er geen aangifte worden ingediend.</li>
+  <li><b>Taksvoet (per schijf, indien het vermogen hoger is dan 50 000 €):</b>
+    <ul>
+      <li>Van 0 € tot 50 000 €: <b>0 %</b>.</li>
+      <li>Van 50 000,01 € tot 250 000 €: <b>0,15 %</b> per jaar.</li>
+      <li>Van 250 000,01 € tot 500 000 €: <b>0,30 %</b> per jaar.</li>
+      <li>Boven 500 000 €: <b>0,45 %</b> per jaar.</li>
+    </ul>
+  </li>
+  <li><b>Gedeeltelijke vermindering (62,30 %):</b> bepaalde sectoren (gezondheidszorg, onderwijs, sport, cultuur, dierenasielen, archieven) kunnen onder voorwaarden genieten van een belastbare basis die wordt teruggebracht tot 37,70 %.</li>
   <li><b>Wettelijke Termijn:</b> Jaarlijks in te dienen aangifte vóór 31 maart via het portaal Myminfin (FOD Financiën).</li>
 </ul>
 """,
@@ -6170,8 +6186,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <hr>
 <h4><b>Schwellen und Gesetzliche Befreiung:</b></h4>
 <ul>
-  <li><b>Gesetzlicher Freibetrag:</b> die ersten <b>25 000,00 €</b> des gesamten Nettovermögens sind befreit. Liegt Ihr Vermögen unter dieser Schwelle, ist keine Steuer geschuldet.</li>
-  <li><b>Steuersatz (bei Vermögen über 25 000 €):</b> einheitlicher Satz von <b>0,17 %</b> pro Jahr auf den Teil des Vermögens über 25 000 €.</li>
+  <li><b>Gesetzliche Befreiungsschwelle:</b> Verkehrswert der steuerpflichtigen Güter am 1. Januar kleiner oder gleich <b>50 000,00 €</b>. Unterhalb dieser Schwelle ist keine Steuer geschuldet und keine Erklärung einzureichen.</li>
+  <li><b>Steuersatz (gestaffelt, bei Vermögen über 50 000 €):</b>
+    <ul>
+      <li>Von 0 € bis 50 000 €: <b>0 %</b>.</li>
+      <li>Von 50 000,01 € bis 250 000 €: <b>0,15 %</b> pro Jahr.</li>
+      <li>Von 250 000,01 € bis 500 000 €: <b>0,30 %</b> pro Jahr.</li>
+      <li>Über 500 000 €: <b>0,45 %</b> pro Jahr.</li>
+    </ul>
+  </li>
+  <li><b>Teilweise Ermäßigung (62,30 %):</b> bestimmte Bereiche (Gesundheitswesen, Unterricht, Sport, Kultur, Tierheime, Archive) können unter Bedingungen eine auf 37,70 % reduzierte Besteuerungsgrundlage erhalten.</li>
   <li><b>Gesetzliche Frist:</b> Jährlich abzugebende Erklärung vor dem 31. März über das Portal Myminfin (FÖD Finanzen).</li>
 </ul>
 """,
@@ -6181,8 +6205,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <hr>
 <h4><b>Thresholds and Legal Exemption:</b></h4>
 <ul>
-  <li><b>Legal Allowance:</b> the first <b>25,000.00 €</b> of total net patrimony are exempt. If your patrimony is under this threshold, no tax is due.</li>
-  <li><b>Tax Rate (if patrimony exceeds 25,000 €):</b> single rate of <b>0.17 %</b> per year on the part of the patrimony above 25,000 €.</li>
+  <li><b>Legal Exemption Threshold:</b> market value of the taxable assets on 1 January lower than or equal to <b>50,000.00 €</b>. Below this threshold, no tax is due and no return has to be filed.</li>
+  <li><b>Tax Rate (by bracket, if patrimony exceeds 50,000 €):</b>
+    <ul>
+      <li>From 0 € to 50,000 €: <b>0 %</b>.</li>
+      <li>From 50,000.01 € to 250,000 €: <b>0.15 %</b> per year.</li>
+      <li>From 250,000.01 € to 500,000 €: <b>0.30 %</b> per year.</li>
+      <li>Above 500,000 €: <b>0.45 %</b> per year.</li>
+    </ul>
+  </li>
+  <li><b>Partial reduction (62.30 %):</b> certain sectors (healthcare, education, sport, culture, animal shelters, archives) may, under conditions, have their taxable base reduced to 37.70 %.</li>
   <li><b>Legal Deadline:</b> Return to be filed annually before 31 March on the Myminfin portal (FPS Finance).</li>
 </ul>
 """,
