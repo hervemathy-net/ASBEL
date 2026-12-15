@@ -1859,25 +1859,25 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "fr": "<b>Démarches légales requises ?</b><br><br>"
         "Vous venez de supprimer le membre <b>{name}</b> ({role}).<br>"
         "S'il s'agissait d'un administrateur ou d'un membre effectif, ce départ exige généralement :<br>"
-        "• La publication des modifications aux annexes du <b>Moniteur Belge</b> (Greffe du Tribunal).<br>"
+        "• La publication des modifications aux annexes du <b>Moniteur Belge</b> (dépôt électronique via JustAct).<br>"
         "• La mise à jour du <b>Registre UBO</b> (SPF Finances).<br><br>"
         "<b>Voulez-vous ajouter automatiquement un rappel dans votre Échéancier légal ?</b>",
         "nl": "<b>Wettelijke stappen vereist?</b><br><br>"
         "U hebt zopas het lid <b>{name}</b> ({role}) verwijderd.<br>"
         "Was het een bestuurder of een werkend lid, dan vereist dit vertrek meestal:<br>"
-        "• De publicatie van de wijzigingen in de bijlagen van het <b>Belgisch Staatsblad</b> (Griffie van de Rechtbank).<br>"
+        "• De publicatie van de wijzigingen in de bijlagen van het <b>Belgisch Staatsblad</b> (elektronische neerlegging via JustAct).<br>"
         "• De bijwerking van het <b>UBO-register</b> (FOD Financiën).<br><br>"
         "<b>Wilt u automatisch een herinnering toevoegen aan uw wettelijke kalender?</b>",
         "de": "<b>Gesetzliche Schritte erforderlich?</b><br><br>"
         "Sie haben soeben das Mitglied <b>{name}</b> ({role}) gelöscht.<br>"
         "War es ein Verwalter oder ein ordentliches Mitglied, erfordert dieser Austritt in der Regel:<br>"
-        "• Die Veröffentlichung der Änderungen in den Anlagen des <b>Belgischen Staatsblatts</b> (Kanzlei des Gerichts).<br>"
+        "• Die Veröffentlichung der Änderungen in den Anlagen des <b>Belgischen Staatsblatts</b> (elektronische Einreichung über JustAct).<br>"
         "• Die Aktualisierung des <b>UBO-Registers</b> (FÖD Finanzen).<br><br>"
         "<b>Möchten Sie automatisch eine Erinnerung in Ihrem gesetzlichen Fristenkalender hinzufügen?</b>",
         "en": "<b>Legal formalities required?</b><br><br>"
         "You have just deleted the member <b>{name}</b> ({role}).<br>"
         "If this was a director or an effective member, this departure generally requires:<br>"
-        "• The publication of the changes in the annexes of the <b>Belgian Official Gazette</b> (Court Registry).<br>"
+        "• The publication of the changes in the annexes of the <b>Belgian Official Gazette</b> (electronic filing via JustAct).<br>"
         "• The update of the <b>UBO Register</b> (FPS Finance).<br><br>"
         "<b>Do you want to automatically add a reminder to your legal calendar?</b>",
     },
@@ -3410,29 +3410,29 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "gov_gazette_guide": {
         "fr": "<b>Procédure de publication officielle pour Nano-ASBL (Loi CSA) :</b><br><br>"
-        "1. <b>Formulaire I :</b> Pour la création, les modifications de statuts ou la dissolution.<br>"
-        "2. <b>Formulaire II :</b> Pour les nominations, démissions ou changements de sièges.<br>"
-        "3. <b>Droits de Greffe :</b> Le paiement des droits de publication s'effectue auprès du Moniteur Belge.<br>"
-        "4. <b>Pièces à joindre :</b> Le PV signé de l'AG ou du CA + la preuve de virement.<br><br>"
-        "<i>Conseil : ASB€L génère automatiquement les PVs au format requis par le Greffe du Tribunal de l'Entreprise.</i>",
+        "1. <b>Dépôt électronique :</b> Les actes à publier (création, modification des statuts, nominations, démissions, changement de siège, dissolution) se déposent en ligne sur la plateforme <b>JustAct</b> : https://justact-ctz.just.fgov.be/justact/<br>"
+        "2. <b>Pièces à joindre :</b> L'acte ou le PV signé de l'AG ou du CA, au format PDF.<br>"
+        "3. <b>Frais de publication :</b> Ils sont réglés auprès du Moniteur Belge.<br>"
+        "4. <b>Comptes annuels :</b> Seul le dépôt des comptes annuels se fait encore auprès du greffe du Tribunal de l'Entreprise.<br><br>"
+        "<i>Conseil : ASB€L génère automatiquement les PVs, prêts à être joints à votre dépôt JustAct.</i>",
         "nl": "<b>Officiële publicatieprocedure voor Nano-VZW's (WVV):</b><br><br>"
-        "1. <b>Formulier I:</b> Voor de oprichting, statutenwijzigingen of ontbinding.<br>"
-        "2. <b>Formulier II:</b> Voor benoemingen, ontslagen of verplaatsing van de zetel.<br>"
-        "3. <b>Griffierechten:</b> De publicatierechten worden betaald aan het Belgisch Staatsblad.<br>"
-        "4. <b>Bij te voegen stukken:</b> De ondertekende notulen van de AV of de RvB + het bewijs van overschrijving.<br><br>"
-        "<i>Tip: ASB€L genereert automatisch de notulen in het formaat dat de Griffie van de Ondernemingsrechtbank vereist.</i>",
+        "1. <b>Elektronische neerlegging:</b> De te publiceren akten (oprichting, statutenwijziging, benoemingen, ontslagen, verplaatsing van de zetel, ontbinding) worden online neergelegd via het platform <b>JustAct</b>: https://justact-ctz.just.fgov.be/justact/<br>"
+        "2. <b>Bij te voegen stukken:</b> De akte of de ondertekende notulen van de AV of de RvB, in PDF-formaat.<br>"
+        "3. <b>Publicatiekosten:</b> Ze worden betaald aan het Belgisch Staatsblad.<br>"
+        "4. <b>Jaarrekening:</b> Enkel de neerlegging van de jaarrekening gebeurt nog bij de griffie van de Ondernemingsrechtbank.<br><br>"
+        "<i>Tip: ASB€L genereert automatisch de notulen, klaar om bij uw neerlegging via JustAct te worden gevoegd.</i>",
         "de": "<b>Offizielles Veröffentlichungsverfahren für Nano-WBO (GVG):</b><br><br>"
-        "1. <b>Formular I:</b> Für die Gründung, Satzungsänderungen oder die Auflösung.<br>"
-        "2. <b>Formular II:</b> Für Ernennungen, Rücktritte oder Sitzverlegungen.<br>"
-        "3. <b>Kanzleigebühren:</b> Die Veröffentlichungsgebühren werden beim Belgischen Staatsblatt entrichtet.<br>"
-        "4. <b>Beizufügende Unterlagen:</b> Das unterzeichnete Protokoll der GV oder des VR + der Überweisungsnachweis.<br><br>"
-        "<i>Tipp: ASB€L erstellt die Protokolle automatisch im von der Kanzlei des Unternehmensgerichts verlangten Format.</i>",
+        "1. <b>Elektronische Einreichung:</b> Die zu veröffentlichenden Akte (Gründung, Satzungsänderung, Ernennungen, Rücktritte, Sitzverlegung, Auflösung) werden online über die Plattform <b>JustAct</b> eingereicht: https://justact-ctz.just.fgov.be/justact/<br>"
+        "2. <b>Beizufügende Unterlagen:</b> Der Akt oder das unterzeichnete Protokoll der GV oder des VR im PDF-Format.<br>"
+        "3. <b>Veröffentlichungskosten:</b> Sie werden beim Belgischen Staatsblatt entrichtet.<br>"
+        "4. <b>Jahresabschluss:</b> Nur die Hinterlegung des Jahresabschlusses erfolgt weiterhin bei der Kanzlei des Unternehmensgerichts.<br><br>"
+        "<i>Tipp: ASB€L erstellt die Protokolle automatisch, bereit zur Beifügung bei Ihrer Einreichung über JustAct.</i>",
         "en": "<b>Official publication procedure for Nano-NPOs (CSA Act):</b><br><br>"
-        "1. <b>Form I:</b> For incorporation, amendments of the articles or dissolution.<br>"
-        "2. <b>Form II:</b> For appointments, resignations or changes of registered office.<br>"
-        "3. <b>Registry Fees:</b> The publication fees are paid to the Belgian Official Gazette.<br>"
-        "4. <b>Documents to attach:</b> The signed minutes of the AG or the Board + the proof of transfer.<br><br>"
-        "<i>Tip: ASB€L automatically generates the minutes in the format required by the Registry of the Enterprise Court.</i>",
+        "1. <b>Electronic filing:</b> The acts to publish (incorporation, amendments of the articles, appointments, resignations, change of registered office, dissolution) are filed online on the <b>JustAct</b> platform: https://justact-ctz.just.fgov.be/justact/<br>"
+        "2. <b>Documents to attach:</b> The act or the signed minutes of the AG or the Board, as a PDF.<br>"
+        "3. <b>Publication fees:</b> They are paid to the Belgian Official Gazette.<br>"
+        "4. <b>Annual accounts:</b> Only the filing of the annual accounts is still done with the registry of the Enterprise Court.<br><br>"
+        "<i>Tip: ASB€L automatically generates the minutes, ready to be attached to your JustAct filing.</i>",
     },
     "gov_ubo_title": {
         "fr": "Registre des Bénéficiaires Effectifs (UBO)",
@@ -4141,10 +4141,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "UBO Register / Myminfin",
     },
     "ld_recipient_gazette_ubo": {
-        "fr": "Greffe / Moniteur Belge et Registre UBO",
-        "nl": "Griffie / Belgisch Staatsblad en UBO-register",
-        "de": "Kanzlei / Belgisches Staatsblatt und UBO-Register",
-        "en": "Registry / Belgian Official Gazette and UBO Register",
+        "fr": "JustAct / Moniteur Belge et Registre UBO",
+        "nl": "JustAct / Belgisch Staatsblad en UBO-register",
+        "de": "JustAct / Belgisches Staatsblatt und UBO-Register",
+        "en": "JustAct / Belgian Official Gazette and UBO Register",
     },
     "ld_recipient_administration": {"fr": "Administration", "nl": "Administratie", "de": "Verwaltung", "en": "Administration"},
     "ld_recipient_internal": {"fr": "Interne", "nl": "Intern", "de": "Intern", "en": "Internal"},
@@ -5134,10 +5134,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Tax due =",
     },
     "rt_tax_rate": {
-        "fr": "(taux de 0,15 % sur la tranche au-delà de {threshold})",
-        "nl": "(tarief van 0,15 % op de schijf boven {threshold})",
-        "de": "(Satz von 0,15 % auf den Teil über {threshold})",
-        "en": "(rate of 0.15 % on the portion above {threshold})",
+        "fr": "(taux de 0,17 % sur la partie au-delà de {threshold})",
+        "nl": "(tarief van 0,17 % op het deel boven {threshold})",
+        "de": "(Satz von 0,17 % auf den Teil über {threshold})",
+        "en": "(rate of 0.17 % on the portion above {threshold})",
     },
     "rt_volunteer_window": {
         "fr": "Suivi des Plafonds d'Indemnités Volontaires",
@@ -5813,7 +5813,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p>Rédigez et conservez les procès-verbaux de vos réunions, et suivez vos obligations légales.</p>
 <ul>
   <li><b>Rédaction de PV d'AG :</b> nature de la séance (AG ordinaire, AG extraordinaire, conseil d'administration, bureau), date, participants, résolutions et statut. ASB€L vérifie le quorum d'après les membres effectifs enregistrés et génère le PV en PDF, archivé avec l'acte.</li>
-  <li><b>Publier au Moniteur :</b> un guide indique le formulaire à déposer selon le contenu des résolutions (statuts, administrateurs, siège).</li>
+  <li><b>Publier au Moniteur :</b> un guide indique les actes à déposer en ligne sur JustAct selon le contenu des résolutions (statuts, administrateurs, siège).</li>
   <li><b>Échéances légales :</b> le calendrier des formalités (AG, dépôt des comptes, TVA, IPM, UBO). Double-cliquez sur une ligne pour changer son statut, ou ajoutez vos propres échéances.</li>
   <li><b>Administrateurs UBO :</b> rappel de la confirmation annuelle du registre.</li>
 </ul>
@@ -5823,7 +5823,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p>Stel de notulen van uw vergaderingen op en bewaar ze, en volg uw wettelijke verplichtingen op.</p>
 <ul>
   <li><b>AV-notulen opstellen:</b> aard van de zitting (gewone AV, buitengewone AV, raad van bestuur, bureau), datum, deelnemers, besluiten en status. ASB€L controleert het quorum op basis van de geregistreerde werkende leden en genereert de notulen als PDF, gearchiveerd met de akte.</li>
-  <li><b>Naar Staatsblad:</b> een gids geeft het neer te leggen formulier aan volgens de inhoud van de besluiten (statuten, bestuurders, zetel).</li>
+  <li><b>Naar Staatsblad:</b> een gids geeft aan welke akten online via JustAct moeten worden neergelegd volgens de inhoud van de besluiten (statuten, bestuurders, zetel).</li>
   <li><b>Wettelijke kalender:</b> de kalender van de formaliteiten (AV, neerlegging van de rekeningen, btw, RPB, UBO). Dubbelklik op een rij om de status te wijzigen, of voeg uw eigen deadlines toe.</li>
   <li><b>UBO-bestuurders:</b> herinnering aan de jaarlijkse bevestiging van het register.</li>
 </ul>
@@ -5833,7 +5833,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p>Verfassen und bewahren Sie die Protokolle Ihrer Sitzungen und verfolgen Sie Ihre gesetzlichen Pflichten.</p>
 <ul>
   <li><b>GV-Protokoll:</b> Art der Sitzung (ordentliche GV, außerordentliche GV, Verwaltungsrat, Büro), Datum, Teilnehmer, Beschlüsse und Status. ASB€L prüft die Beschlussfähigkeit anhand der erfassten ordentlichen Mitglieder und erstellt das Protokoll als PDF, archiviert mit dem Akt.</li>
-  <li><b>Im Staatsblatt:</b> Ein Leitfaden nennt das je nach Inhalt der Beschlüsse (Satzung, Verwalter, Sitz) einzureichende Formular.</li>
+  <li><b>Im Staatsblatt:</b> Ein Leitfaden nennt je nach Inhalt der Beschlüsse (Satzung, Verwalter, Sitz) die online über JustAct einzureichenden Akte.</li>
   <li><b>Gesetzl. Kalender:</b> der Kalender der Formalitäten (GV, Hinterlegung der Konten, MwSt., IPM, UBO). Doppelklicken Sie auf eine Zeile, um den Status zu ändern, oder fügen Sie eigene Fristen hinzu.</li>
   <li><b>UBO-Verwalter:</b> Erinnerung an die jährliche Bestätigung des Registers.</li>
 </ul>
@@ -5843,7 +5843,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p>Draft and keep the minutes of your meetings, and follow your legal obligations.</p>
 <ul>
   <li><b>Draft AG minutes:</b> nature of the meeting (ordinary AG, extraordinary AG, board of directors, bureau), date, participants, resolutions and status. ASB€L checks the quorum from the recorded effective members and generates the minutes as a PDF, archived with the act.</li>
-  <li><b>Publish in Gazette:</b> a guide indicates the form to file depending on the content of the resolutions (articles, directors, registered office).</li>
+  <li><b>Publish in Gazette:</b> a guide indicates which acts to file online through JustAct depending on the content of the resolutions (articles, directors, registered office).</li>
   <li><b>Legal calendar:</b> the calendar of formalities (AG, filing of accounts, VAT, IPM, UBO). Double-click a row to change its status, or add your own deadlines.</li>
   <li><b>UBO directors:</b> reminder of the annual confirmation of the register.</li>
 </ul>
@@ -6148,14 +6148,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <hr>
 <h4><b>Seuils et Exonération Légale :</b></h4>
 <ul>
-  <li><b>Seuil d'Exonération Légal :</b> Patrimoine net global au 31/12 inférieur à <b>50 000,00 €</b>. Si votre patrimoine est sous ce seuil, aucune taxe n'est due.</li>
-  <li><b>Taux de Taxe (si patrimoine supérieur à 50 000 €) :</b>
-    <ul>
-      <li>Tranche de 50 000 € à 250 000 € : <b>0,15 %</b> par an.</li>
-      <li>Tranche de 250 000 € à 500 000 € : <b>0,25 %</b> par an.</li>
-      <li>Tranche supérieure à 500 000 € : <b>0,45 %</b> par an.</li>
-    </ul>
-  </li>
+  <li><b>Abattement Légal :</b> les premiers <b>25 000,00 €</b> de patrimoine net global sont exonérés. Si votre patrimoine est sous ce seuil, aucune taxe n'est due.</li>
+  <li><b>Taux de Taxe (si patrimoine supérieur à 25 000 €) :</b> taux unique de <b>0,17 %</b> par an sur la partie du patrimoine qui dépasse 25 000 €.</li>
   <li><b>Échéance Légale :</b> Déclaration à souscrire annuellement avant le 31 mars sur le portail Myminfin (SPF Finances).</li>
 </ul>
 """,
@@ -6165,14 +6159,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <hr>
 <h4><b>Drempels en Wettelijke Vrijstelling:</b></h4>
 <ul>
-  <li><b>Wettelijke Vrijstellingsdrempel:</b> Totaal netto-vermogen op 31/12 lager dan <b>50 000,00 €</b>. Ligt uw vermogen onder deze drempel, dan is er geen taks verschuldigd.</li>
-  <li><b>Taksvoet (indien het vermogen hoger is dan 50 000 €):</b>
-    <ul>
-      <li>Schijf van 50 000 € tot 250 000 €: <b>0,15 %</b> per jaar.</li>
-      <li>Schijf van 250 000 € tot 500 000 €: <b>0,25 %</b> per jaar.</li>
-      <li>Schijf boven 500 000 €: <b>0,45 %</b> per jaar.</li>
-    </ul>
-  </li>
+  <li><b>Wettelijke Vrijstelling:</b> de eerste <b>25 000,00 €</b> van het totale netto-vermogen zijn vrijgesteld. Ligt uw vermogen onder deze drempel, dan is er geen taks verschuldigd.</li>
+  <li><b>Taksvoet (indien het vermogen hoger is dan 25 000 €):</b> één enkel tarief van <b>0,17 %</b> per jaar op het deel van het vermogen boven 25 000 €.</li>
   <li><b>Wettelijke Termijn:</b> Jaarlijks in te dienen aangifte vóór 31 maart via het portaal Myminfin (FOD Financiën).</li>
 </ul>
 """,
@@ -6182,14 +6170,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <hr>
 <h4><b>Schwellen und Gesetzliche Befreiung:</b></h4>
 <ul>
-  <li><b>Gesetzliche Befreiungsschwelle:</b> Gesamtes Nettovermögen zum 31.12. unter <b>50 000,00 €</b>. Liegt Ihr Vermögen unter dieser Schwelle, ist keine Steuer geschuldet.</li>
-  <li><b>Steuersatz (bei Vermögen über 50 000 €):</b>
-    <ul>
-      <li>Stufe von 50 000 € bis 250 000 €: <b>0,15 %</b> pro Jahr.</li>
-      <li>Stufe von 250 000 € bis 500 000 €: <b>0,25 %</b> pro Jahr.</li>
-      <li>Stufe über 500 000 €: <b>0,45 %</b> pro Jahr.</li>
-    </ul>
-  </li>
+  <li><b>Gesetzlicher Freibetrag:</b> die ersten <b>25 000,00 €</b> des gesamten Nettovermögens sind befreit. Liegt Ihr Vermögen unter dieser Schwelle, ist keine Steuer geschuldet.</li>
+  <li><b>Steuersatz (bei Vermögen über 25 000 €):</b> einheitlicher Satz von <b>0,17 %</b> pro Jahr auf den Teil des Vermögens über 25 000 €.</li>
   <li><b>Gesetzliche Frist:</b> Jährlich abzugebende Erklärung vor dem 31. März über das Portal Myminfin (FÖD Finanzen).</li>
 </ul>
 """,
@@ -6199,14 +6181,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <hr>
 <h4><b>Thresholds and Legal Exemption:</b></h4>
 <ul>
-  <li><b>Legal Exemption Threshold:</b> Total net patrimony on 31/12 below <b>50,000.00 €</b>. If your patrimony is under this threshold, no tax is due.</li>
-  <li><b>Tax Rate (if patrimony exceeds 50,000 €):</b>
-    <ul>
-      <li>Bracket from 50,000 € to 250,000 €: <b>0.15 %</b> per year.</li>
-      <li>Bracket from 250,000 € to 500,000 €: <b>0.25 %</b> per year.</li>
-      <li>Bracket above 500,000 €: <b>0.45 %</b> per year.</li>
-    </ul>
-  </li>
+  <li><b>Legal Allowance:</b> the first <b>25,000.00 €</b> of total net patrimony are exempt. If your patrimony is under this threshold, no tax is due.</li>
+  <li><b>Tax Rate (if patrimony exceeds 25,000 €):</b> single rate of <b>0.17 %</b> per year on the part of the patrimony above 25,000 €.</li>
   <li><b>Legal Deadline:</b> Return to be filed annually before 31 March on the Myminfin portal (FPS Finance).</li>
 </ul>
 """,
@@ -6229,9 +6205,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Confirmation Annuelle :</b> Confirmation obligatoire au moins une fois par an (avant le 31 décembre) sur Myminfin, même en l'absence de changement.</li>
   <li><b>Modification sous 30 jours :</b> Tout remplacement d'administrateur doit être mis à jour dans les 30 jours.</li>
 </ul>
-<h4><b>2. Publications au Moniteur Belge (Greffe du Tribunal d'Entreprise) :</b></h4>
+<h4><b>2. Publications au Moniteur Belge (dépôt électronique JustAct) :</b></h4>
 <ul>
-  <li>Toute modification de statuts, changement d'administrateur ou transfert de siège social doit faire l'objet du formulaire I (Volet B) déposé au Greffe.</li>
+  <li>Toute modification de statuts, changement d'administrateur ou transfert de siège social se dépose en ligne sur la plateforme <b>JustAct</b> (https://justact-ctz.just.fgov.be/justact/). Aucun formulaire papier n'est nécessaire.</li>
+  <li>Seul le dépôt des comptes annuels se fait encore auprès du greffe du Tribunal de l'Entreprise.</li>
 </ul>
 """,
         "nl": """
@@ -6244,9 +6221,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Jaarlijkse Bevestiging:</b> Verplichte bevestiging minstens één keer per jaar (vóór 31 december) via Myminfin, ook als er niets gewijzigd is.</li>
   <li><b>Wijziging binnen 30 dagen:</b> Elke vervanging van een bestuurder moet binnen 30 dagen worden bijgewerkt.</li>
 </ul>
-<h4><b>2. Publicaties in het Belgisch Staatsblad (Griffie van de Ondernemingsrechtbank):</b></h4>
+<h4><b>2. Publicaties in het Belgisch Staatsblad (elektronische neerlegging via JustAct):</b></h4>
 <ul>
-  <li>Elke statutenwijziging, bestuurderswissel of verplaatsing van de maatschappelijke zetel moet gebeuren via formulier I (Deel B) dat bij de griffie wordt neergelegd.</li>
+  <li>Elke statutenwijziging, bestuurderswissel of verplaatsing van de maatschappelijke zetel wordt online neergelegd via het platform <b>JustAct</b> (https://justact-ctz.just.fgov.be/justact/). Er is geen papieren formulier meer nodig.</li>
+  <li>Enkel de neerlegging van de jaarrekening gebeurt nog bij de griffie van de Ondernemingsrechtbank.</li>
 </ul>
 """,
         "de": """
@@ -6259,9 +6237,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Jährliche Bestätigung:</b> Pflichtbestätigung mindestens einmal pro Jahr (vor dem 31. Dezember) über Myminfin, auch wenn sich nichts geändert hat.</li>
   <li><b>Änderung innerhalb von 30 Tagen:</b> Jeder Wechsel eines Verwalters muss innerhalb von 30 Tagen aktualisiert werden.</li>
 </ul>
-<h4><b>2. Veröffentlichungen im Belgischen Staatsblatt (Kanzlei des Unternehmensgerichts):</b></h4>
+<h4><b>2. Veröffentlichungen im Belgischen Staatsblatt (elektronische Einreichung über JustAct):</b></h4>
 <ul>
-  <li>Jede Satzungsänderung, jeder Verwalterwechsel oder jede Verlegung des Gesellschaftssitzes muss mit dem Formular I (Teil B) bei der Kanzlei eingereicht werden.</li>
+  <li>Jede Satzungsänderung, jeder Verwalterwechsel oder jede Verlegung des Gesellschaftssitzes wird online über die Plattform <b>JustAct</b> eingereicht (https://justact-ctz.just.fgov.be/justact/). Ein Papierformular ist nicht mehr nötig.</li>
+  <li>Nur die Hinterlegung des Jahresabschlusses erfolgt weiterhin bei der Kanzlei des Unternehmensgerichts.</li>
 </ul>
 """,
         "en": """
@@ -6274,9 +6253,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Annual Confirmation:</b> Mandatory confirmation at least once a year (before 31 December) on Myminfin, even if nothing has changed.</li>
   <li><b>Update within 30 days:</b> Any replacement of a director must be updated within 30 days.</li>
 </ul>
-<h4><b>2. Publications in the Belgian Official Gazette (Registry of the Enterprise Court):</b></h4>
+<h4><b>2. Publications in the Belgian Official Gazette (electronic filing via JustAct):</b></h4>
 <ul>
-  <li>Any amendment of the articles of association, change of director or transfer of the registered office must be filed with the Registry using form I (Part B).</li>
+  <li>Any amendment of the articles of association, change of director or transfer of the registered office is filed online on the <b>JustAct</b> platform (https://justact-ctz.just.fgov.be/justact/). No paper form is needed.</li>
+  <li>Only the filing of the annual accounts is still done with the registry of the Enterprise Court.</li>
 </ul>
 """,
     },
@@ -6809,10 +6789,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Body / Participants: {body}",
     },
     "gov_pdf_registry": {
-        "fr": "Statut publication Greffe / Moniteur : {status}",
-        "nl": "Publicatiestatus Griffie / Staatsblad: {status}",
-        "de": "Veröffentlichungsstatus Kanzlei / Staatsblatt: {status}",
-        "en": "Registry / Gazette publication status: {status}",
+        "fr": "Statut publication Moniteur (JustAct) : {status}",
+        "nl": "Publicatiestatus Staatsblad (JustAct): {status}",
+        "de": "Veröffentlichungsstatus Staatsblatt (JustAct): {status}",
+        "en": "Gazette publication status (JustAct): {status}",
     },
     "gov_pdf_resolutions": {
         "fr": "2. Résolutions Adoptées",
@@ -7357,22 +7337,22 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "gov_form_none": {"fr": "Aucun", "nl": "Geen", "de": "Keine", "en": "None"},
     "gov_form_statutes": {
-        "fr": "Formulaire I (Statuts / Siège / Dissolution)",
-        "nl": "Formulier I (Statuten / Zetel / Ontbinding)",
-        "de": "Formular I (Satzung / Sitz / Auflösung)",
-        "en": "Form I (Articles / Registered office / Dissolution)",
+        "fr": "Dépôt électronique JustAct (Statuts / Siège / Dissolution)",
+        "nl": "Elektronische neerlegging via JustAct (Statuten / Zetel / Ontbinding)",
+        "de": "Elektronische Einreichung über JustAct (Satzung / Sitz / Auflösung)",
+        "en": "Electronic filing via JustAct (Articles / Registered office / Dissolution)",
     },
     "gov_form_directors": {
-        "fr": "Formulaire II (Administrateurs / Représentation)",
-        "nl": "Formulier II (Bestuurders / Vertegenwoordiging)",
-        "de": "Formular II (Verwalter / Vertretung)",
-        "en": "Form II (Directors / Representation)",
+        "fr": "Dépôt électronique JustAct (Administrateurs / Représentation)",
+        "nl": "Elektronische neerlegging via JustAct (Bestuurders / Vertegenwoordiging)",
+        "de": "Elektronische Einreichung über JustAct (Verwalter / Vertretung)",
+        "en": "Electronic filing via JustAct (Directors / Representation)",
     },
     "gov_form_seat": {
-        "fr": "Formulaire I (Modification de siège)",
-        "nl": "Formulier I (Wijziging van de zetel)",
-        "de": "Formular I (Sitzänderung)",
-        "en": "Form I (Change of registered office)",
+        "fr": "Dépôt électronique JustAct (Modification de siège)",
+        "nl": "Elektronische neerlegging via JustAct (Wijziging van de zetel)",
+        "de": "Elektronische Einreichung über JustAct (Sitzänderung)",
+        "en": "Electronic filing via JustAct (Change of registered office)",
     },
     "gov_reason_statutes": {
         "fr": "Modification des statuts ou objet de l'ASBL",
