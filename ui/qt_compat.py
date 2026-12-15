@@ -185,4 +185,4 @@ except ImportError:
         QFileIconProvider = QSizeGrip = QDialogButtonBox = QButtonGroup = QProgressBar = QObject = DummyQt
         Qt = QSize = QEvent = QIcon = QFont = QPixmap = QFontDatabase = QLocale = QTranslator = QLibraryInfo = QPalette = QColor = QImage = QPainter = (
             QDesktopServices
-        ) = QUrl = QSvgRenderer = QTimer = QShortcut = QKeySequence = QPrinter = QPrintDialog = QPrintPreviewDialog = QGuiApplication = QThread = DummyQt
+        ) = QUrl = QStandardPaths = QSvgRenderer = QTimer = QShortcut = QKeySequence = QPrinter = QPrintDialog = QPrintPreviewDialog = QGuiApplication = QThread = DummyQt
