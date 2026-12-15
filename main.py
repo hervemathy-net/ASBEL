@@ -124,7 +124,7 @@ def main():
         try:
             app.processEvents()
             diagnose_widget_font(window, "fenêtre principale")
-            diagnose_widget_font(getattr(window, "new_button", None), "bouton Nouveau")
+            diagnose_widget_font(getattr(window, "file_button", None), "bouton Fichier")
             diagnose_widget_font(getattr(window, "fiscal_year_label", None), "information d'exercice")
         except Exception as err:
             print(f"Diagnostic des polices impossible : {err}", file=sys.stderr)
