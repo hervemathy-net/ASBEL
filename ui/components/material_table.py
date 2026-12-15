@@ -18,9 +18,20 @@ def _log_ignored(err):
         SessionManager.get_logger().debug(f"Ignored incident in material_table.py: {err}")
 
 
+MIN_COLUMN_WIDTH = 60
+MAX_AUTO_COLUMN_WIDTH = 360
+CELL_PADDING = 16
+
+
 class MaterialTable(QTableWidget):
     def __init__(self, headers=None, parent=None):
         super().__init__(parent)
+        # True while the table itself changes column widths (not the user)
+        self._is_adapting = False
+        # True once the user has resized a column with the mouse
+        self._has_manual_widths = False
+        # True once a view has set explicit column ratios
+        self._has_ratios = False
         if headers:
             self.setColumnCount(len(headers))
             self.setHorizontalHeaderLabels(headers)
@@ -41,6 +52,7 @@ class MaterialTable(QTableWidget):
         # Interactive: allows manual resizing with the mouse on ALL borders
         header.setSectionResizeMode(QHeaderView.Interactive)
         header.setStretchLastSection(False)
+        header.sectionResized.connect(self._on_section_resized)
 
         self.setAlternatingRowColors(True)
         self.setMinimumHeight(180)
@@ -58,8 +70,44 @@ class MaterialTable(QTableWidget):
         Args:
             ratios: One positive number per column, in column order.
         """
-        for col, ratio in enumerate(ratios[: self.columnCount()]):
-            self.setColumnWidth(col, max(1, int(ratio)))
+        self._has_ratios = True
+        self._is_adapting = True
+        try:
+            for col, ratio in enumerate(ratios[: self.columnCount()]):
+                self.setColumnWidth(col, max(1, int(ratio)))
+        finally:
+            self._is_adapting = False
+
+    def fit_columns_to_content(self):
+        """
+        Give each column a width based on its header and content, then fill the viewport.
+
+        Wide columns get more room and narrow ones (dates, amounts) less. Columns stay
+        resizable with the mouse. Nothing is done once the user has resized a column or
+        a view has set explicit ratios.
+        """
+        if self._has_ratios or self._has_manual_widths:
+            return
+        cols = self.columnCount()
+        if cols == 0 or self.rowCount() == 0:
+            return
+
+        header = self.horizontalHeader()
+        self._is_adapting = True
+        try:
+            for c in range(cols):
+                if self.isColumnHidden(c):
+                    continue
+                hint = max(self.sizeHintForColumn(c), header.sectionSizeHint(c)) + CELL_PADDING
+                self.setColumnWidth(c, min(max(hint, MIN_COLUMN_WIDTH), MAX_AUTO_COLUMN_WIDTH))
+        finally:
+            self._is_adapting = False
+        self._adapt_column_widths()
+
+    def _on_section_resized(self, _column, old_size, new_size):
+        """Remember that the user resized a column by hand."""
+        if not self._is_adapting and old_size != new_size:
+            self._has_manual_widths = True
 
     def dragEnterEvent(self, event):
         if event.mimeData() and event.mimeData().hasUrls():
@@ -111,6 +159,13 @@ class MaterialTable(QTableWidget):
         self._adapt_column_widths()
 
     def _adapt_column_widths(self):
+        self._is_adapting = True
+        try:
+            self._scale_widths()
+        finally:
+            self._is_adapting = False
+
+    def _scale_widths(self):
         cols = self.columnCount()
         if cols == 0:
             return
@@ -120,7 +175,7 @@ class MaterialTable(QTableWidget):
         if vw <= 50:
             return
 
-        min_w = 60
+        min_w = MIN_COLUMN_WIDTH
         total_min = min_w * cols
 
         col_widths = [self.columnWidth(c) for c in range(cols)]

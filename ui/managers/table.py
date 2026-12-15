@@ -98,6 +98,7 @@ class TableManager:
                 for c, item in enumerate(row_items):
                     if item is not None:
                         table.setItem(r, c, item)
+            table.fit_columns_to_content()
         else:
             table.setRowCount(1)
             cols = table.columnCount()
