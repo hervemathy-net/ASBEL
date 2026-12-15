@@ -416,10 +416,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Initial: {initial} | {count} ops",
     },
     "dash_cash_detail": {
-        "fr": "Initial : {initial} | Caisse arrêtée",
-        "nl": "Begin: {initial} | Kas afgesloten",
-        "de": "Anfang: {initial} | Kasse abgeschlossen",
-        "en": "Initial: {initial} | Cash closed",
+        "fr": "Initial : {initial}",
+        "nl": "Begin: {initial}",
+        "de": "Anfang: {initial}",
+        "en": "Initial: {initial}",
     },
     "dash_net_result": {
         "fr": "Résultat net exercice : {result}",
