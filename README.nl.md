@@ -105,35 +105,12 @@ QT_QPA_PLATFORM=offscreen uv run pytest
 
 ## Technische architectuur
 
-De bedrijfslaag (`core/`) is strikt gescheiden van de gebruikersinterface (`ui/`). `core/` hangt nooit af van Qt of van `ui/`.
+De bedrijfslaag (`core/`) is strikt gescheiden van de gebruikersinterface (`ui/`): `core/` hangt nooit af van Qt. Bedragen gebruiken altijd `decimal.Decimal`, afgerond op 2 decimalen (`ROUND_HALF_UP`).
 
-```text
-asbel/
-├── main.py                    # Ingangspunt
-├── assets/                    # Ingebedde bronnen
-│   ├── fonts/                 # TTF-lettertypen (Andika, Hack) en hun licenties
-│   └── icons/lucide/          # Lucide-SVG-pictogrammen en hun licentie
-├── core/                      # Bedrijfsmotor, zonder enige GUI-afhankelijkheid
-│   ├── calculators/           # Belgische regelgevende rekenmodules (btw, RPB, vrijwilligers, afschrijvingen)
-│   ├── managers/              # Bedrijfsmanagers (sessie, container, PCMN, PDF-rapporten...)
-│   ├── models/                # Getypeerde gegevensmodellen (Decimal, dataclasses)
-│   ├── regulatory/            # Wettelijke PCMN-nomenclatuur (JSON)
-│   └── utils/                 # Validators (KBO, IBAN, gestructureerde mededeling), bedragen, bestandsnamen, JSON
-├── ui/                        # Grafische interface (PySide6 / PyQt6)
-│   ├── components/            # Herbruikbare componenten (tabellen, responsief raster, KPI-kaart)
-│   ├── dialogs/               # Invoerdialogen en modale vensters
-│   ├── managers/              # Grafische managers (thema, pictogrammen, formulieren...)
-│   ├── styles/                # QSS-themamotor (licht, donker, hoge leesbaarheid)
-│   ├── utils/                 # Lettertypen, bronnen en achtergrondtaken
-│   └── views/                 # De hoofdweergaven
-├── tests/                     # Geautomatiseerde tests
-│   ├── unit/                  # Gerichte unittests
-│   ├── integration/           # Integratietests (containers, interface)
-│   └── static/                # AST-controles en verificatie van de bronnen
-└── CONVENTIONS.md             # Regels voor architectuur, stijl en bedrijfslogica (in het Frans)
-```
+* [`ARCHITECTURE.md`](ARCHITECTURE.md): mappenstructuur, rol van elke module, levenscyclus van een boekjaar, lettertypen.
+* [`CONVENTIONS.md`](CONVENTIONS.md): regels voor code, internationalisering en bedrijfslogica.
 
-Bedragen gebruiken altijd `decimal.Decimal`, afgerond op 2 decimalen (`ROUND_HALF_UP`). De codeerregels staan in detail in [`CONVENTIONS.md`](CONVENTIONS.md) en de architectuur in [`ARCHITECTURE.md`](ARCHITECTURE.md) (beide in het Frans).
+Beide documenten zijn in het Frans geschreven.
 
 ### Inhoud van een `.asbel`-container
 
@@ -153,6 +130,18 @@ Bedragen gebruiken altijd `decimal.Decimal`, afgerond op 2 decimalen (`ROUND_HAL
 | `asbel_session.log` | Sessielogboek. |
 
 De voorkeuren van de gebruiker (taal, thema...) worden apart bewaard in `config.json`.
+
+---
+
+## Bijdragen: reviews zijn welkom
+
+ASB€L is een jong project, ontwikkeld door één persoon met de hulp van artificiële intelligentie. Drie soorten review zijn bijzonder waardevol:
+
+* **Ervaren ontwikkelaars (Python / Qt):** review van de code, de architectuur en de tests. Startpunten: [`ARCHITECTURE.md`](ARCHITECTURE.md) en [`CONVENTIONS.md`](CONVENTIONS.md) (beide in het Frans).
+* **Boekhouders en VZW-experts:** controle van de naleving van de regelgeving: rekeningstelsel (PCMN), Bijlagen 7 en 8, rekenmodules (btw-vrijstelling, RPB, vrijwilligers, afschrijvingen) en wettelijke termijnen.
+* **Moedertaalsprekers (Nederlands, Duits, Engels):** controle van de vertalingen van de interface en van de boekhoudkundige en juridische terminologie. De teksten staan in het woordenboek `TRANSLATIONS` van `core/managers/i18n.py`.
+
+De sectie « Guide de relecture » van [`ARCHITECTURE.md`](ARCHITECTURE.md) geeft aan waar u moet kijken volgens uw profiel. Om een fout te melden of een verbetering voor te stellen, opent u een *issue* of een *pull request* op de repository van het project. Zelfs een korte opmerking is zeer nuttig.
 
 ---
 

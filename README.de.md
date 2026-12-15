@@ -105,35 +105,12 @@ QT_QPA_PLATFORM=offscreen uv run pytest
 
 ## Technische Architektur
 
-Die Fachschicht (`core/`) ist strikt von der Benutzeroberfläche (`ui/`) getrennt. `core/` hängt nie von Qt oder von `ui/` ab.
+Die Fachschicht (`core/`) ist strikt von der Benutzeroberfläche (`ui/`) getrennt: `core/` hängt nie von Qt ab. Beträge verwenden immer `decimal.Decimal`, auf 2 Dezimalstellen gerundet (`ROUND_HALF_UP`).
 
-```text
-asbel/
-├── main.py                    # Einstiegspunkt
-├── assets/                    # Eingebettete Ressourcen
-│   ├── fonts/                 # TTF-Schriften (Andika, Hack) und ihre Lizenzen
-│   └── icons/lucide/          # Lucide-SVG-Symbole und ihre Lizenz
-├── core/                      # Fachlogik, ohne jede GUI-Abhängigkeit
-│   ├── calculators/           # Belgische regulatorische Rechner (MwSt., IPM, Freiwillige, Abschreibungen)
-│   ├── managers/              # Fach-Manager (Sitzung, Container, PCMN, PDF-Berichte...)
-│   ├── models/                # Typisierte Datenmodelle (Decimal, Dataclasses)
-│   ├── regulatory/            # Gesetzliche PCMN-Nomenklatur (JSON)
-│   └── utils/                 # Validatoren (ZDU, IBAN, strukturierte Mitteilung), Beträge, Dateinamen, JSON
-├── ui/                        # Grafische Oberfläche (PySide6 / PyQt6)
-│   ├── components/            # Wiederverwendbare Komponenten (Tabellen, responsives Raster, KPI-Karte)
-│   ├── dialogs/               # Eingabedialoge und modale Fenster
-│   ├── managers/              # Grafische Manager (Design, Symbole, Formulare...)
-│   ├── styles/                # QSS-Designengine (hell, dunkel, hohe Lesbarkeit)
-│   ├── utils/                 # Schriften, Ressourcen und Hintergrundaufgaben
-│   └── views/                 # Die Hauptansichten
-├── tests/                     # Automatisierte Tests
-│   ├── unit/                  # Gezielte Unit-Tests
-│   ├── integration/           # Integrationstests (Container, Oberfläche)
-│   └── static/                # AST-Prüfungen und Ressourcenkontrolle
-└── CONVENTIONS.md             # Regeln für Architektur, Stil und Fachlogik (auf Französisch)
-```
+* [`ARCHITECTURE.md`](ARCHITECTURE.md): Ordnerstruktur, Rolle jedes Moduls, Lebenszyklus eines Geschäftsjahres, Schriften.
+* [`CONVENTIONS.md`](CONVENTIONS.md): Regeln für Code, Internationalisierung und Fachlogik.
 
-Beträge verwenden immer `decimal.Decimal`, auf 2 Dezimalstellen gerundet (`ROUND_HALF_UP`). Die Programmierregeln sind in [`CONVENTIONS.md`](CONVENTIONS.md) und die Architektur in [`ARCHITECTURE.md`](ARCHITECTURE.md) ausführlich beschrieben (beide auf Französisch).
+Beide Dokumente sind auf Französisch verfasst.
 
 ### Inhalt eines `.asbel`-Containers
 
@@ -153,6 +130,18 @@ Beträge verwenden immer `decimal.Decimal`, auf 2 Dezimalstellen gerundet (`ROUN
 | `asbel_session.log` | Sitzungsprotokoll. |
 
 Die Benutzereinstellungen (Sprache, Design...) werden getrennt in `config.json` gespeichert.
+
+---
+
+## Mitwirken: Überprüfungen sind willkommen
+
+ASB€L ist ein junges Projekt, das von einer einzigen Person mit Hilfe künstlicher Intelligenz entwickelt wird. Drei Arten der Überprüfung sind besonders wertvoll:
+
+* **Erfahrene Entwicklerinnen und Entwickler (Python / Qt):** Durchsicht des Codes, der Architektur und der Tests. Ausgangspunkte: [`ARCHITECTURE.md`](ARCHITECTURE.md) und [`CONVENTIONS.md`](CONVENTIONS.md) (beide auf Französisch).
+* **Buchhalterinnen, Buchhalter und WBO-Fachleute:** Prüfung der Einhaltung der Vorschriften: Kontenrahmen (PCMN), Anlagen 7 und 8, Rechner (MwSt.-Befreiung, IPM, Freiwillige, Abschreibungen) und gesetzliche Fristen.
+* **Muttersprachler (Niederländisch, Deutsch, Englisch):** Prüfung der Übersetzungen der Oberfläche und der buchhalterischen und juristischen Terminologie. Die Texte stehen im Wörterbuch `TRANSLATIONS` in `core/managers/i18n.py`.
+
+Der Abschnitt « Guide de relecture » in [`ARCHITECTURE.md`](ARCHITECTURE.md) zeigt, wo Sie je nach Profil ansetzen können. Um einen Fehler zu melden oder eine Verbesserung vorzuschlagen, eröffnen Sie ein *Issue* oder einen *Pull Request* im Repository des Projekts. Auch eine kurze Anmerkung hilft sehr.
 
 ---
 

@@ -1,20 +1,25 @@
-# 🏗️ Architecture du Projet ASB€L
+# Architecture du Projet ASB€L
 
-## 📌 Principes Fondamentaux
+Ce document décrit l'organisation technique d'ASB€L : couches, modules, cycle de vie d'un exercice et polices. Il ne répète pas les autres documents :
+
+- [`README.md`](README.md) (et ses traductions) : présentation, installation, fonctionnalités, crédits.
+- [`CONVENTIONS.md`](CONVENTIONS.md) : règles de code, de nommage, d'internationalisation, données persistées et règles métier.
+
+## Principes fondamentaux
 
 1. **Séparation des couches (Core vs UI)** : Le module `core` ne contient aucune dépendance vers des composants graphiques (PySide6/PyQt6). Toute l'interface utilisateur réside exclusivement dans `ui/`.
 2. **Single Responsibility Principle (SRP)** : Chaque fichier a une responsabilité unique et clairement identifiée.
 3. **Persistance Autonome (.asbel)** : L'ensemble des données d'un exercice comptable est stocké dans un conteneur `.asbel` (archive ZIP compressée), accompagné d'un contrôle d'intégrité SHA-256. Aucune donnée ne quitte l'ordinateur.
-4. **Types monétaires** : tout calcul financier utilise `decimal.Decimal` quantizé à 2 décimales (`ROUND_HALF_UP`). La conversion d'une valeur en montant passe par `to_money`, `to_decimal` et `quantize_money` (`core/utils/money.py`).
-5. **Interface sans émoji** : aucun émoji texte dans l'interface. Les icônes sont des SVG vectoriels Lucide (`assets/icons/lucide/`), obtenus via `get_hd_action_icon()`.
+4. **Un objet, un chemin d'import** : chaque objet s'importe depuis le module qui le définit, sans façade ni réexportation.
+5. **Règles transverses dans `CONVENTIONS.md`** : types monétaires (`Decimal`), interface sans émoji, internationalisation, nommage et JSON y sont détaillés et ne sont pas répétés ici.
 
 ---
 
-## 📐 Organisation Modulaire
+## Organisation des dossiers
 
 ```text
 asbel/
-├── main.py                    # Point d'entrée de l'application et runner de tests (--test)
+├── main.py                    # Point d'entrée de l'application
 ├── README.md                  # Documentation utilisateur et guide de démarrage (anglais)
 ├── README.fr.md               # Idem en français
 ├── README.nl.md               # Idem en néerlandais
@@ -26,29 +31,104 @@ asbel/
 │   ├── icons/                 # Icônes de contrôles (cases, flèches) et bibliothèque Lucide SVG (licence dans lucide/LICENSE)
 │   ├── i18n/                  # Traductions Qt (.qm) FR / NL / DE / EN
 │   └── models/                # Schémas explicatifs des modèles de bons de commande
-├── core/                      # Moteur métier (Hors-GUI)
-│   ├── calculators/           # Calculateurs légaux belges (TVA, IPM, Volontaires, Amortissements)
-│   ├── managers/              # Managers métier (session, conteneur .asbel, configuration, PCMN, PDF, bons de commande, i18n, gouvernance...)
-│   ├── models/                # Modèles de données typés (dataclasses, Decimal)
-│   ├── regulatory/            # Nomenclature PCMN légale (JSON)
-│   ├── sepa/                  # Générateur de payload et QR Code EPC-SEPA
-│   └── utils/                 # Validateurs (CBE, IBAN, Comm. structurée, NRN), noms des fichiers de données, métadonnées de l'organisation, références structurées, conversion des montants en Decimal (money), lecture et écriture JSON (session_files)
-├── ui/                        # Interface Utilisateur (PySide6 / PyQt6, via ui/qt_compat.py)
-│   ├── components/            # Composants réutilisables (MaterialTable, ResponsiveGrid, StatCard, StatusBadge)
-│   ├── dialogs/               # Boîtes de dialogue, assistant de reprise et pop-ups sur mesure
-│   ├── managers/              # Managers graphiques (thème, icônes, tableaux, formulaires, aide, raccourcis...)
-│   ├── styles/                # Feuille de style QSS centralisée (Thèmes Clair, Sombre, Contraste)
-│   ├── utils/                 # Chargement des polices, icônes et autres ressources d'interface
-│   └── views/                 # Les 10 vues principales de l'application
-└── tests/                     # Suite de tests automatisés modulaires
+├── core/                      # Moteur métier (aucune dépendance Qt)
+│   ├── calculators/           # Calculateurs réglementaires belges (TVA, IPM, volontaires, amortissements), importés directement
+│   ├── managers/              # Managers métier
+│   │   ├── session.py         # SessionManager : dossier de travail temporaire, sauvegardes .bak, journal de session
+│   │   ├── container.py       # AsbelContainerManager : création, extraction et contrôle d'intégrité des .asbel
+│   │   ├── config.py          # ConfigManager : préférences de l'utilisateur (config.json), mises en cache
+│   │   ├── fiscal_year.py     # FiscalYearManager : totaux, report à nouveau, gel et dégel d'un exercice
+│   │   ├── i18n.py            # I18nManager et dictionnaire TRANSLATIONS (FR / NL / DE / EN)
+│   │   ├── pcmn.py            # PCMNManager : chargement des comptes, libellés traduits, suggestion de compte
+│   │   ├── pdf_report.py      # Rapports PDF (ReportLab) et pagination « Page X sur Y »
+│   │   ├── bank_parser.py     # Import des extraits bancaires et modèles d'importation (presets)
+│   │   └── ...                # Autres managers : bons de commande, gouvernance, budget, documents...
+│   ├── models/                # Modèles de données typés (dataclasses, Decimal), sans texte par défaut
+│   ├── regulatory/            # pcmn_asbel.json : classe de chaque compte du PCMN légal
+│   ├── sepa/                  # qr_generator.py : payload EPC-SEPA et QR Code en Python pur (ISO/IEC 18004)
+│   └── utils/                 # Utilitaires partagés entre couches
+│       ├── filenames.py       # Noms des fichiers de données du conteneur
+│       ├── session_files.py   # Lecture et écriture JSON (read_session_json, write_session_json, read_json_file)
+│       ├── money.py           # to_money, to_decimal, quantize_money
+│       ├── organization.py    # Métadonnées de l'association
+│       ├── validators.py      # Validateurs (BCE, IBAN, communication structurée, NRN)
+│       ├── structured_reference.py, formatters.py, pdf_fonts.py, supporting_docs.py
+├── ui/                        # Interface utilisateur (PySide6 / PyQt6)
+│   ├── qt_compat.py           # Point d'entrée unique des imports Qt, avec repli gracieux si Qt est absent
+│   ├── components/            # MaterialTable (avec dépôt de fichiers), ResponsiveGrid, StatCard, StatusBadge
+│   ├── dialogs/               # Dialogues d'encodage, assistant d'exercice (fiscal_year_wizard), messages, documents
+│   ├── managers/              # Managers graphiques
+│   │   ├── theme.py           # ThemeManager : couleurs, polices, contrastes, palette (clair, sombre, haute lisibilité)
+│   │   ├── icons.py           # IconManager, get_icon, get_hd_action_icon : icônes Lucide adaptées au thème
+│   │   ├── factory.py         # create_button et autres fabriques de widgets
+│   │   ├── table.py           # TableManager : création et remplissage des tableaux
+│   │   ├── dialog.py          # DialogManager : fenêtres modales thématisées
+│   │   ├── notification.py    # NotificationManager : messages, confirmations, toasts
+│   │   ├── sidebar.py         # SidebarManager : barre latérale repliable
+│   │   ├── translator.py      # TranslatorManager : traductions Qt (assets/i18n/*.qm)
+│   │   └── ...                # Formulaires, aide, raccourcis clavier...
+│   ├── styles/                # Feuille de style QSS centralisée (thèmes clair, sombre, haute lisibilité)
+│   ├── utils/                 # assets.py (chemins, polices, icône de fenêtre), background.py (tâches en arrière-plan)
+│   └── views/                 # Les 10 vues principales et main_window.py (fenêtre principale)
+└── tests/                     # Suite de tests automatisés
+    ├── conftest.py            # QApplication unique pour la session, dialogues modaux bloquants neutralisés
     ├── unit/                  # Tests unitaires ciblés par composant
-    ├── integration/           # Tests d'intégration (Conteneurs, UI)
+    ├── integration/           # Tests d'intégration (conteneurs, interface)
     └── static/                # Contrôle de syntaxe AST et présence des ressources
 ```
 
 ---
 
-## 🔤 Polices de caractères
+## Dépendances entre couches
+
+```text
+ui/views ──► ui/dialogs ──► ui/managers, ui/components, ui/utils
+    │              │                  │
+    └──────────────┴──────────────────┴──►  core/ (managers, calculators, models, utils)
+```
+
+- `ui/` appelle `core/` ; `core/` n'appelle jamais `ui/`. Une fonction du `core` qui ouvre une boîte de dialogue est une erreur d'architecture.
+- Les imports Qt de `ui/` passent par `ui/qt_compat.py`, qui choisit PySide6 ou PyQt6.
+- Les utilitaires partagés entre couches sont dans `core/utils/` ; ceux qui utilisent Qt vont dans `ui/utils/`.
+- Un traitement long s'exécute avec `run_in_background` (`ui/utils/background.py`) pour ne pas bloquer l'interface.
+
+---
+
+## Cycle de vie d'un exercice
+
+1. **Ouverture** : `AsbelContainerManager` extrait le conteneur `.asbel` (archive ZIP) dans le dossier de travail temporaire géré par `SessionManager`.
+2. **Travail** : les vues lisent et écrivent les fichiers JSON de la session avec `read_session_json` et `write_session_json`, sous les noms définis dans `core/utils/filenames.py`. `SessionManager` crée des sauvegardes de sécurité (`.bak`) et fournit le journal de session.
+3. **Enregistrement** : le dossier de travail est empaqueté dans un conteneur `.asbel`. Son intégrité (SHA-256) se vérifie avec `AsbelContainerManager.validate_container_integrity`.
+4. **Calculs et gel** : `FiscalYearManager` calcule les totaux et le report à nouveau, et gèle l'exercice (lecture seule).
+5. **Fermeture** : `SessionManager.cleanup()` nettoie le dossier temporaire.
+
+La liste des fichiers du conteneur et leurs constantes figure dans `CONVENTIONS.md` (chapitre 6). Les préférences de l'utilisateur (langue, thème...) restent hors conteneur, dans `config.json`, via `ConfigManager`.
+
+---
+
+## Internationalisation
+
+Tout texte affiché passe par `I18nManager.tr()`, qui lit le dictionnaire `TRANSLATIONS` (`core/managers/i18n.py`). `TranslatorManager` installe en plus les traductions Qt (`assets/i18n/*.qm`) pour les boîtes standard de Qt. Les règles détaillées sont dans `CONVENTIONS.md` (chapitre 4).
+
+---
+
+## Tests
+
+Les tests sont répartis en `tests/unit`, `tests/integration` et `tests/static`. La commande de lancement est donnée dans la section « Tests automatisés » du README.
+
+---
+
+## Guide de relecture
+
+| Profil | Où regarder |
+| :--- | :--- |
+| Développeurs | `core/managers/`, `ui/`, `tests/`, avec les règles de `CONVENTIONS.md`. |
+| Comptables | `core/calculators/`, `core/managers/pcmn.py`, `core/regulatory/pcmn_asbel.json` et les clés `pcmn_<code>` de `TRANSLATIONS`, `core/managers/fiscal_year.py`, rapports PDF (`core/managers/pdf_report.py`). |
+| Locuteurs natifs | `TRANSLATIONS` dans `core/managers/i18n.py` (chaque clé porte `fr`, `nl`, `de` et `en`) et les README traduits. |
+
+---
+
+## Polices de caractères
 
 Deux polices sont embarquées dans `assets/fonts/` :
 
@@ -57,7 +137,7 @@ Deux polices sont embarquées dans `assets/fonts/` :
 | `main` | **Andika** | Police de toute l'interface |
 | `monospace` | **Hack** | Texte à chasse fixe : empreintes SHA-256, contenu brut des pièces (.txt, .json, .csv) |
 
-Licences : Andika est sous SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). Hack est sous licence MIT, avec la licence Bitstream Vera pour les glyphes dont elle dérive (`assets/fonts/LICENSE.md`). Les icônes Lucide sont sous licence ISC, et MIT pour celles dérivées de Feather (`assets/icons/lucide/LICENSE`). Ces fichiers doivent rester présents à côté des ressources, car les licences imposent de les redistribuer avec elles.
+Les licences sont détaillées dans la section « Crédits » du README. Les fichiers de licence (`assets/fonts/OFL.txt`, `assets/fonts/LICENSE.md`, `assets/icons/lucide/LICENSE`) doivent rester présents à côté des ressources, car les licences imposent de les redistribuer avec elles.
 
 Aucune police emoji n'est utilisée. Si un fichier de ce type subsiste dans `assets/fonts/`, il doit être supprimé.
 

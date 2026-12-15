@@ -105,35 +105,10 @@ QT_QPA_PLATFORM=offscreen uv run pytest
 
 ## Architecture technique
 
-La couche métier (`core/`) est strictement séparée de l'interface utilisateur (`ui/`). `core/` ne dépend jamais de Qt ni de `ui/`.
+La couche métier (`core/`) est strictement séparée de l'interface utilisateur (`ui/`) : `core/` ne dépend jamais de Qt. Les montants utilisent toujours `decimal.Decimal`, arrondi à 2 décimales (`ROUND_HALF_UP`).
 
-```text
-asbel/
-├── main.py                    # Point d'entrée
-├── assets/                    # Ressources embarquées
-│   ├── fonts/                 # Polices TTF (Andika, Hack) et leurs licences
-│   └── icons/lucide/          # Icônes SVG Lucide et leur licence
-├── core/                      # Moteur métier, sans aucune dépendance GUI
-│   ├── calculators/           # Calculateurs réglementaires belges (TVA, IPM, volontaires, amortissements)
-│   ├── managers/              # Managers métier (session, conteneur, PCMN, rapports PDF...)
-│   ├── models/                # Modèles de données typés (Decimal, dataclasses)
-│   ├── regulatory/            # Nomenclature PCMN légale (JSON)
-│   └── utils/                 # Validateurs (BCE, IBAN, communication structurée), montants, noms de fichiers, JSON
-├── ui/                        # Interface graphique (PySide6 / PyQt6)
-│   ├── components/            # Composants réutilisables (tableaux, grille réactive, carte KPI)
-│   ├── dialogs/               # Dialogues d'encodage et fenêtres modales
-│   ├── managers/              # Managers graphiques (thème, icônes, formulaires...)
-│   ├── styles/                # Moteur de thèmes QSS (clair, sombre, haute lisibilité)
-│   ├── utils/                 # Polices, ressources et tâches en arrière-plan
-│   └── views/                 # Les vues principales
-├── tests/                     # Tests automatisés
-│   ├── unit/                  # Tests unitaires ciblés
-│   ├── integration/           # Tests d'intégration (conteneurs, interface)
-│   └── static/                # Contrôles AST et vérification des ressources
-└── CONVENTIONS.md             # Règles d'architecture, de style et règles métier
-```
-
-Les montants utilisent toujours `decimal.Decimal`, arrondi à 2 décimales (`ROUND_HALF_UP`). Les règles de code sont détaillées dans [`CONVENTIONS.md`](CONVENTIONS.md) et l'architecture dans [`ARCHITECTURE.md`](ARCHITECTURE.md).
+* [`ARCHITECTURE.md`](ARCHITECTURE.md) : organisation des dossiers, rôle de chaque module, cycle de vie d'un exercice, polices.
+* [`CONVENTIONS.md`](CONVENTIONS.md) : règles de code, d'internationalisation et règles métier.
 
 ### Contenu d'un conteneur `.asbel`
 
@@ -153,6 +128,18 @@ Les montants utilisent toujours `decimal.Decimal`, arrondi à 2 décimales (`ROU
 | `asbel_session.log` | Journal de session. |
 
 Les préférences de l'utilisateur (langue, thème...) sont conservées à part, dans `config.json`.
+
+---
+
+## Contribuer : des relectures sont bienvenues
+
+ASB€L est un projet jeune, développé par une seule personne avec l'aide de l'intelligence artificielle. Trois types de relecture sont particulièrement précieux :
+
+* **Développeurs et développeuses expérimentés (Python / Qt) :** relecture du code, de l'architecture et des tests. Points de départ : [`ARCHITECTURE.md`](ARCHITECTURE.md) et [`CONVENTIONS.md`](CONVENTIONS.md).
+* **Comptables et experts des ASBL :** vérification de la conformité réglementaire : plan comptable (PCMN), Annexes 7 et 8, calculateurs (franchise TVA, IPM, volontaires, amortissements) et échéances légales.
+* **Locuteurs natifs (néerlandais, allemand, anglais) :** vérification des traductions de l'interface et de la terminologie comptable et juridique. Les textes se trouvent dans le dictionnaire `TRANSLATIONS` de `core/managers/i18n.py`.
+
+La section « Guide de relecture » de [`ARCHITECTURE.md`](ARCHITECTURE.md) indique où regarder selon votre profil. Pour signaler une erreur ou proposer une amélioration, ouvrez une *issue* ou une *pull request* sur le dépôt du projet. Une remarque courte est déjà très utile.
 
 ---
 

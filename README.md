@@ -107,35 +107,12 @@ QT_QPA_PLATFORM=offscreen uv run pytest
 
 ## Technical architecture
 
-The business layer (`core/`) is strictly separated from the user interface (`ui/`). `core/` never depends on Qt nor on `ui/`.
+The business layer (`core/`) is strictly separated from the user interface (`ui/`): `core/` never depends on Qt. Monetary amounts always use `decimal.Decimal` rounded to 2 decimals (`ROUND_HALF_UP`).
 
-```text
-asbel/
-├── main.py                    # Entry point
-├── assets/                    # Embedded resources
-│   ├── fonts/                 # TTF fonts (Andika, Hack) and their licenses
-│   └── icons/lucide/          # Lucide SVG icons and their license
-├── core/                      # Business engine, without any GUI dependency
-│   ├── calculators/           # Belgian regulatory calculators (VAT, IPM, volunteers, depreciation)
-│   ├── managers/              # Business managers (session, container, PCMN, PDF reports...)
-│   ├── models/                # Typed data models (Decimal, dataclasses)
-│   ├── regulatory/            # Legal PCMN nomenclature (JSON)
-│   └── utils/                 # Validators (CBE, IBAN, structured reference), money, file names, JSON
-├── ui/                        # Graphical interface (PySide6 / PyQt6)
-│   ├── components/            # Reusable components (tables, responsive grid, KPI card)
-│   ├── dialogs/               # Entry dialogs and modal windows
-│   ├── managers/              # Graphical managers (theme, icons, forms...)
-│   ├── styles/                # QSS theme engine (light, dark, high readability)
-│   ├── utils/                 # Font, asset and background task helpers
-│   └── views/                 # The main views
-├── tests/                     # Automated tests
-│   ├── unit/                  # Targeted unit tests
-│   ├── integration/           # Integration tests (containers, interface)
-│   └── static/                # AST checks and resource verification
-└── CONVENTIONS.md             # Architecture, style and business rules (in French)
-```
+* [`ARCHITECTURE.md`](ARCHITECTURE.md): folder layout, role of each module, fiscal year life cycle, fonts.
+* [`CONVENTIONS.md`](CONVENTIONS.md): coding, internationalization and business rules.
 
-Monetary amounts always use `decimal.Decimal` rounded to 2 decimals (`ROUND_HALF_UP`). The coding rules are detailed in [`CONVENTIONS.md`](CONVENTIONS.md), and the technical details in [`ARCHITECTURE.md`](ARCHITECTURE.md) (both in French).
+Both documents are written in French.
 
 ### Content of a `.asbel` container
 
@@ -155,6 +132,18 @@ Monetary amounts always use `decimal.Decimal` rounded to 2 decimals (`ROUND_HALF
 | `asbel_session.log` | Session log. |
 
 The user preferences (language, theme...) are stored apart, in `config.json`.
+
+---
+
+## Contributing: reviews are welcome
+
+ASB€L is a young project, developed by one person with the help of artificial intelligence. Three kinds of review are especially valuable:
+
+* **Experienced developers (Python / Qt):** review of the code, the architecture and the tests. Starting points: [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`CONVENTIONS.md`](CONVENTIONS.md) (both in French).
+* **Accountants and NPO experts:** check of the regulatory compliance: chart of accounts (PCMN), Annexes 7 and 8, calculators (VAT exemption, IPM, volunteers, depreciation) and legal deadlines.
+* **Native speakers (Dutch, German, English):** check of the interface translations and of the accounting and legal terminology. The texts are in the `TRANSLATIONS` dictionary of `core/managers/i18n.py`.
+
+The "Guide de relecture" section of [`ARCHITECTURE.md`](ARCHITECTURE.md) tells you where to look according to your profile. To report a mistake or suggest an improvement, open an *issue* or a *pull request* on the project repository. Even a short remark is very useful.
 
 ---
 
