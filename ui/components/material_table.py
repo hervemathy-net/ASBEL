@@ -49,6 +49,18 @@ class MaterialTable(QTableWidget):
         """Set the callback called when files are dropped on the table."""
         self._file_drop_callback = callback
 
+    def set_column_ratios(self, ratios):
+        """
+        Set the relative width of each column.
+
+        The table keeps these proportions when it is resized, so a small value gives a narrow column.
+
+        Args:
+            ratios: One positive number per column, in column order.
+        """
+        for col, ratio in enumerate(ratios[: self.columnCount()]):
+            self.setColumnWidth(col, max(1, int(ratio)))
+
     def dragEnterEvent(self, event):
         if event.mimeData() and event.mimeData().hasUrls():
             event.acceptProposedAction()

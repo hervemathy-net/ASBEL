@@ -13,7 +13,7 @@ from core.managers import legal_calendar
 from core.managers.i18n import SUPPORTED_LANGUAGES, I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
 from core.managers.session import SessionManager
-from core.models.deadline import DEADLINE_DONE, DEADLINE_TODO, LegalDeadline
+from core.models.deadline import DEADLINE_DONE, DEADLINE_EXEMPT, DEADLINE_TODO, LegalDeadline
 
 
 def in_language(lang: str):
@@ -63,7 +63,40 @@ class TestLegalCalendarManager(unittest.TestCase):
         updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
         self.assertEqual(updated[idx].status, DEADLINE_DONE)
         updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
+        self.assertEqual(updated[idx].status, DEADLINE_EXEMPT)
+        updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
         self.assertEqual(updated[idx].status, DEADLINE_TODO)
+
+    def test_delete_custom_deadline(self):
+        deadlines = LegalCalendarManager.add_deadline("Réunion", "05-15", "Commune", 2026)
+        count = len(deadlines)
+        self.assertTrue(LegalCalendarManager.is_custom(deadlines[-1]))
+
+        updated = LegalCalendarManager.delete_deadline(count - 1, 2026)
+        self.assertEqual(len(updated), count - 1)
+        self.assertNotIn("Réunion", [d.title for d in updated])
+        self.assertEqual(len(LegalCalendarManager.load_deadlines(2026)), count - 1)
+
+    def test_standard_deadline_is_not_deleted(self):
+        before = LegalCalendarManager.load_deadlines(2026)
+        self.assertFalse(LegalCalendarManager.is_custom(before[0]))
+
+        after = LegalCalendarManager.delete_deadline(0, 2026)
+        self.assertEqual([d.title for d in after], [d.title for d in before])
+
+    def test_exempt_deadline_is_settled(self):
+        today = datetime.date.today()
+        exempt = LegalDeadline("12-31", "t", "r", DEADLINE_EXEMPT)
+        self.assertFalse(LegalCalendarManager.is_overdue(exempt, today.year - 1))
+
+        with in_language("nl"):
+            self.assertEqual(LegalCalendarManager.get_status_label(exempt), I18nManager.tr("ld_status_exempt", "nl"))
+
+        deadlines = LegalCalendarManager.load_deadlines(2026)
+        for deadline in deadlines:
+            deadline.status = DEADLINE_EXEMPT
+        LegalCalendarManager.save_deadlines(deadlines)
+        self.assertIsNone(LegalCalendarManager.get_next_upcoming_deadline(2026))
 
     def test_blank_recipient_is_internal(self):
         deadlines = LegalCalendarManager.add_deadline("Réunion", "05-15", "  ", 2026)

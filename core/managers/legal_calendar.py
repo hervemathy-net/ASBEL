@@ -9,7 +9,7 @@ import re
 from typing import Any
 
 from core.managers.i18n import I18nManager
-from core.models.deadline import DEADLINE_DONE, DEADLINE_TODO, DEADLINE_TODO_PRIORITY, LegalDeadline
+from core.models.deadline import DEADLINE_DONE, DEADLINE_EXEMPT, DEADLINE_TODO, DEADLINE_TODO_PRIORITY, LegalDeadline
 from core.utils.filenames import DEADLINES_FILE
 from core.utils.session_files import read_session_json, write_session_json
 
@@ -28,6 +28,20 @@ DEFAULT_LEGAL_DEADLINES = [
     {"due_date": "07-31", "title": "annual_accounts_filing", "recipient": "enterprise_court_registry", "status": DEADLINE_TODO},
     {"due_date": "12-31", "title": "ubo_confirmation", "recipient": "ubo_register", "status": DEADLINE_TODO},
 ]
+
+# Titles of the standard deadlines: any other title was typed by the user.
+STANDARD_TITLES = frozenset(d["title"] for d in DEFAULT_LEGAL_DEADLINES)
+
+# Statuses of a deadline that needs no further action (fulfilled or exempted).
+SETTLED_STATUSES = (DEADLINE_DONE, DEADLINE_EXEMPT)
+
+# Status reached when a deadline is toggled: to do -> done -> exempt -> to do.
+NEXT_STATUS = {
+    DEADLINE_TODO: DEADLINE_DONE,
+    DEADLINE_TODO_PRIORITY: DEADLINE_DONE,
+    DEADLINE_DONE: DEADLINE_EXEMPT,
+    DEADLINE_EXEMPT: DEADLINE_TODO,
+}
 
 
 class LegalCalendarManager:
@@ -83,11 +97,25 @@ class LegalCalendarManager:
 
     @classmethod
     def toggle_deadline_status(cls, index: int, year: int = 2026) -> list[LegalDeadline]:
-        """Switch a deadline between "to do" and "done" and return the updated list."""
+        """Move a deadline to its next status ("to do", "done", "exempt", then "to do" again) and return the updated list."""
         deadlines = cls.load_deadlines(year)
         if 0 <= index < len(deadlines):
             item = deadlines[index]
-            item.status = DEADLINE_TODO if item.status == DEADLINE_DONE else DEADLINE_DONE
+            item.status = NEXT_STATUS.get(item.status, DEADLINE_DONE)
+            cls.save_deadlines(deadlines)
+        return deadlines
+
+    @classmethod
+    def is_custom(cls, deadline: LegalDeadline) -> bool:
+        """Tell whether a deadline was added by the user, and is not one of the standard obligations."""
+        return deadline.title not in STANDARD_TITLES
+
+    @classmethod
+    def delete_deadline(cls, index: int, year: int = 2026) -> list[LegalDeadline]:
+        """Delete a custom deadline and return the updated list. A standard deadline is never deleted."""
+        deadlines = cls.load_deadlines(year)
+        if 0 <= index < len(deadlines) and cls.is_custom(deadlines[index]):
+            del deadlines[index]
             cls.save_deadlines(deadlines)
         return deadlines
 
@@ -99,7 +127,7 @@ class LegalCalendarManager:
         The real due date (see ``get_due_date``) is compared with today's date.
         A deadline whose date is unreadable is never overdue.
         """
-        if deadline.status == DEADLINE_DONE:
+        if deadline.status in SETTLED_STATUSES:
             return False
 
         due = cls.get_due_date(deadline, active_year)
@@ -119,7 +147,7 @@ class LegalCalendarManager:
         when all of them are overdue (past fiscal year), the earliest one is returned instead.
         Returns None when every deadline is done.
         """
-        pending = [d for d in cls.load_deadlines(active_year) if d.status != DEADLINE_DONE]
+        pending = [d for d in cls.load_deadlines(active_year) if d.status not in SETTLED_STATUSES]
         if not pending:
             return None
 
@@ -139,7 +167,7 @@ class LegalCalendarManager:
         """
         deadlines = cls.load_deadlines(active_year)
         overdue = cls.get_overdue_deadlines(active_year)
-        completed = [d for d in deadlines if d.status == DEADLINE_DONE]
+        completed = [d for d in deadlines if d.status in SETTLED_STATUSES]
         next_deadline = cls.get_next_upcoming_deadline(active_year)
 
         return {

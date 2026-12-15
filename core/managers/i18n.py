@@ -3933,10 +3933,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "<b>Calendar and Schedule of Legal and Tax Formalities</b>",
     },
     "ld_cal_subtitle": {
-        "fr": "<i>Suivi des obligations réglementaires belges pour Nano-ASBL (Assemblées, Greffe, TVA, IPM, UBO). Double-cliquez sur une ligne pour basculer son statut.</i>",
-        "nl": "<i>Opvolging van de Belgische wettelijke verplichtingen voor Nano-VZW's (Vergaderingen, Griffie, btw, RPB, UBO). Dubbelklik op een rij om de status te wijzigen.</i>",
-        "de": "<i>Überwachung der belgischen gesetzlichen Pflichten für Nano-WBO (Versammlungen, Kanzlei, MwSt., IPM, UBO). Doppelklicken Sie auf eine Zeile, um den Status umzuschalten.</i>",
-        "en": "<i>Follow-up of the Belgian regulatory obligations for Nano-NPOs (Assemblies, Registry, VAT, IPM, UBO). Double-click a row to toggle its status.</i>",
+        "fr": "<i>Suivi des obligations réglementaires belges pour Nano-ASBL (Assemblées, Greffe, TVA, IPM, UBO). "
+        "Double-cliquez sur une ligne pour faire défiler son statut (À réaliser, Effectuée, Dispensée).</i>",
+        "nl": "<i>Opvolging van de Belgische wettelijke verplichtingen voor Nano-VZW's (Vergaderingen, Griffie, btw, RPB, UBO). "
+        "Dubbelklik op een rij om de status te laten doorlopen (Uit te voeren, Uitgevoerd, Vrijgesteld).</i>",
+        "de": "<i>Überwachung der belgischen gesetzlichen Pflichten für Nano-WBO (Versammlungen, Kanzlei, MwSt., IPM, UBO). "
+        "Doppelklicken Sie auf eine Zeile, um den Status durchzuschalten (Zu erledigen, Erledigt, Befreit).</i>",
+        "en": "<i>Follow-up of the Belgian regulatory obligations for Nano-NPOs (Assemblies, Registry, VAT, IPM, UBO). "
+        "Double-click a row to cycle its status (To do, Done, Exempt).</i>",
     },
     "ld_col_due": {"fr": "Date Limite", "nl": "Uiterste Datum", "de": "Frist", "en": "Due Date"},
     "ld_col_title": {
@@ -4071,6 +4075,42 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Uitgevoerd / Conform",
         "de": "Erledigt / Konform",
         "en": "Done / Compliant",
+    },
+    "ld_status_exempt": {
+        "fr": "Dispensée",
+        "nl": "Vrijgesteld",
+        "de": "Befreit",
+        "en": "Exempt",
+    },
+    "ld_delete_tooltip": {
+        "fr": "Supprimer l'échéance personnalisée sélectionnée",
+        "nl": "De geselecteerde aangepaste deadline verwijderen",
+        "de": "Die ausgewählte eigene Frist löschen",
+        "en": "Delete the selected custom deadline",
+    },
+    "ld_delete_title": {
+        "fr": "Suppression d'une échéance",
+        "nl": "Verwijdering van een deadline",
+        "de": "Löschen einer Frist",
+        "en": "Deletion of a deadline",
+    },
+    "ld_select_to_delete": {
+        "fr": "Veuillez cliquer sur une échéance dans le tableau pour la sélectionner avant de supprimer.",
+        "nl": "Klik op een deadline in de tabel om ze te selecteren vóór het verwijderen.",
+        "de": "Klicken Sie vor dem Löschen auf eine Frist in der Tabelle, um sie auszuwählen.",
+        "en": "Click a deadline in the table to select it before deleting.",
+    },
+    "ld_delete_standard": {
+        "fr": "Les échéances légales standard ne peuvent pas être supprimées. Seules les échéances personnalisées le peuvent.",
+        "nl": "De standaard wettelijke deadlines kunnen niet worden verwijderd. Alleen aangepaste deadlines kunnen dat.",
+        "de": "Die gesetzlichen Standardfristen können nicht gelöscht werden. Nur eigene Fristen können gelöscht werden.",
+        "en": "The standard legal deadlines cannot be deleted. Only custom deadlines can.",
+    },
+    "ld_delete_confirm": {
+        "fr": "Voulez-vous supprimer l'échéance personnalisée '{title}' ?",
+        "nl": "Wilt u de aangepaste deadline '{title}' verwijderen?",
+        "de": "Möchten Sie die eigene Frist '{title}' löschen?",
+        "en": "Do you want to delete the custom deadline '{title}'?",
     },
     "ld_title_ipm_return": {
         "fr": "Déclaration Taxe sur le Patrimoine (IPM)",

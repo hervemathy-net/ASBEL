@@ -10,6 +10,7 @@ from typing import Any
 DEADLINE_TODO = "todo"
 DEADLINE_TODO_PRIORITY = "todo_priority"
 DEADLINE_DONE = "done"
+DEADLINE_EXEMPT = "exempt"
 
 
 @dataclass
@@ -21,7 +22,7 @@ class LegalDeadline:
         due_date: Day and month as ``MM-DD`` (e.g. "03-31"). The year comes from the fiscal year.
         title: Code of a standard obligation (e.g. "ipm_return"), or the text typed for a custom one.
         recipient: Code of a standard organization (e.g. "fps_finance"), or the text typed for a custom one.
-        status: One of ``DEADLINE_TODO``, ``DEADLINE_TODO_PRIORITY`` and ``DEADLINE_DONE``.
+        status: One of ``DEADLINE_TODO``, ``DEADLINE_TODO_PRIORITY``, ``DEADLINE_DONE`` and ``DEADLINE_EXEMPT``.
     """
 
     due_date: str

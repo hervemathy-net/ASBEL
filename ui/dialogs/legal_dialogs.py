@@ -9,11 +9,11 @@ import json
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import DEFAULT_RECIPIENT, LegalCalendarManager
 from core.managers.session import SessionManager
-from core.models.deadline import LegalDeadline
+from core.models.deadline import DEADLINE_DONE, DEADLINE_EXEMPT, LegalDeadline
 from core.utils.organization import get_organization_metadata
 from ui.components.material_table import MaterialTable
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
-from ui.dialogs.messages import ask_text, show_message
+from ui.dialogs.messages import ask_confirmation, ask_text, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.form import FormManager
@@ -29,6 +29,10 @@ from ui.qt_compat import (
     QVBoxLayout,
     QWidget,
 )
+
+
+# Color of the status cell: green when done, orange when exempt, red otherwise (still to do).
+_STATUS_COLORS = {DEADLINE_DONE: "success", DEADLINE_EXEMPT: "warning"}
 
 
 def _log_ignored(err):
@@ -220,6 +224,7 @@ def show_deadlines_calendar(parent_widget):
             I18nManager.tr("ld_col_status"),
         ]
     )
+    tbl.set_column_ratios((90, 340, 220, 160))
     tbl_w = tbl.get_widget(dlg)
     lay.addWidget(tbl_w, 1)
 
@@ -232,7 +237,11 @@ def show_deadlines_calendar(parent_widget):
                 date_item = TableManager.format_cell_item(LegalCalendarManager.format_due_date(item) or "—", align="center")
                 title_item = TableManager.format_cell_item(LegalCalendarManager.get_title_label(item) or "—")
                 recipient_item = TableManager.format_cell_item(LegalCalendarManager.get_recipient_label(item) or "—")
-                status_item = TableManager.format_status_item(LegalCalendarManager.get_status_label(item) or "—", align="center")
+                status_item = TableManager.format_status_item(
+                    LegalCalendarManager.get_status_label(item) or "—",
+                    status_type=_STATUS_COLORS.get(item.status, "danger"),
+                    align="center",
+                )
                 rows.append([date_item, title_item, recipient_item, status_item])
             TableManager.populate_table(tbl, rows)
         else:
@@ -277,6 +286,31 @@ def show_deadlines_calendar(parent_widget):
 
     btn_add.clicked.connect(add_deadline)
     btn_lay.addWidget(btn_add)
+
+    def delete_deadline():
+        row = tbl_w.currentRow()
+        delete_title = I18nManager.tr("ld_delete_title")
+        if not 0 <= row < len(deadlines):
+            show_message(dlg, delete_title, I18nManager.tr("ld_select_to_delete"), "warning")
+            return
+        item = deadlines[row]
+        if not LegalCalendarManager.is_custom(item):
+            show_message(dlg, delete_title, I18nManager.tr("ld_delete_standard"), "warning")
+            return
+        message = I18nManager.tr("ld_delete_confirm").format(title=LegalCalendarManager.get_title_label(item))
+        if ask_confirmation(dlg, delete_title, message):
+            LegalCalendarManager.delete_deadline(row, active_year)
+            refresh_table()
+            tbl.clear_cell_focus()
+
+    btn_delete = create_button(
+        I18nManager.tr("delete"),
+        role="danger",
+        icon="delete",
+        tooltip=I18nManager.tr("ld_delete_tooltip"),
+        on_click=delete_deadline,
+    )
+    btn_lay.addWidget(btn_delete)
 
     btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close")
     btn_close.clicked.connect(dlg.accept)
@@ -327,6 +361,7 @@ def show_overdue_reminder(parent_widget):
             I18nManager.tr("ld_col_status_short"),
         ]
     )
+    tbl.set_column_ratios((90, 340, 220, 110))
     tbl_w = tbl.get_widget(dlg)
     lay.addWidget(tbl_w, 1)
 
