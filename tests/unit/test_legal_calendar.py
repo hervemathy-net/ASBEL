@@ -147,8 +147,9 @@ class TestLegalCalendarManager(unittest.TestCase):
 
     def test_next_deadline_falls_back_to_earliest_overdue(self):
         # Fiscal year 2025: every deadline (31/12/2025 and the 2026 ones) is past on 15 December 2026.
+        # The earliest one is the UBO confirmation of 31/12/2025.
         with on_december_15():
-            self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2025).title, "ipm_return")
+            self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2025).title, "ubo_confirmation")
 
     def test_next_deadline_is_none_when_all_done(self):
         deadlines = LegalCalendarManager.load_deadlines(2026)
