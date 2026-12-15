@@ -119,9 +119,7 @@ class PdfReportManager:
         mono_style = ParagraphStyle(
             "TableMono", parent=styles["Normal"], fontName=fonts["mono"], fontSize=7.5, leading=11, textColor=colors.HexColor("#0f172a")
         )
-        amount_style = ParagraphStyle(
-            "TableAmount", parent=mono_style, alignment=TA_RIGHT
-        )
+        amount_style = ParagraphStyle("TableAmount", parent=mono_style, alignment=TA_RIGHT)
         table_header_style = ParagraphStyle("TableHeader", parent=styles["Normal"], fontName=fonts["bold"], fontSize=9, leading=12, textColor=colors.white)
         return {
             "title": title_style,
@@ -296,9 +294,16 @@ class PdfReportManager:
         for code in sorted(accounts.keys()):
             if code.startswith("7"):
                 value = totals_by_account.get(code, Decimal("0.00"))
-                income_rows.append([Paragraph(f"<b>{code}</b> — {PCMNManager.get_account_name(code)}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
+                income_rows.append(
+                    [Paragraph(f"<b>{code}</b> — {PCMNManager.get_account_name(code)}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])]
+                )
 
-        income_rows.append([Paragraph(f"<b>{I18nManager.tr('pr_a8_income_total')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["amount"])])
+        income_rows.append(
+            [
+                Paragraph(f"<b>{I18nManager.tr('pr_a8_income_total')}</b>", styles["cell"]),
+                Paragraph(f"<b>{_format_euro(total_income, '+')}</b>", styles["amount"]),
+            ]
+        )
 
         income_table = Table(income_rows, colWidths=[380, 140])
         income_table.setStyle(
@@ -325,9 +330,16 @@ class PdfReportManager:
         for code in sorted(accounts.keys()):
             if code.startswith("6"):
                 value = totals_by_account.get(code, Decimal("0.00"))
-                expense_rows.append([Paragraph(f"<b>{code}</b> — {PCMNManager.get_account_name(code)}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])])
+                expense_rows.append(
+                    [Paragraph(f"<b>{code}</b> — {PCMNManager.get_account_name(code)}", styles["cell"]), Paragraph(_format_euro(value), styles["amount"])]
+                )
 
-        expense_rows.append([Paragraph(f"<b>{I18nManager.tr('pr_a8_expense_total')}</b>", styles["cell"]), Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["amount"])])
+        expense_rows.append(
+            [
+                Paragraph(f"<b>{I18nManager.tr('pr_a8_expense_total')}</b>", styles["cell"]),
+                Paragraph(f"<b>{_format_euro(total_expense, '-')}</b>", styles["amount"]),
+            ]
+        )
 
         expense_table = Table(expense_rows, colWidths=[380, 140])
         expense_table.setStyle(
