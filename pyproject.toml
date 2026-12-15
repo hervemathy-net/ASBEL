@@ -65,10 +65,17 @@ ignore = [
     "BLE001",
     "S110",
     "S112",
-    # Style : conditions imbriquées parfois plus lisibles.
+    # Style : conditions imbriquées ou if/else explicites parfois plus lisibles qu'un ternaire.
     "SIM102",
+    "SIM108",
     # Gestion d'erreur par élément de boucle voulue (le surcoût n'existe que sous Python < 3.11).
     "PERF203",
+    # Lambda volontaire : elle empêche l'argument "checked" de clicked() d'être transmis au slot.
+    "PLW0108",
+    # Singleton de module (filtre d'icônes installé une seule fois).
+    "PLW0603",
+    # Boucles de construction des lignes de tableau plus lisibles qu'une compréhension.
+    "PERF401",
     # Accents et tirets typographiques français volontaires.
     "RUF001",
     "RUF002",
