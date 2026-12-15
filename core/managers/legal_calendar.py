@@ -17,6 +17,9 @@ from core.utils.session_files import read_session_json, write_session_json
 _STORED_DATE = re.compile(r"^(\d{2})-(\d{2})$")
 _TYPED_DATE = re.compile(r"^\s*(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*$")
 
+# Standard obligations of fiscal year N that fall due in year N+1 (the accounts are settled after the year ends).
+NEXT_YEAR_TITLES = frozenset({"ipm_return", "vat_listing", "general_assembly", "annual_accounts_filing"})
+
 # Recipient code used when the user does not give one.
 DEFAULT_RECIPIENT = "administration"
 
@@ -96,20 +99,14 @@ class LegalCalendarManager:
         """
         Tell whether a deadline is past and not yet fulfilled.
 
-        A past fiscal year is entirely overdue, a future one never is. For the current year,
-        the day and month of the deadline are compared with today's date.
+        The real due date (see ``get_due_date``) is compared with today's date.
+        A deadline whose date is unreadable is never overdue.
         """
         if deadline.status == DEADLINE_DONE:
             return False
 
-        today = datetime.date.today()
-        if active_year < today.year:
-            return True
-        if active_year > today.year:
-            return False
-
         due = cls.get_due_date(deadline, active_year)
-        return due is not None and today > due
+        return due is not None and datetime.date.today() > due
 
     @classmethod
     def get_overdue_deadlines(cls, active_year: int = 2026) -> list[LegalDeadline]:
@@ -199,14 +196,19 @@ class LegalCalendarManager:
 
     @classmethod
     def get_due_date(cls, deadline: LegalDeadline, year: int) -> datetime.date | None:
-        """Return the due date of a deadline in the given year, or None when it is not a ``MM-DD`` date."""
+        """
+        Return the real due date of a deadline for a fiscal year, or None when it is not a ``MM-DD`` date.
+
+        The standard obligations listed in ``NEXT_YEAR_TITLES`` fall due the year after the fiscal year.
+        """
         match = _STORED_DATE.match(str(deadline.due_date or ""))
         if not match:
             return None
         month, day = int(match.group(1)), int(match.group(2))
         if not 1 <= month <= 12 or day < 1:
             return None
-        return datetime.date(year, month, min(day, calendar.monthrange(year, month)[1]))
+        due_year = year + 1 if deadline.title in NEXT_YEAR_TITLES else year
+        return datetime.date(due_year, month, min(day, calendar.monthrange(due_year, month)[1]))
 
     @classmethod
     def format_due_date(cls, deadline: LegalDeadline) -> str:

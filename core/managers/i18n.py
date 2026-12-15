@@ -428,10 +428,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Net result for the year: {result}",
     },
     "dash_overdue": {
-        "fr": "RETARD ({count}) : {title}",
-        "nl": "ACHTERSTAND ({count}): {title}",
-        "de": "VERZUG ({count}): {title}",
-        "en": "OVERDUE ({count}): {title}",
+        "fr": "{title} — {count} en retard",
+        "nl": "{title} — {count} achterstallig",
+        "de": "{title} — {count} überfällig",
+        "en": "{title} — {count} overdue",
     },
     "dash_empty_open": {
         "fr": "Exercice ouvert, aucune écriture enregistrée pour le moment.",
