@@ -77,9 +77,7 @@ class LegalCalendarManager:
             year: Fiscal year.
         """
         deadlines = cls.load_deadlines(year)
-        deadlines.append(
-            LegalDeadline(due_date=due_date.strip(), title=title.strip(), recipient=recipient.strip() or "internal", status=DEADLINE_TODO)
-        )
+        deadlines.append(LegalDeadline(due_date=due_date.strip(), title=title.strip(), recipient=recipient.strip() or "internal", status=DEADLINE_TODO))
         cls.save_deadlines(deadlines)
         return deadlines
 
