@@ -195,6 +195,9 @@ class DashboardView(BaseResponsiveView):
             self.card_deadline.update_card("—", I18nManager.tr("dash_no_year_open"))
             TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("dash_empty_closed"))
 
+        # The card texts changed: recompute the grid height
+        self.kpi_grid.refresh_layout()
+
     def _on_import(self):
         if not require_fiscal_year(self, I18nManager.tr("dash_import_title")):
             return

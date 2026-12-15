@@ -8,7 +8,7 @@ import math
 import re
 
 from core.managers.session import SessionManager
-from ui.qt_compat import QGridLayout, QSize, QSizePolicy, QWidget
+from ui.qt_compat import QGridLayout, QSize, QSizePolicy, QTimer, QWidget
 
 
 def _log_ignored(err):
@@ -52,6 +52,19 @@ class ResponsiveGrid(QWidget):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._rearrange()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        # The window geometry is final only once the event loop runs: recompute then.
+        QTimer.singleShot(0, self.refresh_layout)
+
+    def refresh_layout(self):
+        """Recompute the columns and the height, e.g. after the content of an item changed."""
+        try:
+            self._rearrange(force=True)
+        except RuntimeError as err:
+            # The underlying Qt object may already be deleted when the timer fires.
+            _log_ignored(err)
 
     def _get_available_width(self):
         if self.window() and hasattr(self.window(), "width"):
@@ -118,6 +131,7 @@ class ResponsiveGrid(QWidget):
         cols = max(1, min(max_cols, num_items, 4))
 
         if cols == self._current_cols and not force:
+            self._update_height(valid_items, cols, avail_w, spacing)
             return
 
         self._current_cols = cols
@@ -141,22 +155,39 @@ class ResponsiveGrid(QWidget):
             col = idx % cols
             self.grid_layout.addWidget(widget, row, col)
 
-        rows = math.ceil(num_items / cols)
+        self._update_height(valid_items, cols, avail_w, spacing)
+
+    def _get_item_height(self, widget, width):
+        """Return the height an item needs at the given width (wrapped texts included)."""
+        h = 0
+        if hasattr(widget, "minimumHeight"):
+            try:
+                h = widget.minimumHeight()
+            except Exception as err:
+                _log_ignored(err)
+        if not h and hasattr(widget, "sizeHint"):
+            try:
+                h = widget.sizeHint().height()
+            except Exception as err:
+                _log_ignored(err)
+
+        layout = widget.layout() if hasattr(widget, "layout") and callable(widget.layout) else None
+        if layout is not None and layout.hasHeightForWidth():
+            try:
+                h = max(h, layout.totalHeightForWidth(width))
+            except Exception as err:
+                _log_ignored(err)
+        return h
+
+    def _update_height(self, valid_items, cols, avail_w, spacing):
+        """Set the minimum height so that every row fits its tallest item at the real column width."""
+        rows = math.ceil(len(valid_items) / cols)
+        grid_w = self.width() if self.width() > 100 else avail_w
+        col_w = max(1, int((grid_w - spacing * (cols - 1)) / cols))
 
         max_item_h = 38
         for w in valid_items:
-            h = 0
-            if hasattr(w, "minimumHeight"):
-                try:
-                    h = w.minimumHeight()
-                except Exception as err:
-                    _log_ignored(err)
-            if not h and hasattr(w, "sizeHint"):
-                try:
-                    h = w.sizeHint().height()
-                except Exception as err:
-                    _log_ignored(err)
-            max_item_h = max(max_item_h, h)
+            max_item_h = max(max_item_h, self._get_item_height(w, col_w))
 
         margins = self.grid_layout.contentsMargins()
         top_m = margins.top() if hasattr(margins, "top") else 0
@@ -164,6 +195,7 @@ class ResponsiveGrid(QWidget):
 
         total_h = rows * max_item_h + max(0, rows - 1) * spacing + top_m + bot_m
         self.setMinimumWidth(0)
-        self.setMinimumHeight(total_h)
+        if self.minimumHeight() != total_h:
+            self.setMinimumHeight(total_h)
         if hasattr(QSizePolicy, "Preferred"):
             self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
