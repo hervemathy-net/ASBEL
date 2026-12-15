@@ -7,6 +7,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import contextlib
 import getpass
 import os
+import sys
 
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
@@ -41,6 +42,23 @@ def _log_ignored(err):
         SessionManager.get_logger().debug(f"Ignored incident in dialog.py: {err}")
 
 
+def _get_mount_points() -> list[str]:
+    """
+    Return the usual mount points of removable drives for the current platform.
+
+    Windows is not concerned: its drives are already listed by the file picker under "Computer".
+    """
+    if sys.platform == "darwin":
+        return ["/Volumes"]
+    if sys.platform.startswith("linux"):
+        user = ""
+        with contextlib.suppress(Exception):
+            user = getpass.getuser()
+        mounts = [f"/run/media/{user}", f"/media/{user}"] if user else []
+        return [*mounts, "/media", "/mnt"]
+    return []
+
+
 def _get_sidebar_folders() -> list[str]:
     """
     Return the existing folders to offer in the side bar of the file picker.
@@ -49,10 +67,11 @@ def _get_sidebar_folders() -> list[str]:
     The standard folders (documents, desktop, downloads) and the usual mount points are added when they exist.
     """
     candidates = []
-    with contextlib.suppress(Exception):
-        import pwd
+    if os.name == "posix":
+        with contextlib.suppress(Exception):
+            import pwd
 
-        candidates.append(pwd.getpwuid(os.getuid()).pw_dir)
+            candidates.append(pwd.getpwuid(os.getuid()).pw_dir)
     candidates.append(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.HomeLocation))
     for location in (
         QStandardPaths.StandardLocation.DocumentsLocation,
@@ -67,12 +86,7 @@ def _get_sidebar_folders() -> list[str]:
         for name in ("Documents", "Desktop", "Downloads"):
             candidates.append(os.path.join(real_home, name))
 
-    user = ""
-    with contextlib.suppress(Exception):
-        user = getpass.getuser()
-    if user:
-        candidates.append(f"/run/media/{user}")
-    candidates.extend(["/media", "/mnt"])
+    candidates.extend(_get_mount_points())
 
     folders = []
     seen = set()
