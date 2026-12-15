@@ -22,6 +22,7 @@ from ui.dialogs.legal_dialogs import (
 )
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.factory import create_button, set_button_role
+from ui.managers.help import HelpManager
 from ui.managers.icons import get_hd_action_icon
 from ui.managers.responsive import ResponsiveManager
 from ui.managers.shortcut import ShortcutManager
@@ -187,7 +188,7 @@ class MainWindow(QMainWindow):
             role="secondary",
             icon="search",
             tooltip=I18nManager.tr("mw_help_tooltip"),
-            on_click=lambda: ShortcutManager.show_shortcuts_dialog(self),
+            on_click=lambda: HelpManager.show_help_dialog(self),
         )
         bar_layout.addWidget(self.help_button)
 
