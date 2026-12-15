@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from core.managers.governance import GovernanceManager
+from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.models.governance import (
     MAJORITY_SIMPLE,
@@ -65,11 +66,11 @@ class TestGovernanceManager(unittest.TestCase):
         pub1 = GovernanceManager.check_publication_requirements("AGO", [res1])
         self.assertTrue(pub1["gazette_required"])
         self.assertTrue(pub1["ubo_required"])
-        self.assertIn("Formulaire II", pub1["form"])
+        self.assertIn(I18nManager.tr("gov_form_directors"), pub1["form"])
 
         pub2 = GovernanceManager.check_publication_requirements("AGE", [])
         self.assertTrue(pub2["gazette_required"])
-        self.assertIn("Formulaire I", pub2["form"])
+        self.assertIn("JustAct", pub2["form"])
 
     def test_publication_keywords_directors_in_other_languages(self):
         # Only the flags are checked, so the test does not depend on the active language.

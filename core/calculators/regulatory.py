@@ -33,22 +33,32 @@ class VATCalculator:
 
 
 class HeritageTaxCalculator:
-    """Yearly tax on the net patrimony of a legal entity (above an exemption threshold)."""
+    """Yearly tax on the net patrimony of a legal entity (progressive brackets above an exemption threshold)."""
 
     EXEMPTION_THRESHOLD = 50000.0
-    TAX_RATE = 0.0015
+    # (lower bound, upper bound or None, rate): each rate applies only to the slice inside its bracket.
+    TAX_BRACKETS = (
+        (Decimal("50000"), Decimal("250000"), Decimal("0.0015")),
+        (Decimal("250000"), Decimal("500000"), Decimal("0.0030")),
+        (Decimal("500000"), None, Decimal("0.0045")),
+    )
 
     @classmethod
     def calculate_tax(cls, net_patrimony: float) -> dict[str, Any]:
         """
-        Compute the tax due on the part of the patrimony above the exemption threshold.
+        Compute the tax due, bracket by bracket, on the part of the patrimony above the exemption threshold.
 
         Returns:
             A dictionary with ``patrimony``, ``exemption_limit``, ``tax_due`` (float) and ``is_exempt`` (bool).
         """
         patrimony = to_decimal(net_patrimony)
-        threshold = to_decimal(cls.EXEMPTION_THRESHOLD)
-        tax = Decimal("0.00") if patrimony <= threshold else quantize_money((patrimony - threshold) * to_decimal(cls.TAX_RATE))
+        tax = Decimal("0.00")
+        for lower, upper, rate in cls.TAX_BRACKETS:
+            if patrimony <= lower:
+                break
+            top = patrimony if upper is None else min(patrimony, upper)
+            tax += (top - lower) * rate
+        tax = quantize_money(tax)
         return {"patrimony": net_patrimony, "exemption_limit": cls.EXEMPTION_THRESHOLD, "tax_due": float(tax), "is_exempt": tax == 0}
 
 
