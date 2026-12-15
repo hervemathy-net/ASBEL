@@ -29,12 +29,34 @@ def validate_modulo97(number_str: str) -> bool:
     return check == expected
 
 
+def validate_complement97(number_str: str) -> bool:
+    """
+    Check a Belgian control number based on the complement to 97.
+
+    The last two digits must equal 97 minus the remainder of the division of the preceding
+    digits by 97. This is the rule of the CBE number and of the national register number.
+    Any non-digit character is ignored.
+
+    Args:
+        number_str: Number to check, with or without separators.
+
+    Returns:
+        True if the control digits are correct (and at least 3 digits are given).
+    """
+    digits = re.sub(r"\D", "", str(number_str or ""))
+    if len(digits) < 3:
+        return False
+    base = int(digits[:-2])
+    check = int(digits[-2:])
+    return check == 97 - base % 97
+
+
 def validate_cbe_number(cbe_str: str) -> bool:
     """
     Check an enterprise number of the Crossroads Bank for Enterprises (CBE / BCE).
 
     A 9-digit number is completed with a leading zero. The number must have 10 digits,
-    start with 0 or 1 and pass the modulo-97 check.
+    start with 0 or 1 and pass the complement-to-97 check.
     """
     digits = re.sub(r"\D", "", str(cbe_str or ""))
     if len(digits) == 9:
@@ -43,7 +65,7 @@ def validate_cbe_number(cbe_str: str) -> bool:
         return False
     if digits[0] not in ("0", "1"):
         return False
-    return validate_modulo97(digits)
+    return validate_complement97(digits)
 
 
 def validate_belgian_iban(iban_str: str) -> bool:
@@ -71,23 +93,14 @@ def validate_structured_communication(comm_str: str) -> bool:
 
 def validate_nrn(nrn_str: str) -> bool:
     """
-    Check a Belgian National Register Number (NRN): 11 digits with a valid modulo-97.
+    Check a Belgian National Register Number (NRN): 11 digits with a valid complement to 97.
 
     Persons born in or after 2000 are supported (the base is then prefixed with "2").
     """
     digits = re.sub(r"\D", "", str(nrn_str or ""))
     if len(digits) != 11:
         return False
-    base_9 = int(digits[:9])
-    check_2 = int(digits[9:])
-    remainder_1900 = base_9 % 97
-    expected_1900 = 97 if remainder_1900 == 0 else remainder_1900
-    if check_2 == expected_1900:
-        return True
-    base_9_2000 = int("2" + digits[:9])
-    remainder_2000 = base_9_2000 % 97
-    expected_2000 = 97 if remainder_2000 == 0 else remainder_2000
-    return check_2 == expected_2000
+    return validate_complement97(digits) or validate_complement97("2" + digits)
 
 
 def validate_email(email_str: str) -> bool:
