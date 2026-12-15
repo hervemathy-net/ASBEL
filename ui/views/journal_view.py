@@ -64,36 +64,20 @@ class JournalView(BaseResponsiveView):
         self.operations_label = QLabel()
         act_layout.addWidget(self.operations_label)
 
-        self.entry_button = create_button(
-            I18nManager.tr("entry_cash_bank"), role="secondary", icon="cash", on_click=lambda: self._edit_entry_action()
-        )
-        self.import_button = create_button(
-            I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._import_statement_action
-        )
-        self.presets_button = create_button(
-            I18nManager.tr("import_presets"), role="secondary", icon="settings", on_click=self._edit_presets_action
-        )
-        self.reasons_button = create_button(
-            I18nManager.tr("motifs_and_categories"), role="secondary", icon="edit", on_click=self._edit_reasons_action
-        )
-        self.search_button = create_button(
-            I18nManager.tr("search_and_filters"), role="secondary", icon="search", on_click=self._search_action
-        )
-        self.missing_button = create_button(
-            I18nManager.tr("missing_vouchers"), role="secondary", icon="refresh", on_click=self._missing_docs_action
-        )
+        self.entry_button = create_button(I18nManager.tr("entry_cash_bank"), role="secondary", icon="cash", on_click=lambda: self._edit_entry_action())
+        self.import_button = create_button(I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._import_statement_action)
+        self.presets_button = create_button(I18nManager.tr("import_presets"), role="secondary", icon="settings", on_click=self._edit_presets_action)
+        self.reasons_button = create_button(I18nManager.tr("motifs_and_categories"), role="secondary", icon="edit", on_click=self._edit_reasons_action)
+        self.search_button = create_button(I18nManager.tr("search_and_filters"), role="secondary", icon="search", on_click=self._search_action)
+        self.missing_button = create_button(I18nManager.tr("missing_vouchers"), role="secondary", icon="refresh", on_click=self._missing_docs_action)
         self.renumber_button = create_button(
             I18nManager.tr("renumber_journal"),
             role="secondary",
             icon="refresh",
             on_click=lambda: self._renumber_journal(interactive=True),
         )
-        self.edit_button = create_button(
-            I18nManager.tr("edit_transaction"), role="secondary", icon="edit", on_click=self._edit_selected_action
-        )
-        self.delete_button = create_button(
-            I18nManager.tr("delete_transaction"), role="secondary", icon="delete", on_click=self._delete_selected_action
-        )
+        self.edit_button = create_button(I18nManager.tr("edit_transaction"), role="secondary", icon="edit", on_click=self._edit_selected_action)
+        self.delete_button = create_button(I18nManager.tr("delete_transaction"), role="secondary", icon="delete", on_click=self._delete_selected_action)
         buttons = [
             self.entry_button,
             self.import_button,
@@ -311,9 +295,7 @@ class JournalView(BaseResponsiveView):
         if not require_fiscal_year(self, I18nManager.tr("dash_import_title")):
             return
 
-        path = ask_file_path(
-            self, I18nManager.tr("dash_import_dialog"), I18nManager.tr("dash_import_filter"), mode="open"
-        )
+        path = ask_file_path(self, I18nManager.tr("dash_import_dialog"), I18nManager.tr("dash_import_filter"), mode="open")
         if path and os.path.exists(path):
             if path.lower().endswith((".csv", ".txt")):
                 entries, accepted = edit_import_preset(self, file_to_import=path)
@@ -403,7 +385,9 @@ class JournalView(BaseResponsiveView):
                 doc_text = f"{doc_name}" if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
                 doc_item = TableManager.format_cell_item(doc_text, align="center")
 
-                rows.append([number_item, date_item, counterparty_item, reason_item, category_item, income_item, expense_item, account_item, note_item, doc_item])
+                rows.append(
+                    [number_item, date_item, counterparty_item, reason_item, category_item, income_item, expense_item, account_item, note_item, doc_item]
+                )
             TableManager.populate_table(self.material_table, rows)
         else:
             TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("jr_empty_table"))

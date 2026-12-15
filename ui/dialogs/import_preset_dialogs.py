@@ -409,9 +409,7 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
             "col_balance": spn_balance.value(),
         }
         BankParserManager.save_import_presets(presets)
-        show_message(
-            dlg, I18nManager.tr("ip_saved_title"), I18nManager.tr("ip_saved").format(name=BankParserManager.get_preset_label(preset_code)), "success"
-        )
+        show_message(dlg, I18nManager.tr("ip_saved_title"), I18nManager.tr("ip_saved").format(name=BankParserManager.get_preset_label(preset_code)), "success")
 
     # 5. FIXED FOOTER
     btn_save_preset = create_button(
