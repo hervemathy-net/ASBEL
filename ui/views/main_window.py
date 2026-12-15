@@ -34,6 +34,7 @@ from ui.qt_compat import (
     QHBoxLayout,
     QLabel,
     QMainWindow,
+    QMenu,
     QPixmap,
     QStackedWidget,
     Qt,
@@ -133,32 +134,34 @@ class MainWindow(QMainWindow):
         bar_layout.setContentsMargins(8, 4, 8, 4)
         bar_layout.setSpacing(6)
 
-        self.new_button = create_button(
-            f"{I18nManager.tr('new')}",
-            role="secondary",
-            icon="new",
-            tooltip=I18nManager.tr("mw_new_tooltip"),
-            on_click=self.new_fiscal_year,
-        )
-        bar_layout.addWidget(self.new_button)
-
-        self.open_button = create_button(
-            f"{I18nManager.tr('open')}",
+        self.file_button = create_button(
+            I18nManager.tr("mw_file_button"),
             role="secondary",
             icon="open",
-            tooltip=I18nManager.tr("mw_open_tooltip"),
-            on_click=self.open_fiscal_year,
+            tooltip=I18nManager.tr("mw_file_tooltip"),
         )
-        bar_layout.addWidget(self.open_button)
-
-        self.save_button = create_button(
-            I18nManager.tr("save"),
-            role="secondary",
-            icon="save",
-            tooltip=I18nManager.tr("mw_save_tooltip"),
-            on_click=self.save_fiscal_year,
+        self.file_menu = QMenu(self.file_button)
+        self.file_menu.setToolTipsVisible(True)
+        menu_entries = (
+            ("new_action", "new", "new", "mw_new_tooltip", self.new_fiscal_year),
+            ("open_action", "open", "open", "mw_open_tooltip", self.open_fiscal_year),
+            ("save_action", "save", "save", "mw_save_tooltip", self.save_fiscal_year),
+            ("export_action", "export", "export", "mw_export_tooltip", self.export_fiscal_year),
         )
-        bar_layout.addWidget(self.save_button)
+        for attribute, text_key, icon_key, tooltip_key, handler in menu_entries:
+            action = self.file_menu.addAction(I18nManager.tr(text_key))
+            action.triggered.connect(lambda _checked=False, slot=handler: slot())
+            action.setToolTip(I18nManager.tr(tooltip_key))
+            icon = get_hd_action_icon(icon_key)
+            if icon:
+                action.setIcon(icon)
+            setattr(self, attribute, action)
+        self.file_menu.addSeparator()
+        self.freeze_action = self.file_menu.addAction(I18nManager.tr("mw_active_button"))
+        self.freeze_action.triggered.connect(lambda _checked=False: self.toggle_freeze())
+        self.freeze_action.setToolTip(I18nManager.tr("mw_freeze_tooltip"))
+        self.file_button.setMenu(self.file_menu)
+        bar_layout.addWidget(self.file_button)
 
         acronym = I18nManager.get_entity_acronym()
         self.identity_button = create_button(
@@ -187,15 +190,6 @@ class MainWindow(QMainWindow):
             on_click=lambda: ShortcutManager.show_shortcuts_dialog(self),
         )
         bar_layout.addWidget(self.help_button)
-
-        self.btn_freeze = create_button(
-            I18nManager.tr("mw_active_button"),
-            role="secondary",
-            icon="unfreeze",
-            tooltip=I18nManager.tr("mw_freeze_tooltip"),
-            on_click=self.toggle_freeze,
-        )
-        bar_layout.addWidget(self.btn_freeze)
 
         bar_layout.addStretch()
 
@@ -290,9 +284,6 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(I18nManager.tr("mw_credit", lang_code))
 
         bar_buttons = (
-            ("new_button", f"{I18nManager.tr('new', lang_code)} (.asbel)", "mw_new_tooltip"),
-            ("open_button", f"{I18nManager.tr('open', lang_code)} (.asbel)", "mw_open_tooltip"),
-            ("save_button", I18nManager.tr("save", lang_code), "mw_save_tooltip"),
             ("identity_button", f"{I18nManager.tr('identity', lang_code)} {acronym}", "mw_identity_tooltip"),
             ("deadlines_button", I18nManager.tr("calendar", lang_code), "mw_calendar_tooltip"),
             ("help_button", f"{I18nManager.tr('help', lang_code)} (F1)", "mw_help_tooltip"),
@@ -302,8 +293,17 @@ class MainWindow(QMainWindow):
             if button:
                 button.setText(text)
                 button.setToolTip(I18nManager.tr(tooltip_key, lang_code))
-        if getattr(self, "btn_freeze", None):
-            self.btn_freeze.setToolTip(I18nManager.tr("mw_freeze_tooltip", lang_code))
+        self.file_button.setText(I18nManager.tr("mw_file_button", lang_code))
+        self.file_button.setToolTip(I18nManager.tr("mw_file_tooltip", lang_code))
+        for action, key, tooltip_key in (
+            (self.new_action, "new", "mw_new_tooltip"),
+            (self.open_action, "open", "mw_open_tooltip"),
+            (self.save_action, "save", "mw_save_tooltip"),
+            (self.export_action, "export", "mw_export_tooltip"),
+        ):
+            action.setText(I18nManager.tr(key, lang_code))
+            action.setToolTip(I18nManager.tr(tooltip_key, lang_code))
+        self.freeze_action.setToolTip(I18nManager.tr("mw_freeze_tooltip", lang_code))
 
         new_modules = []
         for mod_key, icon_key, label, view_class in self.modules:
@@ -341,16 +341,16 @@ class MainWindow(QMainWindow):
 
         self.fiscal_year_label.setText(text)
         if self.fiscal_year_frozen:
-            self.btn_freeze.setText(f" {I18nManager.tr('mw_frozen_button')}")
+            self.freeze_action.setText(I18nManager.tr("mw_frozen_button"))
             icon_key, role = "lock", "danger"
         else:
-            self.btn_freeze.setText(f" {I18nManager.tr('mw_active_button')}")
+            self.freeze_action.setText(I18nManager.tr("mw_active_button"))
             icon_key, role = "unlock", "secondary"
         icon = get_hd_action_icon(icon_key)
         if icon:
-            self.btn_freeze.setIcon(icon)
-        # Restyles the button and adapts its icon to the new background
-        set_button_role(self.btn_freeze, role)
+            self.freeze_action.setIcon(icon)
+        # The file button turns red while the fiscal year is frozen, so the state stays visible
+        set_button_role(self.file_button, role)
 
     def refresh_all_views(self):
         """Reload the data of every view."""
@@ -423,11 +423,35 @@ class MainWindow(QMainWindow):
             show_overdue_reminder(self)
 
     def save_fiscal_year(self):
-        """Save the fiscal year as a .asbel container, at a new location or under a new name."""
-        default_name = f"exercice_{self.active_year}.asbel"
+        """Save the fiscal year silently in its current .asbel container (export when there is none yet)."""
+        if not self.container_path:
+            self.export_fiscal_year()
+            return
+
+        path = self.container_path
+        session_dir = SessionManager.get_session_dir()
+        year = self.active_year
+        self._set_busy(True)
+        run_in_background(
+            lambda: AsbelContainerManager.pack_asbel(path, str(session_dir), year=year),
+            lambda _result: self._finish_quick_save(path),
+            self._fail_save,
+        )
+
+    def _finish_quick_save(self, path):
+        """Release the window and confirm the silent save in the status bar."""
+        self._set_busy(False)
+        self.statusBar().showMessage(
+            I18nManager.tr("mw_saved_status").format(year=self.active_year, file=os.path.basename(path)),
+            5000,
+        )
+
+    def export_fiscal_year(self):
+        """Export the fiscal year as a .asbel container, at a new location or under a new name."""
+        default_name = I18nManager.tr("fw_default_filename").format(year=self.active_year)
         path = ask_file_path(
             self,
-            I18nManager.tr("sc_desc_save_exercise"),
+            I18nManager.tr("mw_export_title"),
             I18nManager.tr("da_container_filter"),
             mode="save",
             default_name=default_name,

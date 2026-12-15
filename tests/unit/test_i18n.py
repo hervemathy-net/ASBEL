@@ -51,6 +51,8 @@ class TestI18nManager(unittest.TestCase):
                 self.assertEqual(set(pattern.findall(text)), expected, f"Placeholders of '{key}' differ in '{lang}'")
 
     def test_save_and_export_texts_are_distinct(self):
+        for key in ("sc_desc_save_exercise", "mw_export_title", "mw_file_button", "mw_export_tooltip", "mw_saved_status"):
+            self.assertIn(key, TRANSLATIONS, f"The key '{key}' is not declared")
         for lang in ("fr", "nl", "de", "en"):
             save_text = I18nManager.tr("sc_desc_save_exercise", lang)
             export_text = I18nManager.tr("mw_export_title", lang)
