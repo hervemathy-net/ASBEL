@@ -13,7 +13,7 @@ import shutil
 from core.managers.container import AsbelContainerManager
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
-from core.utils.filenames import DOCUMENTS_DIR, DOCUMENTS_META_FILE
+from core.utils.filenames import DOCUMENTS_DIR, DOCUMENTS_META_FILE, JOURNAL_FILE
 from core.utils.session_files import read_session_json, write_session_json
 from core.utils.supporting_docs import get_doc_label
 from ui.components.material_table import MaterialTable
@@ -78,6 +78,19 @@ def _hash_files(paths: list) -> list[tuple[str, str]]:
     return digests
 
 
+def _get_linked_docs() -> set[str]:
+    """
+    Return the names of the supporting documents attached to a journal entry.
+
+    Returns:
+        The set of file names referenced by the ``supporting_doc`` key of the journal entries.
+    """
+    entries = read_session_json(JOURNAL_FILE, [])
+    if not isinstance(entries, list):
+        return set()
+    return {entry["supporting_doc"] for entry in entries if isinstance(entry, dict) and entry.get("supporting_doc")}
+
+
 class DocumentsArchiveView(BaseResponsiveView):
     """Archive of the documents of the fiscal year: filing by category, hashing and external backup."""
 
@@ -105,10 +118,12 @@ class DocumentsArchiveView(BaseResponsiveView):
         self.save_button = create_button(I18nManager.tr("save_exercise"), role="secondary", icon="save", on_click=self._save_fiscal_year_action)
         self.hash_button = create_button(I18nManager.tr("sha256_fingerprint"), role="secondary", icon="fingerprint", on_click=self._sha256_action)
         self.backup_button = create_button(I18nManager.tr("cloud_backup"), role="secondary", icon="cloud", on_click=self._external_backup_action)
+        self.replace_button = create_button(I18nManager.tr("da_replace"), role="secondary", icon="edit", on_click=self._replace_selected_action)
         self.delete_button = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_selected_action)
 
         buttons = [
             self.attach_button,
+            self.replace_button,
             self.categories_button,
             self.save_button,
             self.hash_button,
@@ -153,6 +168,7 @@ class DocumentsArchiveView(BaseResponsiveView):
 
         buttons = (
             (self.attach_button, "attach_doc", "da_attach_tooltip"),
+            (self.replace_button, "da_replace", "da_replace_tooltip"),
             (self.categories_button, "manage_categories", "da_categories_tooltip"),
             (self.save_button, "save_exercise", "da_save_tooltip"),
             (self.hash_button, "sha256_fingerprint", "da_hash_tooltip"),
@@ -367,6 +383,14 @@ class DocumentsArchiveView(BaseResponsiveView):
 
         if 0 <= current_row < len(self.shown_files):
             file_path = self.shown_files[current_row]
+            if file_path.name in _get_linked_docs():
+                show_message(
+                    self,
+                    I18nManager.tr("jr_delete_title"),
+                    I18nManager.tr("da_delete_linked").format(name=file_path.name),
+                    "warning",
+                )
+                return
             answer = QMessageBox.question(
                 self,
                 I18nManager.tr("mb_delete_confirm_title"),
@@ -389,6 +413,47 @@ class DocumentsArchiveView(BaseResponsiveView):
                     show_message(self, I18nManager.tr("error"), I18nManager.tr("da_delete_failed").format(error=err), "error")
         else:
             show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("da_select_to_delete"), "info")
+
+    def _replace_selected_action(self):
+        """Replace the content of the selected archived document, keeping its name and its links."""
+        if not require_fiscal_year(self, I18nManager.tr("da_replace_action")):
+            return
+
+        table_widget = self.material_table.get_widget(self.container)
+        current_row = table_widget.currentRow() if table_widget else -1
+        if not 0 <= current_row < len(self.shown_files):
+            show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("da_select_to_replace"), "info")
+            return
+
+        file_path = self.shown_files[current_row]
+        source = ask_file_path(self, I18nManager.tr("da_replace_dialog"), I18nManager.tr("da_all_files_filter"), mode="open")
+        if not source or not os.path.isfile(source):
+            return
+
+        # A different extension would change the file name and break the links with the journal.
+        extension = file_path.suffix.lower()
+        if os.path.splitext(source)[1].lower() != extension:
+            show_message(
+                self,
+                I18nManager.tr("da_replace"),
+                I18nManager.tr("da_replace_extension").format(extension=extension),
+                "warning",
+            )
+            return
+
+        try:
+            shutil.copy(source, file_path)
+        except Exception as err:
+            show_message(self, I18nManager.tr("error"), I18nManager.tr("da_archive_failed").format(error=err), "error")
+            return
+
+        self.refresh_data()
+        show_message(
+            self,
+            I18nManager.tr("da_replace"),
+            I18nManager.tr("da_replaced").format(name=file_path.name),
+            "success",
+        )
 
     def _apply_category_filter(self):
         # The first entry of the filter stands for "all the categories".
