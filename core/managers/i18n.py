@@ -3992,6 +3992,409 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Kein Governance-Akt oder Protokoll erfasst.",
         "en": "No governance act or minutes recorded.",
     },
+    # Governance — convocation, voting rules and detailed minutes
+    "gov_convocation_button": {"fr": "Convocation AG", "nl": "Oproeping AV", "de": "Einladung GV", "en": "AG notice"},
+    "gov_convocation_tooltip": {
+        "fr": "Préparer et envoyer par e-mail la convocation des membres à une assemblée ou à un conseil",
+        "nl": "De oproeping van de leden voor een vergadering of een raad voorbereiden en per e-mail versturen",
+        "de": "Die Einladung der Mitglieder zu einer Versammlung oder einem Rat vorbereiten und per E-Mail versenden",
+        "en": "Prepare and e-mail the notice convening the members to an assembly or a board meeting",
+    },
+    "gov_rules_button": {"fr": "Règles de vote", "nl": "Stemregels", "de": "Stimmregeln", "en": "Voting rules"},
+    "gov_rules_tooltip": {
+        "fr": "Définir la majorité et le quorum requis pour chaque type de point, selon les statuts",
+        "nl": "De vereiste meerderheid en het quorum voor elk soort punt bepalen, volgens de statuten",
+        "de": "Die erforderliche Mehrheit und das Quorum für jede Art von Punkt gemäß der Satzung festlegen",
+        "en": "Define the majority and the quorum required for each kind of point, according to the articles",
+    },
+    "gov_conv_title": {
+        "fr": "Convocation à une assemblée",
+        "nl": "Oproeping voor een vergadering",
+        "de": "Einladung zu einer Versammlung",
+        "en": "Notice of a meeting",
+    },
+    "gov_conv_dialog": {
+        "fr": "Convocation des Membres",
+        "nl": "Oproeping van de Leden",
+        "de": "Einladung der Mitglieder",
+        "en": "Notice to the Members",
+    },
+    "gov_conv_header": {
+        "fr": "<b>Préparation de la Convocation</b>",
+        "nl": "<b>Voorbereiding van de Oproeping</b>",
+        "de": "<b>Vorbereitung der Einladung</b>",
+        "en": "<b>Preparing the Notice</b>",
+    },
+    "gov_conv_hint": {
+        "fr": "Renseignez la date, le lieu et l'ordre du jour. Un e-mail de convocation est préparé dans votre logiciel de messagerie "
+        "pour tous les membres ayant une adresse e-mail (en copie cachée). L'ordre du jour proposé change avec la nature de la séance.",
+        "nl": "Vul de datum, de plaats en de agenda in. In uw e-mailprogramma wordt een oproeping voorbereid "
+        "voor alle leden met een e-mailadres (in blinde kopie). De voorgestelde agenda verandert met de aard van de zitting.",
+        "de": "Geben Sie Datum, Ort und Tagesordnung an. In Ihrem E-Mail-Programm wird eine Einladung "
+        "für alle Mitglieder mit E-Mail-Adresse vorbereitet (als Blindkopie). Die vorgeschlagene Tagesordnung ändert sich mit der Art der Sitzung.",
+        "en": "Enter the date, the place and the agenda. A notice e-mail is prepared in your mail application "
+        "for all the members with an e-mail address (as blind copy). The proposed agenda changes with the nature of the meeting.",
+    },
+    "gov_conv_recipients": {
+        "fr": "{count} membre(s) avec une adresse e-mail recevront la convocation.",
+        "nl": "{count} lid/leden met een e-mailadres ontvangen de oproeping.",
+        "de": "{count} Mitglied(er) mit E-Mail-Adresse erhalten die Einladung.",
+        "en": "{count} member(s) with an e-mail address will receive the notice.",
+    },
+    "gov_conv_send": {"fr": "Envoyer convocation", "nl": "Oproeping sturen", "de": "Einladung senden", "en": "Send notice"},
+    "gov_conv_send_tooltip": {
+        "fr": "Ouvrir votre logiciel de messagerie avec la convocation préremplie, puis l'enregistrer",
+        "nl": "Uw e-mailprogramma openen met de vooraf ingevulde oproeping en ze daarna opslaan",
+        "de": "Ihr E-Mail-Programm mit der vorausgefüllten Einladung öffnen und sie danach speichern",
+        "en": "Open your mail application with the prefilled notice, then record it",
+    },
+    "gov_field_time": {"fr": "Heure :", "nl": "Uur:", "de": "Uhrzeit:", "en": "Time:"},
+    "gov_time_hint": {"fr": "HH:MM", "nl": "UU:MM", "de": "HH:MM", "en": "HH:MM"},
+    "gov_field_location": {"fr": "Lieu :", "nl": "Plaats:", "de": "Ort:", "en": "Place:"},
+    "gov_field_agenda": {"fr": "Ordre du jour :", "nl": "Agenda:", "de": "Tagesordnung:", "en": "Agenda:"},
+    "gov_agenda_title_hint": {
+        "fr": "Intitulé du point",
+        "nl": "Naam van het agendapunt",
+        "de": "Bezeichnung des Punktes",
+        "en": "Title of the point",
+    },
+    "gov_agenda_remove_tooltip": {
+        "fr": "Retirer ce point de l'ordre du jour",
+        "nl": "Dit punt van de agenda verwijderen",
+        "de": "Diesen Punkt aus der Tagesordnung entfernen",
+        "en": "Remove this point from the agenda",
+    },
+    "gov_agenda_add": {"fr": "Ajouter un point", "nl": "Punt toevoegen", "de": "Punkt hinzufügen", "en": "Add a point"},
+    "gov_time_invalid_title": {"fr": "Heure invalide", "nl": "Ongeldig uur", "de": "Ungültige Uhrzeit", "en": "Invalid time"},
+    "gov_time_invalid": {
+        "fr": "Saisissez l'heure au format HH:MM (ex. 18:30).",
+        "nl": "Voer het uur in als UU:MM (bv. 18:30).",
+        "de": "Geben Sie die Uhrzeit im Format HH:MM ein (z. B. 18:30).",
+        "en": "Enter the time in the HH:MM format (e.g. 18:30).",
+    },
+    "gov_required_title": {
+        "fr": "Information requise",
+        "nl": "Vereiste informatie",
+        "de": "Angabe erforderlich",
+        "en": "Information required",
+    },
+    "gov_agenda_required": {
+        "fr": "Ajoutez au moins un point à l'ordre du jour.",
+        "nl": "Voeg minstens één punt toe aan de agenda.",
+        "de": "Fügen Sie der Tagesordnung mindestens einen Punkt hinzu.",
+        "en": "Add at least one point to the agenda.",
+    },
+    "gov_no_recipient": {
+        "fr": "Aucun membre n'a d'adresse e-mail dans le registre. Complétez d'abord les fiches des membres.",
+        "nl": "Geen enkel lid heeft een e-mailadres in het register. Vul eerst de ledenfiches aan.",
+        "de": "Kein Mitglied hat eine E-Mail-Adresse im Register. Vervollständigen Sie zuerst die Mitgliedskarten.",
+        "en": "No member has an e-mail address in the register. First complete the member records.",
+    },
+    "gov_notice_short_title": {
+        "fr": "Délai de convocation",
+        "nl": "Oproepingstermijn",
+        "de": "Einladungsfrist",
+        "en": "Notice period",
+    },
+    "gov_notice_short": {
+        "fr": "La date choisie est dans moins de {days} jours. En principe, une assemblée générale se convoque au moins {days} jours à l'avance "
+        "(vérifiez vos statuts). Envoyer quand même la convocation ?",
+        "nl": "De gekozen datum ligt binnen {days} dagen. In principe wordt een algemene vergadering minstens {days} dagen vooraf bijeengeroepen "
+        "(controleer uw statuten). De oproeping toch versturen?",
+        "de": "Das gewählte Datum liegt innerhalb von {days} Tagen. Eine Generalversammlung wird grundsätzlich mindestens {days} Tage im Voraus einberufen "
+        "(prüfen Sie Ihre Satzung). Die Einladung trotzdem versenden?",
+        "en": "The chosen date is less than {days} days away. In principle a general assembly is convened at least {days} days in advance "
+        "(check your articles). Send the notice anyway?",
+    },
+    "gov_mail_subject": {
+        "fr": "Convocation — {kind} du {date} — {org}",
+        "nl": "Oproeping — {kind} van {date} — {org}",
+        "de": "Einladung — {kind} vom {date} — {org}",
+        "en": "Notice — {kind} of {date} — {org}",
+    },
+    "gov_mail_body": {
+        "fr": "Bonjour,\n\nVous êtes convoqué(e) à la séance suivante de {org} :\n\n"
+        "Nature : {kind}\nDate : {date}\nHeure : {time}\nLieu : {location}\n\n"
+        "Ordre du jour :\n{agenda}\n\nCordialement,\n{org}",
+        "nl": "Beste,\n\nU wordt opgeroepen voor de volgende zitting van {org}:\n\n"
+        "Aard: {kind}\nDatum: {date}\nUur: {time}\nPlaats: {location}\n\n"
+        "Agenda:\n{agenda}\n\nMet vriendelijke groeten,\n{org}",
+        "de": "Guten Tag,\n\nSie sind zur folgenden Sitzung von {org} eingeladen:\n\n"
+        "Art: {kind}\nDatum: {date}\nUhrzeit: {time}\nOrt: {location}\n\n"
+        "Tagesordnung:\n{agenda}\n\nMit freundlichen Grüßen,\n{org}",
+        "en": "Hello,\n\nYou are convened to the following meeting of {org}:\n\n"
+        "Nature: {kind}\nDate: {date}\nTime: {time}\nPlace: {location}\n\n"
+        "Agenda:\n{agenda}\n\nKind regards,\n{org}",
+    },
+    "gov_mail_failed": {
+        "fr": "Impossible d'ouvrir le logiciel de messagerie par défaut. La convocation n'a pas été enregistrée.",
+        "nl": "De standaard e-mailtoepassing kon niet worden geopend. De oproeping is niet opgeslagen.",
+        "de": "Das Standard-E-Mail-Programm konnte nicht geöffnet werden. Die Einladung wurde nicht gespeichert.",
+        "en": "Unable to open the default mail application. The notice has not been recorded.",
+    },
+    "gov_conv_saved_title": {
+        "fr": "Convocation enregistrée",
+        "nl": "Oproeping opgeslagen",
+        "de": "Einladung gespeichert",
+        "en": "Notice recorded",
+    },
+    "gov_conv_saved": {
+        "fr": "La convocation pour la séance du <b>{date}</b> est enregistrée. Le procès-verbal pourra être rédigé à partir d'elle une fois la séance tenue.",
+        "nl": "De oproeping voor de zitting van <b>{date}</b> is opgeslagen. De notulen kunnen er na de zitting mee worden opgesteld.",
+        "de": "Die Einladung für die Sitzung vom <b>{date}</b> wurde gespeichert. Das Protokoll kann nach der Sitzung daraus erstellt werden.",
+        "en": "The notice for the meeting of <b>{date}</b> is recorded. The minutes can be drafted from it once the meeting has been held.",
+    },
+    "gov_conv_failed": {
+        "fr": "Impossible d'enregistrer la convocation.",
+        "nl": "De oproeping kon niet worden opgeslagen.",
+        "de": "Die Einladung konnte nicht gespeichert werden.",
+        "en": "Unable to record the notice.",
+    },
+    "gov_rules_title": {"fr": "Règles de vote", "nl": "Stemregels", "de": "Stimmregeln", "en": "Voting rules"},
+    "gov_rules_dialog": {
+        "fr": "Règles de Vote et de Quorum",
+        "nl": "Stem- en Quorumregels",
+        "de": "Abstimmungs- und Quorumregeln",
+        "en": "Voting and Quorum Rules",
+    },
+    "gov_rules_header": {
+        "fr": "<b>Majorité et Quorum par Type de Point</b>",
+        "nl": "<b>Meerderheid en Quorum per Soort Punt</b>",
+        "de": "<b>Mehrheit und Quorum je Art des Punktes</b>",
+        "en": "<b>Majority and Quorum by Kind of Point</b>",
+    },
+    "gov_rules_hint": {
+        "fr": "Indiquez, pour chaque type de point, la majorité et le quorum prévus par les statuts de votre association. "
+        "Les valeurs proposées sont indicatives : elles suivent les règles générales du Code des sociétés et des associations "
+        "et doivent être adaptées à vos statuts. Le quorum est une part des membres effectifs présents ou représentés.",
+        "nl": "Geef voor elk soort punt de meerderheid en het quorum op die de statuten van uw vereniging voorzien. "
+        "De voorgestelde waarden zijn indicatief: ze volgen de algemene regels van het Wetboek van vennootschappen en verenigingen "
+        "en moeten aan uw statuten worden aangepast. Het quorum is een deel van de werkende leden die aanwezig of vertegenwoordigd zijn.",
+        "de": "Geben Sie für jede Art von Punkt die Mehrheit und das Quorum an, die die Satzung Ihrer Vereinigung vorsieht. "
+        "Die vorgeschlagenen Werte sind unverbindlich: Sie folgen den allgemeinen Regeln des Gesellschafts- und Vereinigungsgesetzbuches "
+        "und müssen an Ihre Satzung angepasst werden. Das Quorum ist ein Anteil der anwesenden oder vertretenen ordentlichen Mitglieder.",
+        "en": "For each kind of point, enter the majority and the quorum provided by the articles of your association. "
+        "The proposed values are indicative: they follow the general rules of the Code of Companies and Associations "
+        "and must be adapted to your articles. The quorum is a share of the effective members present or represented.",
+    },
+    "gov_rules_quorum": {"fr": "Quorum :", "nl": "Quorum:", "de": "Quorum:", "en": "Quorum:"},
+    "gov_rules_no_quorum": {"fr": "Aucun", "nl": "Geen", "de": "Keines", "en": "None"},
+    "gov_rules_saved": {
+        "fr": "Les règles de vote sont enregistrées dans l'exercice.",
+        "nl": "De stemregels zijn in het boekjaar opgeslagen.",
+        "de": "Die Abstimmungsregeln wurden im Geschäftsjahr gespeichert.",
+        "en": "The voting rules are saved in the fiscal year.",
+    },
+    "gov_rules_failed": {
+        "fr": "Impossible d'enregistrer les règles de vote.",
+        "nl": "De stemregels konden niet worden opgeslagen.",
+        "de": "Die Abstimmungsregeln konnten nicht gespeichert werden.",
+        "en": "Unable to save the voting rules.",
+    },
+    "gov_point_accounts": {
+        "fr": "Approbation des comptes",
+        "nl": "Goedkeuring van de rekeningen",
+        "de": "Genehmigung der Konten",
+        "en": "Approval of the accounts",
+    },
+    "gov_point_discharge": {
+        "fr": "Décharge des administrateurs",
+        "nl": "Kwijting van de bestuurders",
+        "de": "Entlastung der Verwalter",
+        "en": "Discharge of the directors",
+    },
+    "gov_point_budget": {"fr": "Budget", "nl": "Begroting", "de": "Haushaltsplan", "en": "Budget"},
+    "gov_point_appointments": {
+        "fr": "Nominations et révocations",
+        "nl": "Benoemingen en ontslagen",
+        "de": "Ernennungen und Abberufungen",
+        "en": "Appointments and dismissals",
+    },
+    "gov_point_articles": {
+        "fr": "Modification des statuts",
+        "nl": "Wijziging van de statuten",
+        "de": "Änderung der Satzung",
+        "en": "Amendment of the articles",
+    },
+    "gov_point_purpose": {
+        "fr": "Modification de l'objet",
+        "nl": "Wijziging van het doel",
+        "de": "Änderung des Zwecks",
+        "en": "Amendment of the purpose",
+    },
+    "gov_point_dissolution": {"fr": "Dissolution", "nl": "Ontbinding", "de": "Auflösung", "en": "Dissolution"},
+    "gov_point_other": {"fr": "Autre point", "nl": "Ander punt", "de": "Sonstiger Punkt", "en": "Other point"},
+    "gov_pdf_majority_four_fifths": {
+        "fr": "Quatre cinquièmes",
+        "nl": "Vier vijfde",
+        "de": "Vier Fünftel",
+        "en": "Four fifths",
+    },
+    "gov_att_present": {"fr": "Présent", "nl": "Aanwezig", "de": "Anwesend", "en": "Present"},
+    "gov_att_represented": {"fr": "Représenté", "nl": "Vertegenwoordigd", "de": "Vertreten", "en": "Represented"},
+    "gov_att_excused": {"fr": "Excusé", "nl": "Verontschuldigd", "de": "Entschuldigt", "en": "Excused"},
+    "gov_att_absent": {"fr": "Absent", "nl": "Afwezig", "de": "Abwesend", "en": "Absent"},
+    "gov_agenda_previous_minutes": {
+        "fr": "Approbation du procès-verbal de la séance précédente",
+        "nl": "Goedkeuring van de notulen van de vorige zitting",
+        "de": "Genehmigung des Protokolls der vorherigen Sitzung",
+        "en": "Approval of the minutes of the previous meeting",
+    },
+    "gov_agenda_accounts": {
+        "fr": "Approbation des comptes annuels de l'exercice",
+        "nl": "Goedkeuring van de jaarrekening van het boekjaar",
+        "de": "Genehmigung des Jahresabschlusses des Geschäftsjahres",
+        "en": "Approval of the annual accounts of the fiscal year",
+    },
+    "gov_agenda_budget": {
+        "fr": "Adoption du budget de l'exercice suivant",
+        "nl": "Goedkeuring van de begroting van het volgende boekjaar",
+        "de": "Annahme des Haushaltsplans des folgenden Geschäftsjahres",
+        "en": "Adoption of the budget of the next fiscal year",
+    },
+    "gov_agenda_discharge": {
+        "fr": "Décharge aux administrateurs",
+        "nl": "Kwijting aan de bestuurders",
+        "de": "Entlastung der Verwalter",
+        "en": "Discharge to the directors",
+    },
+    "gov_agenda_appointments": {
+        "fr": "Nominations et démissions d'administrateurs",
+        "nl": "Benoemingen en ontslagen van bestuurders",
+        "de": "Ernennungen und Rücktritte von Verwaltern",
+        "en": "Appointments and resignations of directors",
+    },
+    "gov_agenda_articles": {
+        "fr": "Modification des statuts",
+        "nl": "Wijziging van de statuten",
+        "de": "Änderung der Satzung",
+        "en": "Amendment of the articles",
+    },
+    "gov_agenda_finances": {
+        "fr": "Situation financière et suivi des activités",
+        "nl": "Financiële toestand en opvolging van de activiteiten",
+        "de": "Finanzlage und Verfolgung der Aktivitäten",
+        "en": "Financial situation and follow-up of the activities",
+    },
+    "gov_agenda_misc": {"fr": "Divers", "nl": "Varia", "de": "Verschiedenes", "en": "Any other business"},
+    "gov_no_convocation": {
+        "fr": "Aucune convocation n'a encore été envoyée. Utilisez d'abord « {button} » pour convoquer les membres : "
+        "la date, le lieu et l'ordre du jour du procès-verbal en sont repris.",
+        "nl": "Er is nog geen oproeping verstuurd. Gebruik eerst «{button}» om de leden op te roepen: "
+        "de datum, de plaats en de agenda van de notulen worden eruit overgenomen.",
+        "de": "Es wurde noch keine Einladung versendet. Verwenden Sie zuerst „{button}“, um die Mitglieder einzuladen: "
+        "Datum, Ort und Tagesordnung des Protokolls werden daraus übernommen.",
+        "en": 'No notice has been sent yet. First use "{button}" to convene the members: '
+        "the date, the place and the agenda of the minutes are taken from it.",
+    },
+    "gov_field_convocation": {"fr": "Convocation :", "nl": "Oproeping:", "de": "Einladung:", "en": "Notice:"},
+    "gov_field_start": {
+        "fr": "Heure d'ouverture :",
+        "nl": "Openingsuur:",
+        "de": "Uhrzeit der Eröffnung:",
+        "en": "Opening time:",
+    },
+    "gov_field_end": {"fr": "Heure de clôture :", "nl": "Sluitingsuur:", "de": "Uhrzeit des Schlusses:", "en": "Closing time:"},
+    "gov_field_chair": {"fr": "Président :", "nl": "Voorzitter:", "de": "Vorsitzender:", "en": "Chairperson:"},
+    "gov_field_secretary": {"fr": "Secrétaire :", "nl": "Secretaris:", "de": "Schriftführer:", "en": "Secretary:"},
+    "gov_field_closing": {
+        "fr": "Clôture / observations :",
+        "nl": "Afsluiting / opmerkingen:",
+        "de": "Abschluss / Bemerkungen:",
+        "en": "Closing / remarks:",
+    },
+    "gov_field_annexes": {
+        "fr": "Annexes (une par ligne) :",
+        "nl": "Bijlagen (één per regel):",
+        "de": "Anlagen (eine pro Zeile):",
+        "en": "Annexes (one per line):",
+    },
+    "gov_closing_hint": {
+        "fr": "Levée de la séance, remarques finales...",
+        "nl": "Sluiting van de zitting, slotopmerkingen...",
+        "de": "Schluss der Sitzung, Schlussbemerkungen...",
+        "en": "Closing of the meeting, final remarks...",
+    },
+    "gov_annexes_hint": {
+        "fr": "Comptes annuels, rapport d'activité, liste des présences signée...",
+        "nl": "Jaarrekening, activiteitenverslag, ondertekende aanwezigheidslijst...",
+        "de": "Jahresabschluss, Tätigkeitsbericht, unterschriebene Anwesenheitsliste...",
+        "en": "Annual accounts, activity report, signed attendance list...",
+    },
+    "gov_group_header": {"fr": "Séance", "nl": "Zitting", "de": "Sitzung", "en": "Meeting"},
+    "gov_group_attendance": {"fr": "Présences", "nl": "Aanwezigheden", "de": "Anwesenheit", "en": "Attendance"},
+    "gov_group_votes": {"fr": "Points et votes", "nl": "Punten en stemmingen", "de": "Punkte und Abstimmungen", "en": "Points and votes"},
+    "gov_group_closing": {"fr": "Clôture", "nl": "Afsluiting", "de": "Abschluss", "en": "Closing"},
+    "gov_votes_hint": {
+        "fr": "Saisissez les voix de chaque point. Le résultat suit les règles de vote ; un point sans vote est considéré comme reporté.",
+        "nl": "Voer de stemmen van elk punt in. Het resultaat volgt de stemregels; een punt zonder stemming wordt als uitgesteld beschouwd.",
+        "de": "Erfassen Sie die Stimmen jedes Punktes. Das Ergebnis folgt den Abstimmungsregeln; ein Punkt ohne Abstimmung gilt als vertagt.",
+        "en": "Enter the votes of each point. The outcome follows the voting rules; a point without any vote is considered postponed.",
+    },
+    "gov_att_col_name": {"fr": "Membre", "nl": "Lid", "de": "Mitglied", "en": "Member"},
+    "gov_att_col_status": {"fr": "Présence", "nl": "Aanwezigheid", "de": "Anwesenheit", "en": "Attendance"},
+    "gov_att_col_proxy": {"fr": "Mandataire", "nl": "Volmachthouder", "de": "Bevollmächtigter", "en": "Proxy holder"},
+    "gov_att_counts": {
+        "fr": "Présents : {present} | Représentés : {represented} | Excusés : {excused} | Absents : {absent}",
+        "nl": "Aanwezig: {present} | Vertegenwoordigd: {represented} | Verontschuldigd: {excused} | Afwezig: {absent}",
+        "de": "Anwesend: {present} | Vertreten: {represented} | Entschuldigt: {excused} | Abwesend: {absent}",
+        "en": "Present: {present} | Represented: {represented} | Excused: {excused} | Absent: {absent}",
+    },
+    "gov_vote_col_point": {"fr": "Point", "nl": "Punt", "de": "Punkt", "en": "Point"},
+    "gov_vote_col_kind": {"fr": "Type", "nl": "Soort", "de": "Art", "en": "Kind"},
+    "gov_vote_col_for": {"fr": "Pour", "nl": "Voor", "de": "Dafür", "en": "For"},
+    "gov_vote_col_against": {"fr": "Contre", "nl": "Tegen", "de": "Dagegen", "en": "Against"},
+    "gov_vote_col_abstain": {"fr": "Abstentions", "nl": "Onthoudingen", "de": "Enthaltungen", "en": "Abstentions"},
+    "gov_vote_col_result": {"fr": "Résultat", "nl": "Resultaat", "de": "Ergebnis", "en": "Outcome"},
+    "gov_vote_col_decision": {
+        "fr": "Décision / observations",
+        "nl": "Beslissing / opmerkingen",
+        "de": "Beschluss / Bemerkungen",
+        "en": "Decision / remarks",
+    },
+    "gov_officers_required": {
+        "fr": "Le président et le secrétaire de séance sont obligatoires.",
+        "nl": "De voorzitter en de secretaris van de zitting zijn verplicht.",
+        "de": "Der Vorsitzende und der Schriftführer der Sitzung sind erforderlich.",
+        "en": "The chairperson and the secretary of the meeting are required.",
+    },
+    "gov_no_attendance": {
+        "fr": "Indiquez au moins un membre présent dans le tableau des présences.",
+        "nl": "Geef minstens één aanwezig lid op in de aanwezigheidstabel.",
+        "de": "Geben Sie in der Anwesenheitstabelle mindestens ein anwesendes Mitglied an.",
+        "en": "Mark at least one member as present in the attendance table.",
+    },
+    "gov_pdf_convened": {
+        "fr": "Convocation envoyée le {date}",
+        "nl": "Oproeping verstuurd op {date}",
+        "de": "Einladung versendet am {date}",
+        "en": "Notice sent on {date}",
+    },
+    "gov_pdf_times": {
+        "fr": "Ouverture : {start} | Clôture : {end}",
+        "nl": "Opening: {start} | Sluiting: {end}",
+        "de": "Eröffnung: {start} | Schluss: {end}",
+        "en": "Opening: {start} | Closing: {end}",
+    },
+    "gov_pdf_officers": {
+        "fr": "Président : {chair} | Secrétaire : {secretary}",
+        "nl": "Voorzitter: {chair} | Secretaris: {secretary}",
+        "de": "Vorsitzender: {chair} | Schriftführer: {secretary}",
+        "en": "Chairperson: {chair} | Secretary: {secretary}",
+    },
+    "gov_pdf_votes": {
+        "fr": "Pour : {votes_for} | Contre : {votes_against} | Abstentions : {abstentions}",
+        "nl": "Voor: {votes_for} | Tegen: {votes_against} | Onthoudingen: {abstentions}",
+        "de": "Dafür: {votes_for} | Dagegen: {votes_against} | Enthaltungen: {abstentions}",
+        "en": "For: {votes_for} | Against: {votes_against} | Abstentions: {abstentions}",
+    },
+    "gov_pdf_closing": {
+        "fr": "3. Clôture de la Séance et Annexes",
+        "nl": "3. Sluiting van de Zitting en Bijlagen",
+        "de": "3. Schluss der Sitzung und Anlagen",
+        "en": "3. Closing of the Meeting and Annexes",
+    },
+    "gov_pdf_annexes": {"fr": "Annexes :", "nl": "Bijlagen:", "de": "Anlagen:", "en": "Annexes:"},
     # Documents screen
     "da_subtitle": {
         "fr": "<b>Classement des Pièces, Catégories et Conteneurs .asbel :</b>",
