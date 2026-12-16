@@ -50,7 +50,6 @@ class GovernanceView(BaseResponsiveView):
         )
         self.rules_button = create_button(I18nManager.tr("gov_rules_button"), role="secondary", icon="edit", on_click=lambda: edit_voting_rules(self))
         self.draft_button = create_button(I18nManager.tr("draft_ag_minutes"), role="secondary", icon="new", on_click=self._draft_minutes_dialog)
-        self.publish_button = create_button(I18nManager.tr("publish_gazette"), role="secondary", icon="export", on_click=self._publish_gazette_dialog)
         self.calendar_button = create_button(
             I18nManager.tr("legal_calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self)
         )
