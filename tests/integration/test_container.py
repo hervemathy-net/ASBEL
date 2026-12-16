@@ -35,7 +35,12 @@ class TestContainerIntegration(unittest.TestCase):
         try:
             SessionManager.set_session_dir(tmp_dir)
             meta_path = SessionManager.get_path(META_FILE)
-            meta_data = {"org_name": "ASBL Test Unit", "cbe_number": "0909337513", "iban": "BE68 0012 3456 7803", "description": "Test de sauvegarde des coordonnées"}
+            meta_data = {
+                "org_name": "ASBL Test Unit",
+                "cbe_number": "0909337513",
+                "iban": "BE68 0012 3456 7803",
+                "description": "Test de sauvegarde des coordonnées",
+            }
             with open(meta_path, "w", encoding="utf-8") as f:
                 json.dump(meta_data, f, indent=2, ensure_ascii=False)
 

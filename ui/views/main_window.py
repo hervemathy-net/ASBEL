@@ -184,7 +184,7 @@ class MainWindow(QMainWindow):
         bar_layout.addWidget(self.deadlines_button)
 
         self.help_button = create_button(
-            f"? (F1)",
+            "? (F1)",
             role="secondary",
             icon="search",
             tooltip=I18nManager.tr("mw_help_tooltip"),
