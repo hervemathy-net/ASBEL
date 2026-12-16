@@ -43,6 +43,7 @@ from ui.qt_compat import (
 from ui.utils.assets import apply_window_icon
 from ui.utils.background import run_in_background
 
+
 def _log_ignored(err):
     """Log an ignored incident without ever raising an exception."""
     with contextlib.suppress(Exception):
@@ -98,24 +99,12 @@ class DocumentsArchiveView(BaseResponsiveView):
         self.subtitle_label = QLabel()
         actions_layout.addWidget(self.subtitle_label)
 
-        self.attach_button = create_button(
-            I18nManager.tr("attach_doc"), role="secondary", icon="add", on_click=self._attach_document_action
-        )
-        self.categories_button = create_button(
-            I18nManager.tr("manage_categories"), role="secondary", icon="edit", on_click=self._manage_categories_action
-        )
-        self.save_button = create_button(
-            I18nManager.tr("save_exercise"), role="secondary", icon="save", on_click=self._save_fiscal_year_action
-        )
-        self.hash_button = create_button(
-            I18nManager.tr("sha256_fingerprint"), role="secondary", icon="fingerprint", on_click=self._sha256_action
-        )
-        self.backup_button = create_button(
-            I18nManager.tr("cloud_backup"), role="secondary", icon="cloud", on_click=self._external_backup_action
-        )
-        self.delete_button = create_button(
-            I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_selected_action
-        )
+        self.attach_button = create_button(I18nManager.tr("attach_doc"), role="secondary", icon="add", on_click=self._attach_document_action)
+        self.categories_button = create_button(I18nManager.tr("manage_categories"), role="secondary", icon="edit", on_click=self._manage_categories_action)
+        self.save_button = create_button(I18nManager.tr("save_exercise"), role="secondary", icon="save", on_click=self._save_fiscal_year_action)
+        self.hash_button = create_button(I18nManager.tr("sha256_fingerprint"), role="secondary", icon="fingerprint", on_click=self._sha256_action)
+        self.backup_button = create_button(I18nManager.tr("cloud_backup"), role="secondary", icon="cloud", on_click=self._external_backup_action)
+        self.delete_button = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_selected_action)
 
         buttons = [
             self.attach_button,
@@ -249,9 +238,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         if not require_fiscal_year(self, I18nManager.tr("da_attach_title")):
             return
 
-        source = ask_file_path(
-            self, I18nManager.tr("attach_doc"), I18nManager.tr("da_all_files_filter"), mode="open"
-        )
+        source = ask_file_path(self, I18nManager.tr("attach_doc"), I18nManager.tr("da_all_files_filter"), mode="open")
         if source and os.path.exists(source):
             docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
             docs_dir.mkdir(parents=True, exist_ok=True)
@@ -398,9 +385,7 @@ class DocumentsArchiveView(BaseResponsiveView):
                     self.refresh_data()
                     show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("da_deleted"), "success")
                 except Exception as err:
-                    show_message(
-                        self, I18nManager.tr("error"), I18nManager.tr("da_delete_failed").format(error=err), "error"
-                    )
+                    show_message(self, I18nManager.tr("error"), I18nManager.tr("da_delete_failed").format(error=err), "error")
         else:
             show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("da_select_to_delete"), "info")
 

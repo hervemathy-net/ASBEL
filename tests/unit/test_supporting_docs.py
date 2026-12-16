@@ -35,7 +35,6 @@ class TestSupportingDocs(unittest.TestCase):
         existing = ["2026-003_Proximus.pdf", "2026-003_Proximus-2.pdf"]
         self.assertEqual(build_doc_name("2026-003", "Proximus", "a.pdf", existing), "2026-003_Proximus-3.pdf")
 
-
     def test_is_managed_name(self):
         self.assertTrue(is_managed_name("2026-003_Proximus.pdf"))
         self.assertFalse(is_managed_name("facture.pdf"))
@@ -70,7 +69,6 @@ class TestSupportingDocs(unittest.TestCase):
             self.assertEqual((docs / "2026-003_Proximus.pdf").read_text(), "b")
             self.assertEqual(entries[2]["supporting_doc"], "legacy.pdf")
             self.assertTrue((docs / "legacy.pdf").is_file())
-
 
     def test_shared_document_follows_the_first_entry(self):
         with tempfile.TemporaryDirectory() as tmp:

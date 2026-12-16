@@ -278,9 +278,7 @@ def launch_campaign(parent_widget, on_updated=None):
     hdr.setObjectName("viewTitle")
     main_layout.addWidget(hdr)
 
-    sub = QLabel(
-        I18nManager.tr("cp_wizard_subtitle")
-    )
+    sub = QLabel(I18nManager.tr("cp_wizard_subtitle"))
     sub.setObjectName("subText")
     sub.setWordWrap(True)
     main_layout.addWidget(sub)
@@ -491,9 +489,7 @@ def launch_campaign(parent_widget, on_updated=None):
 
     # Boutons d'action
     lay_action_btns = QHBoxLayout()
-    btn_gen = create_button(
-        I18nManager.tr("cp_wizard_generate"), role="primary", icon="save", tooltip=I18nManager.tr("cp_wizard_generate_tooltip")
-    )
+    btn_gen = create_button(I18nManager.tr("cp_wizard_generate"), role="primary", icon="save", tooltip=I18nManager.tr("cp_wizard_generate_tooltip"))
     btn_close = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     lay_action_btns.addWidget(btn_gen, 2)
@@ -531,9 +527,7 @@ def launch_campaign(parent_widget, on_updated=None):
 
         slug = "".join(c if c.isalnum() else "_" for c in operation_name).strip("_") or I18nManager.tr("cp_default_campaign")
         default_name = f"bons_commande_{slug}.pdf"
-        output_path = ask_file_path(
-            dlg, I18nManager.tr("cp_wizard_save_pdf"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name
-        )
+        output_path = ask_file_path(dlg, I18nManager.tr("cp_wizard_save_pdf"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name)
 
         if not (output_path and output_path.strip()):
             return
@@ -778,9 +772,7 @@ def close_campaign(parent_widget, on_updated=None):
     slug = campaign_name.replace(" ", "_").replace("'", "_")
     report_name = I18nManager.tr("cp_close_filename").format(year=_active_year(parent_widget), slug=slug)
 
-    target_path = ask_file_path(
-        parent_widget, I18nManager.tr("cp_close_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=report_name
-    )
+    target_path = ask_file_path(parent_widget, I18nManager.tr("cp_close_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=report_name)
     if not target_path:
         return
 
@@ -793,9 +785,7 @@ def close_campaign(parent_widget, on_updated=None):
 
     total_collected = sum(float(x.get("amount", 0) or 0) for x in orders)
 
-    report = I18nManager.tr("cp_close_report").format(
-        name=campaign_name, date=today, count=len(orders), total=_format_euro(total_collected)
-    )
+    report = I18nManager.tr("cp_close_report").format(name=campaign_name, date=today, count=len(orders), total=_format_euro(total_collected))
 
     with open(pdf_path, "w", encoding="utf-8") as f:
         f.write(report)
@@ -896,9 +886,7 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
         )
         btn_del_line.setEnabled(False)
 
-    btn_del_camp = create_button(
-        I18nManager.tr("delete_campaign"), role="danger", icon="delete", tooltip=I18nManager.tr("cp_delete_campaign_tooltip")
-    )
+    btn_del_camp = create_button(I18nManager.tr("delete_campaign"), role="danger", icon="delete", tooltip=I18nManager.tr("cp_delete_campaign_tooltip"))
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close")
 
     btn_lay.addWidget(btn_del_line)
