@@ -182,9 +182,7 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    lbl_categories = QLabel(
-        I18nManager.tr("dd_existing") + "<br>" + "<br>".join(f"• {get_category_label(c)}" for c in categories)
-    )
+    lbl_categories = QLabel(I18nManager.tr("dd_existing") + "<br>" + "<br>".join(f"• {get_category_label(c)}" for c in categories))
     lbl_categories.setWordWrap(True)
     lay.addWidget(lbl_categories)
 
