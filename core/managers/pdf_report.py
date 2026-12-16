@@ -504,8 +504,9 @@ class PdfReportManager:
     @classmethod
     def generate_budget_pdf(cls, org_meta: dict[str, Any], output_path: str | Path, amounts: dict[str, Decimal] | None = None) -> str:
         """
-        Generate the forecast budget of the fiscal year in A4 portrait.
+        Generate the forecast budget in A4 portrait.
 
+        The budget is titled with the year following the open fiscal year, since it is prepared for the coming year.
         Only the accounts with a budgeted amount are listed: class 7 accounts as income, the others as expenses.
 
         Args:
@@ -529,7 +530,7 @@ class PdfReportManager:
         elements.append(Paragraph(I18nManager.tr("pr_org_line").format(name=name, cbe=cbe_number), styles["meta"]))
         elements.append(Spacer(1, 6))
 
-        elements.append(Paragraph(I18nManager.tr("pr_bd_title").format(year=year), styles["title"]))
+        elements.append(Paragraph(I18nManager.tr("pr_bd_title").format(year=int(year) + 1), styles["title"]))
         elements.append(Paragraph(I18nManager.tr("pr_bd_subtitle"), styles["subtitle"]))
 
         budget = {code: value for code, value in (amounts or {}).items() if value}
