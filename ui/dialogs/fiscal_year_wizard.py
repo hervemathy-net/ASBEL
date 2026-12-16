@@ -72,6 +72,31 @@ def _copy_if_exists(src: Path, dst: Path) -> bool:
     return False
 
 
+def _find_main_window(widget):
+    """
+    Return the main window owning the fiscal year, even when ``widget`` is a nested dialog.
+
+    A dialog is a top-level window, so ``widget.window()`` returns the dialog itself. The chain of
+    parents is therefore followed until a window exposing ``container_path`` is found.
+
+    Args:
+        widget: Any widget (view, dialog or child widget).
+
+    Returns:
+        The window exposing ``container_path``, or ``widget.window()`` when none is found.
+    """
+    window = widget.window()
+    if hasattr(window, "container_path"):
+        return window
+    current = window
+    while current is not None:
+        if hasattr(current, "container_path"):
+            return current
+        get_parent = getattr(current, "parentWidget", None)
+        current = get_parent() if callable(get_parent) else None
+    return window
+
+
 def require_fiscal_year(widget, action_title: str | None = None, allow_frozen: bool = False) -> bool:
     """
     Check that a fiscal year (.asbel) is open and, unless allowed, that it is not frozen.
@@ -87,7 +112,7 @@ def require_fiscal_year(widget, action_title: str | None = None, allow_frozen: b
     Returns:
         True when the action can go on, False when it is blocked.
     """
-    main_win = widget.window()
+    main_win = _find_main_window(widget)
     action_title = action_title or I18nManager.tr("fw_default_action")
     has_fiscal_year = getattr(main_win, "container_path", None) is not None
     if not has_fiscal_year:
@@ -161,7 +186,7 @@ def new_fiscal_year_wizard(parent_widget):
         parent_widget: Parent widget; its window receives the new fiscal year (``container_path``,
             ``active_year``) and is refreshed.
     """
-    main_win = parent_widget.window()
+    main_win = _find_main_window(parent_widget)
     container_path = getattr(main_win, "container_path", None)
     current_year = getattr(main_win, "active_year", 2026)
     default_new_year = int(current_year or 2026) + 1
