@@ -9,6 +9,7 @@ import datetime
 import os
 import shutil
 
+from core.managers.bank_statements import BankStatementManager
 from core.managers.container import AsbelContainerManager
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
@@ -27,7 +28,7 @@ from ui.dialogs.document_dialogs import (
     manage_categories,
 )
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
-from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
 from ui.dialogs.password_dialogs import ask_password
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
@@ -102,6 +103,19 @@ class DocumentsArchiveView(BaseResponsiveView):
         self.content_layout.addWidget(actions_frame)
         self.actions_frame = actions_frame
 
+        # Reminder about the monthly bank statements (hidden when everything is confirmed)
+        self.statements_frame = QFrame()
+        self.statements_frame.setProperty("class", "card-frame")
+        statements_layout = QHBoxLayout(self.statements_frame)
+        self.statements_label = QLabel()
+        self.statements_label.setWordWrap(True)
+        self.statements_button = create_button(
+            I18nManager.tr("da_st_confirm"), role="secondary", icon="calendar", on_click=self._confirm_statements_action
+        )
+        statements_layout.addWidget(self.statements_label, 1)
+        statements_layout.addWidget(self.statements_button)
+        self.content_layout.addWidget(self.statements_frame)
+
         # Filter bar on the category
         filter_frame = QFrame()
         filter_layout = QHBoxLayout(filter_frame)
@@ -146,6 +160,8 @@ class DocumentsArchiveView(BaseResponsiveView):
             button.setText(I18nManager.tr(label_key))
             button.setToolTip(I18nManager.tr(tooltip_key))
 
+        self.statements_button.setText(I18nManager.tr("da_st_confirm"))
+
         # The first entry of the filter always stands for "all the categories".
         if self.combo_filter.count() > 0:
             self.combo_filter.setItemText(0, I18nManager.tr("da_filter_all"))
@@ -167,6 +183,43 @@ class DocumentsArchiveView(BaseResponsiveView):
 
     def _save_meta(self):
         write_session_json(DOCUMENTS_META_FILE, self.meta_data)
+
+    def _refresh_statements_alert(self):
+        """Show the reminder when the bank statements of past months are not confirmed yet."""
+        status = BankStatementManager.get_status()
+        is_pending = status is not None and not status["is_complete"]
+        self.statements_frame.setVisible(is_pending)
+        if not is_pending:
+            return
+
+        period = BankStatementManager.format_period(status)
+        self.statements_label.setText(
+            I18nManager.tr("da_st_alert").format(
+                period=period,
+                archived=status["archived_count"],
+                category=I18nManager.tr("da_cat_bank_statements"),
+            )
+        )
+        self.statements_button.setToolTip(I18nManager.tr("da_st_confirm_tooltip").format(period=period))
+
+    def _confirm_statements_action(self):
+        """Record that the bank statements are in order up to the previous month."""
+        if not require_fiscal_year(self, I18nManager.tr("da_st_action")):
+            return
+
+        status = BankStatementManager.get_status()
+        if status is None or status["is_complete"]:
+            return
+
+        period = BankStatementManager.format_period(status)
+        if not ask_confirmation(self, I18nManager.tr("da_st_title"), I18nManager.tr("da_st_confirm_ask").format(period=period)):
+            return
+        if not BankStatementManager.confirm_due_months():
+            show_message(self, I18nManager.tr("error"), I18nManager.tr("da_st_failed"), "error")
+            return
+
+        self.refresh_data()
+        show_message(self, I18nManager.tr("da_st_title"), I18nManager.tr("da_st_confirmed").format(period=period), "success")
 
     def _on_cell_double_clicked(self, row, col):
         if row < 0 or row >= len(self.shown_files):
@@ -448,3 +501,5 @@ class DocumentsArchiveView(BaseResponsiveView):
             self._apply_category_filter()
         else:
             self._fill_table(self.files)
+
+        self._refresh_statements_alert()

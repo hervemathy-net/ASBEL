@@ -4120,6 +4120,79 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Sonstige Dokumente",
         "en": "Miscellaneous Documents",
     },
+    # Bank statements follow-up (reminder)
+    "da_st_title": {"fr": "Extraits de compte", "nl": "Bankuittreksels", "de": "Kontoauszüge", "en": "Bank statements"},
+    "da_st_alert": {
+        "fr": "<b>Extraits de compte à vérifier :</b> la période {period} n'est pas encore confirmée "
+        "({archived} extrait(s) archivé(s) pour l'instant). Archivez les extraits manquants dans la catégorie "
+        "« {category} », puis confirmez que tout est en ordre.",
+        "nl": "<b>Bankuittreksels te controleren:</b> de periode {period} is nog niet bevestigd "
+        "({archived} uittreksel(s) tot nu toe gearchiveerd). Archiveer de ontbrekende uittreksels in de categorie "
+        "«{category}» en bevestig daarna dat alles in orde is.",
+        "de": "<b>Kontoauszüge zu prüfen:</b> Der Zeitraum {period} ist noch nicht bestätigt "
+        "(bisher {archived} Auszug/Auszüge archiviert). Archivieren Sie die fehlenden Auszüge in der Kategorie "
+        "„{category}“ und bestätigen Sie anschließend, dass alles in Ordnung ist.",
+        "en": '<b>Bank statements to check:</b> the period {period} is not confirmed yet '
+        '({archived} statement(s) archived so far). Archive the missing statements in the category '
+        '"{category}", then confirm that everything is in order.',
+    },
+    "da_st_confirm": {"fr": "Tout en ordre", "nl": "Alles in orde", "de": "Alles in Ordnung", "en": "All in order"},
+    "da_st_confirm_tooltip": {
+        "fr": "Confirmer que les extraits de {period} sont tous archivés, ou qu'il n'en existe pas pour ces mois",
+        "nl": "Bevestigen dat alle uittreksels van {period} zijn gearchiveerd, of dat er voor deze maanden geen bestaan",
+        "de": "Bestätigen, dass alle Auszüge von {period} archiviert sind oder dass für diese Monate keine existieren",
+        "en": "Confirm that all the statements of {period} are archived, or that none exist for these months",
+    },
+    "da_st_confirm_ask": {
+        "fr": "Confirmez-vous que tous les extraits de compte de la période <b>{period}</b> sont archivés, "
+        "ou qu'il n'en existe pas pour ces mois ?",
+        "nl": "Bevestigt u dat alle bankuittreksels van de periode <b>{period}</b> zijn gearchiveerd, "
+        "of dat er voor deze maanden geen bestaan?",
+        "de": "Bestätigen Sie, dass alle Kontoauszüge des Zeitraums <b>{period}</b> archiviert sind "
+        "oder dass für diese Monate keine existieren?",
+        "en": "Do you confirm that all the bank statements of the period <b>{period}</b> are archived, "
+        "or that none exist for these months?",
+    },
+    "da_st_confirmed": {
+        "fr": "Extraits de compte confirmés pour la période <b>{period}</b>.",
+        "nl": "Bankuittreksels bevestigd voor de periode <b>{period}</b>.",
+        "de": "Kontoauszüge bestätigt für den Zeitraum <b>{period}</b>.",
+        "en": "Bank statements confirmed for the period <b>{period}</b>.",
+    },
+    "da_st_failed": {
+        "fr": "Impossible d'enregistrer la confirmation des extraits de compte.",
+        "nl": "De bevestiging van de bankuittreksels kon niet worden opgeslagen.",
+        "de": "Die Bestätigung der Kontoauszüge konnte nicht gespeichert werden.",
+        "en": "Unable to save the confirmation of the bank statements.",
+    },
+    "da_st_action": {
+        "fr": "confirmation des extraits de compte",
+        "nl": "bevestiging van de bankuittreksels",
+        "de": "Bestätigung der Kontoauszüge",
+        "en": "confirming the bank statements",
+    },
+    "da_st_remind": {
+        "fr": "<b>Extraits de compte à vérifier</b><br><br>"
+        "Pour l'exercice {year}, la période <b>{period}</b> n'est pas encore confirmée "
+        "({archived} extrait(s) archivé(s)).<br><br>"
+        "Les extraits de compte sont obligatoires dans la comptabilité. "
+        "Voulez-vous ouvrir « Documents et Archives » maintenant ?",
+        "nl": "<b>Bankuittreksels te controleren</b><br><br>"
+        "Voor boekjaar {year} is de periode <b>{period}</b> nog niet bevestigd "
+        "({archived} uittreksel(s) gearchiveerd).<br><br>"
+        "Bankuittreksels zijn verplicht in de boekhouding. "
+        "Wilt u «Documenten en Archief» nu openen?",
+        "de": "<b>Kontoauszüge zu prüfen</b><br><br>"
+        "Für das Geschäftsjahr {year} ist der Zeitraum <b>{period}</b> noch nicht bestätigt "
+        "({archived} Auszug/Auszüge archiviert).<br><br>"
+        "Kontoauszüge sind in der Buchhaltung verpflichtend. "
+        "Möchten Sie jetzt „Dokumente und Archiv“ öffnen?",
+        "en": "<b>Bank statements to check</b><br><br>"
+        "For fiscal year {year}, the period <b>{period}</b> is not confirmed yet "
+        "({archived} statement(s) archived).<br><br>"
+        "Bank statements are mandatory in the accounts. "
+        "Do you want to open \"Documents and Archive\" now?",
+    },
     "da_col_file": {"fr": "Fichier / Pièce", "nl": "Bestand / Stuk", "de": "Datei / Beleg", "en": "File / Document"},
     "da_col_added": {"fr": "Date d'ajout", "nl": "Toevoegingsdatum", "de": "Hinzugefügt am", "en": "Date Added"},
     "da_col_category": {"fr": "Catégorie", "nl": "Categorie", "de": "Kategorie", "en": "Category"},
