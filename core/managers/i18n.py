@@ -220,12 +220,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     # Satellites
     "vat_franchise_calc": {"fr": "Franchise TVA", "nl": "Btw-vrijstelling", "de": "MwSt.-Befreiung", "en": "VAT franchise"},
     "patrimony_tax_calc": {"fr": "Taxe patrimoine", "nl": "Vermogenstaks", "de": "Vermögenssteuer", "en": "Patrimony tax"},
-    "volunteers_calc": {
-        "fr": "Plafonds volontaires",
-        "nl": "Vrijwilligersplafond",
-        "de": "Ehrenamtsfreibeträge",
-        "en": "Volunteer allowances",
-    },
     "depreciation_calc": {"fr": "Amortissements", "nl": "Afschrijvingen", "de": "Abschreibungen", "en": "Depreciation"},
     # Reports
     "full_journal_pdf": {"fr": "Livre-Journal PDF", "nl": "Volledig Boek PDF", "de": "Journal PDF", "en": "Full Journal PDF"},
@@ -5909,12 +5903,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Die jährliche Vermögenssteuer (IPM) simulieren",
         "en": "Simulate the annual patrimony tax (IPM)",
     },
-    "rt_volunteer_tooltip": {
-        "fr": "Vérifier les plafonds légaux des indemnités de volontaires",
-        "nl": "De wettelijke plafonds van de vrijwilligersvergoedingen controleren",
-        "de": "Die gesetzlichen Obergrenzen der Freiwilligenentschädigungen prüfen",
-        "en": "Check the legal ceilings of the volunteer allowances",
-    },
     "rt_depreciation_tooltip": {
         "fr": "Calculer la dotation annuelle d'un amortissement linéaire",
         "nl": "De jaarlijkse afschrijving volgens de lineaire methode berekenen",
@@ -5958,12 +5946,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Vermögenssteuer (IPM)",
         "en": "Patrimony Tax (IPM)",
     },
-    "rt_tool_volunteer": {
-        "fr": "Plafond Indemnités Volontaires",
-        "nl": "Plafond Vrijwilligersvergoedingen",
-        "de": "Obergrenze Freiwilligenentschädigungen",
-        "en": "Volunteer Allowance Ceiling",
-    },
     "rt_desc_vat": {
         "fr": "Chiffre d'affaires annuel soumis (recettes de l'exercice)",
         "nl": "Jaaromzet (ontvangsten van het boekjaar)",
@@ -5975,12 +5957,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Globaal nettovermogen (beginsaldi + resultaat van het boekjaar)",
         "de": "Gesamtes Nettovermögen (Anfangssalden + Ergebnis des Geschäftsjahres)",
         "en": "Overall net assets (opening balances + result of the fiscal year)",
-    },
-    "rt_desc_volunteer": {
-        "fr": "Maximum journalier par volontaire",
-        "nl": "Dagmaximum per vrijwilliger",
-        "de": "Tageshöchstbetrag pro Freiwilligem",
-        "en": "Daily maximum per volunteer",
     },
     "rt_per_year": {"fr": "{amount} / an", "nl": "{amount} / jaar", "de": "{amount} / Jahr", "en": "{amount} / year"},
     "rt_tool_assets": {
@@ -6146,12 +6122,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Geschuldete Steuer: {amount}",
         "en": "Tax due: {amount}",
     },
-    "rt_status_daily_cap": {
-        "fr": "Plafond : {amount} / jour",
-        "nl": "Plafond: {amount} / dag",
-        "de": "Obergrenze: {amount} / Tag",
-        "en": "Ceiling: {amount} / day",
-    },
     "rt_vat_exceeded": {
         "fr": "Seuil dépassé : régime normal de TVA obligatoire",
         "nl": "Drempel overschreden: normale btw-regeling verplicht",
@@ -6238,48 +6208,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "(gestaffelte Sätze von 0,15 %, 0,30 % und 0,45 % über {threshold})",
         "en": "(bracket rates of 0.15 %, 0.30 % and 0.45 % above {threshold})",
     },
-    "rt_volunteer_window": {
-        "fr": "Suivi des Plafonds d'Indemnités Volontaires",
-        "nl": "Opvolging van de Plafonds voor Vrijwilligersvergoedingen",
-        "de": "Überwachung der Obergrenzen für Freiwilligenentschädigungen",
-        "en": "Monitoring of Volunteer Allowance Ceilings",
-    },
-    "rt_volunteer_header": {
-        "fr": "Vérification des Plafonds Légaux pour Volontaires",
-        "nl": "Controle van de Wettelijke Plafonds voor Vrijwilligers",
-        "de": "Prüfung der Gesetzlichen Obergrenzen für Freiwillige",
-        "en": "Check of the Legal Ceilings for Volunteers",
-    },
-    "rt_volunteer_daily": {
-        "fr": "Montant forfaitaire journalier (€) :",
-        "nl": "Dagelijks forfaitair bedrag (€):",
-        "de": "Pauschalbetrag pro Tag (€):",
-        "en": "Flat daily amount (€):",
-    },
-    "rt_volunteer_annual": {
-        "fr": "Total cumulé annuel (€) :",
-        "nl": "Gecumuleerd jaartotaal (€):",
-        "de": "Kumulierte Jahressumme (€):",
-        "en": "Cumulative annual total (€):",
-    },
-    "rt_compliance_label": {
-        "fr": "Conformité Légale :",
-        "nl": "Wettelijke Conformiteit:",
-        "de": "Gesetzliche Konformität:",
-        "en": "Legal Compliance:",
-    },
-    "rt_volunteer_ok": {
-        "fr": "Total conforme aux plafonds ONSS/Fisc (max {daily} par jour et {annual} par an)",
-        "nl": "Totaal conform de RSZ/Fiscus-plafonds (max {daily} per dag en {annual} per jaar)",
-        "de": "Summe entspricht den Obergrenzen ONSS/Fiskus (max. {daily} pro Tag und {annual} pro Jahr)",
-        "en": "Total within the ONSS/tax ceilings (max {daily} per day and {annual} per year)",
-    },
-    "rt_volunteer_exceeded": {
-        "fr": "Plafond légal dépassé ! Soumis aux cotisations sociales ONSS.",
-        "nl": "Wettelijk plafond overschreden! Onderworpen aan RSZ-bijdragen.",
-        "de": "Gesetzliche Obergrenze überschritten! Unterliegt den ONSS-Sozialbeiträgen.",
-        "en": "Legal ceiling exceeded! Subject to ONSS social security contributions.",
-    },
     "rt_depreciation_window": {
         "fr": "Calculateur d'Amortissements Linéaires",
         "nl": "Calculator Lineaire Afschrijvingen",
@@ -6324,18 +6252,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "De gids van de taks op het vermogen raadplegen",
         "de": "Den Leitfaden zur Vermögenssteuer aufrufen",
         "en": "Open the guide to the patrimony tax",
-    },
-    "rt_help_volunteer": {
-        "fr": "Guide Volontaires",
-        "nl": "Gids vrijwilligers",
-        "de": "Freiwilligen-Hilfe",
-        "en": "Volunteer guide",
-    },
-    "rt_help_volunteer_tooltip": {
-        "fr": "Consulter les plafonds légaux des défraiements de volontaires",
-        "nl": "De wettelijke plafonds van de vrijwilligersvergoedingen raadplegen",
-        "de": "Die gesetzlichen Obergrenzen der Freiwilligenentschädigungen aufrufen",
-        "en": "Open the legal ceilings of the volunteer allowances",
     },
     # Reports screen
     "reports_subtitle": {

@@ -1,18 +1,13 @@
 """
 Regulatory Tools View — ASB€L
-Belgian regulatory calculators: VAT franchise, heritage tax, volunteer allowances and depreciation.
+Belgian regulatory calculators: VAT franchise, heritage tax and depreciation, plus the register of the fixed assets.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import datetime
 from decimal import Decimal
 
-from core.calculators.regulatory import (
-    DepreciationCalculator,
-    HeritageTaxCalculator,
-    VATCalculator,
-    VolunteerExpenseCalculator,
-)
+from core.calculators.regulatory import DepreciationCalculator, HeritageTaxCalculator, VATCalculator
 from core.managers.fixed_assets import FixedAssetManager
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
@@ -48,7 +43,7 @@ def _format_eur(value) -> str:
 
 
 class RegulatoryToolsView(BaseResponsiveView):
-    """View listing the Belgian regulatory calculators (VAT, heritage tax, volunteers, depreciation)."""
+    """View listing the Belgian regulatory calculators (VAT, heritage tax, depreciation) and the fixed assets register."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -69,11 +64,10 @@ class RegulatoryToolsView(BaseResponsiveView):
 
         self.vat_button = create_button(I18nManager.tr("vat_franchise_calc"), role="secondary", icon="calculator", on_click=self._vat_dialog)
         self.heritage_button = create_button(I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_dialog)
-        self.volunteer_button = create_button(I18nManager.tr("volunteers_calc"), role="secondary", icon="members", on_click=self._volunteer_dialog)
         self.depreciation_button = create_button(I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_dialog)
         self.assets_button = create_button(I18nManager.tr("rt_assets_button"), role="secondary", icon="reports", on_click=self._assets_dialog)
 
-        buttons = [self.vat_button, self.heritage_button, self.volunteer_button, self.depreciation_button, self.assets_button]
+        buttons = [self.vat_button, self.heritage_button, self.depreciation_button, self.assets_button]
         actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
         self.content_layout.addWidget(actions_frame)
 
@@ -104,7 +98,6 @@ class RegulatoryToolsView(BaseResponsiveView):
         buttons = (
             (self.vat_button, "vat_franchise_calc", "rt_vat_tooltip"),
             (self.heritage_button, "patrimony_tax_calc", "rt_heritage_tooltip"),
-            (self.volunteer_button, "volunteers_calc", "rt_volunteer_tooltip"),
             (self.depreciation_button, "depreciation_calc", "rt_depreciation_tooltip"),
             (self.assets_button, "rt_assets_button", "rt_assets_tooltip"),
         )
@@ -246,48 +239,6 @@ class RegulatoryToolsView(BaseResponsiveView):
         recompute()
 
         self._add_footer(dlg, lay, "ipm", I18nManager.tr("rt_help_ipm"), I18nManager.tr("rt_help_ipm_tooltip"))
-        dlg.exec()
-
-    def _volunteer_dialog(self):
-        dlg, lay = self._create_dialog(I18nManager.tr("rt_volunteer_window"), I18nManager.tr("rt_volunteer_header"), 520, 380)
-
-        f_lay = QFormLayout()
-        spn_daily = QDoubleSpinBox()
-        spn_daily.setRange(0.0, 500.0)
-        spn_daily.setValue(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)
-        spn_daily.setSuffix(" €")
-
-        spn_annual = QDoubleSpinBox()
-        spn_annual.setRange(0.0, 10000.0)
-        spn_annual.setValue(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE)
-        spn_annual.setSuffix(" €")
-
-        f_lay.addRow(I18nManager.tr("rt_volunteer_daily"), spn_daily)
-        f_lay.addRow(I18nManager.tr("rt_volunteer_annual"), spn_annual)
-        lay.addLayout(f_lay)
-
-        lbl_res = QLabel()
-        lbl_res.setWordWrap(True)
-        lay.addWidget(lbl_res)
-
-        max_daily = _format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)
-        max_annual = _format_eur(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE)
-        compliance_label = I18nManager.tr("rt_compliance_label")
-        ok_text = I18nManager.tr("rt_volunteer_ok").format(daily=max_daily, annual=max_annual)
-        exceeded_text = I18nManager.tr("rt_volunteer_exceeded")
-
-        def recompute():
-            res = VolunteerExpenseCalculator.validate_allowance(spn_daily.value(), spn_annual.value())
-            if res["compliant"]:
-                lbl_res.setText(f"<b>{compliance_label}</b> <font color='{ThemeManager.get_color_hex('success')}'>{ok_text}</font>")
-            else:
-                lbl_res.setText(f"<b>{compliance_label}</b> <font color='{ThemeManager.get_color_hex('danger')}'>{exceeded_text}</font>")
-
-        spn_daily.valueChanged.connect(recompute)
-        spn_annual.valueChanged.connect(recompute)
-        recompute()
-
-        self._add_footer(dlg, lay, "volontaires", I18nManager.tr("rt_help_volunteer"), I18nManager.tr("rt_help_volunteer_tooltip"))
         dlg.exec()
 
     def _depreciation_dialog(self):
@@ -554,13 +505,6 @@ class RegulatoryToolsView(BaseResponsiveView):
                     "description": I18nManager.tr("rt_desc_heritage"),
                     "amount": float(net_assets),
                     "status": heritage_status,
-                },
-                {
-                    "name": I18nManager.tr("rt_tool_volunteer"),
-                    "ceiling": self._per_year(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE),
-                    "description": I18nManager.tr("rt_desc_volunteer"),
-                    "amount": VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE,
-                    "status": I18nManager.tr("rt_status_daily_cap").format(amount=_format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)),
                 },
                 {
                     "name": I18nManager.tr("rt_tool_assets"),
