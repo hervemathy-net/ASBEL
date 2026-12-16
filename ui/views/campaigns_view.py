@@ -56,27 +56,13 @@ class CampaignsView(BaseResponsiveView):
         self.subtitle_label = QLabel()
         actions_layout.addWidget(self.subtitle_label)
 
-        self.launch_button = create_button(
-            I18nManager.tr("launch_campaign"), role="secondary", icon="campaign", on_click=self._launch_campaign_action
-        )
-        self.match_button = create_button(
-            I18nManager.tr("reconcile_payments"), role="secondary", icon="refresh", on_click=self._match_payments_action
-        )
-        self.summary_button = create_button(
-            I18nManager.tr("supplier_summary"), role="secondary", icon="reports", on_click=self._supplier_summary_action
-        )
-        self.close_button = create_button(
-            I18nManager.tr("close_campaign"), role="secondary", icon="lock", on_click=self._close_campaign_action
-        )
-        self.delete_button = create_button(
-            I18nManager.tr("delete_campaign"), role="secondary", icon="delete", on_click=self._delete_campaign_action
-        )
-        self.export_button = create_button(
-            I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_campaign_action
-        )
-        self.merge_button = create_button(
-            I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_campaign_action
-        )
+        self.launch_button = create_button(I18nManager.tr("launch_campaign"), role="secondary", icon="campaign", on_click=self._launch_campaign_action)
+        self.match_button = create_button(I18nManager.tr("reconcile_payments"), role="secondary", icon="refresh", on_click=self._match_payments_action)
+        self.summary_button = create_button(I18nManager.tr("supplier_summary"), role="secondary", icon="reports", on_click=self._supplier_summary_action)
+        self.close_button = create_button(I18nManager.tr("close_campaign"), role="secondary", icon="lock", on_click=self._close_campaign_action)
+        self.delete_button = create_button(I18nManager.tr("delete_campaign"), role="secondary", icon="delete", on_click=self._delete_campaign_action)
+        self.export_button = create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_campaign_action)
+        self.merge_button = create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_campaign_action)
 
         buttons = [
             self.launch_button,
@@ -211,9 +197,7 @@ class CampaignsView(BaseResponsiveView):
                         TableManager.format_cell_item(str(order.get("name", "—"))),
                         TableManager.format_cell_item(order.get("campaign", "—")),
                         TableManager.format_amount_item(order.get("amount", 0)),
-                        TableManager.format_status_item(
-                            get_order_status_label(str(order.get("form_status", ORDER_PENDING))), align="center"
-                        ),
+                        TableManager.format_status_item(get_order_status_label(str(order.get("form_status", ORDER_PENDING))), align="center"),
                         TableManager.format_status_item(status_text, align="center"),
                     ]
                 )
