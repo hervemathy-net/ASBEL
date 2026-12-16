@@ -195,8 +195,8 @@ class PdfReportManager:
             I18nManager.tr("col_counterparty"),
             I18nManager.tr("pr_col_reason"),
             I18nManager.tr("pr_col_pcmn"),
-            I18nManager.tr("col_income"),
-            I18nManager.tr("col_expense"),
+            I18nManager.tr("pr_col_income"),
+            I18nManager.tr("pr_col_expense"),
             I18nManager.tr("col_account"),
             I18nManager.tr("pr_col_doc"),
         ]
@@ -218,8 +218,8 @@ class PdfReportManager:
                 [
                     Paragraph(str(number or entry.entry_id or position), styles["mono"]),
                     Paragraph(str(entry.date), styles["mono"]),
-                    Paragraph(str(entry.counterparty[:25]), styles["cell"]),
-                    Paragraph(f"{entry.reason} / {entry.category}"[:35], styles["cell"]),
+                    Paragraph(escape(str(entry.counterparty)), styles["cell"]),
+                    Paragraph(escape(f"{entry.reason} / {entry.category}"), styles["cell"]),
                     Paragraph(str(entry.pcmn_code), styles["mono"]),
                     Paragraph(income_text, styles["amount"]),
                     Paragraph(expense_text, styles["amount"]),
@@ -243,7 +243,7 @@ class PdfReportManager:
             ]
         )
 
-        col_widths = [54, 62, 130, 180, 52, 84, 84, 50, 60]
+        col_widths = [34, 62, 165, 240, 52, 68, 68, 50, 40]
         table = Table(table_data, colWidths=col_widths, repeatRows=1)
         table.setStyle(
             TableStyle(
@@ -256,6 +256,7 @@ class PdfReportManager:
                     ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, colors.HexColor("#f8fafc")]),
                     ("GRID", (0, 0), (-1, -2), 0.5, colors.HexColor("#e2e8f0")),
                     ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#e2e8f0")),
+                    ("SPAN", (0, -1), (2, -1)),
                     ("LINEABOVE", (0, -1), (-1, -1), 1.5, colors.HexColor("#047857")),
                 ]
             )

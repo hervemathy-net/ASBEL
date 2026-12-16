@@ -7410,6 +7410,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "pr_col_pcmn": {"fr": "PCMN", "nl": "PCMN", "de": "PCMN", "en": "PCMN"},
     "pr_col_doc": {"fr": "PJ", "nl": "Stuk", "de": "Beleg", "en": "Doc."},
+    "pr_col_income": {"fr": "Recette", "nl": "Ontvangst", "de": "Einnahme", "en": "Income"},
+    "pr_col_expense": {"fr": "Dépense", "nl": "Uitgave", "de": "Ausgabe", "en": "Expense"},
     "pr_totals": {"fr": "TOTAUX", "nl": "TOTALEN", "de": "SUMMEN", "en": "TOTALS"},
     "pr_net_result": {
         "fr": "Résultat Net = {amount}",
