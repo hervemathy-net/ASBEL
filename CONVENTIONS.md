@@ -104,6 +104,8 @@ L'application respecte une séparation stricte des responsabilités :
 | `SESSION_LOG_FILE` | `asbel_session.log` |
 | `BUDGET_FILE` | `budget.json` |
 
+- Dans `convocations.json` et `governance.json`, `kind` vaut `ago`, `age`, `ca` ou `bureau`, et le type d'un point vaut un code `POINT_*` de `core/models/governance.py` (libellé : clé `gov_point_<code>`). Dans `voting_rules.json`, la clé d'une règle est ce code de point et `majority` vaut `unanimity`, `simple`, `two_thirds` ou `four_fifths`.
+
 Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée, qui ne contient que `account_class` par compte).
 
 ---
