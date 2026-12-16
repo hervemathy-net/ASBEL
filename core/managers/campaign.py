@@ -9,8 +9,8 @@ import re
 from decimal import Decimal
 from typing import Any
 
-from core.models.campaign import ORDER_PAID, PAID_STATUSES
-from core.utils.money import to_money
+from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_PAID, ORDER_PAID_TRANSFER, PAID_STATUSES
+from core.utils.money import quantize_money, to_money
 from core.utils.structured_reference import normalize_reference
 
 logger = logging.getLogger("ASBEL.CampaignManager")
@@ -27,6 +27,90 @@ class CampaignManager:
     An order is a dictionary with the keys ``amount`` (or ``total``), ``status``, ``product``
     and ``structured_reference`` (the VCS used to match the bank payments).
     """
+
+    @staticmethod
+    def compute_total(catalog: dict[str, Any], items: dict[str, Any]) -> Decimal:
+        """
+        Compute the amount of an order from its quantities and the prices of its catalog.
+
+        Args:
+            catalog: Product name -> unit price.
+            items: Product name -> ordered quantity. A product missing from the catalog counts for 0.
+
+        Returns:
+            The total amount, as a ``Decimal`` with 2 decimals.
+        """
+        total = Decimal("0.00")
+        for name, quantity in items.items():
+            total += to_money(catalog.get(name, 0)) * int(quantity or 0)
+        return quantize_money(total)
+
+    @staticmethod
+    def settle_amount_check(order: dict[str, Any]) -> None:
+        """
+        Mark an order as paid when the amount received now equals the amount of the order.
+
+        Only an order with the status "amount to check" is concerned.
+
+        Args:
+            order: The order, modified in place.
+        """
+        if order.get("status") == ORDER_AMOUNT_CHECK and to_money(order.get("received_amount")) == to_money(order.get("amount")):
+            order["status"] = ORDER_PAID_TRANSFER
+            order.pop("received_amount", None)
+
+    @classmethod
+    def match_payments(cls, orders_list: list[dict[str, Any]], journal_data: list[dict[str, Any]]) -> tuple[int, int]:
+        """
+        Match the unpaid orders with the income entries of the journal.
+
+        An order is matched on its structured reference, or else on the customer name together with
+        the exact amount. When the reference is found with the right amount the order is marked
+        "paid_transfer". When the amount differs, the order gets the status "amount_check" and the
+        amount received is kept in ``received_amount``.
+
+        Args:
+            orders_list: Orders of the fiscal year, modified in place.
+            journal_data: Journal entries (dictionaries with ``income``, ``reason``, ``note``, ``counterparty``, ``date``).
+
+        Returns:
+            A tuple ``(paid_count, check_count)`` of the orders newly marked paid, and newly flagged to check.
+        """
+        paid_count = 0
+        check_count = 0
+
+        for order in orders_list:
+            if str(order.get("status", "")) in PAID_STATUSES:
+                continue
+
+            expected = to_money(order.get("amount"))
+            reference = normalize_reference(order.get("structured_reference", ""))
+            customer = str(order.get("name", "")).lower()
+
+            for entry in journal_data:
+                income = to_money(entry.get("income"))
+                if income <= Decimal("0.00"):
+                    continue
+
+                text = f"{entry.get('reason', '')} {entry.get('note', '')} {entry.get('counterparty', '')}".lower()
+                by_reference = bool(reference) and reference in text.replace("+", "").replace("/", "")
+                by_name = bool(customer) and customer in text and expected > Decimal("0.00") and income == expected
+                if not (by_reference or by_name):
+                    continue
+
+                status = ORDER_PAID_TRANSFER if income == expected else ORDER_AMOUNT_CHECK
+                if status == ORDER_PAID_TRANSFER:
+                    order.pop("received_amount", None)
+                    paid_count += 1
+                else:
+                    if order.get("status") != ORDER_AMOUNT_CHECK or order.get("received_amount") != float(income):
+                        check_count += 1
+                    order["received_amount"] = float(income)
+                order["status"] = status
+                order["payment_date"] = entry.get("date", "")
+                break
+
+        return paid_count, check_count
 
     @staticmethod
     def next_order_number(orders_list: list[dict[str, Any]], year: int) -> int:

@@ -77,6 +77,8 @@ _FIELD_LABELS = {
     "ref": "cp_col_ref",
     "campaign": "dt_field_campaign",
     "form_status": "dt_field_form_status",
+    "items": "dt_field_items",
+    "received_amount": "dt_field_received_amount",
     "mode": "ct_col_mode",
 }
 
@@ -306,7 +308,10 @@ def show_entry_details(parent_widget, item_data: dict, sheet_type: str = "entry"
     for key, value in item_data.items():
         label_key = _FIELD_LABELS.get(key)
         label_text = I18nManager.tr(label_key) if label_key else str(key).replace("_", " ").title()
-        value_text = _VALUE_LABELS.get(key, str)(str(value))
+        if key == "items" and isinstance(value, dict):
+            value_text = ", ".join(f"{name} × {quantity}" for name, quantity in value.items()) or "—"
+        else:
+            value_text = _VALUE_LABELS.get(key, str)(str(value))
         is_key_figure = "status" in key or "income" in key or "expense" in key or "amount" in key
         lbl_value = QLabel(f"<b>{value_text}</b>" if is_key_figure else value_text)
         lbl_value.setWordWrap(True)

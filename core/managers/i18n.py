@@ -2517,6 +2517,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "cp_status_cancelled": {"fr": "Annulé", "nl": "Geannuleerd", "de": "Storniert", "en": "Cancelled"},
     "cp_status_done": {"fr": "Effectué", "nl": "Uitgevoerd", "de": "Erledigt", "en": "Done"},
+    "cp_status_amount_check": {
+        "fr": "Montant à vérifier",
+        "nl": "Bedrag te controleren",
+        "de": "Betrag zu prüfen",
+        "en": "Amount to check",
+    },
+    "cp_received_amount": {
+        "fr": "{label} (reçu : {amount})",
+        "nl": "{label} (ontvangen: {amount})",
+        "de": "{label} (erhalten: {amount})",
+        "en": "{label} (received: {amount})",
+    },
     # Campaign dialogs — order editing
     "cp_edit_dialog": {
         "fr": "Modification de Commande",
@@ -2562,6 +2574,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Bedrag van de bestelbon terugbezorgd door <b>{name}</b> ({ref}):",
         "de": "Betrag des von <b>{name}</b> zurückgegebenen Bestellscheins ({ref}):",
         "en": "Amount of the order form returned by <b>{name}</b> ({ref}):",
+    },
+    "cp_form_prompt_items": {
+        "fr": "Quantités du bon de commande rendu par <b>{name}</b> ({ref}) :",
+        "nl": "Hoeveelheden van de bestelbon terugbezorgd door <b>{name}</b> ({ref}):",
+        "de": "Mengen des von <b>{name}</b> zurückgegebenen Bestellscheins ({ref}):",
+        "en": "Quantities on the order form returned by <b>{name}</b> ({ref}):",
     },
     "cp_edit_auto_total": {
         "fr": "<b>Calcul automatique : {amount}</b> ({count} article(s))",
@@ -2859,6 +2877,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "<b>{count} betaling(en) automatisch afgestemd!</b>",
         "de": "<b>{count} Zahlung(en) automatisch abgeglichen!</b>",
         "en": "<b>{count} payment(s) reconciled automatically!</b>",
+    },
+    "cp_match_check": {
+        "fr": "<b>{count} paiement(s) à vérifier :</b> le montant reçu ne correspond pas à celui du bon de commande (statut « Montant à vérifier »).",
+        "nl": "<b>{count} betaling(en) te controleren:</b> het ontvangen bedrag komt niet overeen met dat van de bestelbon (status «Bedrag te controleren»).",
+        "de": "<b>{count} Zahlung(en) zu prüfen:</b> Der erhaltene Betrag entspricht nicht dem des Bestellscheins (Status „Betrag zu prüfen“).",
+        "en": "<b>{count} payment(s) to check:</b> the amount received does not match the order form (status \"Amount to check\").",
     },
     "cp_match_none": {
         "fr": "Aucun nouveau paiement correspondant n'a été détecté dans les extraits bancaires importés.",
@@ -5544,6 +5568,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Status van de bestelbon",
         "de": "Status des Bestellscheins",
         "en": "Order form status",
+    },
+    "dt_field_items": {
+        "fr": "Quantités commandées",
+        "nl": "Bestelde hoeveelheden",
+        "de": "Bestellmengen",
+        "en": "Ordered quantities",
+    },
+    "dt_field_received_amount": {
+        "fr": "Montant reçu (€)",
+        "nl": "Ontvangen bedrag (€)",
+        "de": "Erhaltener Betrag (€)",
+        "en": "Received amount (€)",
     },
     "dt_doc_title": {"fr": "Pièce Justificative", "nl": "Bewijsstuk", "de": "Beleg", "en": "Supporting Document"},
     "dt_doc_none": {

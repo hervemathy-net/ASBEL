@@ -5,7 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from core.managers.i18n import I18nManager
-from core.models.campaign import ORDER_PAID_TRANSFER, ORDER_PENDING
+from core.models.campaign import ORDER_PAID_TRANSFER, ORDER_PENDING, PAID_STATUSES
 from core.utils.filenames import CAMPAIGNS_FILE
 from core.utils.session_files import read_session_json, write_session_json
 from ui.components.material_table import MaterialTable
@@ -17,6 +17,7 @@ from ui.dialogs.campaign_dialogs import (
     edit_order,
     export_campaign,
     get_order_status_label,
+    get_payment_label,
     launch_campaign,
     match_payments,
     merge_campaign,
@@ -145,9 +146,10 @@ class CampaignsView(BaseResponsiveView):
         elif col == 5:  # Double click on the order form records its return, with the amount
             record_form_return(self, order, on_updated=self._on_order_updated)
             return
-        elif col == 6:  # Toggle the payment status
-            current = order.get("status", ORDER_PENDING)
-            order["status"] = ORDER_PAID_TRANSFER if current == ORDER_PENDING else ORDER_PENDING
+        elif col == 6:  # Toggle the payment status (an amount to check is accepted as paid)
+            is_paid = order.get("status", ORDER_PENDING) in PAID_STATUSES
+            order["status"] = ORDER_PENDING if is_paid else ORDER_PAID_TRANSFER
+            order.pop("received_amount", None)
             self._save_campaigns()
             self.refresh_data()
             return
@@ -191,7 +193,7 @@ class CampaignsView(BaseResponsiveView):
         if visible_data:
             rows = []
             for order in visible_data:
-                status_text = get_order_status_label(str(order.get("status", ORDER_PENDING)))
+                status_text = get_payment_label(order)
                 if order.get("closed"):
                     status_text += f" ({I18nManager.tr('cp_closed')})"
                 rows.append(

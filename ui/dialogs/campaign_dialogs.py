@@ -17,6 +17,7 @@ from core.managers.order_form import OrderFormPdfExporter, read_recipients
 from core.managers.session import SessionManager
 from core.models.campaign import (
     FORM_DONE,
+    ORDER_AMOUNT_CHECK,
     ORDER_CANCELLED,
     ORDER_DELIVERED,
     ORDER_DELIVERED_PAID,
@@ -124,6 +125,7 @@ ORDER_STATUS_KEYS = {
     ORDER_CANCELLED: "cp_status_cancelled",
     ORDER_PAID_TRANSFER: "cp_status_paid_transfer",
     FORM_DONE: "cp_status_done",
+    ORDER_AMOUNT_CHECK: "cp_status_amount_check",
 }
 
 # Stored code of the status of a closed campaign (language independent)
@@ -144,6 +146,23 @@ def get_order_status_label(status) -> str:
     return I18nManager.tr(key) if key else str(status)
 
 
+def get_payment_label(order: dict) -> str:
+    """
+    Return the translated payment status of an order, with the amount received when it has to be checked.
+
+    Args:
+        order: the order dictionary.
+
+    Returns:
+        The label in the current language.
+    """
+    status = str(order.get("status", ORDER_PENDING))
+    label = get_order_status_label(status)
+    if status == ORDER_AMOUNT_CHECK:
+        label = I18nManager.tr("cp_received_amount").format(label=label, amount=_format_euro(order.get("received_amount", 0)))
+    return label
+
+
 def _campaign_names(campaigns_data: list, active_only: bool = False) -> list:
     """Return the sorted names of the campaigns found in the orders (the open ones only when ``active_only``)."""
     names = {str(order["campaign"]) for order in campaigns_data if order.get("campaign") and not (active_only and order.get("closed"))}
@@ -153,9 +172,53 @@ def _campaign_names(campaigns_data: list, active_only: bool = False) -> list:
 # ---------------------------------------------------------------------------
 # Editing of an order
 # ---------------------------------------------------------------------------
+def _read_quantities(spins: dict) -> dict:
+    """Return the product -> quantity dictionary of the quantity fields (products at 0 are left out)."""
+    return {name: int(spin.value()) for name, spin in spins.items() if spin.value() >= 1}
+
+
+def _show_total(lbl_total: QLabel, catalog: dict, spins: dict):
+    """Show in a label the total of the quantities currently entered."""
+    quantities = _read_quantities(spins)
+    total = CampaignManager.compute_total(catalog, quantities)
+    lbl_total.setText(I18nManager.tr("cp_edit_auto_total").format(amount=_format_euro(total), count=sum(quantities.values())))
+
+
+def _add_quantity_fields(form: QFormLayout, order: dict, lbl_total: QLabel) -> dict:
+    """
+    Add to a form one quantity field per product of the catalog of an order.
+
+    The total label is updated each time a quantity changes.
+
+    Args:
+        form: the form the fields are added to.
+        order: the order dictionary (its ``catalog`` and ``items`` are read).
+        lbl_total: the label showing the total.
+
+    Returns:
+        The quantity fields, by product name.
+    """
+    catalog = order.get("catalog") or {}
+    items = order.get("items") or {}
+    spins = {}
+
+    for name, price in catalog.items():
+        spin = QDoubleSpinBox()
+        spin.setDecimals(0)
+        spin.setRange(0, 10000)
+        spin.setValue(int(items.get(name, 0) or 0))
+        spin.setSuffix(f" × {_format_euro(price)}")
+        spin.valueChanged.connect(lambda _value: _show_total(lbl_total, catalog, spins))
+        form.addRow(I18nManager.tr("dt_field_label").format(label=name), spin)
+        spins[name] = spin
+
+    _show_total(lbl_total, catalog, spins)
+    return spins
+
+
 def record_form_return(parent_widget, order: dict, on_updated=None):
     """
-    Ask the amount of an order form handed back and mark the form as done.
+    Ask the quantities (or the amount, without catalog) of an order form handed back and mark the form as done.
 
     Args:
         parent_widget: widget the dialog is attached to.
@@ -168,20 +231,36 @@ def record_form_return(parent_widget, order: dict, on_updated=None):
     lay.setContentsMargins(18, 18, 18, 18)
     lay.setSpacing(12)
 
-    prompt = QLabel(I18nManager.tr("cp_form_prompt").format(name=order.get("name", "—"), ref=order.get("ref", "—")))
+    catalog = order.get("catalog") or {}
+    prompt_key = "cp_form_prompt_items" if catalog else "cp_form_prompt"
+    prompt = QLabel(I18nManager.tr(prompt_key).format(name=order.get("name", "—"), ref=order.get("ref", "—")))
     prompt.setWordWrap(True)
     lay.addWidget(prompt)
 
+    form = QFormLayout()
+    lbl_total = QLabel()
+    spins = {}
     spn_amount = QDoubleSpinBox()
     spn_amount.setRange(0.0, 100000.0)
     spn_amount.setValue(float(order.get("amount", 0.0) or 0.0))
     spn_amount.setSuffix(" €")
-    spn_amount.selectAll()
-    lay.addWidget(spn_amount)
+    if catalog:
+        spins = _add_quantity_fields(form, order, lbl_total)
+    else:
+        form.addRow(spn_amount)
+    lay.addLayout(form)
+    if spins:
+        lay.addWidget(lbl_total)
 
     def save_form():
-        order["amount"] = float(spn_amount.value())
+        if spins:
+            quantities = _read_quantities(spins)
+            order["items"] = quantities
+            order["amount"] = float(CampaignManager.compute_total(catalog, quantities))
+        else:
+            order["amount"] = float(spn_amount.value())
         order["form_status"] = FORM_DONE
+        CampaignManager.settle_amount_check(order)
         if on_updated:
             on_updated()
         dlg.accept()
@@ -193,7 +272,8 @@ def record_form_return(parent_widget, order: dict, on_updated=None):
     btn_lay.addWidget(btn_close, 1)
     lay.addLayout(btn_lay)
 
-    spn_amount.setFocus()
+    focus_widget = next(iter(spins.values()), spn_amount)
+    focus_widget.setFocus()
     dlg.exec()
 
 
@@ -253,30 +333,32 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
     f_lay.addRow(I18nManager.tr("cp_edit_name"), txt_name)
     if all_campaigns:
         f_lay.addRow(I18nManager.tr("cp_edit_campaign"), combo_campaign)
-    f_lay.addRow(I18nManager.tr("cp_edit_amount"), spn_amount)
+    catalog = item.get("catalog") or {}
+    lbl_total = QLabel()
+    spins = {}
+    if catalog:
+        spins = _add_quantity_fields(f_lay, item, lbl_total)
+    else:
+        f_lay.addRow(I18nManager.tr("cp_edit_amount"), spn_amount)
     f_lay.addRow(I18nManager.tr("cp_edit_form_status"), combo_form)
     f_lay.addRow(I18nManager.tr("cp_edit_payment_status"), combo_payment)
     f_lay.addRow(I18nManager.tr("jr_form_note"), txt_note)
 
     lay.addLayout(f_lay)
-
-    lbl_total = QLabel()
-    lay.addWidget(lbl_total)
-
-    def update_total():
-        products = item.get("products", [])
-        if products:
-            total = sum(float(p.get("quantity", 0)) * float(p.get("price", 0)) for p in products)
-            lbl_total.setText(I18nManager.tr("cp_edit_auto_total").format(amount=_format_euro(total), count=len(products)))
-
-    update_total()
+    if spins:
+        lay.addWidget(lbl_total)
 
     def save_order():
         item["ref"] = txt_ref.text().strip()
         item["name"] = txt_name.text().strip()
         if all_campaigns:
             item["campaign"] = combo_campaign.currentText()
-        item["amount"] = float(spn_amount.value())
+        if spins:
+            quantities = _read_quantities(spins)
+            item["items"] = quantities
+            item["amount"] = float(CampaignManager.compute_total(catalog, quantities))
+        else:
+            item["amount"] = float(spn_amount.value())
         item["form_status"] = combo_form.currentData()
         # Only touch the status when the payment state changes, so that "delivered" or "paid_transfer" are kept
         current_status = str(item.get("status", ORDER_PENDING))
@@ -285,6 +367,7 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
                 item["status"] = ORDER_PAID
         elif current_status in PAID_STATUSES:
             item["status"] = ORDER_PENDING
+        CampaignManager.settle_amount_check(item)
         item["note"] = txt_note.text().strip()
 
         if on_updated:
@@ -703,7 +786,8 @@ def match_payments(parent_widget, on_updated=None):
     """
     Match the unpaid orders with the income entries of the journal.
 
-    An order is matched on its structured reference, or else on the customer name and the amount.
+    An order is matched on its structured reference, or else on the customer name and the exact amount.
+    A payment found by its reference with a different amount flags the order "amount to check".
 
     Args:
         parent_widget: widget the dialogs are attached to.
@@ -723,33 +807,23 @@ def match_payments(parent_widget, on_updated=None):
         except Exception as err:
             _log_ignored(err)
 
-    matches = 0
-    for order in campaigns_data:
-        if order.get("status") in PAID_STATUSES:
-            continue
+    paid_count, check_count = CampaignManager.match_payments(campaigns_data, journal_data)
 
-        reference = order.get("structured_reference", "")
-        customer = str(order.get("name", "")).lower()
-        amount = float(order.get("amount", 0.0))
-
-        for entry in journal_data:
-            text = f"{entry.get('reason', '')} {entry.get('note', '')} {entry.get('counterparty', '')}".lower()
-            income = float(entry.get("income", 0.0))
-
-            # Match on the structured reference, or else on the name and the amount
-            reference_match = bool(reference) and reference.replace("+", "").replace("/", "") in text.replace("+", "").replace("/", "")
-            name_match = bool(customer) and customer in text and abs(income - amount) < 0.01 and amount > 0
-            if reference_match or name_match:
-                order["status"] = ORDER_PAID_TRANSFER
-                order["payment_date"] = entry.get("date", "")
-                matches += 1
-                break
-
-    if matches > 0:
+    if paid_count or check_count:
         _save_campaigns(campaigns_data)
         if on_updated:
             on_updated()
-        show_message(parent_widget, I18nManager.tr("cp_match_title"), I18nManager.tr("cp_match_done").format(count=matches), "success")
+        parts = []
+        if paid_count:
+            parts.append(I18nManager.tr("cp_match_done").format(count=paid_count))
+        if check_count:
+            parts.append(I18nManager.tr("cp_match_check").format(count=check_count))
+        show_message(
+            parent_widget,
+            I18nManager.tr("cp_match_title"),
+            "<br><br>".join(parts),
+            "warning" if check_count else "success",
+        )
     else:
         show_message(parent_widget, I18nManager.tr("cp_match_title"), I18nManager.tr("cp_match_none"), "info")
 

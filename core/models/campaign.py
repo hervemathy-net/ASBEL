@@ -14,6 +14,8 @@ ORDER_PAID = "paid"
 ORDER_DELIVERED_PAID = "delivered_paid"
 ORDER_CANCELLED = "cancelled"
 ORDER_PAID_TRANSFER = "paid_transfer"
+# A payment was received but its amount differs from the amount of the order
+ORDER_AMOUNT_CHECK = "amount_check"
 
 # Status of an order form handed back by the customer (pending is ORDER_PENDING)
 FORM_DONE = "done"

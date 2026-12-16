@@ -1,0 +1,81 @@
+"""Tests of the totals computed from the quantities and of the payment matching of the campaign orders."""
+
+from decimal import Decimal
+
+from core.managers.campaign import CampaignManager
+from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_PAID_TRANSFER, ORDER_PENDING
+
+REFERENCE = "+++202/6000/00117+++"
+
+
+def make_order(amount=12.5, **extra):
+    order = {
+        "ref": "BC-2026-001",
+        "name": "Dupont",
+        "amount": amount,
+        "structured_reference": REFERENCE,
+        "status": ORDER_PENDING,
+    }
+    order.update(extra)
+    return order
+
+
+def make_payment(income, reason=REFERENCE):
+    return {"date": "2026-03-01", "income": income, "reason": reason, "note": "", "counterparty": "Dupont"}
+
+
+def test_compute_total_uses_the_catalog_prices():
+    catalog = {"Pain": 2.5, "Dessert": 4.0}
+    assert CampaignManager.compute_total(catalog, {"Pain": 3, "Dessert": 1}) == Decimal("11.50")
+
+
+def test_compute_total_ignores_unknown_products():
+    assert CampaignManager.compute_total({"Pain": 2.5}, {"Autre": 2}) == Decimal("0.00")
+    assert CampaignManager.compute_total({"Pain": 2.5}, {}) == Decimal("0.00")
+
+
+def test_exact_payment_marks_the_order_as_paid():
+    orders = [make_order()]
+    assert CampaignManager.match_payments(orders, [make_payment(12.5)]) == (1, 0)
+    assert orders[0]["status"] == ORDER_PAID_TRANSFER
+    assert orders[0]["payment_date"] == "2026-03-01"
+
+
+def test_different_amount_flags_the_order_to_check():
+    orders = [make_order()]
+    assert CampaignManager.match_payments(orders, [make_payment(10.0)]) == (0, 1)
+    assert orders[0]["status"] == ORDER_AMOUNT_CHECK
+    assert orders[0]["received_amount"] == 10.0
+
+
+def test_order_to_check_is_not_counted_twice():
+    orders = [make_order()]
+    journal = [make_payment(10.0)]
+    CampaignManager.match_payments(orders, journal)
+    assert CampaignManager.match_payments(orders, journal) == (0, 0)
+
+
+def test_name_and_exact_amount_match_without_reference():
+    orders = [make_order(structured_reference="")]
+    journal = [make_payment(12.5, reason="Souper")]
+    assert CampaignManager.match_payments(orders, journal) == (1, 0)
+
+
+def test_name_match_with_a_different_amount_is_ignored():
+    orders = [make_order(structured_reference="")]
+    journal = [make_payment(10.0, reason="Souper")]
+    assert CampaignManager.match_payments(orders, journal) == (0, 0)
+    assert orders[0]["status"] == ORDER_PENDING
+
+
+def test_settle_amount_check_when_amounts_become_equal():
+    order = make_order(amount=12.5, status=ORDER_AMOUNT_CHECK, received_amount=12.5)
+    CampaignManager.settle_amount_check(order)
+    assert order["status"] == ORDER_PAID_TRANSFER
+    assert "received_amount" not in order
+
+
+def test_settle_amount_check_keeps_a_different_amount():
+    order = make_order(amount=11.0, status=ORDER_AMOUNT_CHECK, received_amount=12.5)
+    CampaignManager.settle_amount_check(order)
+    assert order["status"] == ORDER_AMOUNT_CHECK
