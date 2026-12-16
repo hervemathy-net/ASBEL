@@ -51,7 +51,8 @@ def ask_password(parent, title: str, message: str, confirm: bool = False) -> str
     """
     dlg = DialogManager.create_dialog(parent, title)
     dlg.setWindowTitle(title)
-    dlg.resize(480, 260)
+    dlg.setMinimumHeight(300 if confirm else 250)
+    dlg.resize(480, 320 if confirm else 270)
     apply_window_icon(dlg)
 
     lay = QVBoxLayout(dlg)
@@ -73,6 +74,9 @@ def ask_password(parent, title: str, message: str, confirm: bool = False) -> str
         txt_confirm.setEchoMode(QLineEdit.EchoMode.Password)
         form.addRow(I18nManager.tr("pw_field_confirm"), txt_confirm)
     lay.addLayout(form)
+    # Keeps the fields clear of the buttons, whatever the height of the dialog
+    lay.addSpacing(8)
+    lay.addStretch(1)
 
     result = {"password": None}
 
