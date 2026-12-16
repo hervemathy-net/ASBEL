@@ -19,6 +19,7 @@ from core.utils.encryption import is_encrypted_file
 from core.utils.filenames import (
     DEADLINES_FILE,
     DOCUMENTS_DIR,
+    FIXED_ASSETS_FILE,
     GOVERNANCE_FILE,
     IMPORT_PRESETS_FILE,
     JOURNAL_FILE,
@@ -289,7 +290,10 @@ def new_fiscal_year_wizard(parent_widget):
     chk_presets = QCheckBox(I18nManager.tr("fw_check_presets"))
     chk_presets.setChecked(True)
 
-    for chk in [chk_meta, chk_balance, chk_members, chk_governance, chk_presets]:
+    chk_fixed_assets = QCheckBox(I18nManager.tr("fw_check_fixed_assets"))
+    chk_fixed_assets.setChecked(True)
+
+    for chk in [chk_meta, chk_balance, chk_members, chk_governance, chk_presets, chk_fixed_assets]:
         opts_lay.addWidget(chk)
 
     s_lay.addWidget(grp_opts)
@@ -483,6 +487,10 @@ def new_fiscal_year_wizard(parent_widget):
 
         if chk_governance.isChecked():
             _copy_if_exists(source_dir / GOVERNANCE_FILE, target_dir / GOVERNANCE_FILE)
+
+        # The register keeps the acquisition dates: the residual values of the new year are computed from it
+        if chk_fixed_assets.isChecked():
+            _copy_if_exists(source_dir / FIXED_ASSETS_FILE, target_dir / FIXED_ASSETS_FILE)
 
         # Import presets: the source has priority, the active fiscal year is the fallback
         if chk_presets.isChecked() and not _copy_if_exists(source_dir / IMPORT_PRESETS_FILE, target_dir / IMPORT_PRESETS_FILE):

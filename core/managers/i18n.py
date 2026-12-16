@@ -5298,6 +5298,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Vorlagen und Protokolle der Governance",
         "en": "Governance Templates and Minutes",
     },
+    "fw_check_fixed_assets": {
+        "fr": "Registre des immobilisations (valeurs résiduelles reportées au 01/01)",
+        "nl": "Register van de vaste activa (restwaarden overgedragen naar 01/01)",
+        "de": "Anlagenregister (Restwerte zum 01/01 übernommen)",
+        "en": "Fixed assets register (residual values carried over to 01/01)",
+    },
     "fw_group_reasons": {
         "fr": "Motifs et sous-catégories d'opérations",
         "nl": "Redenen en subcategorieën van verrichtingen",
