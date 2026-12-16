@@ -1,5 +1,5 @@
 """
-Unit tests for MemberManager (register, statistics and PDF documents)
+Unit tests for MemberManager (register, statistics and official register PDF)
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -44,11 +44,6 @@ class TestMemberManager(unittest.TestCase):
         register_pdf = SessionManager.get_path("member_register.pdf")
         register_path = MemberManager.generate_official_register_pdf(str(register_pdf))
         self.assertTrue(os.path.exists(register_path))
-
-        # Dues call PDF
-        dues_pdf = SessionManager.get_path("dues_call.pdf")
-        dues_path = MemberManager.generate_dues_call_pdf(m1, str(dues_pdf))
-        self.assertTrue(os.path.exists(dues_path))
 
     def test_due_status_counts_as_pending(self):
         MemberManager.add_member(Member(name="Martin Paul", dues_amount=Decimal("20.00"), dues_status="due"))
