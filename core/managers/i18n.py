@@ -1805,10 +1805,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "<b>Member Management, Official Register and Dues:</b>",
     },
     "mb_dues_tooltip": {
-        "fr": "Imprimer l'appel de cotisation du membre sélectionné",
-        "nl": "Het bijdrageverzoek van het geselecteerde lid afdrukken",
-        "de": "Den Beitragsaufruf des ausgewählten Mitglieds drucken",
-        "en": "Print the dues call of the selected member",
+        "fr": "Ouvrir un e-mail d'appel à cotisation prérempli pour le membre sélectionné",
+        "nl": "Een vooraf ingevulde e-mail met bijdrageverzoek openen voor het geselecteerde lid",
+        "de": "Eine vorausgefüllte E-Mail mit Beitragsaufruf für das ausgewählte Mitglied öffnen",
+        "en": "Open a prefilled dues call e-mail for the selected member",
     },
     "mb_register_tooltip": {
         "fr": "Générer le registre officiel des membres en PDF",
@@ -1887,23 +1887,73 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Wählen Sie zuerst das Mitglied aus, an das der Beitragsaufruf gerichtet wird.",
         "en": "Please first select the member to whom the dues call is addressed.",
     },
-    "mb_dues_save": {
-        "fr": "Enregistrer l'appel de cotisation",
-        "nl": "Het bijdrageverzoek opslaan",
-        "de": "Den Beitragsaufruf speichern",
-        "en": "Save the dues call",
+    "mb_action_dues": {
+        "fr": "envoi d'un appel à cotisation",
+        "nl": "verzending van een bijdrageverzoek",
+        "de": "Versand eines Beitragsaufrufs",
+        "en": "sending a dues call",
     },
-    "mb_dues_failed": {
-        "fr": "Impossible de générer l'appel de cotisation : {error}",
-        "nl": "Het bijdrageverzoek kon niet worden gegenereerd: {error}",
-        "de": "Der Beitragsaufruf konnte nicht erstellt werden: {error}",
-        "en": "Unable to generate the dues call: {error}",
+    "mb_dues_zero": {
+        "fr": "La cotisation de <b>{name}</b> est à 0 €. Renseignez d'abord son montant dans la fiche du membre.",
+        "nl": "De bijdrage van <b>{name}</b> is 0 €. Vul eerst het bedrag in op de ledenfiche.",
+        "de": "Der Beitrag von <b>{name}</b> beträgt 0 €. Tragen Sie zuerst den Betrag in der Mitgliedskarte ein.",
+        "en": "The dues of <b>{name}</b> are 0 €. Please enter the amount in the member record first.",
     },
-    "mb_dues_done": {
-        "fr": "<b>Appel de cotisation généré avec succès !</b><br><br><b>Fichier :</b> {path}",
-        "nl": "<b>Bijdrageverzoek succesvol gegenereerd!</b><br><br><b>Bestand:</b> {path}",
-        "de": "<b>Beitragsaufruf erfolgreich erstellt!</b><br><br><b>Datei:</b> {path}",
-        "en": "<b>Dues call generated successfully!</b><br><br><b>File:</b> {path}",
+    "mb_dues_no_email": {
+        "fr": "Aucune adresse e-mail n'est renseignée pour <b>{name}</b>.",
+        "nl": "Er is geen e-mailadres ingevuld voor <b>{name}</b>.",
+        "de": "Für <b>{name}</b> ist keine E-Mail-Adresse hinterlegt.",
+        "en": "No e-mail address is recorded for <b>{name}</b>.",
+    },
+    "mb_dues_mail_failed": {
+        "fr": "Impossible d'ouvrir le logiciel de messagerie par défaut.",
+        "nl": "De standaard e-mailtoepassing kon niet worden geopend.",
+        "de": "Das Standard-E-Mail-Programm konnte nicht geöffnet werden.",
+        "en": "Unable to open the default mail application.",
+    },
+    "mb_dues_subject": {
+        "fr": "Appel à cotisation {year} — {org}",
+        "nl": "Bijdrageverzoek {year} — {org}",
+        "de": "Beitragsaufruf {year} — {org}",
+        "en": "Dues call {year} — {org}",
+    },
+    "mb_dues_body": {
+        "fr": "Bonjour {name},\n\n"
+        "Votre cotisation {year} pour {org} s'élève à {amount}.\n\n"
+        "Merci de la verser sur le compte suivant :\n"
+        "Bénéficiaire : {org}\n"
+        "IBAN : {iban}\n"
+        "Montant : {amount}\n"
+        "Communication structurée : {reference}\n\n"
+        "Merci d'indiquer exactement cette communication structurée afin que votre paiement soit reconnu automatiquement.\n\n"
+        "Cordialement,\n{org}",
+        "nl": "Beste {name},\n\n"
+        "Uw bijdrage voor {year} aan {org} bedraagt {amount}.\n\n"
+        "Gelieve het bedrag over te schrijven op de volgende rekening:\n"
+        "Begunstigde: {org}\n"
+        "IBAN: {iban}\n"
+        "Bedrag: {amount}\n"
+        "Gestructureerde mededeling: {reference}\n\n"
+        "Vermeld exact deze gestructureerde mededeling zodat uw betaling automatisch wordt herkend.\n\n"
+        "Met vriendelijke groeten,\n{org}",
+        "de": "Guten Tag {name},\n\n"
+        "Ihr Beitrag {year} für {org} beträgt {amount}.\n\n"
+        "Bitte überweisen Sie ihn auf das folgende Konto:\n"
+        "Begünstigter: {org}\n"
+        "IBAN: {iban}\n"
+        "Betrag: {amount}\n"
+        "Strukturierte Mitteilung: {reference}\n\n"
+        "Bitte geben Sie genau diese strukturierte Mitteilung an, damit Ihre Zahlung automatisch erkannt wird.\n\n"
+        "Mit freundlichen Grüßen,\n{org}",
+        "en": "Hello {name},\n\n"
+        "Your {year} dues for {org} amount to {amount}.\n\n"
+        "Please pay them into the following account:\n"
+        "Beneficiary: {org}\n"
+        "IBAN: {iban}\n"
+        "Amount: {amount}\n"
+        "Structured communication: {reference}\n\n"
+        "Please enter exactly this structured communication so that your payment is recognised automatically.\n\n"
+        "Kind regards,\n{org}",
     },
     "mb_none_for_register": {
         "fr": "Aucun membre enregistré pour générer le registre.",
@@ -5803,7 +5853,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p>Tenez le registre officiel des membres et suivez le paiement des cotisations.</p>
 <ul>
   <li><b>Fiche membre :</b> nom, qualité (membre effectif, administrateur, président, trésorier, secrétaire, membre adhérent ou d'honneur), contacts, date d'admission, montant et statut de la cotisation.</li>
-  <li><b>Appel de cotisation :</b> génère un PDF pour le membre sélectionné.</li>
+  <li><b>Appel de cotisation :</b> ouvre un e-mail prérempli pour le membre sélectionné (montant, IBAN et communication structurée). Le paiement est reconnu automatiquement dans le journal grâce à cette communication. Un montant à 0 € bloque l'envoi.</li>
   <li><b>Registre des membres :</b> génère le registre officiel en PDF.</li>
   <li><b>Export des contacts :</b> exporte la liste au format CSV.</li>
   <li><b>Départ d'un membre :</b> à la suppression d'un administrateur ou d'un membre effectif, ASB€L propose d'ajouter un rappel (Moniteur belge et Registre UBO) à l'échéancier légal.</li>
@@ -5814,7 +5864,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p>Houd het officiële ledenregister bij en volg de betaling van de bijdragen op.</p>
 <ul>
   <li><b>Ledenfiche:</b> naam, hoedanigheid (werkend lid, bestuurder, voorzitter, penningmeester, secretaris, toegetreden lid of erelid), contactgegevens, datum van toelating, bedrag en status van de bijdrage.</li>
-  <li><b>Bijdrageverzoek:</b> genereert een PDF voor het geselecteerde lid.</li>
+  <li><b>Bijdrageverzoek:</b> opent een vooraf ingevulde e-mail voor het geselecteerde lid (bedrag, IBAN en gestructureerde mededeling). De betaling wordt via die mededeling automatisch in het dagboek herkend. Een bedrag van 0 € blokkeert de verzending.</li>
   <li><b>Ledenregister:</b> genereert het officiële register als PDF.</li>
   <li><b>Export van contacten:</b> exporteert de lijst als CSV.</li>
   <li><b>Vertrek van een lid:</b> bij het verwijderen van een bestuurder of werkend lid stelt ASB€L voor een herinnering (Staatsblad en UBO-register) aan de wettelijke kalender toe te voegen.</li>
@@ -5825,7 +5875,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p>Führen Sie das offizielle Mitgliederregister und verfolgen Sie die Zahlung der Beiträge.</p>
 <ul>
   <li><b>Mitgliedskarte:</b> Name, Eigenschaft (ordentliches Mitglied, Verwalter, Vorsitzender, Schatzmeister, Schriftführer, beitretendes Mitglied oder Ehrenmitglied), Kontaktdaten, Aufnahmedatum, Betrag und Status des Beitrags.</li>
-  <li><b>Beitragsaufruf:</b> erstellt ein PDF für das ausgewählte Mitglied.</li>
+  <li><b>Beitragsaufruf:</b> öffnet eine vorausgefüllte E-Mail für das ausgewählte Mitglied (Betrag, IBAN und strukturierte Mitteilung). Die Zahlung wird anhand dieser Mitteilung automatisch im Journal erkannt. Ein Betrag von 0 € blockiert den Versand.</li>
   <li><b>Mitgliederregister:</b> erstellt das offizielle Register als PDF.</li>
   <li><b>Kontakte exportieren:</b> exportiert die Liste im CSV-Format.</li>
   <li><b>Austritt eines Mitglieds:</b> Beim Löschen eines Verwalters oder ordentlichen Mitglieds schlägt ASB€L vor, eine Erinnerung (Staatsblatt und UBO-Register) im gesetzlichen Fristenkalender hinzuzufügen.</li>
@@ -5836,7 +5886,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <p>Keep the official member register and follow the payment of dues.</p>
 <ul>
   <li><b>Member record:</b> name, status (effective member, director, chairperson, treasurer, secretary, associate or honorary member), contact details, admission date, dues amount and status.</li>
-  <li><b>Dues call:</b> generates a PDF for the selected member.</li>
+  <li><b>Dues call:</b> opens a prefilled e-mail for the selected member (amount, IBAN and structured communication). The payment is recognised automatically in the journal through this communication. An amount of 0 € blocks the sending.</li>
   <li><b>Member register:</b> generates the official register as a PDF.</li>
   <li><b>Contact export:</b> exports the list as a CSV file.</li>
   <li><b>Member departure:</b> when a director or an effective member is deleted, ASB€L offers to add a reminder (Gazette and UBO Register) to the legal calendar.</li>

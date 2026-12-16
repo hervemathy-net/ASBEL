@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import contextlib
 import json
+import re
 
 from core.managers.session import SessionManager
 from core.utils.filenames import META_FILE
@@ -15,6 +16,26 @@ def _log_ignored(err: Exception) -> None:
     """Log an ignored incident at debug level, without ever raising."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Ignored incident in structured_reference.py: {err}")
+
+
+def normalize_reference(text: str) -> str:
+    """Return only the digits of a text (``+++123/4567/89012+++`` gives ``123456789012``)."""
+    return re.sub(r"\D", "", str(text or ""))
+
+
+def is_reference_of_year(reference: str, year: int) -> bool:
+    """
+    Tell whether a structured communication is complete and was generated for the given year.
+
+    Args:
+        reference: Structured communication, in any notation.
+        year: Year of the fiscal year.
+
+    Returns:
+        True when the reference has 12 digits and its base number starts with the year.
+    """
+    digits = normalize_reference(reference)
+    return len(digits) == 12 and digits[:4] == f"{int(year):04d}"
 
 
 def next_structured_reference(target_year: int | None = None) -> str:

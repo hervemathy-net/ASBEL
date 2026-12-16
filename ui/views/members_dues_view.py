@@ -5,14 +5,19 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import csv
+import webbrowser
+from decimal import Decimal
 from pathlib import Path
+from urllib.parse import quote
 
+from core.managers.dues_reconciliation import DuesReconciliationManager
 from core.managers.i18n import I18nManager
 from core.managers.member import MemberManager
 from core.models.member import DUES_DUE, DUES_NOT_APPLICABLE, DUES_PAID, DUES_PENDING, Member
-from core.utils.filenames import MEMBERS_FILE
+from core.utils.filenames import JOURNAL_FILE, MEMBERS_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
+from core.utils.structured_reference import is_reference_of_year, next_structured_reference
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
@@ -187,7 +192,15 @@ class MembersDuesView(BaseResponsiveView):
             path = f"{path}{suffix}"
         return Path(path)
 
-    def _print_dues_call_action(self):
+    @staticmethod
+    def _open_mail(address: str, subject: str, body: str) -> bool:
+        """Open the default mail client with a prefilled message. Return False when it cannot be opened."""
+        body_crlf = body.replace("\n", "\r\n")
+        url = f"mailto:{quote(address, safe='@')}?subject={quote(subject, safe='')}&body={quote(body_crlf, safe='')}"
+        return webbrowser.open(url)
+
+    def _send_dues_call_action(self):
+        """Open a prefilled e-mail with the dues call (amount, bank details and structured communication)."""
         if not self.members_data:
             show_message(self, I18nManager.tr("print_dues_call"), I18nManager.tr("mb_none_for_dues"), "info")
             return
@@ -197,25 +210,33 @@ class MembersDuesView(BaseResponsiveView):
             show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("mb_select_for_dues"), "info")
             return
 
-        member = Member.from_dict(self.members_data[current_row])
-        year = get_organization_metadata()["year"]
-        safe_name = "".join(char if char.isalnum() else "_" for char in member.name).strip("_") or "Membre"
-        target = self._ask_save_path(
-            I18nManager.tr("mb_dues_save"),
-            I18nManager.tr("pdf_files_filter"),
-            f"{year}-Appel_Cotisation_{safe_name}.pdf",
-            ".pdf",
+        member_data = self.members_data[current_row]
+        member = Member.from_dict(member_data)
+        if member.dues_amount <= Decimal("0.00"):
+            show_message(self, I18nManager.tr("print_dues_call"), I18nManager.tr("mb_dues_zero").format(name=member.name), "info")
+            return
+        if not member.email.strip():
+            show_message(self, I18nManager.tr("print_dues_call"), I18nManager.tr("mb_dues_no_email").format(name=member.name), "info")
+            return
+        if not require_fiscal_year(self, I18nManager.tr("mb_action_dues")):
+            return
+
+        org = get_organization_metadata()
+        year = org["year"]
+        reference = str(member_data.get("structured_reference", ""))
+        if not is_reference_of_year(reference, year):
+            reference = next_structured_reference(year)
+            member_data["structured_reference"] = reference
+            self._save_members()
+
+        org_name = org.get("name") or I18nManager.tr("org_default_name")
+        amount = f"{member.dues_amount:.2f}".replace(".", ",") + " €"
+        subject = I18nManager.tr("mb_dues_subject").format(year=year, org=org_name)
+        body = I18nManager.tr("mb_dues_body").format(
+            name=member.name, year=year, org=org_name, amount=amount, iban=org.get("iban") or "—", reference=reference
         )
-        if target is None:
-            return
-
-        try:
-            pdf_path = MemberManager.generate_dues_call_pdf(member, str(target))
-        except Exception as err:
-            show_message(self, I18nManager.tr("error"), I18nManager.tr("mb_dues_failed").format(error=err), "error")
-            return
-
-        show_message(self, I18nManager.tr("print_dues_call"), I18nManager.tr("mb_dues_done").format(path=pdf_path), "success")
+        if not self._open_mail(member.email.strip(), subject, body):
+            show_message(self, I18nManager.tr("error"), I18nManager.tr("mb_dues_mail_failed"), "error")
 
     def _register_pdf_action(self):
         if not self.members_data:
@@ -279,6 +300,11 @@ class MembersDuesView(BaseResponsiveView):
         self.retranslate_ui()
 
         self.members_data = read_session_json(MEMBERS_FILE, [])
+
+        # Dues paid by transfer with the structured communication are recognised in the journal
+        is_frozen = getattr(self.window(), "fiscal_year_frozen", False)
+        if self.members_data and not is_frozen and DuesReconciliationManager.match_payments(self.members_data, read_session_json(JOURNAL_FILE, [])):
+            self._save_members()
 
         if self.members_data:
             rows = []
