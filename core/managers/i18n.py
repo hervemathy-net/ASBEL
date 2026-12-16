@@ -216,14 +216,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "cloud_backup": {"fr": "Sauvegarde Cloud", "nl": "Cloud Back-up", "de": "Cloud-Sicherung", "en": "Cloud Backup"},
     # Governance
     "draft_ag_minutes": {"fr": "Rédaction PV d'AG", "nl": "AV-notulen opstellen", "de": "GV-Protokoll", "en": "Draft AG minutes"},
-    "publish_gazette": {
-        "fr": "Publier Moniteur",
-        "nl": "Naar Staatsblad",
-        "de": "Im Staatsblatt",
-        "en": "Publish in Gazette",
-    },
     "legal_calendar": {"fr": "Échéances légales", "nl": "Wettelijke kalender", "de": "Gesetzl. Kalender", "en": "Legal calendar"},
-    "ubo_administrators": {"fr": "Administrateurs UBO", "nl": "UBO-bestuurders", "de": "UBO-Verwalter", "en": "UBO directors"},
     # Satellites
     "vat_franchise_calc": {"fr": "Franchise TVA", "nl": "Btw-vrijstelling", "de": "MwSt.-Befreiung", "en": "VAT franchise"},
     "patrimony_tax_calc": {"fr": "Taxe patrimoine", "nl": "Vermogenstaks", "de": "Vermögenssteuer", "en": "Patrimony tax"},
@@ -3714,23 +3707,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Das Protokoll einer Versammlung oder eines Rates verfassen und speichern",
         "en": "Draft and save the minutes of an assembly or a board meeting",
     },
-    "gov_publish_tooltip": {
-        "fr": "Guide de publication aux annexes du Moniteur Belge",
-        "nl": "Gids voor de publicatie in de bijlagen van het Belgisch Staatsblad",
-        "de": "Leitfaden zur Veröffentlichung in den Anlagen des Belgischen Staatsblatts",
-        "en": "Guide to publication in the annexes of the Belgian Official Gazette",
-    },
     "gov_calendar_tooltip": {
         "fr": "Calendrier des échéances légales de l'association",
         "nl": "Kalender van de wettelijke deadlines van de vereniging",
         "de": "Kalender der gesetzlichen Fristen der Vereinigung",
         "en": "Calendar of the legal deadlines of the association",
-    },
-    "gov_ubo_tooltip": {
-        "fr": "Registre UBO des administrateurs et bénéficiaires effectifs",
-        "nl": "UBO-register van de bestuurders en uiteindelijke begunstigden",
-        "de": "UBO-Register der Verwalter und wirtschaftlichen Eigentümer",
-        "en": "UBO register of the directors and beneficial owners",
     },
     "gov_delete_tooltip": {
         "fr": "Supprimer l'acte sélectionné et son procès-verbal archivé",
@@ -3877,78 +3858,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "De notulen opslaan en de PDF genereren",
         "de": "Das Protokoll speichern und das PDF erstellen",
         "en": "Save the minutes and generate the PDF",
-    },
-    "gov_gazette_title": {
-        "fr": "Publication aux Annexes du Moniteur Belge",
-        "nl": "Publicatie in de Bijlagen van het Belgisch Staatsblad",
-        "de": "Veröffentlichung in den Anlagen des Belgischen Staatsblatts",
-        "en": "Publication in the Annexes of the Belgian Official Gazette",
-    },
-    "gov_gazette_header": {
-        "fr": "<b>Guide de Publication aux Annexes du Moniteur Belge</b>",
-        "nl": "<b>Gids voor de Publicatie in de Bijlagen van het Belgisch Staatsblad</b>",
-        "de": "<b>Leitfaden zur Veröffentlichung in den Anlagen des Belgischen Staatsblatts</b>",
-        "en": "<b>Guide to Publication in the Annexes of the Belgian Official Gazette</b>",
-    },
-    "gov_gazette_guide": {
-        "fr": "<b>Procédure de publication officielle pour Nano-ASBL (Loi CSA) :</b><br><br>"
-        "1. <b>Dépôt électronique :</b> Les actes à publier (création, modification des statuts, nominations, démissions, changement de siège, dissolution) se déposent en ligne sur la plateforme <b>JustAct</b> : https://justact-ctz.just.fgov.be/justact/<br>"
-        "2. <b>Pièces à joindre :</b> L'acte ou le PV signé de l'AG ou du CA, au format PDF.<br>"
-        "3. <b>Frais de publication :</b> Ils sont réglés auprès du Moniteur Belge.<br>"
-        "4. <b>Comptes annuels :</b> Seul le dépôt des comptes annuels se fait encore auprès du greffe du Tribunal de l'Entreprise.<br><br>"
-        "<i>Conseil : ASB€L génère automatiquement les PVs, prêts à être joints à votre dépôt JustAct.</i>",
-        "nl": "<b>Officiële publicatieprocedure voor Nano-VZW's (WVV):</b><br><br>"
-        "1. <b>Elektronische neerlegging:</b> De te publiceren akten (oprichting, statutenwijziging, benoemingen, ontslagen, verplaatsing van de zetel, ontbinding) worden online neergelegd via het platform <b>JustAct</b>: https://justact-ctz.just.fgov.be/justact/<br>"
-        "2. <b>Bij te voegen stukken:</b> De akte of de ondertekende notulen van de AV of de RvB, in PDF-formaat.<br>"
-        "3. <b>Publicatiekosten:</b> Ze worden betaald aan het Belgisch Staatsblad.<br>"
-        "4. <b>Jaarrekening:</b> Enkel de neerlegging van de jaarrekening gebeurt nog bij de griffie van de Ondernemingsrechtbank.<br><br>"
-        "<i>Tip: ASB€L genereert automatisch de notulen, klaar om bij uw neerlegging via JustAct te worden gevoegd.</i>",
-        "de": "<b>Offizielles Veröffentlichungsverfahren für Nano-WBO (GVG):</b><br><br>"
-        "1. <b>Elektronische Einreichung:</b> Die zu veröffentlichenden Akte (Gründung, Satzungsänderung, Ernennungen, Rücktritte, Sitzverlegung, Auflösung) werden online über die Plattform <b>JustAct</b> eingereicht: https://justact-ctz.just.fgov.be/justact/<br>"
-        "2. <b>Beizufügende Unterlagen:</b> Der Akt oder das unterzeichnete Protokoll der GV oder des VR im PDF-Format.<br>"
-        "3. <b>Veröffentlichungskosten:</b> Sie werden beim Belgischen Staatsblatt entrichtet.<br>"
-        "4. <b>Jahresabschluss:</b> Nur die Hinterlegung des Jahresabschlusses erfolgt weiterhin bei der Kanzlei des Unternehmensgerichts.<br><br>"
-        "<i>Tipp: ASB€L erstellt die Protokolle automatisch, bereit zur Beifügung bei Ihrer Einreichung über JustAct.</i>",
-        "en": "<b>Official publication procedure for Nano-NPOs (CSA Act):</b><br><br>"
-        "1. <b>Electronic filing:</b> The acts to publish (incorporation, amendments of the articles, appointments, resignations, change of registered office, dissolution) are filed online on the <b>JustAct</b> platform: https://justact-ctz.just.fgov.be/justact/<br>"
-        "2. <b>Documents to attach:</b> The act or the signed minutes of the AG or the Board, as a PDF.<br>"
-        "3. <b>Publication fees:</b> They are paid to the Belgian Official Gazette.<br>"
-        "4. <b>Annual accounts:</b> Only the filing of the annual accounts is still done with the registry of the Enterprise Court.<br><br>"
-        "<i>Tip: ASB€L automatically generates the minutes, ready to be attached to your JustAct filing.</i>",
-    },
-    "gov_ubo_title": {
-        "fr": "Registre des Bénéficiaires Effectifs (UBO)",
-        "nl": "Register van de Uiteindelijke Begunstigden (UBO)",
-        "de": "Register der Wirtschaftlichen Eigentümer (UBO)",
-        "en": "Register of Ultimate Beneficial Owners (UBO)",
-    },
-    "gov_ubo_header": {
-        "fr": "<b>Confirmation Annuelle Registre UBO (SPF Finances)</b>",
-        "nl": "<b>Jaarlijkse Bevestiging UBO-register (FOD Financiën)</b>",
-        "de": "<b>Jährliche Bestätigung UBO-Register (FÖD Finanzen)</b>",
-        "en": "<b>Annual Confirmation of the UBO Register (FPS Finance)</b>",
-    },
-    "gov_ubo_text": {
-        "fr": "<b>Obligation réglementaire annuelle Registre UBO :</b><br><br>"
-        "Toute ASBL belge doit confirmer ou mettre à jour annuellement la liste de ses bénéficiaires effectifs "
-        "(administrateurs et personnes chargées de la gestion journalière) sur le portail MyMinfin du SPF Finances.<br><br>"
-        "• <b>Échéance :</b> Annuelle (avant le 31 décembre)<br>"
-        "• <b>Statut :</b> à confirmer par l'association sur MyMinfin (ASB€L ne vérifie pas cette conformité).",
-        "nl": "<b>Jaarlijkse wettelijke verplichting UBO-register:</b><br><br>"
-        "Elke Belgische VZW moet jaarlijks de lijst van haar uiteindelijke begunstigden bevestigen of bijwerken "
-        "(bestuurders en personen belast met het dagelijks bestuur) op het portaal MyMinfin van de FOD Financiën.<br><br>"
-        "• <b>Termijn:</b> Jaarlijks (vóór 31 december)<br>"
-        "• <b>Status:</b> te bevestigen door de vereniging op MyMinfin (ASB€L controleert deze naleving niet).",
-        "de": "<b>Jährliche gesetzliche Pflicht zum UBO-Register:</b><br><br>"
-        "Jede belgische WBO muss jährlich die Liste ihrer wirtschaftlichen Eigentümer bestätigen oder aktualisieren "
-        "(Verwalter und mit der Tagesgeschäftsführung beauftragte Personen), und zwar auf dem Portal MyMinfin des FÖD Finanzen.<br><br>"
-        "• <b>Frist:</b> Jährlich (vor dem 31. Dezember)<br>"
-        "• <b>Status:</b> von der Vereinigung auf MyMinfin zu bestätigen (ASB€L prüft diese Konformität nicht).",
-        "en": "<b>Annual regulatory obligation for the UBO register:</b><br><br>"
-        "Every Belgian NPO must confirm or update every year the list of its beneficial owners "
-        "(directors and persons in charge of day-to-day management) on the MyMinfin portal of the FPS Finance.<br><br>"
-        "• <b>Deadline:</b> Annual (before 31 December)<br>"
-        "• <b>Status:</b> to be confirmed by the association on MyMinfin (ASB€L does not check this compliance).",
     },
     "gov_delete_title_req": {
         "fr": "Suppression d'un acte de gouvernance",
@@ -6876,40 +6785,44 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <h3><b>Gouvernance, Assemblées Générales et Formalités</b></h3>
 <p>Rédigez et conservez les procès-verbaux de vos réunions, et suivez vos obligations légales.</p>
 <ul>
-  <li><b>Rédaction de PV d'AG :</b> nature de la séance (AG ordinaire, AG extraordinaire, conseil d'administration, bureau), date, participants, résolutions et statut. ASB€L vérifie le quorum d'après les membres effectifs enregistrés et génère le PV en PDF, archivé avec l'acte.</li>
-  <li><b>Publier au Moniteur :</b> un guide indique les actes à déposer en ligne sur JustAct selon le contenu des résolutions (statuts, administrateurs, siège).</li>
+  <li><b>Convocation AG :</b> choisissez la nature de la séance (AG ordinaire, AG extraordinaire, conseil d'administration, bureau), la date, le lieu et l'ordre du jour. Un e-mail est préparé dans votre messagerie pour tous les membres, en copie cachée, et la convocation est enregistrée.</li>
+  <li><b>Règles de vote :</b> majorité et quorum requis pour chaque type de point, à adapter à vos statuts.</li>
+  <li><b>Rédaction PV d'AG :</b> à partir d'une convocation enregistrée. Présences (avec mandataires), votes par point (pour, contre, abstentions), résultat calculé selon les règles de vote, clôture et annexes. ASB€L génère le PV en PDF, archivé avec l'acte.</li>
   <li><b>Échéances légales :</b> le calendrier des formalités (AG, dépôt des comptes, TVA, IPM, UBO). Double-cliquez sur une ligne pour changer son statut, ou ajoutez vos propres échéances.</li>
-  <li><b>Administrateurs UBO :</b> rappel de la confirmation annuelle du registre.</li>
+  <li><b>Moniteur belge et UBO :</b> la procédure de publication sur JustAct et la confirmation annuelle du registre UBO sont décrites dans le guide « Registre UBO et Publication au Moniteur Belge ».</li>
 </ul>
 """,
         "nl": """
 <h3><b>Bestuur, Algemene Vergaderingen en Formaliteiten</b></h3>
 <p>Stel de notulen van uw vergaderingen op en bewaar ze, en volg uw wettelijke verplichtingen op.</p>
 <ul>
-  <li><b>AV-notulen opstellen:</b> aard van de zitting (gewone AV, buitengewone AV, raad van bestuur, bureau), datum, deelnemers, besluiten en status. ASB€L controleert het quorum op basis van de geregistreerde werkende leden en genereert de notulen als PDF, gearchiveerd met de akte.</li>
-  <li><b>Naar Staatsblad:</b> een gids geeft aan welke akten online via JustAct moeten worden neergelegd volgens de inhoud van de besluiten (statuten, bestuurders, zetel).</li>
+  <li><b>Oproeping AV:</b> kies de aard van de zitting (gewone AV, buitengewone AV, raad van bestuur, bureau), de datum, de plaats en de agenda. In uw e-mailprogramma wordt een e-mail voorbereid voor alle leden, in blinde kopie, en de oproeping wordt opgeslagen.</li>
+  <li><b>Stemregels:</b> vereiste meerderheid en quorum voor elk soort punt, aan te passen aan uw statuten.</li>
+  <li><b>AV-notulen opstellen:</b> vanuit een opgeslagen oproeping. Aanwezigheden (met volmachthouders), stemmen per punt (voor, tegen, onthoudingen), resultaat berekend volgens de stemregels, afsluiting en bijlagen. ASB€L genereert de notulen als PDF, gearchiveerd met de akte.</li>
   <li><b>Wettelijke kalender:</b> de kalender van de formaliteiten (AV, neerlegging van de rekeningen, btw, RPB, UBO). Dubbelklik op een rij om de status te wijzigen, of voeg uw eigen deadlines toe.</li>
-  <li><b>UBO-bestuurders:</b> herinnering aan de jaarlijkse bevestiging van het register.</li>
+  <li><b>Staatsblad en UBO:</b> de publicatieprocedure via JustAct en de jaarlijkse bevestiging van het UBO-register staan beschreven in de gids «UBO-register en Publicatie in het Belgisch Staatsblad».</li>
 </ul>
 """,
         "de": """
 <h3><b>Governance, Generalversammlungen und Formalitäten</b></h3>
 <p>Verfassen und bewahren Sie die Protokolle Ihrer Sitzungen und verfolgen Sie Ihre gesetzlichen Pflichten.</p>
 <ul>
-  <li><b>GV-Protokoll:</b> Art der Sitzung (ordentliche GV, außerordentliche GV, Verwaltungsrat, Büro), Datum, Teilnehmer, Beschlüsse und Status. ASB€L prüft die Beschlussfähigkeit anhand der erfassten ordentlichen Mitglieder und erstellt das Protokoll als PDF, archiviert mit dem Akt.</li>
-  <li><b>Im Staatsblatt:</b> Ein Leitfaden nennt je nach Inhalt der Beschlüsse (Satzung, Verwalter, Sitz) die online über JustAct einzureichenden Akte.</li>
+  <li><b>Einladung GV:</b> Wählen Sie die Art der Sitzung (ordentliche GV, außerordentliche GV, Verwaltungsrat, Büro), das Datum, den Ort und die Tagesordnung. In Ihrem E-Mail-Programm wird eine E-Mail für alle Mitglieder vorbereitet (als Blindkopie), und die Einladung wird gespeichert.</li>
+  <li><b>Stimmregeln:</b> erforderliche Mehrheit und Quorum für jede Art von Punkt, an Ihre Satzung anzupassen.</li>
+  <li><b>GV-Protokoll:</b> ausgehend von einer gespeicherten Einladung. Anwesenheit (mit Bevollmächtigten), Stimmen je Punkt (dafür, dagegen, Enthaltungen), nach den Stimmregeln berechnetes Ergebnis, Schluss und Anlagen. ASB€L erstellt das Protokoll als PDF, archiviert mit dem Akt.</li>
   <li><b>Gesetzl. Kalender:</b> der Kalender der Formalitäten (GV, Hinterlegung der Konten, MwSt., IPM, UBO). Doppelklicken Sie auf eine Zeile, um den Status zu ändern, oder fügen Sie eigene Fristen hinzu.</li>
-  <li><b>UBO-Verwalter:</b> Erinnerung an die jährliche Bestätigung des Registers.</li>
+  <li><b>Staatsblatt und UBO:</b> Das Veröffentlichungsverfahren über JustAct und die jährliche Bestätigung des UBO-Registers sind im Leitfaden „UBO-Register und Veröffentlichung im Belgischen Staatsblatt“ beschrieben.</li>
 </ul>
 """,
         "en": """
 <h3><b>Governance, General Assemblies and Formalities</b></h3>
 <p>Draft and keep the minutes of your meetings, and follow your legal obligations.</p>
 <ul>
-  <li><b>Draft AG minutes:</b> nature of the meeting (ordinary AG, extraordinary AG, board of directors, bureau), date, participants, resolutions and status. ASB€L checks the quorum from the recorded effective members and generates the minutes as a PDF, archived with the act.</li>
-  <li><b>Publish in Gazette:</b> a guide indicates which acts to file online through JustAct depending on the content of the resolutions (articles, directors, registered office).</li>
+  <li><b>AG notice:</b> choose the nature of the meeting (ordinary AG, extraordinary AG, board of directors, bureau), the date, the place and the agenda. An e-mail is prepared in your mail application for all the members, as blind copy, and the notice is recorded.</li>
+  <li><b>Voting rules:</b> majority and quorum required for each kind of point, to be adapted to your articles.</li>
+  <li><b>Draft AG minutes:</b> from a recorded notice. Attendance (with proxy holders), votes per point (for, against, abstentions), outcome computed from the voting rules, closing and annexes. ASB€L generates the minutes as a PDF, archived with the act.</li>
   <li><b>Legal calendar:</b> the calendar of formalities (AG, filing of accounts, VAT, IPM, UBO). Double-click a row to change its status, or add your own deadlines.</li>
-  <li><b>UBO directors:</b> reminder of the annual confirmation of the register.</li>
+  <li><b>Gazette and UBO:</b> the JustAct publication procedure and the annual confirmation of the UBO register are described in the guide "UBO Register and Publication in the Belgian Official Gazette".</li>
 </ul>
 """,
     },

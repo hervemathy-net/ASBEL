@@ -22,7 +22,6 @@ from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.governance_dialogs import draft_minutes, edit_convocation, edit_voting_rules
 from ui.dialogs.legal_dialogs import show_deadlines_calendar
 from ui.dialogs.messages import ask_confirmation, show_message
-from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.qt_compat import QFrame, QLabel, QVBoxLayout
@@ -61,9 +60,7 @@ class GovernanceView(BaseResponsiveView):
             self.convocation_button,
             self.rules_button,
             self.draft_button,
-            self.publish_button,
             self.calendar_button,
-            self.ubo_button,
             self.delete_button,
         ]
         act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
@@ -89,9 +86,7 @@ class GovernanceView(BaseResponsiveView):
             (self.convocation_button, "gov_convocation_button", "gov_convocation_tooltip"),
             (self.rules_button, "gov_rules_button", "gov_rules_tooltip"),
             (self.draft_button, "draft_ag_minutes", "gov_draft_tooltip"),
-            (self.publish_button, "publish_gazette", "gov_publish_tooltip"),
             (self.calendar_button, "legal_calendar", "gov_calendar_tooltip"),
-            (self.ubo_button, "ubo_administrators", "gov_ubo_tooltip"),
             (self.delete_button, "delete", "gov_delete_tooltip"),
         )
         for button, label_key, tooltip_key in buttons:
@@ -115,45 +110,6 @@ class GovernanceView(BaseResponsiveView):
             self.governance_data.append(act)
             self._save_acts()
             self.refresh_data()
-
-
-    def _publish_gazette_dialog(self):
-        dlg = DialogManager.create_dialog(self, I18nManager.tr("gov_gazette_title"), min_width=560, min_height=420)
-
-        layout = QVBoxLayout(dlg)
-        layout.setContentsMargins(18, 18, 18, 18)
-        layout.setSpacing(12)
-
-        header = QLabel(I18nManager.tr("gov_gazette_header"))
-        header.setObjectName("viewTitle")
-        layout.addWidget(header)
-
-        guide_label = QLabel(I18nManager.tr("gov_gazette_guide"))
-        guide_label.setWordWrap(True)
-        layout.addWidget(guide_label)
-
-        layout.addWidget(create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept))
-
-        dlg.exec()
-
-    def _ubo_register_dialog(self):
-        dlg = DialogManager.create_dialog(self, I18nManager.tr("gov_ubo_title"), min_width=540, min_height=380)
-
-        layout = QVBoxLayout(dlg)
-        layout.setContentsMargins(18, 18, 18, 18)
-        layout.setSpacing(12)
-
-        header = QLabel(I18nManager.tr("gov_ubo_header"))
-        header.setObjectName("viewTitle")
-        layout.addWidget(header)
-
-        ubo_label = QLabel(I18nManager.tr("gov_ubo_text"))
-        ubo_label.setWordWrap(True)
-        layout.addWidget(ubo_label)
-
-        layout.addWidget(create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept))
-
-        dlg.exec()
 
     def _delete_act(self, act):
         if not require_fiscal_year(self, I18nManager.tr("gov_delete_title_req")):

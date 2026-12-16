@@ -19,7 +19,6 @@ from ui.dialogs.bank_statement_dialogs import remind_statements
 from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard
 from ui.dialogs.legal_dialogs import (
     edit_organization_details,
-    show_deadlines_calendar,
     show_overdue_reminder,
 )
 from ui.dialogs.messages import ask_file_path, show_message
@@ -179,15 +178,6 @@ class MainWindow(QMainWindow):
         )
         bar_layout.addWidget(self.identity_button)
 
-        self.deadlines_button = create_button(
-            I18nManager.tr("calendar"),
-            role="secondary",
-            icon="calendar",
-            tooltip=I18nManager.tr("mw_calendar_tooltip"),
-            on_click=lambda: show_deadlines_calendar(self),
-        )
-        bar_layout.addWidget(self.deadlines_button)
-
         self.help_button = create_button(
             "? (F1)",
             role="secondary",
@@ -291,7 +281,6 @@ class MainWindow(QMainWindow):
 
         bar_buttons = (
             ("identity_button", f"{I18nManager.tr('identity', lang_code)} {acronym}", "mw_identity_tooltip"),
-            ("deadlines_button", I18nManager.tr("calendar", lang_code), "mw_calendar_tooltip"),
             ("help_button", f"{I18nManager.tr('help', lang_code)} (F1)", "mw_help_tooltip"),
         )
         for attribute, text, tooltip_key in bar_buttons:
