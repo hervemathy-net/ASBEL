@@ -146,7 +146,6 @@ class JournalView(BaseResponsiveView):
     def _get_headers(self) -> list[str]:
         """Return the translated column headers of the journal table."""
         keys = (
-            "col_number",
             "col_date",
             "col_counterparty",
             "col_reason",
@@ -199,7 +198,7 @@ class JournalView(BaseResponsiveView):
             return
         entry = self.shown_entries[row]
         doc_name = entry.get("supporting_doc")
-        if col == 9 and doc_name and str(doc_name) not in ["—", "-", "None", "null"]:
+        if col == 8 and doc_name and str(doc_name) not in ["—", "-", "None", "null"]:
             show_supporting_document(self, str(doc_name))
         else:
             self._edit_entry_action(item_to_edit=entry)
@@ -355,7 +354,6 @@ class JournalView(BaseResponsiveView):
         if entries:
             rows = []
             for entry in entries:
-                number_item = TableManager.format_cell_item(entry.get("number", "—"), align="center")
                 date_item = TableManager.format_cell_item(entry.get("date", "—"), align="center")
                 counterparty_item = TableManager.format_cell_item(entry.get("counterparty", "—"))
                 reason_item = TableManager.format_cell_item(entry.get("reason", "—"))
@@ -375,7 +373,7 @@ class JournalView(BaseResponsiveView):
                 doc_item = TableManager.format_cell_item(doc_text, align="center")
 
                 rows.append(
-                    [number_item, date_item, counterparty_item, reason_item, category_item, income_item, expense_item, account_item, note_item, doc_item]
+                    [date_item, counterparty_item, reason_item, category_item, income_item, expense_item, account_item, note_item, doc_item]
                 )
             TableManager.populate_table(self.material_table, rows)
         else:
