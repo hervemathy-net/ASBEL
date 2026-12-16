@@ -11,6 +11,9 @@ from core.managers.session import SessionManager
 from core.utils.filenames import META_FILE
 from core.utils.organization import load_metadata
 
+# The counter takes 6 digits in the 10-digit base number (4 for the year)
+MAX_COUNTER = 999_999
+
 
 def _log_ignored(err: Exception) -> None:
     """Log an ignored incident at debug level, without ever raising."""
@@ -51,10 +54,15 @@ def next_structured_reference(target_year: int | None = None) -> str:
 
     Returns:
         The formatted structured communication.
+
+    Raises:
+        ValueError: When the counter of the fiscal year exceeds ``MAX_COUNTER``.
     """
     meta = load_metadata()
     year = int(target_year or meta.get("year", 2026) or 2026)
     counter = int(meta.get("vcs_counter", 0)) + 1
+    if counter > MAX_COUNTER:
+        raise ValueError(f"Structured reference counter exceeds {MAX_COUNTER}")
     meta["vcs_counter"] = counter
 
     try:

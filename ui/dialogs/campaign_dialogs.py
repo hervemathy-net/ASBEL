@@ -15,6 +15,7 @@ from core.managers.i18n import I18nManager
 from core.managers.order_form import OrderFormPdfExporter, read_recipients
 from core.managers.session import SessionManager
 from core.models.campaign import (
+    FORM_DONE,
     ORDER_CANCELLED,
     ORDER_DELIVERED,
     ORDER_DELIVERED_PAID,
@@ -121,10 +122,8 @@ ORDER_STATUS_KEYS = {
     ORDER_DELIVERED_PAID: "cp_status_delivered_paid",
     ORDER_CANCELLED: "cp_status_cancelled",
     ORDER_PAID_TRANSFER: "cp_status_paid_transfer",
+    FORM_DONE: "cp_status_done",
 }
-
-# Statuses the user can pick when editing an order
-EDITABLE_STATUSES = (ORDER_PENDING, ORDER_DELIVERED, ORDER_PAID, ORDER_DELIVERED_PAID, ORDER_CANCELLED)
 
 # Stored code of the status of a closed campaign (language independent)
 CAMPAIGN_CLOSED = "closed"
@@ -153,6 +152,53 @@ def _campaign_names(campaigns_data: list, active_only: bool = False) -> list:
 # ---------------------------------------------------------------------------
 # Editing of an order
 # ---------------------------------------------------------------------------
+def record_form_return(parent_widget, order: dict, on_updated=None):
+    """
+    Ask the amount of an order form handed back and mark the form as done.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
+        order: the order dictionary, modified in place.
+        on_updated: callback called once the order has been saved.
+    """
+    if not require_fiscal_year(parent_widget, I18nManager.tr("cp_edit_dialog")):
+        return
+
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_form_dialog"), min_width=420)
+
+    lay = QVBoxLayout(dlg)
+    lay.setContentsMargins(18, 18, 18, 18)
+    lay.setSpacing(12)
+
+    prompt = QLabel(I18nManager.tr("cp_form_prompt").format(name=order.get("name", "—"), ref=order.get("ref", "—")))
+    prompt.setWordWrap(True)
+    lay.addWidget(prompt)
+
+    spn_amount = QDoubleSpinBox()
+    spn_amount.setRange(0.0, 100000.0)
+    spn_amount.setValue(float(order.get("amount", 0.0) or 0.0))
+    spn_amount.setSuffix(" €")
+    spn_amount.selectAll()
+    lay.addWidget(spn_amount)
+
+    def save_form():
+        order["amount"] = float(spn_amount.value())
+        order["form_status"] = FORM_DONE
+        if on_updated:
+            on_updated()
+        dlg.accept()
+
+    btn_lay = QHBoxLayout()
+    btn_save = create_button(I18nManager.tr("validate"), role="primary", icon="save", on_click=save_form)
+    btn_close = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
+    btn_lay.addWidget(btn_save, 2)
+    btn_lay.addWidget(btn_close, 1)
+    lay.addLayout(btn_lay)
+
+    spn_amount.setFocus()
+    dlg.exec()
+
+
 def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_updated=None):
     """
     Edit the details of an order.
@@ -160,7 +206,8 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
     Args:
         parent_widget: widget the dialog is attached to.
         item: the order dictionary, modified in place.
-        all_campaigns: campaigns the order can be attached to (a selector is shown when given).
+        all_campaigns: orders of the fiscal year, used to list the campaigns the order can be attached to
+            (a selector is shown when given).
         on_updated: callback called once the order has been saved.
     """
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_edit_dialog"), min_width=500, min_height=450)
@@ -179,27 +226,28 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
 
     combo_campaign = QComboBox()
     if all_campaigns:
-        for campaign in all_campaigns:
-            combo_campaign.addItem(str(campaign.get("name", "")))
+        campaign_names = _campaign_names(all_campaigns)
         current_campaign = str(item.get("campaign", ""))
-        if current_campaign in [combo_campaign.itemText(i) for i in range(combo_campaign.count())]:
-            combo_campaign.setCurrentText(current_campaign)
+        if current_campaign and current_campaign not in campaign_names:
+            campaign_names.append(current_campaign)
+        combo_campaign.addItems(campaign_names)
+        combo_campaign.setCurrentText(current_campaign)
 
     spn_amount = QDoubleSpinBox()
     spn_amount.setRange(0.0, 100000.0)
     spn_amount.setValue(float(item.get("amount", 0.0)))
     spn_amount.setSuffix(" €")
 
-    combo_status = QComboBox()
-    for status in EDITABLE_STATUSES:
-        combo_status.addItem(get_order_status_label(status), status)
-    current_status = str(item.get("status", ORDER_PENDING))
-    status_index = combo_status.findData(current_status)
-    if status_index < 0:
-        # Keep a status set elsewhere (for instance "paid_transfer") instead of overwriting it
-        combo_status.addItem(get_order_status_label(current_status), current_status)
-        status_index = combo_status.count() - 1
-    combo_status.setCurrentIndex(status_index)
+    combo_form = QComboBox()
+    for status in (ORDER_PENDING, FORM_DONE):
+        combo_form.addItem(get_order_status_label(status), status)
+    combo_form.setCurrentIndex(max(0, combo_form.findData(str(item.get("form_status", ORDER_PENDING)))))
+
+    combo_payment = QComboBox()
+    for status in (ORDER_PENDING, ORDER_PAID):
+        combo_payment.addItem(get_order_status_label(status), status)
+    is_paid = str(item.get("status", ORDER_PENDING)) in PAID_STATUSES
+    combo_payment.setCurrentIndex(combo_payment.findData(ORDER_PAID if is_paid else ORDER_PENDING))
 
     txt_note = QLineEdit(str(item.get("note", "")))
 
@@ -208,7 +256,8 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
     if all_campaigns:
         f_lay.addRow(I18nManager.tr("cp_edit_campaign"), combo_campaign)
     f_lay.addRow(I18nManager.tr("cp_edit_amount"), spn_amount)
-    f_lay.addRow(I18nManager.tr("cp_edit_status"), combo_status)
+    f_lay.addRow(I18nManager.tr("cp_edit_form_status"), combo_form)
+    f_lay.addRow(I18nManager.tr("cp_edit_payment_status"), combo_payment)
     f_lay.addRow(I18nManager.tr("jr_form_note"), txt_note)
 
     lay.addLayout(f_lay)
@@ -230,7 +279,14 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
         if all_campaigns:
             item["campaign"] = combo_campaign.currentText()
         item["amount"] = float(spn_amount.value())
-        item["status"] = combo_status.currentData()
+        item["form_status"] = combo_form.currentData()
+        # Only touch the status when the payment state changes, so that "delivered" or "paid_transfer" are kept
+        current_status = str(item.get("status", ORDER_PENDING))
+        if combo_payment.currentData() == ORDER_PAID:
+            if current_status not in PAID_STATUSES:
+                item["status"] = ORDER_PAID
+        elif current_status in PAID_STATUSES:
+            item["status"] = ORDER_PENDING
         item["note"] = txt_note.text().strip()
 
         if on_updated:
@@ -350,7 +406,7 @@ def launch_campaign(parent_widget, on_updated=None):
     tbl_catalog.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
     tbl_catalog.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
     tbl_catalog.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
-    tbl_catalog.verticalHeader().setDefaultSectionSize(34)
+    tbl_catalog.verticalHeader().setMinimumSectionSize(34)
     tbl_catalog.setMinimumHeight(140)
     tbl_catalog.setMaximumHeight(200)
 
@@ -369,6 +425,8 @@ def launch_campaign(parent_widget, on_updated=None):
 
             btn_delete.clicked.connect(make_delete(row))
             tbl_catalog.setCellWidget(row, 2, btn_delete)
+        # Rows follow the height of their cell widgets, whatever the theme and the font scale
+        tbl_catalog.resizeRowsToContents()
 
     def remove_catalog_item(row_index):
         if 0 <= row_index < len(catalog_items):

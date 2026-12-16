@@ -2516,6 +2516,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Delivered and Paid",
     },
     "cp_status_cancelled": {"fr": "Annulé", "nl": "Geannuleerd", "de": "Storniert", "en": "Cancelled"},
+    "cp_status_done": {"fr": "Effectué", "nl": "Uitgevoerd", "de": "Erledigt", "en": "Done"},
     # Campaign dialogs — order editing
     "cp_edit_dialog": {
         "fr": "Modification de Commande",
@@ -2543,7 +2544,25 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Gesamtbetrag (€):",
         "en": "Total Amount (€):",
     },
-    "cp_edit_status": {"fr": "Statut Commande :", "nl": "Status Bestelling:", "de": "Bestellstatus:", "en": "Order Status:"},
+    "cp_edit_form_status": {"fr": "Statut du bon :", "nl": "Status van de bon:", "de": "Status des Scheins:", "en": "Order form status:"},
+    "cp_edit_payment_status": {
+        "fr": "Statut du paiement :",
+        "nl": "Status van de betaling:",
+        "de": "Zahlungsstatus:",
+        "en": "Payment status:",
+    },
+    "cp_form_dialog": {
+        "fr": "Bon de commande rendu",
+        "nl": "Bestelbon terugbezorgd",
+        "de": "Bestellschein zurück",
+        "en": "Order form returned",
+    },
+    "cp_form_prompt": {
+        "fr": "Montant du bon de commande rendu par <b>{name}</b> ({ref}) :",
+        "nl": "Bedrag van de bestelbon terugbezorgd door <b>{name}</b> ({ref}):",
+        "de": "Betrag des von <b>{name}</b> zurückgegebenen Bestellscheins ({ref}):",
+        "en": "Amount of the order form returned by <b>{name}</b> ({ref}):",
+    },
     "cp_edit_auto_total": {
         "fr": "<b>Calcul automatique : {amount}</b> ({count} article(s))",
         "nl": "<b>Automatische berekening: {amount}</b> ({count} artikel(en))",

@@ -15,6 +15,9 @@ ORDER_DELIVERED_PAID = "delivered_paid"
 ORDER_CANCELLED = "cancelled"
 ORDER_PAID_TRANSFER = "paid_transfer"
 
+# Status of an order form handed back by the customer (pending is ORDER_PENDING)
+FORM_DONE = "done"
+
 # Statuses of an order whose payment has been received
 PAID_STATUSES = (ORDER_PAID, ORDER_DELIVERED_PAID, ORDER_PAID_TRANSFER)
 

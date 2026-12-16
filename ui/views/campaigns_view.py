@@ -20,6 +20,7 @@ from ui.dialogs.campaign_dialogs import (
     launch_campaign,
     match_payments,
     merge_campaign,
+    record_form_return,
     show_supplier_summary,
 )
 from ui.dialogs.detail_dialogs import show_entry_details
@@ -138,8 +139,11 @@ class CampaignsView(BaseResponsiveView):
             return
         order = source[row]
 
-        if col in (4, 5):  # Double click on the amount or the order form opens the order editor
+        if col == 4:  # Double click on the amount opens the order editor
             edit_order(self, order, all_campaigns=self.campaigns_data, on_updated=self._on_order_updated)
+            return
+        elif col == 5:  # Double click on the order form records its return, with the amount
+            record_form_return(self, order, on_updated=self._on_order_updated)
             return
         elif col == 6:  # Toggle the payment status
             current = order.get("status", ORDER_PENDING)
