@@ -40,7 +40,7 @@ def _role_label(role: str) -> str:
 class MemberManager:
     """
     Business logic of the member register: persistence, statistics on members and dues, and
-    generation of the official register (PDF) and of the individual dues call (PDF).
+    generation of the official register (PDF).
     """
 
     @classmethod
@@ -226,72 +226,4 @@ class MemberManager:
 
         pdf.save()
         logger.info(f"Official member register PDF generated: {out_path.name}")
-        return str(out_path)
-
-    @classmethod
-    def generate_dues_call_pdf(cls, member: Member, output_path: str) -> str:
-        """
-        Generate the individual dues call letter of a member (A4 portrait PDF) with the bank details.
-
-        A plain text file is written instead when ReportLab is not installed.
-
-        Args:
-            member: Member the letter is addressed to.
-            output_path: Path of the file to create.
-
-        Returns:
-            The path of the created file.
-        """
-        org = get_organization_metadata()
-        out_path = Path(output_path).resolve()
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-
-        if not REPORTLAB_AVAILABLE:
-            content = f"Appel de Cotisation — {member.name}\nMontant: {member.dues_amount} €\nIBAN: {org['iban']}\n"
-            with open(out_path, "w", encoding="utf-8") as f:
-                f.write(content)
-            return str(out_path)
-
-        pdf = canvas.Canvas(str(out_path), pagesize=A4)
-        page_width, page_height = A4
-
-        # Header
-        pdf.setFillColor(HexColor("#047857"))
-        pdf.rect(0, page_height - 30 * mm, page_width, 30 * mm, fill=1, stroke=0)
-        pdf.setFillColor(HexColor("#ffffff"))
-        fonts = get_pdf_fonts()
-        pdf.setFont(fonts["bold"], 16)
-        pdf.drawString(15 * mm, page_height - 15 * mm, f"APPEL DE COTISATION ANNUELLE {org['year']}")
-        pdf.setFont(fonts["main"], 9)
-        pdf.drawString(15 * mm, page_height - 22 * mm, f"{org['name']} — N° BCE : {org['cbe_number']}")
-
-        # Addressee
-        y = page_height - 50 * mm
-        pdf.setFillColor(HexColor("#0f172a"))
-        pdf.setFont(fonts["bold"], 12)
-        pdf.drawString(15 * mm, y, f"À l'attention de : {member.name}")
-        pdf.setFont(fonts["main"], 10)
-        if member.address:
-            y -= 5 * mm
-            pdf.drawString(15 * mm, y, member.address)
-
-        # Body of the letter
-        y -= 15 * mm
-        pdf.setFont(fonts["main"], 10)
-        pdf.drawString(15 * mm, y, f"Madame, Monsieur, Cher Membre ({_role_label(member.member_type)}),")
-        y -= 8 * mm
-        pdf.drawString(15 * mm, y, f"Nous vous prions de bien vouloir trouver ci-dessous le détail de votre cotisation annuelle pour l'exercice {org['year']}.")
-
-        y -= 12 * mm
-        pdf.setFillColor(HexColor("#f8fafc"))
-        pdf.rect(15 * mm, y - 10 * mm, page_width - 30 * mm, 15 * mm, fill=1, stroke=1)
-        pdf.setFillColor(HexColor("#047857"))
-        pdf.setFont(fonts["mono_bold"], 11)
-        pdf.drawString(20 * mm, y, f"Montant de la Cotisation : {member.dues_amount:.2f} €")
-        pdf.setFont(fonts["mono"], 9)
-        pdf.setFillColor(HexColor("#334155"))
-        pdf.drawString(20 * mm, y - 6 * mm, f"Compte Bancaire (IBAN) : {org['iban']}")
-
-        pdf.save()
-        logger.info(f"Dues call PDF generated for {member.name}: {out_path.name}")
         return str(out_path)
