@@ -562,6 +562,20 @@ class BankParserManager:
         return None
 
     @classmethod
+    def get_opening_index(cls, entries: list[JournalEntry]) -> int | None:
+        """
+        Return the index of the oldest line of a statement.
+
+        Args:
+            entries: Entries parsed from one statement, in file order.
+
+        Returns:
+            The index in ``entries`` of the chronologically first line, or None when there is no entry.
+        """
+        order = cls._chronological_order(entries)
+        return order[0] if order else None
+
+    @classmethod
     def parse_file(cls, filepath: str, preset: dict[str, Any] | None = None) -> list[JournalEntry]:
         """
         Parse a bank statement CSV into journal entries.

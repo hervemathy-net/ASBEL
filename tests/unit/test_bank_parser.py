@@ -189,6 +189,12 @@ class TestBankParserManager(unittest.TestCase):
         gaps = {entry.counterparty: entry.balance_gap for entry in entries}
         self.assertEqual(gaps, {"A": Decimal("0.00"), "B1": Decimal("0.00"), "B2": Decimal("-50.00")})
 
+    def test_opening_index_is_the_oldest_line(self):
+        for rows in (self.CONSISTENT_ROWS, self.CONSISTENT_ROWS[::-1]):
+            entries = self._parse_statement(rows)
+            self.assertEqual(entries[BankParserManager.get_opening_index(entries)].counterparty, "A")
+        self.assertIsNone(BankParserManager.get_opening_index([]))
+
     def test_entry_serialization_keeps_missing_balance(self):
         data = JournalEntry(date="2026-03-10", income=Decimal("5.00")).to_dict()
         self.assertIsNone(data["balance"])

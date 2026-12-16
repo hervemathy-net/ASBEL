@@ -1244,25 +1244,33 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "fr": "Le solde de l'extrait au <b>{date}</b> est de <b>{statement}</b>, alors que le solde bancaire calculé "
         "par le journal à cette date est de <b>{computed}</b> (écart : {gap}).<br><br>"
         "Vérifiez le solde d'ouverture de l'exercice et la présence de toutes les opérations bancaires "
-        "(opérations manquantes, en double ou saisies à tort).",
+        "(opérations manquantes, en double ou saisies à tort).<br><br>"
+        "La première ligne de l'extrait sera marquée en rouge dans le journal.",
         "nl": "Het saldo van het uittreksel op <b>{date}</b> bedraagt <b>{statement}</b>, terwijl het door het dagboek "
         "berekende banksaldo op die datum <b>{computed}</b> bedraagt (verschil: {gap}).<br><br>"
         "Controleer het beginsaldo van het boekjaar en of alle bankverrichtingen aanwezig zijn "
-        "(ontbrekende, dubbele of ten onrechte ingevoerde verrichtingen).",
+        "(ontbrekende, dubbele of ten onrechte ingevoerde verrichtingen).<br><br>"
+        "De eerste rij van het uittreksel wordt in het dagboek rood gemarkeerd.",
         "de": "Der Saldo des Auszugs am <b>{date}</b> beträgt <b>{statement}</b>, während der vom Journal berechnete "
         "Banksaldo zu diesem Datum <b>{computed}</b> beträgt (Abweichung: {gap}).<br><br>"
         "Prüfen Sie den Anfangssaldo des Geschäftsjahres und ob alle Bankvorgänge vorhanden sind "
-        "(fehlende, doppelte oder zu Unrecht erfasste Vorgänge).",
+        "(fehlende, doppelte oder zu Unrecht erfasste Vorgänge).<br><br>"
+        "Die erste Zeile des Auszugs wird im Journal rot markiert.",
         "en": "The statement balance on <b>{date}</b> is <b>{statement}</b>, whereas the bank balance computed by the "
         "journal on that date is <b>{computed}</b> (gap: {gap}).<br><br>"
         "Check the opening balance of the fiscal year and that all the bank transactions are present "
-        "(missing, duplicated or wrongly entered transactions).",
+        "(missing, duplicated or wrongly entered transactions).<br><br>"
+        "The first line of the statement will be marked in red in the journal.",
     },
     "jr_gap_tooltip": {
-        "fr": "Écart de {gap} avec la ligne précédente de l'extrait bancaire : une opération manque probablement ou est en double.",
-        "nl": "Verschil van {gap} met de vorige rij van het bankuittreksel: waarschijnlijk ontbreekt een verrichting of staat er een dubbel.",
-        "de": "Abweichung von {gap} zur vorherigen Zeile des Kontoauszugs: wahrscheinlich fehlt ein Vorgang oder er ist doppelt vorhanden.",
-        "en": "Gap of {gap} with the previous line of the bank statement: a transaction is probably missing or duplicated.",
+        "fr": "Écart de {gap} avec le solde attendu (ligne précédente de l'extrait bancaire, ou solde du journal pour la première ligne) : "
+        "une opération manque probablement ou est en double.",
+        "nl": "Verschil van {gap} met het verwachte saldo (vorige rij van het bankuittreksel, of saldo van het dagboek voor de eerste rij): "
+        "waarschijnlijk ontbreekt een verrichting of staat er een dubbel.",
+        "de": "Abweichung von {gap} zum erwarteten Saldo (vorherige Zeile des Kontoauszugs, bzw. Saldo des Journals bei der ersten Zeile): "
+        "wahrscheinlich fehlt ein Vorgang oder er ist doppelt vorhanden.",
+        "en": "Gap of {gap} with the expected balance (previous line of the bank statement, or balance of the journal for the first line): "
+        "a transaction is probably missing or duplicated.",
     },
     "jr_next_gap": {"fr": "À vérifier", "nl": "Te controleren", "de": "Zu prüfen", "en": "To review"},
     "jr_next_gap_tooltip": {

@@ -271,6 +271,7 @@ class JournalView(BaseResponsiveView):
         if accepted and entries:
             new_entries = handle_import_duplicates(self, self.journal_data, entries)
             if new_entries:
+                check_bank_balance(self, new_entries, self.journal_data)
                 self.journal_data.extend(new_entries)
                 self._renumber_journal(interactive=False)
                 self.refresh_data()
@@ -280,7 +281,6 @@ class JournalView(BaseResponsiveView):
                     I18nManager.tr("jr_presets_done").format(count=len(new_entries)),
                     "success",
                 )
-                check_bank_balance(self, new_entries, self.journal_data)
 
     def _edit_reasons_action(self):
         if not require_fiscal_year(self, I18nManager.tr("jr_reasons_title")):
@@ -320,6 +320,7 @@ class JournalView(BaseResponsiveView):
                 if accepted and entries:
                     new_entries = handle_import_duplicates(self, self.journal_data, entries)
                     if new_entries:
+                        check_bank_balance(self, new_entries, self.journal_data)
                         self.journal_data.extend(new_entries)
                         self._renumber_journal(interactive=False)
                         self.refresh_data()
@@ -329,7 +330,6 @@ class JournalView(BaseResponsiveView):
                             I18nManager.tr("dash_import_done").format(count=len(new_entries)),
                             "success",
                         )
-                        check_bank_balance(self, new_entries, self.journal_data)
             else:
                 show_message(self, I18nManager.tr("dash_import_title"), I18nManager.tr("dash_import_unsupported"), "warning")
 

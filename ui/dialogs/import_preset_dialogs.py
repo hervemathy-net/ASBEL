@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import html
 import os
+from decimal import Decimal
 
 from core.managers.bank_parser import (
     CUSTOM_PRESET,
@@ -144,25 +145,31 @@ def check_bank_balance(parent_widget, imported: list[dict], journal_data: list[d
     """
     Compare the closing balance of an imported statement with the bank balance computed from the journal.
 
-    Nothing is shown when the statement has no balance, when it ends outside the fiscal year,
-    or when both balances are equal.
+    The gap that the breaks inside the statement do not explain is the opening gap: the statement does not
+    start from the balance of the journal. The oldest imported line is then flagged with it (``balance_gap``),
+    so that it is shown in red in the journal. Nothing is shown when the statement has no balance, when it
+    ends outside the fiscal year, or when there is no opening gap.
 
     Args:
         parent_widget: Parent widget of the dialog.
-        imported: Entries just imported (dictionaries).
-        journal_data: Entries of the journal, including the imported ones.
+        imported: Entries about to be added to the journal (dictionaries), modified in place.
+        journal_data: Entries already in the journal, without the imported ones.
     """
-    closing = BankParserManager.get_closing_balance([JournalEntry.from_dict(entry) for entry in imported])
+    entries = [JournalEntry.from_dict(entry) for entry in imported]
+    closing = BankParserManager.get_closing_balance(entries)
     if closing is None:
         return
     closing_date, statement_balance = closing
     meta = read_session_json(META_FILE, {})
     if closing_date[:4] != str(meta.get("year", "")):
         return
-    computed = FiscalYearManager.get_bank_balance(journal_data, to_money(meta.get("initial_bank_balance")), closing_date)
+    computed = FiscalYearManager.get_bank_balance([*journal_data, *imported], to_money(meta.get("initial_bank_balance")), closing_date)
     gap = statement_balance - computed
-    if gap == 0:
+    opening_gap = gap - sum((entry.balance_gap for entry in entries), Decimal("0.00"))
+    if opening_gap == 0:
         return
+    first_index = BankParserManager.get_opening_index(entries)
+    imported[first_index]["balance_gap"] = float(opening_gap)
     show_message(
         parent_widget,
         I18nManager.tr("ip_balance_title"),
