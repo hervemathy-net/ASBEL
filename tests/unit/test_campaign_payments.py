@@ -119,6 +119,24 @@ def test_name_match_ignores_accents_case_and_word_order():
     assert CampaignManager.match_payments(orders, journal) == (1, 0)
 
 
+def test_order_form_reference_in_the_communication_matches():
+    orders = [make_order(structured_reference="", name="Jean Caprasse", ref="BC-2026-001")]
+    journal = [dict(make_payment(12.5, reason="BC-2026-001"), counterparty="Caprasse")]
+    assert CampaignManager.match_payments(orders, journal) == (1, 0)
+
+
+def test_order_form_reference_with_a_different_amount_is_to_check():
+    orders = [make_order(structured_reference="", name="Jean Caprasse", ref="BC-2026-001")]
+    journal = [dict(make_payment(10.0, reason="bc 2026 001"), counterparty="Caprasse")]
+    assert CampaignManager.match_payments(orders, journal) == (0, 1)
+
+
+def test_order_form_reference_is_not_a_prefix_of_another():
+    orders = [make_order(structured_reference="", name="Martin", ref="BC-2026-001")]
+    journal = [dict(make_payment(12.5, reason="BC-2026-0010"), counterparty="Autre")]
+    assert CampaignManager.match_payments(orders, journal) == (0, 0)
+
+
 def test_reference_match_ignores_the_notation():
     orders = [make_order(name="Martin")]
     journal = [make_payment(12.5, reason="Virement 202 6000 00117 merci")]

@@ -33,6 +33,7 @@ from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
 from core.utils.structured_reference import next_structured_reference
 from core.utils.supporting_docs import copy_document, has_supporting_doc
+from core.utils.text_pdf import write_text_pdf
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import (
     ask_confirmation,
@@ -940,8 +941,7 @@ def close_campaign(parent_widget, on_updated=None):
     first = min(entries, key=lambda entry: str(entry.get("number", ""))) if entries else {}
 
     try:
-        with open(pdf_path, "w", encoding="utf-8") as f:
-            f.write(report)
+        write_text_pdf(pdf_path, report, title=campaign_name)
         doc_name = copy_document(
             pdf_path,
             first.get("number", ""),

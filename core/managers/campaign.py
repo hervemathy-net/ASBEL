@@ -20,11 +20,28 @@ logger = logging.getLogger("ASBEL.CampaignManager")
 _VCS_PATTERN = re.compile(r"\+{3}\s*\d{3}/\d{4}/\d{5}\s*\+{3}")
 
 
+def _plain(text: Any) -> str:
+    """Return a text lowercased and without accents."""
+    decomposed = unicodedata.normalize("NFKD", str(text or "").casefold())
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
 def _words(text: Any) -> set[str]:
     """Return the words of a text, lowercased and without accents."""
-    decomposed = unicodedata.normalize("NFKD", str(text or "").casefold())
-    plain = "".join(char for char in decomposed if not unicodedata.combining(char))
-    return set(re.findall(r"[a-z0-9]+", plain))
+    return set(re.findall(r"[a-z0-9]+", _plain(text)))
+
+
+def _contains_label(text: Any, label: Any) -> bool:
+    """
+    Tell whether a label (such as ``BC-2026-001``) appears as a whole in a text.
+
+    Case, accents and separators are ignored, but ``BC-2026-0010`` is not ``BC-2026-001``.
+    """
+    tokens = re.findall(r"[a-z0-9]+", _plain(label))
+    if not tokens:
+        return False
+    pattern = r"(?<![a-z0-9])" + r"[^a-z0-9]*".join(re.escape(token) for token in tokens) + r"(?![a-z0-9])"
+    return re.search(pattern, _plain(text)) is not None
 
 
 class CampaignManager:
@@ -72,8 +89,9 @@ class CampaignManager:
         """
         Match the unpaid orders with the income entries of the journal.
 
-        An order is matched on its structured reference, or else on the customer name together with
-        the exact amount. When the reference is found with the right amount the order is marked
+        An order is matched on its structured reference, on the reference of its order form
+        (``BC-2026-001``), or else on the customer name together with the exact amount.
+        When a reference is found with the right amount the order is marked
         "paid_transfer". When the amount differs, the order gets the status "amount_check" and the
         amount received is kept in ``received_amount``.
 
@@ -94,15 +112,18 @@ class CampaignManager:
 
             expected = to_money(order.get("amount"))
             reference = normalize_reference(order.get("structured_reference", ""))
+            order_ref = str(order.get("ref", ""))
             customer_words = _words(order.get("name", ""))
 
             for entry, income in income_entries:
                 fields = (entry.get("reason", ""), entry.get("note", ""), entry.get("counterparty", ""))
                 # The reference is compared digit by digit in each field, whatever the separators typed
                 by_reference = bool(reference) and any(reference in normalize_reference(field) for field in fields)
+                # The reference of the order form, when the customer typed it as communication
+                by_order_ref = bool(order_ref) and any(_contains_label(field, order_ref) for field in fields)
                 # The name matches when all its words are found, in any order, without accents or case
                 by_name = bool(customer_words) and customer_words <= _words(" ".join(str(field) for field in fields)) and expected > Decimal("0.00") and income == expected
-                if not (by_reference or by_name):
+                if not (by_reference or by_order_ref or by_name):
                     continue
 
                 status = ORDER_PAID_TRANSFER if income == expected else ORDER_AMOUNT_CHECK
