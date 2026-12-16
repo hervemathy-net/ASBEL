@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 
 from core.managers.i18n import I18nManager
-from ui.dialogs.messages import ask_text, show_message
+from ui.dialogs.messages import ask_confirmation, ask_text, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.qt_compat import (
@@ -71,6 +71,79 @@ def _resolve_categories(meta: dict, categories_list) -> list:
         categories = categories_list if isinstance(categories_list, list) and categories_list else [FALLBACK_CATEGORY]
         meta["categories"] = categories
     return categories
+
+
+def is_default_category(category: str) -> bool:
+    """Return True when the category is one of the default (code based) categories."""
+    return category in DEFAULT_CATEGORY_KEYS
+
+
+def count_documents(meta: dict, category: str) -> int:
+    """
+    Count the documents filed in a category.
+
+    Args:
+        meta: The metadata dictionary of the view (``files`` maps a file name to its filing data).
+        category: The stored category.
+
+    Returns:
+        The number of documents whose category is ``category`` (no category means the fallback one).
+    """
+    files = meta.get("files", {})
+    return sum(1 for info in files.values() if isinstance(info, dict) and info.get("category", FALLBACK_CATEGORY) == category)
+
+
+def rename_category(meta: dict, categories: list, old: str, new: str) -> str | None:
+    """
+    Rename a user category and move its documents to the new name.
+
+    Args:
+        meta: The metadata dictionary of the view.
+        categories: The (mutable) list of categories, updated in place.
+        old: The stored category to rename.
+        new: The new name, as typed.
+
+    Returns:
+        None on success, otherwise the translation key of the reason of the refusal.
+    """
+    new = new.strip()
+    if not new:
+        return "dd_name_empty"
+    if is_default_category(old):
+        return "dd_default_protected"
+    if old not in categories:
+        return None
+    others = [c for c in categories if c != old]
+    if new in others or new in [get_category_label(c) for c in others]:
+        return "dd_name_exists"
+    if new == old:
+        return None
+    categories[categories.index(old)] = new
+    for info in meta.get("files", {}).values():
+        if isinstance(info, dict) and info.get("category") == old:
+            info["category"] = new
+    return None
+
+
+def delete_category(meta: dict, categories: list, category: str) -> str | None:
+    """
+    Delete a user category that no document uses.
+
+    Args:
+        meta: The metadata dictionary of the view.
+        categories: The (mutable) list of categories, updated in place.
+        category: The stored category to delete.
+
+    Returns:
+        None on success, otherwise the translation key of the reason of the refusal.
+    """
+    if is_default_category(category):
+        return "dd_default_protected"
+    if count_documents(meta, category) > 0:
+        return "dd_in_use"
+    if category in categories:
+        categories.remove(category)
+    return None
 
 
 def assign_category(parent_widget, file_path, categories_list: list, is_new: bool = False, on_updated=None):
@@ -157,14 +230,14 @@ def assign_category(parent_widget, file_path, categories_list: list, is_new: boo
 
 def manage_categories(parent_widget, categories_list: list, on_updated=None):
     """
-    Show the dialog listing the document categories and allowing a new one to be added.
+    Show the dialog listing the document categories and allowing one to be added, renamed or deleted.
 
     The categories are stored in ``meta_data["categories"]`` of the calling view.
 
     Args:
         parent_widget: The calling view (exposing a ``meta_data`` dictionary).
         categories_list: Categories offered when the view has none yet.
-        on_updated: Optional function called after a category has been added.
+        on_updated: Optional function called after a category has been added, renamed or deleted.
     """
     meta = _get_meta(parent_widget)
     categories = _resolve_categories(meta, categories_list)
@@ -182,9 +255,13 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    lbl_categories = QLabel(I18nManager.tr("dd_existing") + "<br>" + "<br>".join(f"• {get_category_label(c)}" for c in categories))
-    lbl_categories.setWordWrap(True)
+    lbl_categories = QLabel(I18nManager.tr("dd_existing"))
     lay.addWidget(lbl_categories)
+
+    combo_categories = QComboBox()
+    for category in categories:
+        combo_categories.addItem(f"{get_category_label(category)} ({count_documents(meta, category)})", category)
+    lay.addWidget(combo_categories)
 
     btn_add = create_button(
         I18nManager.tr("dd_add_button"),
@@ -211,8 +288,84 @@ def manage_categories(parent_widget, categories_list: list, on_updated=None):
                 )
                 dlg.accept()
 
+    def refuse(error_key, category):
+        show_message(
+            dlg,
+            I18nManager.tr("dd_dialog"),
+            I18nManager.tr(error_key).format(name=get_category_label(category), count=count_documents(meta, category)),
+            "warning",
+        )
+
+    def rename_selected():
+        old = combo_categories.currentData()
+        if old is None:
+            return
+        new_name, ok = ask_text(
+            dlg,
+            I18nManager.tr("dd_rename_title"),
+            I18nManager.tr("dd_rename_prompt").format(name=get_category_label(old)),
+        )
+        if not ok:
+            return
+        error_key = rename_category(meta, categories, old, new_name)
+        if error_key:
+            refuse(error_key, old)
+            return
+        if on_updated:
+            on_updated()
+        show_message(
+            dlg,
+            I18nManager.tr("dd_dialog"),
+            I18nManager.tr("dd_renamed").format(old=get_category_label(old), new=new_name.strip()),
+            "success",
+        )
+        dlg.accept()
+
+    def delete_selected():
+        category = combo_categories.currentData()
+        if category is None:
+            return
+        if is_default_category(category) or count_documents(meta, category) > 0:
+            refuse(delete_category(meta, categories, category), category)
+            return
+        if not ask_confirmation(
+            dlg,
+            I18nManager.tr("dd_delete_title"),
+            I18nManager.tr("dd_delete_confirm").format(name=get_category_label(category)),
+        ):
+            return
+        delete_category(meta, categories, category)
+        if on_updated:
+            on_updated()
+        show_message(
+            dlg,
+            I18nManager.tr("dd_dialog"),
+            I18nManager.tr("dd_deleted").format(name=get_category_label(category)),
+            "success",
+        )
+        dlg.accept()
+
     btn_add.clicked.connect(add_new_category)
     lay.addWidget(btn_add)
+
+    btn_rename = create_button(
+        I18nManager.tr("rename"),
+        role="secondary",
+        icon="edit",
+        tooltip=I18nManager.tr("dd_rename_tooltip"),
+        on_click=rename_selected,
+    )
+    btn_delete = create_button(
+        I18nManager.tr("delete"),
+        role="secondary",
+        icon="delete",
+        tooltip=I18nManager.tr("dd_delete_tooltip"),
+        on_click=delete_selected,
+    )
+    edit_lay = QHBoxLayout()
+    edit_lay.addWidget(btn_rename)
+    edit_lay.addWidget(btn_delete)
+    lay.addLayout(edit_lay)
 
     btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
     lay.addWidget(btn_close)

@@ -4211,6 +4211,78 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Kategorie <b>'{name}'</b> erfolgreich hinzugefügt!",
         "en": "Category <b>'{name}'</b> added successfully!",
     },
+    "dd_rename_tooltip": {
+        "fr": "Renommer la catégorie sélectionnée et ses documents",
+        "nl": "De geselecteerde categorie en haar documenten hernoemen",
+        "de": "Die ausgewählte Kategorie und ihre Dokumente umbenennen",
+        "en": "Rename the selected category and its documents",
+    },
+    "dd_delete_tooltip": {
+        "fr": "Supprimer la catégorie sélectionnée (uniquement si aucun document ne l'utilise)",
+        "nl": "De geselecteerde categorie verwijderen (alleen als geen enkel document ze gebruikt)",
+        "de": "Die ausgewählte Kategorie löschen (nur wenn kein Dokument sie verwendet)",
+        "en": "Delete the selected category (only if no document uses it)",
+    },
+    "dd_rename_title": {
+        "fr": "Renommer la Catégorie",
+        "nl": "Categorie Hernoemen",
+        "de": "Kategorie Umbenennen",
+        "en": "Rename Category",
+    },
+    "dd_rename_prompt": {
+        "fr": "Nouveau nom pour la catégorie '{name}' :",
+        "nl": "Nieuwe naam voor de categorie '{name}':",
+        "de": "Neuer Name für die Kategorie '{name}':",
+        "en": "New name for the category '{name}':",
+    },
+    "dd_renamed": {
+        "fr": "Catégorie <b>'{old}'</b> renommée en <b>'{new}'</b>.",
+        "nl": "Categorie <b>'{old}'</b> hernoemd naar <b>'{new}'</b>.",
+        "de": "Kategorie <b>'{old}'</b> in <b>'{new}'</b> umbenannt.",
+        "en": "Category <b>'{old}'</b> renamed to <b>'{new}'</b>.",
+    },
+    "dd_delete_title": {
+        "fr": "Supprimer la Catégorie",
+        "nl": "Categorie Verwijderen",
+        "de": "Kategorie Löschen",
+        "en": "Delete Category",
+    },
+    "dd_delete_confirm": {
+        "fr": "Voulez-vous supprimer la catégorie '{name}' ?",
+        "nl": "Wilt u de categorie '{name}' verwijderen?",
+        "de": "Möchten Sie die Kategorie '{name}' löschen?",
+        "en": "Do you want to delete the category '{name}'?",
+    },
+    "dd_deleted": {
+        "fr": "Catégorie <b>'{name}'</b> supprimée.",
+        "nl": "Categorie <b>'{name}'</b> verwijderd.",
+        "de": "Kategorie <b>'{name}'</b> gelöscht.",
+        "en": "Category <b>'{name}'</b> deleted.",
+    },
+    "dd_name_empty": {
+        "fr": "Le nom de la catégorie est obligatoire.",
+        "nl": "De naam van de categorie is verplicht.",
+        "de": "Der Name der Kategorie ist erforderlich.",
+        "en": "The category name is required.",
+    },
+    "dd_name_exists": {
+        "fr": "Une catégorie porte déjà ce nom.",
+        "nl": "Er bestaat al een categorie met deze naam.",
+        "de": "Eine Kategorie mit diesem Namen existiert bereits.",
+        "en": "A category with this name already exists.",
+    },
+    "dd_default_protected": {
+        "fr": "Les catégories par défaut ne peuvent être ni renommées ni supprimées. Seules vos propres catégories le peuvent.",
+        "nl": "De standaardcategorieën kunnen niet worden hernoemd of verwijderd. Alleen uw eigen categorieën kunnen dat.",
+        "de": "Die Standardkategorien können weder umbenannt noch gelöscht werden. Nur Ihre eigenen Kategorien können das.",
+        "en": "The default categories can be neither renamed nor deleted. Only your own categories can.",
+    },
+    "dd_in_use": {
+        "fr": "La catégorie <b>'{name}'</b> contient {count} document(s) et ne peut pas être supprimée. Déplacez d'abord ses documents vers une autre catégorie.",
+        "nl": "De categorie <b>'{name}'</b> bevat {count} document(en) en kan niet worden verwijderd. Verplaats eerst haar documenten naar een andere categorie.",
+        "de": "Die Kategorie <b>'{name}'</b> enthält {count} Dokument(e) und kann nicht gelöscht werden. Verschieben Sie zuerst ihre Dokumente in eine andere Kategorie.",
+        "en": "The category <b>'{name}'</b> contains {count} document(s) and cannot be deleted. First move its documents to another category.",
+    },
     # Legal dialogs (organization details, deadlines calendar)
     "ld_org_dialog": {
         "fr": "Coordonnées Officielles de l'ASBL",
