@@ -6,6 +6,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import logging
 import re
+import unicodedata
 from decimal import Decimal
 from typing import Any
 
@@ -17,6 +18,13 @@ logger = logging.getLogger("ASBEL.CampaignManager")
 
 # Structured communication (VCS): +++123/4567/89012+++
 _VCS_PATTERN = re.compile(r"\+{3}\s*\d{3}/\d{4}/\d{5}\s*\+{3}")
+
+
+def _words(text: Any) -> set[str]:
+    """Return the words of a text, lowercased and without accents."""
+    decomposed = unicodedata.normalize("NFKD", str(text or "").casefold())
+    plain = "".join(char for char in decomposed if not unicodedata.combining(char))
+    return set(re.findall(r"[a-z0-9]+", plain))
 
 
 class CampaignManager:
@@ -78,6 +86,7 @@ class CampaignManager:
         """
         paid_count = 0
         check_count = 0
+        income_entries = [(entry, to_money(entry.get("income"))) for entry in journal_data if to_money(entry.get("income")) > Decimal("0.00")]
 
         for order in orders_list:
             if str(order.get("status", "")) in PAID_STATUSES:
@@ -85,16 +94,14 @@ class CampaignManager:
 
             expected = to_money(order.get("amount"))
             reference = normalize_reference(order.get("structured_reference", ""))
-            customer = str(order.get("name", "")).lower()
+            customer_words = _words(order.get("name", ""))
 
-            for entry in journal_data:
-                income = to_money(entry.get("income"))
-                if income <= Decimal("0.00"):
-                    continue
-
-                text = f"{entry.get('reason', '')} {entry.get('note', '')} {entry.get('counterparty', '')}".lower()
-                by_reference = bool(reference) and reference in text.replace("+", "").replace("/", "")
-                by_name = bool(customer) and customer in text and expected > Decimal("0.00") and income == expected
+            for entry, income in income_entries:
+                fields = (entry.get("reason", ""), entry.get("note", ""), entry.get("counterparty", ""))
+                # The reference is compared digit by digit in each field, whatever the separators typed
+                by_reference = bool(reference) and any(reference in normalize_reference(field) for field in fields)
+                # The name matches when all its words are found, in any order, without accents or case
+                by_name = bool(customer_words) and customer_words <= _words(" ".join(str(field) for field in fields)) and expected > Decimal("0.00") and income == expected
                 if not (by_reference or by_name):
                     continue
 
@@ -111,6 +118,11 @@ class CampaignManager:
                 if entry.get("entry_id") is not None:
                     order["journal_entry_id"] = entry["entry_id"]
                 break
+            else:
+                logger.debug(
+                    f"No payment found for order {order.get('ref')} "
+                    f"(amount {expected}, reference {reference or '-'}, {len(income_entries)} income entries examined)"
+                )
 
         return paid_count, check_count
 

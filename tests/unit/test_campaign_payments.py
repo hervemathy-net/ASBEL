@@ -111,3 +111,15 @@ def test_find_campaign_entries_by_id_and_by_reason():
     ]
     found = CampaignManager.find_campaign_entries("souper", orders, journal)
     assert [entry["entry_id"] for entry in found] == [3, 4]
+
+
+def test_name_match_ignores_accents_case_and_word_order():
+    orders = [make_order(structured_reference="", name="Hélène Dupont")]
+    journal = [dict(make_payment(12.5, reason="Souper"), counterparty="DUPONT HELENE")]
+    assert CampaignManager.match_payments(orders, journal) == (1, 0)
+
+
+def test_reference_match_ignores_the_notation():
+    orders = [make_order(name="Martin")]
+    journal = [make_payment(12.5, reason="Virement 202 6000 00117 merci")]
+    assert CampaignManager.match_payments(orders, journal) == (1, 0)

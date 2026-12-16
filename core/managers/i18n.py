@@ -2885,10 +2885,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "<b>{count} payment(s) to check:</b> the amount received does not match the order form (status \"Amount to check\").",
     },
     "cp_match_none": {
-        "fr": "Aucun nouveau paiement correspondant n'a été détecté dans les extraits bancaires importés.",
-        "nl": "In de geïmporteerde bankuittreksels is geen nieuwe overeenkomstige betaling gevonden.",
-        "de": "In den importierten Kontoauszügen wurde keine neue passende Zahlung erkannt.",
-        "en": "No new matching payment was detected in the imported bank statements.",
+        "fr": "Aucun nouveau paiement correspondant n'a été détecté dans le journal.<br><br>"
+        "• Commandes non payées examinées : {orders}<br>• Recettes trouvées dans le journal : {entries}",
+        "nl": "In het dagboek is geen nieuwe overeenkomstige betaling gevonden.<br><br>"
+        "• Onderzochte niet-betaalde bestellingen: {orders}<br>• Gevonden ontvangsten in het dagboek: {entries}",
+        "de": "Im Journal wurde keine neue passende Zahlung erkannt.<br><br>"
+        "• Geprüfte unbezahlte Bestellungen: {orders}<br>• Im Journal gefundene Einnahmen: {entries}",
+        "en": "No new matching payment was detected in the journal.<br><br>"
+        "• Unpaid orders examined: {orders}<br>• Income entries found in the journal: {entries}",
     },
     "cp_summary_none": {
         "fr": "Aucune commande enregistrée pour générer la synthèse fournisseur.",

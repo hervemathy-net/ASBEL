@@ -28,6 +28,7 @@ from core.models.campaign import (
 )
 from core.utils.entry_ids import assign_entry_ids
 from core.utils.filenames import CAMPAIGN_EXPORT_FILE, CAMPAIGNS_FILE, DOCUMENTS_DIR, JOURNAL_FILE
+from core.utils.money import to_money
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
 from core.utils.structured_reference import next_structured_reference
@@ -824,7 +825,14 @@ def match_payments(parent_widget, on_updated=None):
             "warning" if check_count else "success",
         )
     else:
-        show_message(parent_widget, I18nManager.tr("cp_match_title"), I18nManager.tr("cp_match_none"), "info")
+        unpaid_count = sum(1 for order in campaigns_data if str(order.get("status", "")) not in PAID_STATUSES)
+        income_count = sum(1 for entry in journal_data if to_money(entry.get("income")) > 0)
+        show_message(
+            parent_widget,
+            I18nManager.tr("cp_match_title"),
+            I18nManager.tr("cp_match_none").format(orders=unpaid_count, entries=income_count),
+            "info",
+        )
 
 
 def show_supplier_summary(parent_widget):
