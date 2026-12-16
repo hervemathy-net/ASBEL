@@ -455,6 +455,61 @@ class BankParserManager:
             "col_balance": col_balance,
         }
 
+    @staticmethod
+    def _balance_gaps(entries: list[JournalEntry], order: list[int]) -> dict[int, Decimal]:
+        """Return, by entry index, the gap of each entry whose balance does not follow the previous one in the given order."""
+        gaps: dict[int, Decimal] = {}
+        for previous_index, index in zip(order, order[1:], strict=False):
+            previous, current = entries[previous_index], entries[index]
+            if previous.balance is None or current.balance is None:
+                continue
+            gap = current.balance - (previous.balance + current.net_amount)
+            if gap != Decimal("0.00"):
+                gaps[index] = gap
+        return gaps
+
+    @classmethod
+    def _chronological_order(cls, entries: list[JournalEntry]) -> list[int]:
+        """Return the entry indexes from the oldest to the newest, whether the file lists the oldest or the newest line first."""
+        forward = list(range(len(entries)))
+        backward = forward[::-1]
+        if len(cls._balance_gaps(entries, backward)) < len(cls._balance_gaps(entries, forward)):
+            return backward
+        return forward
+
+    @classmethod
+    def find_balance_gaps(cls, entries: list[JournalEntry]) -> dict[int, Decimal]:
+        """
+        Check that each balance of a statement equals the previous balance plus the income minus the expense.
+
+        The order of the file is detected: the one giving the fewest breaks is taken as chronological.
+        A line without balance cannot be checked. A missing operation breaks the chain only once.
+
+        Args:
+            entries: Entries parsed from one statement, in file order.
+
+        Returns:
+            For each entry that does not follow the previous one (by index in ``entries``), the gap
+            ``balance - expected balance``.
+        """
+        return cls._balance_gaps(entries, cls._chronological_order(entries))
+
+    @classmethod
+    def get_closing_balance(cls, entries: list[JournalEntry]) -> tuple[str, Decimal] | None:
+        """
+        Return the balance of the most recent line of a statement that carries a balance.
+
+        Args:
+            entries: Entries parsed from one statement, in file order.
+
+        Returns:
+            A tuple ``(ISO date, balance)``, or None when no line has a balance.
+        """
+        for index in reversed(cls._chronological_order(entries)):
+            if entries[index].balance is not None:
+                return entries[index].date, entries[index].balance
+        return None
+
     @classmethod
     def parse_file(cls, filepath: str, preset: dict[str, Any] | None = None) -> list[JournalEntry]:
         """
@@ -469,6 +524,8 @@ class BankParserManager:
 
         Returns:
             The entries found (empty when the file is missing, unreadable or its layout is unknown).
+            ``balance`` is None when the line has no balance, and ``balance_gap`` is set on the lines whose
+            balance does not follow the previous line (see ``find_balance_gaps``).
         """
         if not filepath or not os.path.exists(filepath):
             logger.error(f"Bank statement not found: {filepath}")
@@ -528,7 +585,7 @@ class BankParserManager:
             date_value = cls.normalize_date(row[idx_date].strip() if idx_date < len(row) else "", date_format)
             counterparty = row[idx_counterparty].strip() if idx_counterparty < len(row) else I18nManager.tr("jr_default_counterparty")
             reason = row[idx_reason].strip() if idx_reason < len(row) else I18nManager.tr("jr_import_reason")
-            balance = cell(row, idx_balance) or Decimal("0.00")
+            balance = cell(row, idx_balance)
 
             income = Decimal("0.00")
             expense = Decimal("0.00")
@@ -564,6 +621,9 @@ class BankParserManager:
                         supporting_doc="—",
                     )
                 )
+
+        for index, gap in cls.find_balance_gaps(entries).items():
+            entries[index].balance_gap = gap
 
         return entries
 

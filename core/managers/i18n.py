@@ -1201,6 +1201,107 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Möchten Sie die Vorlage '{name}' löschen?",
         "en": "Do you want to delete the preset '{name}'?",
     },
+    # Balance check of the imported bank statements
+    "ip_gap_title": {
+        "fr": "Écarts de solde détectés",
+        "nl": "Saldoverschillen vastgesteld",
+        "de": "Saldoabweichungen erkannt",
+        "en": "Balance gaps detected",
+    },
+    "ip_gap_text": {
+        "fr": "<b>{count} ligne(s) de l'extrait ont un solde qui ne suit pas la ligne précédente :</b><br><br>{lines}<br><br>"
+        "Une opération manque probablement, ou est en double, dans le fichier. Voulez-vous importer quand même ? "
+        "Les lignes concernées seront marquées en rouge dans le journal, pour que vous puissiez les vérifier.",
+        "nl": "<b>{count} rij(en) van het uittreksel hebben een saldo dat niet aansluit op de vorige rij:</b><br><br>{lines}<br><br>"
+        "Waarschijnlijk ontbreekt een verrichting of staat er een dubbel in het bestand. Wilt u toch importeren? "
+        "De betrokken rijen worden in het dagboek rood gemarkeerd zodat u ze kunt controleren.",
+        "de": "<b>{count} Zeile(n) des Auszugs haben einen Saldo, der nicht zur vorherigen Zeile passt:</b><br><br>{lines}<br><br>"
+        "Wahrscheinlich fehlt ein Vorgang oder er ist in der Datei doppelt vorhanden. Möchten Sie trotzdem importieren? "
+        "Die betroffenen Zeilen werden im Journal rot markiert, damit Sie sie prüfen können.",
+        "en": "<b>{count} line(s) of the statement have a balance that does not follow the previous line:</b><br><br>{lines}<br><br>"
+        "A transaction is probably missing, or duplicated, in the file. Do you want to import anyway? "
+        "The lines concerned will be marked in red in the journal so that you can check them.",
+    },
+    "ip_gap_line": {
+        "fr": "• {date} — {counterparty} : écart de {gap}",
+        "nl": "• {date} — {counterparty}: verschil van {gap}",
+        "de": "• {date} — {counterparty}: Abweichung von {gap}",
+        "en": "• {date} — {counterparty}: gap of {gap}",
+    },
+    "ip_gap_more": {
+        "fr": "... et {count} autre(s) ligne(s).",
+        "nl": "... en nog {count} andere rij(en).",
+        "de": "... und {count} weitere Zeile(n).",
+        "en": "... and {count} other line(s).",
+    },
+    "ip_balance_title": {
+        "fr": "Solde bancaire à vérifier",
+        "nl": "Banksaldo te controleren",
+        "de": "Banksaldo zu prüfen",
+        "en": "Bank balance to check",
+    },
+    "ip_balance_text": {
+        "fr": "Le solde de l'extrait au <b>{date}</b> est de <b>{statement}</b>, alors que le solde bancaire calculé "
+        "par le journal à cette date est de <b>{computed}</b> (écart : {gap}).<br><br>"
+        "Vérifiez le solde d'ouverture de l'exercice et la présence de toutes les opérations bancaires "
+        "(opérations manquantes, en double ou saisies à tort).",
+        "nl": "Het saldo van het uittreksel op <b>{date}</b> bedraagt <b>{statement}</b>, terwijl het door het dagboek "
+        "berekende banksaldo op die datum <b>{computed}</b> bedraagt (verschil: {gap}).<br><br>"
+        "Controleer het beginsaldo van het boekjaar en of alle bankverrichtingen aanwezig zijn "
+        "(ontbrekende, dubbele of ten onrechte ingevoerde verrichtingen).",
+        "de": "Der Saldo des Auszugs am <b>{date}</b> beträgt <b>{statement}</b>, während der vom Journal berechnete "
+        "Banksaldo zu diesem Datum <b>{computed}</b> beträgt (Abweichung: {gap}).<br><br>"
+        "Prüfen Sie den Anfangssaldo des Geschäftsjahres und ob alle Bankvorgänge vorhanden sind "
+        "(fehlende, doppelte oder zu Unrecht erfasste Vorgänge).",
+        "en": "The statement balance on <b>{date}</b> is <b>{statement}</b>, whereas the bank balance computed by the "
+        "journal on that date is <b>{computed}</b> (gap: {gap}).<br><br>"
+        "Check the opening balance of the fiscal year and that all the bank transactions are present "
+        "(missing, duplicated or wrongly entered transactions).",
+    },
+    "jr_gap_tooltip": {
+        "fr": "Écart de {gap} avec la ligne précédente de l'extrait bancaire : une opération manque probablement ou est en double.",
+        "nl": "Verschil van {gap} met de vorige rij van het bankuittreksel: waarschijnlijk ontbreekt een verrichting of staat er een dubbel.",
+        "de": "Abweichung von {gap} zur vorherigen Zeile des Kontoauszugs: wahrscheinlich fehlt ein Vorgang oder er ist doppelt vorhanden.",
+        "en": "Gap of {gap} with the previous line of the bank statement: a transaction is probably missing or duplicated.",
+    },
+    "jr_next_gap": {"fr": "À vérifier", "nl": "Te controleren", "de": "Zu prüfen", "en": "To review"},
+    "jr_next_gap_tooltip": {
+        "fr": "Sélectionner la prochaine écriture marquée en rouge (écart de solde à vérifier)",
+        "nl": "De volgende rood gemarkeerde inschrijving selecteren (saldoverschil om te controleren)",
+        "de": "Den nächsten rot markierten Eintrag auswählen (zu prüfende Saldoabweichung)",
+        "en": "Select the next entry marked in red (balance gap to check)",
+    },
+    "jr_gap_none": {
+        "fr": "Aucune écriture n'est marquée pour un écart de solde.",
+        "nl": "Geen enkele inschrijving is gemarkeerd voor een saldoverschil.",
+        "de": "Kein Eintrag ist wegen einer Saldoabweichung markiert.",
+        "en": "No entry is marked for a balance gap.",
+    },
+    "jr_review": {"fr": "Marquer vérifié", "nl": "Als gecontroleerd", "de": "Als geprüft", "en": "Mark as reviewed"},
+    "jr_review_tooltip": {
+        "fr": "Retirer la marque rouge de l'écriture sélectionnée une fois l'écart vérifié",
+        "nl": "De rode markering van de geselecteerde inschrijving verwijderen zodra het verschil is gecontroleerd",
+        "de": "Die rote Markierung des ausgewählten Eintrags entfernen, sobald die Abweichung geprüft ist",
+        "en": "Remove the red mark from the selected entry once the gap has been checked",
+    },
+    "jr_review_action": {
+        "fr": "marquage d'une écriture comme vérifiée",
+        "nl": "markering van een inschrijving als gecontroleerd",
+        "de": "Markieren eines Eintrags als geprüft",
+        "en": "marking an entry as reviewed",
+    },
+    "jr_select_to_review": {
+        "fr": "Veuillez cliquer sur une ligne du tableau pour la sélectionner avant de la marquer comme vérifiée.",
+        "nl": "Klik op een rij van de tabel om ze te selecteren voordat u ze als gecontroleerd markeert.",
+        "de": "Klicken Sie auf eine Zeile der Tabelle, um sie auszuwählen, bevor Sie sie als geprüft markieren.",
+        "en": "Click a table row to select it before marking it as reviewed.",
+    },
+    "jr_review_none": {
+        "fr": "Cette écriture n'est pas marquée pour un écart de solde.",
+        "nl": "Deze inschrijving is niet gemarkeerd voor een saldoverschil.",
+        "de": "Dieser Eintrag ist nicht wegen einer Saldoabweichung markiert.",
+        "en": "This entry is not marked for a balance gap.",
+    },
     # Journal search dialog
     "sr_window": {
         "fr": "ASB€L — Recherche Globale et Filtres Avancés (Livre-Journal)",

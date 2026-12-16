@@ -74,6 +74,28 @@ class FiscalYearManager:
         }
 
     @classmethod
+    def get_bank_balance(cls, journal_data: list[dict[str, Any]], initial_bank: Decimal, up_to_date: str) -> Decimal:
+        """
+        Compute the bank balance at the end of a day from the journal.
+
+        Cash entries and entries dated after ``up_to_date`` are ignored.
+
+        Args:
+            journal_data: Journal entries (dictionaries with ``date``, ``income``, ``expense`` and ``account``).
+            initial_bank: Bank balance on 1 January.
+            up_to_date: Last day taken into account, ISO format (YYYY-MM-DD).
+
+        Returns:
+            The bank balance at the end of that day.
+        """
+        balance = initial_bank
+        for item in journal_data:
+            if item.get("account") == ACCOUNT_CASH or str(item.get("date", "")) > up_to_date:
+                continue
+            balance += to_money(item.get("income")) - to_money(item.get("expense"))
+        return balance
+
+    @classmethod
     def get_fiscal_year_info(cls, session_dir: str | Path) -> dict[str, Any]:
         """
         Return a summary of the fiscal year stored in a session directory.

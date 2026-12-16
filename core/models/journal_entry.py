@@ -29,11 +29,13 @@ class JournalEntry:
         pcmn_code: Account code of the Belgian standard chart of accounts (PCMN).
         income: Amount received (0.00 for an expense).
         expense: Amount paid (0.00 for an income).
-        balance: Account balance after the operation, when provided by a bank statement.
+        balance: Account balance after the operation, when provided by a bank statement (None when unknown).
         account: Treasury account used (``ACCOUNT_BANK`` or ``ACCOUNT_CASH``).
         note: Free remark.
         supporting_doc: File name of the supporting document, or "—" when there is none.
         number: Sequential order number of the entry in the journal ("" until assigned by the view).
+        balance_gap: Gap between the balance of the bank statement and the balance expected from the previous
+            line of the statement (0.00 when there is nothing to report, or once the entry has been reviewed).
     """
 
     entry_id: int | None = None
@@ -44,11 +46,12 @@ class JournalEntry:
     pcmn_code: str = "610000"
     income: Decimal = Decimal("0.00")
     expense: Decimal = Decimal("0.00")
-    balance: Decimal = Decimal("0.00")
+    balance: Decimal | None = None
     account: str = ACCOUNT_BANK
     note: str = ""
     supporting_doc: str = "—"
     number: str = ""
+    balance_gap: Decimal = Decimal("0.00")
 
     def __post_init__(self):
         """Coerce the amounts to ``Decimal`` quantized to 2 decimals."""
@@ -56,8 +59,10 @@ class JournalEntry:
             self.income = Decimal(str(self.income or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         if not isinstance(self.expense, Decimal):
             self.expense = Decimal(str(self.expense or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        if not isinstance(self.balance, Decimal):
-            self.balance = Decimal(str(self.balance or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if self.balance is not None and not isinstance(self.balance, Decimal):
+            self.balance = Decimal(str(self.balance)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if not isinstance(self.balance_gap, Decimal):
+            self.balance_gap = Decimal(str(self.balance_gap or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     @property
     def is_income(self) -> bool:
@@ -99,11 +104,12 @@ class JournalEntry:
             "pcmn_code": self.pcmn_code,
             "income": float(self.income),
             "expense": float(self.expense),
-            "balance": float(self.balance),
+            "balance": None if self.balance is None else float(self.balance),
             "account": self.account,
             "note": self.note,
             "supporting_doc": self.supporting_doc,
             "number": self.number,
+            "balance_gap": float(self.balance_gap),
         }
 
     @classmethod
@@ -123,9 +129,10 @@ class JournalEntry:
             pcmn_code=str(data.get("pcmn_code", "700000" if float(data.get("income", 0) or 0) > 0 else "610000")),
             income=Decimal(str(data.get("income", 0.0) or 0.0)).quantize(Decimal("0.01")),
             expense=Decimal(str(data.get("expense", 0.0) or 0.0)).quantize(Decimal("0.01")),
-            balance=Decimal(str(data.get("balance", 0.0) or 0.0)).quantize(Decimal("0.01")),
+            balance=None if data.get("balance") is None else Decimal(str(data["balance"])).quantize(Decimal("0.01")),
             account=str(data.get("account", ACCOUNT_BANK)),
             note=str(data.get("note", "")),
             supporting_doc=str(data.get("supporting_doc", "—")),
             number=str(data.get("number", "")),
+            balance_gap=Decimal(str(data.get("balance_gap", 0.0) or 0.0)).quantize(Decimal("0.01")),
         )

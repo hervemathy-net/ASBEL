@@ -79,6 +79,23 @@ class TableManager:
         return item
 
     @staticmethod
+    def mark_row(items: list, tooltip: str | None = None):
+        """
+        Highlight the cells of a row with the danger color of the active theme.
+
+        Args:
+            items: Cells of the row (``None`` entries are skipped).
+            tooltip: Text shown when hovering a cell.
+        """
+        color = QColor(ThemeManager.get_color_hex("danger"))
+        for item in items:
+            if item is None:
+                continue
+            item.setForeground(color)
+            if tooltip:
+                item.setToolTip(tooltip)
+
+    @staticmethod
     def create_cell_action_button(text: str, role: str = "secondary", icon: str | None = None, on_click=None) -> QPushButton:
         btn = create_button(text, role=role, icon=icon, on_click=on_click)
         btn.setStyleSheet("min-height: 24px; max-height: 26px; padding: 2px 8px; font-size: 11px;")

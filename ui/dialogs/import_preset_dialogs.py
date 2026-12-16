@@ -3,6 +3,7 @@ Bank statement import preset editor (CSV column mapping editor) — ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import html
 import os
 
 from core.managers.bank_parser import (
@@ -12,7 +13,13 @@ from core.managers.bank_parser import (
     DATE_FORMAT_YMD_DASH,
     BankParserManager,
 )
+from core.managers.fiscal_year import FiscalYearManager
 from core.managers.i18n import I18nManager
+from core.models.journal_entry import JournalEntry
+from core.utils.filenames import META_FILE
+from core.utils.formatters import format_euro, has_balance_gap
+from core.utils.money import to_money
+from core.utils.session_files import read_session_json
 from ui.dialogs.messages import ask_confirmation, ask_file_path, ask_text, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
@@ -98,6 +105,77 @@ def _ask_detected_import(parent_widget, file_path: str, preset_code: str, count:
     return choice[0] if choice else None
 
 
+# Maximum number of lines listed in the warning about the balance gaps
+MAX_LISTED_GAPS = 8
+
+
+def _confirm_balance_gaps(parent_widget, entries: list[dict]) -> bool:
+    """
+    Warn about the lines of a statement whose balance does not follow the previous line.
+
+    Args:
+        parent_widget: Parent widget of the dialog.
+        entries: Entries extracted from the statement (dictionaries).
+
+    Returns:
+        True when there is no gap, or when the user accepts to import anyway.
+    """
+    flagged = [entry for entry in entries if has_balance_gap(entry)]
+    if not flagged:
+        return True
+    lines = [
+        I18nManager.tr("ip_gap_line").format(
+            date=html.escape(str(entry.get("date", "—"))),
+            counterparty=html.escape(str(entry.get("counterparty", "—"))),
+            gap=format_euro(to_money(entry.get("balance_gap")), show_sign=True),
+        )
+        for entry in flagged[:MAX_LISTED_GAPS]
+    ]
+    if len(flagged) > MAX_LISTED_GAPS:
+        lines.append(I18nManager.tr("ip_gap_more").format(count=len(flagged) - MAX_LISTED_GAPS))
+    return ask_confirmation(
+        parent_widget,
+        I18nManager.tr("ip_gap_title"),
+        I18nManager.tr("ip_gap_text").format(count=len(flagged), lines="<br>".join(lines)),
+    )
+
+
+def check_bank_balance(parent_widget, imported: list[dict], journal_data: list[dict]):
+    """
+    Compare the closing balance of an imported statement with the bank balance computed from the journal.
+
+    Nothing is shown when the statement has no balance, when it ends outside the fiscal year,
+    or when both balances are equal.
+
+    Args:
+        parent_widget: Parent widget of the dialog.
+        imported: Entries just imported (dictionaries).
+        journal_data: Entries of the journal, including the imported ones.
+    """
+    closing = BankParserManager.get_closing_balance([JournalEntry.from_dict(entry) for entry in imported])
+    if closing is None:
+        return
+    closing_date, statement_balance = closing
+    meta = read_session_json(META_FILE, {})
+    if closing_date[:4] != str(meta.get("year", "")):
+        return
+    computed = FiscalYearManager.get_bank_balance(journal_data, to_money(meta.get("initial_bank_balance")), closing_date)
+    gap = statement_balance - computed
+    if gap == 0:
+        return
+    show_message(
+        parent_widget,
+        I18nManager.tr("ip_balance_title"),
+        I18nManager.tr("ip_balance_text").format(
+            date=closing_date,
+            statement=format_euro(statement_balance),
+            computed=format_euro(computed),
+            gap=format_euro(gap, show_sign=True),
+        ),
+        "warning",
+    )
+
+
 def import_statement_file(parent_widget, file_path: str) -> tuple[list[dict], bool]:
     """
     Read a bank statement and ask how to import it when its layout is recognised.
@@ -119,7 +197,8 @@ def import_statement_file(parent_widget, file_path: str) -> tuple[list[dict], bo
         if choice is None:
             return [], False
         if choice == CHOICE_IMPORT:
-            return [entry.to_dict() for entry in entries], True
+            extracted = [entry.to_dict() for entry in entries]
+            return (extracted, True) if _confirm_balance_gaps(parent_widget, extracted) else ([], False)
     return edit_import_preset(parent_widget, file_to_import=file_path)
 
 
@@ -389,8 +468,15 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
                     reason_item = TableManager.format_cell_item(entry.get("reason"))
                     income_item = TableManager.format_amount_item(entry.get("income", 0))
                     expense_item = TableManager.format_amount_item(entry.get("expense", 0))
-                    balance_item = TableManager.format_amount_item(entry.get("balance", 0))
-                    rows.append([date_item, counterparty_item, reason_item, income_item, expense_item, balance_item])
+                    if entry.get("balance") is None:
+                        balance_item = TableManager.format_cell_item("—", align="right")
+                    else:
+                        balance_item = TableManager.format_amount_item(entry["balance"])
+                    row = [date_item, counterparty_item, reason_item, income_item, expense_item, balance_item]
+                    if has_balance_gap(entry):
+                        gap_text = format_euro(to_money(entry.get("balance_gap")), show_sign=True)
+                        TableManager.mark_row(row, I18nManager.tr("jr_gap_tooltip").format(gap=gap_text))
+                    rows.append(row)
                 TableManager.populate_table(preview_table, rows)
                 lbl_prev_status.setText(
                     I18nManager.tr("ip_preview_done").format(
@@ -576,6 +662,8 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
         if not extracted_entries:
             refresh_live_preview()
         if extracted_entries:
+            if not _confirm_balance_gaps(dlg, extracted_entries):
+                return
             save_preset()
             dlg.accept()
         else:

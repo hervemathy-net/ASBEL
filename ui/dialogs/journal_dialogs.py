@@ -351,6 +351,8 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
             note=txt_note.text().strip(),
             supporting_doc=supporting_doc,
             number=str(item_to_edit.get("number", "")) if is_edit else "",
+            balance=item_to_edit.get("balance") if is_edit else None,
+            balance_gap=item_to_edit.get("balance_gap") if is_edit else 0,
         )
         entry = journal_entry.to_dict()
 

@@ -31,6 +31,20 @@ def clean_float(value) -> float:
         return 0.0
 
 
+def has_balance_gap(entry: dict) -> bool:
+    """
+    Tell whether a journal entry is flagged with a balance gap.
+
+    Args:
+        entry: Journal entry (dictionary).
+
+    Returns:
+        True when ``balance_gap`` is not zero, i.e. the balance of the bank statement did not follow
+        the previous line.
+    """
+    return to_money(entry.get("balance_gap")) != 0
+
+
 def format_euro(amount, show_sign: bool = False) -> str:
     """
     Format an amount for display, in the Belgian way: ``1 234,50 €``.

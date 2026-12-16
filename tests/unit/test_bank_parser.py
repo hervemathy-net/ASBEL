@@ -91,6 +91,73 @@ class TestBankParserManager(unittest.TestCase):
             if os.path.exists(f_path):
                 os.unlink(f_path)
 
+    def _parse_statement(self, rows, col_balance=5):
+        """Parse a statement made of the given rows (Date;Montant;Tiers;Motif;Solde) with an explicit preset."""
+        preset = {
+            "delimiter": ";",
+            "start_line": 2,
+            "date_format": DATE_FORMAT_DMY_SLASH,
+            "encoding": "utf-8",
+            "amount_mode": "single",
+            "col_date": 1,
+            "col_amount": 2,
+            "col_counterparty": 3,
+            "col_reason": 4,
+            "col_balance": col_balance,
+            "col_debit": 0,
+            "col_credit": 0,
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as f:
+            f.write("Date;Montant;Tiers;Motif;Solde\n")
+            f.write("\n".join(rows) + "\n")
+            path = f.name
+        self.addCleanup(os.unlink, path)
+        return BankParserManager.parse_file(path, preset)
+
+    CONSISTENT_ROWS = (
+        "10/03/2026;100,00;A;x;1100,00",
+        "11/03/2026;-20,00;B;x;1080,00",
+        "12/03/2026;-30,00;C;x;1050,00",
+    )
+
+    # The operation of -50.00 between B and C is missing from the file
+    BROKEN_ROWS = (
+        "10/03/2026;100,00;A;x;1100,00",
+        "11/03/2026;-20,00;B;x;1080,00",
+        "12/03/2026;-30,00;C;x;1000,00",
+        "13/03/2026;10,00;D;x;1010,00",
+    )
+
+    def test_consistent_balances_have_no_gap(self):
+        for rows in (self.CONSISTENT_ROWS, self.CONSISTENT_ROWS[::-1]):
+            entries = self._parse_statement(rows)
+            self.assertTrue(all(entry.balance_gap == Decimal("0.00") for entry in entries))
+            self.assertEqual(BankParserManager.get_closing_balance(entries), ("2026-03-12", Decimal("1050.00")))
+
+    def test_broken_chain_flags_a_single_line(self):
+        for rows in (self.BROKEN_ROWS, self.BROKEN_ROWS[::-1]):
+            entries = self._parse_statement(rows)
+            gaps = {entry.counterparty: entry.balance_gap for entry in entries}
+            self.assertEqual(
+                gaps,
+                {"A": Decimal("0.00"), "B": Decimal("0.00"), "C": Decimal("-50.00"), "D": Decimal("0.00")},
+            )
+
+    def test_missing_balance_is_none(self):
+        entries = self._parse_statement(self.CONSISTENT_ROWS, col_balance=0)
+        self.assertTrue(all(entry.balance is None for entry in entries))
+        self.assertTrue(all(entry.balance_gap == Decimal("0.00") for entry in entries))
+        self.assertIsNone(BankParserManager.get_closing_balance(entries))
+
+    def test_entry_serialization_keeps_missing_balance(self):
+        data = JournalEntry(date="2026-03-10", income=Decimal("5.00")).to_dict()
+        self.assertIsNone(data["balance"])
+        self.assertEqual(data["balance_gap"], 0.0)
+
+        restored = JournalEntry.from_dict({**data, "balance_gap": -50.0})
+        self.assertIsNone(restored.balance)
+        self.assertEqual(restored.balance_gap, Decimal("-50.00"))
+
 
 if __name__ == "__main__":
     unittest.main()

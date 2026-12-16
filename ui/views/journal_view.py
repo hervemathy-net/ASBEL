@@ -12,7 +12,7 @@ from core.managers.i18n import I18nManager
 from core.managers.journal_numbering import renumber_entries
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
-from core.utils.formatters import format_euro
+from core.utils.formatters import format_euro, has_balance_gap
 from core.utils.money import to_money
 from core.utils.session_files import read_session_json, write_session_json
 from core.utils.supporting_docs import copy_document, get_doc_label
@@ -21,7 +21,7 @@ from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
-from ui.dialogs.import_preset_dialogs import edit_import_preset, import_statement_file
+from ui.dialogs.import_preset_dialogs import check_bank_balance, edit_import_preset, import_statement_file
 from ui.dialogs.journal_dialogs import attach_missing_docs, edit_journal_entry
 from ui.dialogs.messages import (
     ask_confirmation,
@@ -78,6 +78,20 @@ class JournalView(BaseResponsiveView):
         )
         self.edit_button = create_button(I18nManager.tr("edit_transaction"), role="secondary", icon="edit", on_click=self._edit_selected_action)
         self.delete_button = create_button(I18nManager.tr("delete_transaction"), role="secondary", icon="delete", on_click=self._delete_selected_action)
+        self.next_gap_button = create_button(
+            I18nManager.tr("jr_next_gap"),
+            role="secondary",
+            icon="search",
+            tooltip=I18nManager.tr("jr_next_gap_tooltip"),
+            on_click=self._select_next_gap,
+        )
+        self.review_button = create_button(
+            I18nManager.tr("jr_review"),
+            role="secondary",
+            icon="check",
+            tooltip=I18nManager.tr("jr_review_tooltip"),
+            on_click=self._mark_reviewed_action,
+        )
         buttons = [
             self.entry_button,
             self.import_button,
@@ -88,6 +102,8 @@ class JournalView(BaseResponsiveView):
             self.renumber_button,
             self.edit_button,
             self.delete_button,
+            self.next_gap_button,
+            self.review_button,
         ]
         act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
@@ -174,6 +190,8 @@ class JournalView(BaseResponsiveView):
             (self.renumber_button, "renumber_journal", "jr_renumber_tooltip"),
             (self.edit_button, "edit_transaction", "jr_edit_tooltip"),
             (self.delete_button, "delete_transaction", "jr_delete_tooltip"),
+            (self.next_gap_button, "jr_next_gap", "jr_next_gap_tooltip"),
+            (self.review_button, "jr_review", "jr_review_tooltip"),
         )
         for button, label_key, tooltip_key in buttons:
             button.setText(I18nManager.tr(label_key))
@@ -262,6 +280,7 @@ class JournalView(BaseResponsiveView):
                     I18nManager.tr("jr_presets_done").format(count=len(new_entries)),
                     "success",
                 )
+                check_bank_balance(self, new_entries, self.journal_data)
 
     def _edit_reasons_action(self):
         if not require_fiscal_year(self, I18nManager.tr("jr_reasons_title")):
@@ -310,8 +329,37 @@ class JournalView(BaseResponsiveView):
                             I18nManager.tr("dash_import_done").format(count=len(new_entries)),
                             "success",
                         )
+                        check_bank_balance(self, new_entries, self.journal_data)
             else:
                 show_message(self, I18nManager.tr("dash_import_title"), I18nManager.tr("dash_import_unsupported"), "warning")
+
+    def _select_next_gap(self):
+        """Select the next entry flagged with a balance gap, after the current row and wrapping around."""
+        flagged = [index for index, entry in enumerate(self.shown_entries) if has_balance_gap(entry)]
+        if not flagged:
+            show_message(self, I18nManager.tr("jr_next_gap"), I18nManager.tr("jr_gap_none"), "info")
+            return
+        current = self.material_table.currentRow()
+        row = next((index for index in flagged if index > current), flagged[0])
+        self.material_table.setCurrentCell(row, 0)
+        self.material_table.selectRow(row)
+        self.material_table.scrollToItem(self.material_table.item(row, 0))
+
+    def _mark_reviewed_action(self):
+        """Remove the balance gap mark of the selected entry, once the user has checked it."""
+        if not require_fiscal_year(self, I18nManager.tr("jr_review_action")):
+            return
+        row = self.material_table.currentRow()
+        if not 0 <= row < len(self.shown_entries):
+            show_message(self, I18nManager.tr("jr_review"), I18nManager.tr("jr_select_to_review"), "info")
+            return
+        entry = self.shown_entries[row]
+        if not has_balance_gap(entry):
+            show_message(self, I18nManager.tr("jr_review"), I18nManager.tr("jr_review_none"), "info")
+            return
+        entry["balance_gap"] = 0.0
+        self._save_journal()
+        self.refresh_data()
 
     def _missing_docs_action(self):
         attach_missing_docs(self, self.journal_data, on_updated=self._save_journal)
@@ -372,9 +420,11 @@ class JournalView(BaseResponsiveView):
                 doc_text = get_doc_label(doc_name) if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
                 doc_item = TableManager.format_cell_item(doc_text, align="center")
 
-                rows.append(
-                    [date_item, counterparty_item, reason_item, category_item, income_item, expense_item, account_item, note_item, doc_item]
-                )
+                row = [date_item, counterparty_item, reason_item, category_item, income_item, expense_item, account_item, note_item, doc_item]
+                if has_balance_gap(entry):
+                    gap_text = format_euro(to_money(entry.get("balance_gap")), show_sign=True)
+                    TableManager.mark_row(row, I18nManager.tr("jr_gap_tooltip").format(gap=gap_text))
+                rows.append(row)
             TableManager.populate_table(self.material_table, rows)
         else:
             TableManager.populate_table(self.material_table, [], empty_message=I18nManager.tr("jr_empty_table"))
