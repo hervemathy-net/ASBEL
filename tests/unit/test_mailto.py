@@ -15,3 +15,14 @@ def test_build_mailto_encodes_every_part():
 
 def test_build_mailto_without_recipient_has_no_bcc():
     assert "bcc=" not in build_mailto([], "Sujet", "Corps")
+
+
+def test_build_mailto_with_direct_recipient():
+    url = build_mailto([], "Sujet", "Corps", to=["a@b.be"])
+    assert url.startswith("mailto:a@b.be?subject=")
+    assert "bcc=" not in url
+
+
+def test_build_mailto_writes_line_breaks_as_crlf():
+    assert "Ligne%0D%0A2" in build_mailto([], "S", "Ligne\n2")
+    assert "Ligne%0D%0A2" in build_mailto([], "S", "Ligne\r\n2")

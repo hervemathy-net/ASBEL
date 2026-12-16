@@ -95,6 +95,8 @@ L'application respecte une séparation stricte des responsabilités :
 | `COUNTER_SESSION_FILE` | `counter_session.json` (configuration et état de la session) |
 | `COUNTER_EXPORT_FILE` | `counter_export.json` |
 | `GOVERNANCE_FILE` | `governance.json` |
+| `CONVOCATIONS_FILE` | `convocations.json` (convocations envoyées aux membres) |
+| `VOTING_RULES_FILE` | `voting_rules.json` (majorité et quorum par type de point) |
 | `IMPORT_PRESETS_FILE` | `import_presets.json` |
 | `REASONS_CATEGORIES_FILE` | `reasons.json` |
 | `DOCUMENTS_META_FILE` | `documents_meta.json` |

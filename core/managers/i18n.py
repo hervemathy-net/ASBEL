@@ -3774,45 +3774,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "<b>Verfassen und Speichern eines Protokolls</b>",
         "en": "<b>Drafting and Recording of Minutes</b>",
     },
-    "gov_default_organ": {
-        "fr": "Membres Effectifs et Administrateurs",
-        "nl": "Effectieve Leden en Bestuurders",
-        "de": "Ordentliche Mitglieder und Verwalter",
-        "en": "Effective Members and Directors",
-    },
-    "gov_resolutions_placeholder": {
-        "fr": "Résolutions adoptées, approbation des comptes, nomination d'administrateurs...",
-        "nl": "Goedgekeurde besluiten, goedkeuring van de rekeningen, benoeming van bestuurders...",
-        "de": "Angenommene Beschlüsse, Genehmigung der Konten, Ernennung von Verwaltern...",
-        "en": "Adopted resolutions, approval of the accounts, appointment of directors...",
-    },
-    "gov_default_resolutions": {
-        "fr": "1. Approbation des comptes annuels de l'exercice.\n2. Décharge accordée aux administrateurs.\n3. Adoption du budget prévisionnel.",
-        "nl": "1. Goedkeuring van de jaarrekening van het boekjaar.\n2. Kwijting verleend aan de bestuurders.\n3. Goedkeuring van de begroting.",
-        "de": "1. Genehmigung des Jahresabschlusses des Geschäftsjahres.\n2. Entlastung der Verwalter.\n3. Annahme des Haushaltsplans.",
-        "en": "1. Approval of the annual accounts of the fiscal year.\n2. Discharge granted to the directors.\n3. Adoption of the forecast budget.",
-    },
     "gov_field_kind": {"fr": "Nature de la séance :", "nl": "Aard van de zitting:", "de": "Art der Sitzung:", "en": "Nature of the meeting:"},
     "gov_field_date": {"fr": "Date de la réunion :", "nl": "Datum van de vergadering:", "de": "Datum der Sitzung:", "en": "Meeting date:"},
-    "gov_field_organ": {
-        "fr": "Organe / Participants :",
-        "nl": "Orgaan / Deelnemers:",
-        "de": "Organ / Teilnehmer:",
-        "en": "Body / Participants:",
-    },
-    "gov_field_present": {"fr": "Membres présents :", "nl": "Aanwezige leden:", "de": "Anwesende Mitglieder:", "en": "Members present:"},
-    "gov_field_represented": {
-        "fr": "Membres représentés :",
-        "nl": "Vertegenwoordigde leden:",
-        "de": "Vertretene Mitglieder:",
-        "en": "Members represented:",
-    },
-    "gov_field_resolutions": {
-        "fr": "Décisions et Résolutions :",
-        "nl": "Beslissingen en Besluiten:",
-        "de": "Entscheidungen und Beschlüsse:",
-        "en": "Decisions and Resolutions:",
-    },
     "gov_field_status": {"fr": "Statut de la séance :", "nl": "Status van de zitting:", "de": "Status der Sitzung:", "en": "Meeting status:"},
     "gov_date_invalid_title": {"fr": "Date invalide", "nl": "Ongeldige datum", "de": "Ungültiges Datum", "en": "Invalid date"},
     "gov_date_invalid": {
@@ -3826,12 +3789,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Ongeldige aantallen",
         "de": "Ungültige Anzahlen",
         "en": "Invalid headcounts",
-    },
-    "gov_count_invalid": {
-        "fr": "Les membres présents (au moins 1) et représentés (0 ou plus) doivent être des nombres entiers.",
-        "nl": "De aanwezige (minstens 1) en vertegenwoordigde (0 of meer) leden moeten gehele getallen zijn.",
-        "de": "Die anwesenden (mindestens 1) und vertretenen (0 oder mehr) Mitglieder müssen ganze Zahlen sein.",
-        "en": "Members present (at least 1) and represented (0 or more) must be whole numbers.",
     },
     "gov_save_dialog": {
         "fr": "Enregistrer le procès-verbal en PDF",
@@ -7736,19 +7693,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Maatschappelijke zetel",
         "de": "Gesellschaftssitz",
         "en": "Registered office",
-    },
-    "gov_resolution_default_title": {"fr": "Décision AG", "nl": "Besluit AV", "de": "GV-Beschluss", "en": "AG decision"},
-    "gov_resolution_fallback_title": {
-        "fr": "Approbation générale",
-        "nl": "Algemene goedkeuring",
-        "de": "Allgemeine Genehmigung",
-        "en": "General approval",
-    },
-    "gov_resolution_fallback_text": {
-        "fr": "Acceptation des rapports d'activité et de comptabilité.",
-        "nl": "Aanvaarding van de activiteiten- en boekhoudverslagen.",
-        "de": "Annahme der Tätigkeits- und Buchhaltungsberichte.",
-        "en": "Acceptance of the activity and accounting reports.",
     },
     # Content of the minutes PDF
     "gov_pdf_doc_title": {

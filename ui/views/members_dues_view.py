@@ -8,13 +8,13 @@ import csv
 import webbrowser
 from decimal import Decimal
 from pathlib import Path
-from urllib.parse import quote, urlencode
 
 from core.managers.dues_reconciliation import DuesReconciliationManager
 from core.managers.i18n import I18nManager
 from core.managers.member import MemberManager
 from core.models.member import DUES_DUE, DUES_NOT_APPLICABLE, DUES_PAID, DUES_PENDING, Member
 from core.utils.filenames import JOURNAL_FILE, MEMBERS_FILE
+from core.utils.mailto import build_mailto
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
 from core.utils.structured_reference import is_reference_of_year, next_structured_reference
@@ -192,12 +192,6 @@ class MembersDuesView(BaseResponsiveView):
             path = f"{path}{suffix}"
         return Path(path)
 
-    @staticmethod
-    def _open_mail(address: str, subject: str, body: str) -> bool:
-        """Open the default mail client with a prefilled message. Return False when it cannot be opened."""
-        query = urlencode({"subject": subject, "body": body.replace("\n", "\r\n")}, quote_via=quote)
-        return webbrowser.open(f"mailto:{quote(address, safe='@')}?{query}")
-
     def _send_dues_call_action(self):
         """Open a prefilled e-mail with the dues call (amount, bank details and structured communication)."""
         if not self.members_data:
@@ -234,7 +228,7 @@ class MembersDuesView(BaseResponsiveView):
         body = I18nManager.tr("mb_dues_body").format(
             name=member.name, year=year, org=org_name, amount=amount, iban=org.get("iban") or "—", reference=reference
         )
-        if not self._open_mail(member.email.strip(), subject, body):
+        if not webbrowser.open(build_mailto([], subject, body, to=[member.email.strip()])):
             show_message(self, I18nManager.tr("error"), I18nManager.tr("mb_dues_mail_failed"), "error")
 
     def _register_pdf_action(self):
