@@ -6220,12 +6220,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Depreciation period:",
     },
     "rt_years_suffix": {"fr": " ans", "nl": " jaar", "de": " Jahre", "en": " years"},
-    "rt_dep_result": {
-        "fr": "Dotation annuelle aux amortissements :",
-        "nl": "Jaarlijkse afschrijvingslast:",
-        "de": "Jährliche Abschreibung:",
-        "en": "Annual depreciation charge:",
-    },
     "rt_help_vat": {"fr": "Guide TVA", "nl": "Btw-gids", "de": "MwSt.-Leitfaden", "en": "VAT guide"},
     "rt_help_vat_tooltip": {
         "fr": "Consulter le guide du régime de franchise TVA",
