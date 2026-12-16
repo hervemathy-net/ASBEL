@@ -377,7 +377,7 @@ class JournalView(BaseResponsiveView):
         action = menu.addAction(icon, text) if icon else menu.addAction(text)
         if tooltip_key:
             action.setToolTip(I18nManager.tr(tooltip_key))
-        action.triggered.connect(lambda _checked=False: callback())
+        action.triggered.connect(callback)
         return action
 
     def _build_menu(self, button, entries):
