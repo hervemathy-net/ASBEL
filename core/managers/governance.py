@@ -13,7 +13,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Table, TableStyle
+from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from core.managers.i18n import I18nManager
 from core.managers.pdf_report import NumberedCanvas
@@ -268,14 +268,16 @@ class GovernanceManager:
         green = colors.HexColor("#047857")
         grey = colors.HexColor("#64748b")
         base = getSampleStyleSheet()["Normal"]
-        text_style = ParagraphStyle("PvText", parent=base, fontName=fonts["main"], fontSize=10, leading=14, textColor=ink)
-        title_style = ParagraphStyle("PvTitle", parent=text_style, fontName=fonts["bold"], fontSize=16, leading=20, textColor=green, spaceAfter=6)
-        meta_style = ParagraphStyle("PvMeta", parent=text_style, fontSize=9, leading=12, textColor=grey)
-        heading_style = ParagraphStyle("PvHeading", parent=text_style, fontName=fonts["bold"], fontSize=11, spaceBefore=14, spaceAfter=6)
+        red = colors.HexColor("#b91c1c")
+        text_style = ParagraphStyle("PvText", parent=base, fontName=fonts["main"], fontSize=10, leading=15, textColor=ink, spaceAfter=4)
+        title_style = ParagraphStyle("PvTitle", parent=text_style, fontName=fonts["bold"], fontSize=16, leading=20, textColor=green, spaceAfter=10)
+        meta_style = ParagraphStyle("PvMeta", parent=text_style, fontSize=9, leading=14, textColor=grey, spaceAfter=3)
+        heading_style = ParagraphStyle("PvHeading", parent=text_style, fontName=fonts["bold"], fontSize=11, spaceBefore=20, spaceAfter=10)
         point_style = ParagraphStyle("PvPoint", parent=text_style, fontName=fonts["bold"], textColor=green, spaceBefore=8, spaceAfter=2)
-        item_style = ParagraphStyle("PvItem", parent=text_style, fontSize=9, leading=12, leftIndent=12)
+        rejected_style = ParagraphStyle("PvPointRejected", parent=point_style, textColor=red)
+        item_style = ParagraphStyle("PvItem", parent=text_style, fontSize=9, leading=12, leftIndent=12, spaceAfter=2)
         note_style = ParagraphStyle("PvNote", parent=item_style, fontName=fonts["italic"], textColor=grey)
-        cell_style = ParagraphStyle("PvCell", parent=text_style, fontSize=9, leading=11)
+        cell_style = ParagraphStyle("PvCell", parent=text_style, fontSize=9, leading=11, spaceAfter=0)
         header_cell_style = ParagraphStyle("PvHeaderCell", parent=cell_style, fontName=fonts["bold"], textColor=colors.white)
 
         # Official header
@@ -293,6 +295,7 @@ class GovernanceManager:
         if assembly.chair or assembly.secretary:
             officers_text = I18nManager.tr("gov_pdf_officers").format(chair=assembly.chair or "—", secretary=assembly.secretary or "—")
             elements.append(Paragraph(escape(officers_text), meta_style))
+        elements.append(Spacer(1, 8))
 
         # 1. Attendance and quorum
         elements.append(Paragraph(escape(I18nManager.tr("gov_pdf_attendance")), heading_style))
@@ -322,10 +325,12 @@ class GovernanceManager:
                         ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
                         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
                         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("TOPPADDING", (0, 0), (-1, -1), 5),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
                     ]
                 )
             )
-            elements.append(Paragraph("", text_style))
+            elements.append(Spacer(1, 8))
             elements.append(attendance_table)
 
         # 2. Resolutions
@@ -333,7 +338,7 @@ class GovernanceManager:
         for number, resolution in enumerate(resolutions, 1):
             status_text = _code_text(RESOLUTION_STATUS_KEYS, resolution.status)
             resolution_text = I18nManager.tr("gov_pdf_resolution").format(number=number, title=resolution.title, status=status_text)
-            elements.append(Paragraph(escape(resolution_text), point_style))
+            elements.append(Paragraph(escape(resolution_text), rejected_style if resolution.status == RESOLUTION_REJECTED else point_style))
             elements.extend(_paragraphs(resolution.description, item_style, "• "))
             if resolution.votes_for + resolution.votes_against + resolution.abstentions > 0:
                 votes_text = I18nManager.tr("gov_pdf_votes").format(

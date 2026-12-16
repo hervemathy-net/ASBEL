@@ -90,7 +90,25 @@ def _make_title(layout: QVBoxLayout, text_key: str) -> None:
     layout.addWidget(header)
 
 
-def _fit_row_height(table: MaterialTable, row: int, widgets: list[QWidget]) -> int:
+def _create_member_combo(names: list[str], selected: str = "") -> QComboBox:
+    """
+    Build a combo box listing the members, with an empty first entry meaning "nobody chosen".
+
+    Args:
+        names: names of the members, in register order.
+        selected: name to preselect, ignored when it is not in the list.
+    """
+    combo = QComboBox()
+    combo.addItem("", "")
+    for name in names:
+        combo.addItem(name, name)
+    index = combo.findData(selected)
+    if index >= 0:
+        combo.setCurrentIndex(index)
+    return combo
+
+
+def _fit_row_height(table: MaterialTable, row: int, widgets: list[QWidget], min_height: int = 0) -> int:
     """
     Give a table row the height needed by the editable widgets it contains.
 
@@ -101,11 +119,12 @@ def _fit_row_height(table: MaterialTable, row: int, widgets: list[QWidget]) -> i
         table: the table holding the row.
         row: index of the row.
         widgets: the widgets placed in the cells of the row.
+        min_height: minimum height of the content, for cells holding a multi-line editor.
 
     Returns:
         The height applied to the row, in pixels.
     """
-    height = 0
+    height = min_height
     for widget in widgets:
         widget.ensurePolished()
         height = max(height, widget.sizeHint().height(), widget.minimumSizeHint().height())
@@ -424,8 +443,9 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
     txt_end = QLineEdit()
     for field in (txt_start, txt_end):
         field.setPlaceholderText(I18nManager.tr("gov_time_hint"))
-    txt_chair = QLineEdit(_find_member_name(members, ROLE_CHAIR))
-    txt_secretary = QLineEdit(_find_member_name(members, ROLE_SECRETARY))
+    member_names = [str(member.get("name", "")) for member in members if str(member.get("name", "")).strip()]
+    combo_chair = _create_member_combo(member_names, _find_member_name(members, ROLE_CHAIR))
+    combo_secretary = _create_member_combo(member_names, _find_member_name(members, ROLE_SECRETARY))
     combo_status = QComboBox()
     for status_code, status_key in GOVERNANCE_STATUS_KEYS.items():
         combo_status.addItem(I18nManager.tr(status_key), status_code)
@@ -438,8 +458,8 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
     session_form.addRow(I18nManager.tr("gov_field_location"), txt_location)
     session_form.addRow(I18nManager.tr("gov_field_start"), txt_start)
     session_form.addRow(I18nManager.tr("gov_field_end"), txt_end)
-    session_form.addRow(I18nManager.tr("gov_field_chair"), txt_chair)
-    session_form.addRow(I18nManager.tr("gov_field_secretary"), txt_secretary)
+    session_form.addRow(I18nManager.tr("gov_field_chair"), combo_chair)
+    session_form.addRow(I18nManager.tr("gov_field_secretary"), combo_secretary)
     session_form.addRow(I18nManager.tr("gov_field_status"), combo_status)
     layout.addWidget(session_box)
 
@@ -510,9 +530,11 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
                 spins.append(spin)
             result_item = TableManager.format_cell_item("—", align="center")
             votes_table.setItem(row, 5, result_item)
-            decision = QLineEdit()
+            decision = QTextEdit()
+            decision.setAcceptRichText(False)
+            decision.setMinimumHeight(64)
             votes_table.setCellWidget(row, 6, decision)
-            row_height = _fit_row_height(votes_table, row, [*spins, decision])
+            row_height = _fit_row_height(votes_table, row, spins, min_height=64)
             vote_rows.append({"item": item, "for": spins[0], "against": spins[1], "abstain": spins[2], "result": result_item, "decision": decision})
         votes_table.setMinimumHeight(min(440, max(200, 50 + row_height * len(agenda))))
         refresh_results()
@@ -597,7 +619,7 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
         if any(text and not _is_valid_time(text) for text in (start_text, end_text)):
             show_message(dlg, I18nManager.tr("gov_time_invalid_title"), I18nManager.tr("gov_time_invalid"), "error")
             return
-        chair, secretary = txt_chair.text().strip(), txt_secretary.text().strip()
+        chair, secretary = str(combo_chair.currentData() or ""), str(combo_secretary.currentData() or "")
         if not chair or not secretary:
             show_message(dlg, I18nManager.tr("gov_required_title"), I18nManager.tr("gov_officers_required"), "error")
             return
@@ -618,7 +640,7 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
             resolutions.append(
                 AssemblyResolution(
                     title=item.title,
-                    description=entry["decision"].text().strip(),
+                    description=entry["decision"].toPlainText().strip(),
                     status=outcome,
                     majority=rule.majority,
                     kind=item.kind,
