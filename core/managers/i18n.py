@@ -7560,12 +7560,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Name, ZDU-Nummer und IBAN der Vereinigung für das aktive Geschäftsjahr einsehen und ändern",
         "en": "View and edit the name, CBE number and IBAN of the association for the active fiscal year",
     },
-    "mw_calendar_tooltip": {
-        "fr": "Consulter le calendrier des formalités et échéances légales belges (AG, Greffe, TVA, IPM, UBO)",
-        "nl": "De kalender van de Belgische formaliteiten en wettelijke deadlines raadplegen (AV, Griffie, btw, RPB, UBO)",
-        "de": "Den Kalender der belgischen Formalitäten und gesetzlichen Fristen aufrufen (GV, Kanzlei, MwSt., IPM, UBO)",
-        "en": "Open the calendar of Belgian formalities and legal deadlines (AG, Registry, VAT, IPM, UBO)",
-    },
     "mw_help_tooltip": {
         "fr": "Afficher le récapitulatif des raccourcis clavier et l'aide rapide (F1 ou Ctrl+H)",
         "nl": "Het overzicht van de sneltoetsen en de snelle hulp tonen (F1 of Ctrl+H)",
