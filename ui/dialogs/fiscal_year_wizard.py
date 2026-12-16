@@ -86,14 +86,11 @@ def _find_main_window(widget):
         The window exposing ``container_path``, or ``widget.window()`` when none is found.
     """
     window = widget.window()
-    if hasattr(window, "container_path"):
-        return window
     current = window
     while current is not None:
         if hasattr(current, "container_path"):
             return current
-        get_parent = getattr(current, "parentWidget", None)
-        current = get_parent() if callable(get_parent) else None
+        current = current.parentWidget() if hasattr(current, "parentWidget") else None
     return window
 
 
