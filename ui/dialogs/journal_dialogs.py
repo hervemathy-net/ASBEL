@@ -13,13 +13,14 @@ from core.managers.journal_numbering import renumber_entries
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH, JournalEntry
-from core.utils.filenames import DOCUMENTS_DIR
+from core.utils.filenames import DOCUMENTS_DIR, META_FILE
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
+from core.utils.session_files import read_session_json, write_session_json
 from core.utils.supporting_docs import copy_document, get_doc_label, is_managed_name
 from ui.components.material_table import MaterialTable
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
-from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
 from ui.dialogs.reasons_dialog import add_or_update_reason_category, load_reasons_categories
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
@@ -382,6 +383,76 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         dlg.accept()
 
     btn_save = create_button(I18nManager.tr("save"), role="primary", icon="save", on_click=save_entry)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
+
+    btn_lay = QHBoxLayout()
+    btn_lay.addWidget(btn_save, 2)
+    btn_lay.addWidget(btn_cancel, 1)
+    lay.addLayout(btn_lay)
+
+    dlg.exec()
+
+
+def edit_opening_balances(parent_widget, on_updated=None):
+    """
+    Edit the bank and cash balances on 1 January of the active fiscal year.
+
+    The operation is sensitive (the balances feed the annexes and the check of the bank statements):
+    it is refused on a frozen fiscal year and needs a confirmation before the balances can be typed.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
+        on_updated: callback called once the balances have been saved.
+    """
+    if not require_fiscal_year(parent_widget, I18nManager.tr("jr_opening_action")):
+        return
+    if not ask_confirmation(parent_widget, I18nManager.tr("jr_opening_edit_title"), I18nManager.tr("jr_opening_warning")):
+        return
+
+    meta = read_session_json(META_FILE, {})
+
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("jr_opening_edit_title"))
+    dlg.setWindowTitle(I18nManager.tr("jr_opening_edit_title"))
+    dlg.resize(460, 220)
+    apply_window_icon(dlg)
+
+    lay = QVBoxLayout(dlg)
+    lay.setContentsMargins(18, 18, 18, 18)
+    lay.setSpacing(12)
+
+    hdr = QLabel(f"<b>{I18nManager.tr('jr_opening_edit_title')}</b>")
+    hdr.setObjectName("viewTitle")
+    lay.addWidget(hdr)
+
+    def make_spin(key: str) -> QDoubleSpinBox:
+        spin = QDoubleSpinBox()
+        spin.setRange(-1000000000.0, 1000000000.0)
+        spin.setDecimals(2)
+        spin.setSuffix("€")
+        spin.setValue(float(to_money(meta.get(key))))
+        return spin
+
+    spn_bank = make_spin("initial_bank_balance")
+    spn_cash = make_spin("initial_cash_balance")
+
+    f_lay = QFormLayout()
+    f_lay.setVerticalSpacing(10)
+    f_lay.addRow(I18nManager.tr("fw_field_bank"), spn_bank)
+    f_lay.addRow(I18nManager.tr("fw_field_cash"), spn_cash)
+    lay.addLayout(f_lay)
+
+    def save_balances():
+        meta["initial_bank_balance"] = float(to_money(spn_bank.value()))
+        meta["initial_cash_balance"] = float(to_money(spn_cash.value()))
+        if not write_session_json(META_FILE, meta):
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("jr_opening_failed"), "error")
+            return
+        if on_updated:
+            on_updated()
+        show_message(dlg, I18nManager.tr("jr_opening_edit_title"), I18nManager.tr("jr_opening_saved"), "success")
+        dlg.accept()
+
+    btn_save = create_button(I18nManager.tr("save"), role="primary", icon="save", on_click=save_balances)
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay = QHBoxLayout()

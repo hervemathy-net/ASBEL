@@ -22,7 +22,7 @@ from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.import_preset_dialogs import check_bank_balance, edit_import_preset, import_statement_file
-from ui.dialogs.journal_dialogs import attach_missing_docs, edit_journal_entry
+from ui.dialogs.journal_dialogs import attach_missing_docs, edit_journal_entry, edit_opening_balances
 from ui.dialogs.messages import (
     ask_confirmation,
     ask_file_path,
@@ -32,6 +32,7 @@ from ui.dialogs.messages import (
 from ui.dialogs.reasons_dialog import edit_reasons_categories_dialog
 from ui.dialogs.search_dialogs import get_account_label, search_journal
 from ui.managers.factory import create_button
+from ui.managers.icons import get_hd_action_icon
 from ui.managers.table import TableManager
 from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
@@ -39,7 +40,9 @@ from ui.qt_compat import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMenu,
     QSizePolicy,
+    Qt,
     QVBoxLayout,
 )
 
@@ -78,32 +81,43 @@ class JournalView(BaseResponsiveView):
         )
         self.edit_button = create_button(I18nManager.tr("edit_transaction"), role="secondary", icon="edit", on_click=self._edit_selected_action)
         self.delete_button = create_button(I18nManager.tr("delete_transaction"), role="secondary", icon="delete", on_click=self._delete_selected_action)
-        self.next_gap_button = create_button(
-            I18nManager.tr("jr_next_gap"),
-            role="secondary",
-            icon="search",
-            tooltip=I18nManager.tr("jr_next_gap_tooltip"),
-            on_click=self._select_next_gap,
+        # Menus grouping the less frequent actions: (label key, tooltip key, icon, callback)
+        self.menu_actions = []
+        self.checks_button = create_button(
+            I18nManager.tr("jr_menu_checks"), role="secondary", icon="check", tooltip=I18nManager.tr("jr_menu_checks_tooltip")
         )
-        self.review_button = create_button(
-            I18nManager.tr("jr_review"),
-            role="secondary",
-            icon="check",
-            tooltip=I18nManager.tr("jr_review_tooltip"),
-            on_click=self._mark_reviewed_action,
+        self.checks_button.setMenu(
+            self._build_menu(
+                self.checks_button,
+                (
+                    ("jr_next_gap", "jr_next_gap_tooltip", "search", self._select_next_gap),
+                    ("jr_review", "jr_review_tooltip", "check", self._mark_reviewed_action),
+                    ("missing_vouchers", "jr_missing_tooltip", "refresh", self._missing_docs_action),
+                ),
+            )
+        )
+        self.tools_button = create_button(
+            I18nManager.tr("jr_menu_tools"), role="secondary", icon="settings", tooltip=I18nManager.tr("jr_menu_tools_tooltip")
+        )
+        self.tools_button.setMenu(
+            self._build_menu(
+                self.tools_button,
+                (
+                    ("import_presets", None, "settings", self._edit_presets_action),
+                    ("motifs_and_categories", None, "edit", self._edit_reasons_action),
+                    ("renumber_journal", "jr_renumber_tooltip", "refresh", lambda: self._renumber_journal(interactive=True)),
+                    ("jr_opening_edit", "jr_opening_edit_tooltip", "calendar", self._edit_opening_action),
+                ),
+            )
         )
         buttons = [
             self.entry_button,
             self.import_button,
-            self.presets_button,
-            self.reasons_button,
             self.search_button,
-            self.missing_button,
-            self.renumber_button,
             self.edit_button,
             self.delete_button,
-            self.next_gap_button,
-            self.review_button,
+            self.checks_button,
+            self.tools_button,
         ]
         act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
@@ -141,6 +155,8 @@ class JournalView(BaseResponsiveView):
         self.material_table.set_file_drop_callback(self._on_files_dropped)
         tbl_w = self.material_table.get_widget(self.container)
         tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        tbl_w.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        tbl_w.customContextMenuRequested.connect(self._show_context_menu)
         self.content_layout.addWidget(tbl_w)
 
         # 5. Footer banner: fiscal year summary
@@ -183,20 +199,21 @@ class JournalView(BaseResponsiveView):
         buttons = (
             (self.entry_button, "entry_cash_bank", None),
             (self.import_button, "import_statement", "dash_import_tooltip"),
-            (self.presets_button, "import_presets", None),
-            (self.reasons_button, "motifs_and_categories", None),
             (self.search_button, "search_and_filters", None),
-            (self.missing_button, "missing_vouchers", "jr_missing_tooltip"),
-            (self.renumber_button, "renumber_journal", "jr_renumber_tooltip"),
             (self.edit_button, "edit_transaction", "jr_edit_tooltip"),
             (self.delete_button, "delete_transaction", "jr_delete_tooltip"),
-            (self.next_gap_button, "jr_next_gap", "jr_next_gap_tooltip"),
-            (self.review_button, "jr_review", "jr_review_tooltip"),
+            (self.checks_button, "jr_menu_checks", "jr_menu_checks_tooltip"),
+            (self.tools_button, "jr_menu_tools", "jr_menu_tools_tooltip"),
         )
         for button, label_key, tooltip_key in buttons:
             button.setText(I18nManager.tr(label_key))
             if tooltip_key:
                 button.setToolTip(I18nManager.tr(tooltip_key))
+
+        for action, label_key, tooltip_key in self.menu_actions:
+            action.setText(I18nManager.tr(label_key))
+            if tooltip_key:
+                action.setToolTip(I18nManager.tr(tooltip_key))
 
         self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
@@ -361,6 +378,87 @@ class JournalView(BaseResponsiveView):
         self._save_journal()
         self.refresh_data()
 
+    @staticmethod
+    def _add_menu_action(menu, label_key: str, icon_name: str, callback, tooltip_key: str | None = None):
+        """Add an entry to a menu: translated label, vector icon, optional tooltip and callback."""
+        text = I18nManager.tr(label_key)
+        icon = get_hd_action_icon(icon_name)
+        action = menu.addAction(icon, text) if icon else menu.addAction(text)
+        if tooltip_key:
+            action.setToolTip(I18nManager.tr(tooltip_key))
+        action.triggered.connect(lambda _checked=False: callback())
+        return action
+
+    def _build_menu(self, button, entries):
+        """
+        Build the drop-down menu of a toolbar button.
+
+        Args:
+            button: Button the menu is attached to.
+            entries: Tuples ``(label key, tooltip key or None, icon name, callback)``.
+
+        Returns:
+            The menu. Its actions are remembered to follow the language changes.
+        """
+        menu = QMenu(button)
+        menu.setToolTipsVisible(True)
+        for label_key, tooltip_key, icon_name, callback in entries:
+            action = self._add_menu_action(menu, label_key, icon_name, callback, tooltip_key)
+            self.menu_actions.append((action, label_key, tooltip_key))
+        return menu
+
+    def _show_context_menu(self, position):
+        """Show the actions available on the entry under the mouse pointer (right click)."""
+        table = self.material_table
+        row = table.rowAt(position.y())
+        if not 0 <= row < len(self.shown_entries):
+            return
+        table.setCurrentCell(row, 0)
+        table.selectRow(row)
+        entry = self.shown_entries[row]
+
+        menu = QMenu(table)
+        self._add_menu_action(menu, "edit_transaction", "edit", self._edit_selected_action)
+        self._add_menu_action(menu, "delete_transaction", "delete", self._delete_selected_action)
+        self._add_menu_action(menu, "attach_doc", "open", lambda: self._attach_document_action(entry))
+        if has_balance_gap(entry):
+            self._add_menu_action(menu, "jr_review", "check", self._mark_reviewed_action)
+        menu.exec(table.viewport().mapToGlobal(position))
+
+    def _edit_opening_action(self):
+        edit_opening_balances(self, on_updated=self.refresh_data)
+
+    def _attach_document_action(self, entry):
+        """Let the user pick a file and attach it to an entry as its supporting document."""
+        if not require_fiscal_year(self, I18nManager.tr("md_action")):
+            return
+        source = ask_file_path(self, I18nManager.tr("jr_form_pick_doc"), I18nManager.tr("jr_form_doc_filter"), mode="open")
+        if source and os.path.exists(source):
+            self._attach_file(entry, source)
+
+    def _attach_file(self, entry, path):
+        """Copy a file into the documents of the fiscal year and attach it to an entry."""
+        try:
+            entry["supporting_doc"] = copy_document(
+                path, entry.get("number", ""), entry.get("counterparty", ""), SessionManager.get_path(DOCUMENTS_DIR)
+            )
+        except OSError as err:
+            show_message(
+                self,
+                I18nManager.tr("jr_attach_fail_title"),
+                I18nManager.tr("jr_attach_fail").format(error=err),
+                "warning",
+            )
+            return
+        self._save_journal()
+        self.refresh_data()
+        show_message(
+            self,
+            I18nManager.tr("jr_attached_title"),
+            I18nManager.tr("jr_attached").format(name=get_doc_label(entry["supporting_doc"])),
+            "success",
+        )
+
     def _missing_docs_action(self):
         attach_missing_docs(self, self.journal_data, on_updated=self._save_journal)
         self.refresh_data()
@@ -484,29 +582,9 @@ class JournalView(BaseResponsiveView):
             return
         entries = self.shown_entries
         if row >= 0 and row < len(entries):
-            entry = entries[row]
             for path in file_paths:
                 if os.path.exists(path) and os.path.isfile(path):
-                    try:
-                        entry["supporting_doc"] = copy_document(
-                            path, entry.get("number", ""), entry.get("counterparty", ""), SessionManager.get_path(DOCUMENTS_DIR)
-                        )
-                    except OSError as err:
-                        show_message(
-                            self,
-                            I18nManager.tr("jr_attach_fail_title"),
-                            I18nManager.tr("jr_attach_fail").format(error=err),
-                            "warning",
-                        )
-                        break
-                    self._save_journal()
-                    self.refresh_data()
-                    show_message(
-                        self,
-                        I18nManager.tr("jr_attached_title"),
-                        I18nManager.tr("jr_attached").format(name=get_doc_label(entry["supporting_doc"])),
-                        "success",
-                    )
+                    self._attach_file(entries[row], path)
                     break
         else:
             if file_paths:

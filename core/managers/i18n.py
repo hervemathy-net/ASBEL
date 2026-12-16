@@ -1310,6 +1310,70 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Dieser Eintrag ist nicht wegen einer Saldoabweichung markiert.",
         "en": "This entry is not marked for a balance gap.",
     },
+    # Menus of the journal toolbar
+    "jr_menu_checks": {"fr": "Contrôles", "nl": "Controles", "de": "Prüfungen", "en": "Checks"},
+    "jr_menu_checks_tooltip": {
+        "fr": "Vérifier les écarts de solde et les pièces manquantes",
+        "nl": "Saldoverschillen en ontbrekende stukken controleren",
+        "de": "Saldoabweichungen und fehlende Belege prüfen",
+        "en": "Check the balance gaps and the missing documents",
+    },
+    "jr_menu_tools": {"fr": "Outils", "nl": "Hulpmiddelen", "de": "Werkzeuge", "en": "Tools"},
+    "jr_menu_tools_tooltip": {
+        "fr": "Modèles d'import, motifs, renumérotation et solde d'ouverture",
+        "nl": "Importsjablonen, redenen, hernummering en beginsaldo",
+        "de": "Importvorlagen, Motive, Neunummerierung und Anfangssaldo",
+        "en": "Import presets, reasons, renumbering and opening balance",
+    },
+    # Opening balance of the fiscal year
+    "jr_opening_edit": {"fr": "Solde d'ouverture", "nl": "Beginsaldo", "de": "Anfangssaldo", "en": "Opening balance"},
+    "jr_opening_edit_tooltip": {
+        "fr": "Modifier les soldes de la banque et de la caisse au 01/01",
+        "nl": "De saldi van de bank en de kas op 01/01 wijzigen",
+        "de": "Die Salden von Bank und Kasse zum 01/01 ändern",
+        "en": "Edit the bank and cash balances on 01/01",
+    },
+    "jr_opening_action": {
+        "fr": "modification du solde d'ouverture",
+        "nl": "wijziging van het beginsaldo",
+        "de": "Änderung des Anfangssaldos",
+        "en": "editing the opening balance",
+    },
+    "jr_opening_edit_title": {
+        "fr": "Solde d'ouverture de l'exercice",
+        "nl": "Beginsaldo van het boekjaar",
+        "de": "Anfangssaldo des Geschäftsjahres",
+        "en": "Opening balance of the fiscal year",
+    },
+    "jr_opening_warning": {
+        "fr": "<b>Attention : modifier le solde d'ouverture est une opération sensible.</b><br><br>"
+        "Ce solde alimente l'Annexe 7, l'Annexe 8, le bilan et le contrôle des extraits bancaires importés.<br><br>"
+        "Voulez-vous continuer ?",
+        "nl": "<b>Opgelet: het beginsaldo wijzigen is een gevoelige handeling.</b><br><br>"
+        "Dit saldo voedt Bijlage 7, Bijlage 8, de balans en de controle van de geïmporteerde bankuittreksels.<br><br>"
+        "Wilt u doorgaan?",
+        "de": "<b>Achtung: Die Änderung des Anfangssaldos ist ein sensibler Vorgang.</b><br><br>"
+        "Dieser Saldo fließt in Anlage 7, Anlage 8, die Bilanz und die Prüfung der importierten Kontoauszüge ein.<br><br>"
+        "Möchten Sie fortfahren?",
+        "en": "<b>Warning: editing the opening balance is a sensitive operation.</b><br><br>"
+        "This balance feeds Annex 7, Annex 8, the balance sheet and the check of the imported bank statements.<br><br>"
+        "Do you want to continue?",
+    },
+    "jr_opening_saved": {
+        "fr": "Soldes d'ouverture enregistrés. Les marques rouges existantes ne sont pas recalculées : "
+        "retirez-les avec « Marquer vérifié ».",
+        "nl": "Beginsaldi opgeslagen. De bestaande rode markeringen worden niet herberekend: "
+        "verwijder ze met «Als gecontroleerd».",
+        "de": "Anfangssalden gespeichert. Die vorhandenen roten Markierungen werden nicht neu berechnet: "
+        "entfernen Sie sie mit „Als geprüft“.",
+        "en": "Opening balances saved. The existing red marks are not recalculated: remove them with 'Mark as reviewed'.",
+    },
+    "jr_opening_failed": {
+        "fr": "Impossible d'enregistrer les soldes d'ouverture.",
+        "nl": "De beginsaldi konden niet worden opgeslagen.",
+        "de": "Die Anfangssalden konnten nicht gespeichert werden.",
+        "en": "Unable to save the opening balances.",
+    },
     # Journal search dialog
     "sr_window": {
         "fr": "ASB€L — Recherche Globale et Filtres Avancés (Livre-Journal)",
