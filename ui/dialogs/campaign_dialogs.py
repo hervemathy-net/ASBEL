@@ -162,9 +162,6 @@ def record_form_return(parent_widget, order: dict, on_updated=None):
         order: the order dictionary, modified in place.
         on_updated: callback called once the order has been saved.
     """
-    if not require_fiscal_year(parent_widget, I18nManager.tr("cp_edit_dialog")):
-        return
-
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_form_dialog"), min_width=420)
 
     lay = QVBoxLayout(dlg)
@@ -910,7 +907,8 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_delete_dialog"))
     dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cp_delete_dialog')}")
-    dlg.resize(500, 260)
+    dlg.setMinimumHeight(340)
+    dlg.resize(500, 340)
     apply_window_icon(dlg)
 
     lay = QVBoxLayout(dlg)
@@ -1061,9 +1059,6 @@ def merge_campaign(parent_widget, on_updated=None):
         parent_widget: widget the dialogs are attached to.
         on_updated: callback called once the orders have been merged.
     """
-    if not require_fiscal_year(parent_widget, I18nManager.tr("cp_merge_title")):
-        return
-
     selected = ask_file_path(parent_widget, I18nManager.tr("cp_merge_dialog"), I18nManager.tr("cp_json_filter"), mode="open")
     if selected and os.path.exists(selected):
         try:
