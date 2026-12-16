@@ -286,7 +286,6 @@ def edit_convocation(parent_widget) -> None:
         )
         dlg.accept()
 
-    buttons = QHBoxLayout()
     buttons.addWidget(
         create_button(
             I18nManager.tr("gov_conv_send"), role="primary", icon="export", tooltip=I18nManager.tr("gov_conv_send_tooltip"), on_click=send_convocation
@@ -659,7 +658,6 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
         show_message(dlg, I18nManager.tr("gov_pv_saved_title"), I18nManager.tr("gov_pv_saved").format(path=pdf_path), "success")
         dlg.accept()
 
-    buttons = QHBoxLayout()
     buttons.addWidget(
         create_button(I18nManager.tr("gov_save_pv"), role="primary", icon="save", tooltip=I18nManager.tr("gov_save_pv_tooltip"), on_click=save_minutes),
         2,
