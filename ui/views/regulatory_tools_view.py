@@ -62,18 +62,10 @@ class RegulatoryToolsView(BaseResponsiveView):
         self.subtitle_label = QLabel()
         actions_layout.addWidget(self.subtitle_label)
 
-        self.vat_button = create_button(
-            I18nManager.tr("vat_franchise_calc"), role="secondary", icon="calculator", on_click=self._vat_dialog
-        )
-        self.heritage_button = create_button(
-            I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_dialog
-        )
-        self.volunteer_button = create_button(
-            I18nManager.tr("volunteers_calc"), role="secondary", icon="members", on_click=self._volunteer_dialog
-        )
-        self.depreciation_button = create_button(
-            I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_dialog
-        )
+        self.vat_button = create_button(I18nManager.tr("vat_franchise_calc"), role="secondary", icon="calculator", on_click=self._vat_dialog)
+        self.heritage_button = create_button(I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_dialog)
+        self.volunteer_button = create_button(I18nManager.tr("volunteers_calc"), role="secondary", icon="members", on_click=self._volunteer_dialog)
+        self.depreciation_button = create_button(I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_dialog)
 
         buttons = [self.vat_button, self.heritage_button, self.volunteer_button, self.depreciation_button]
         actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
@@ -174,9 +166,7 @@ class RegulatoryToolsView(BaseResponsiveView):
     # ------------------------------------------------------------------
     def _vat_dialog(self):
         turnover, _ = self._load_figures()
-        dlg, lay = self._create_dialog(
-            I18nManager.tr("rt_vat_window"), I18nManager.tr("rt_vat_header"), 500, 360
-        )
+        dlg, lay = self._create_dialog(I18nManager.tr("rt_vat_window"), I18nManager.tr("rt_vat_header"), 500, 360)
 
         f_lay = QFormLayout()
         spn_turnover = QDoubleSpinBox()
@@ -214,9 +204,7 @@ class RegulatoryToolsView(BaseResponsiveView):
 
     def _heritage_tax_dialog(self):
         _, net_assets = self._load_figures()
-        dlg, lay = self._create_dialog(
-            I18nManager.tr("rt_heritage_window"), I18nManager.tr("rt_heritage_header"), 500, 360
-        )
+        dlg, lay = self._create_dialog(I18nManager.tr("rt_heritage_window"), I18nManager.tr("rt_heritage_header"), 500, 360)
 
         f_lay = QFormLayout()
         spn_assets = QDoubleSpinBox()
@@ -240,10 +228,7 @@ class RegulatoryToolsView(BaseResponsiveView):
         def recompute():
             res = HeritageTaxCalculator.calculate_tax(spn_assets.value())
             if res["is_exempt"]:
-                lbl_res.setText(
-                    f"<b>{status_label}</b> <font color='{ThemeManager.get_color_hex('success')}'>"
-                    f"{exempt_text}</font>"
-                )
+                lbl_res.setText(f"<b>{status_label}</b> <font color='{ThemeManager.get_color_hex('success')}'>{exempt_text}</font>")
             else:
                 lbl_res.setText(
                     f"<b>{status_label}</b> {due_label} <b><font color='{ThemeManager.get_color_hex('danger')}'>"
@@ -257,9 +242,7 @@ class RegulatoryToolsView(BaseResponsiveView):
         dlg.exec()
 
     def _volunteer_dialog(self):
-        dlg, lay = self._create_dialog(
-            I18nManager.tr("rt_volunteer_window"), I18nManager.tr("rt_volunteer_header"), 520, 380
-        )
+        dlg, lay = self._create_dialog(I18nManager.tr("rt_volunteer_window"), I18nManager.tr("rt_volunteer_header"), 520, 380)
 
         f_lay = QFormLayout()
         spn_daily = QDoubleSpinBox()
@@ -289,29 +272,19 @@ class RegulatoryToolsView(BaseResponsiveView):
         def recompute():
             res = VolunteerExpenseCalculator.validate_allowance(spn_daily.value(), spn_annual.value())
             if res["compliant"]:
-                lbl_res.setText(
-                    f"<b>{compliance_label}</b> <font color='{ThemeManager.get_color_hex('success')}'>"
-                    f"{ok_text}</font>"
-                )
+                lbl_res.setText(f"<b>{compliance_label}</b> <font color='{ThemeManager.get_color_hex('success')}'>{ok_text}</font>")
             else:
-                lbl_res.setText(
-                    f"<b>{compliance_label}</b> <font color='{ThemeManager.get_color_hex('danger')}'>"
-                    f"{exceeded_text}</font>"
-                )
+                lbl_res.setText(f"<b>{compliance_label}</b> <font color='{ThemeManager.get_color_hex('danger')}'>{exceeded_text}</font>")
 
         spn_daily.valueChanged.connect(recompute)
         spn_annual.valueChanged.connect(recompute)
         recompute()
 
-        self._add_footer(
-            dlg, lay, "volontaires", I18nManager.tr("rt_help_volunteer"), I18nManager.tr("rt_help_volunteer_tooltip")
-        )
+        self._add_footer(dlg, lay, "volontaires", I18nManager.tr("rt_help_volunteer"), I18nManager.tr("rt_help_volunteer_tooltip"))
         dlg.exec()
 
     def _depreciation_dialog(self):
-        dlg, lay = self._create_dialog(
-            I18nManager.tr("rt_depreciation_window"), I18nManager.tr("rt_depreciation_header"), 500, 360
-        )
+        dlg, lay = self._create_dialog(I18nManager.tr("rt_depreciation_window"), I18nManager.tr("rt_depreciation_header"), 500, 360)
 
         f_lay = QFormLayout()
         spn_value = QDoubleSpinBox()
@@ -336,10 +309,7 @@ class RegulatoryToolsView(BaseResponsiveView):
 
         def recompute():
             annual = DepreciationCalculator.linear_annual(spn_value.value(), spn_duration.value())
-            lbl_res.setText(
-                f"<b>{result_label}</b> <font color='{ThemeManager.get_color_hex('info')}'>"
-                f"<b>{self._per_year(annual)}</b></font>"
-            )
+            lbl_res.setText(f"<b>{result_label}</b> <font color='{ThemeManager.get_color_hex('info')}'><b>{self._per_year(annual)}</b></font>")
 
         spn_value.valueChanged.connect(recompute)
         spn_duration.valueChanged.connect(recompute)
@@ -386,9 +356,7 @@ class RegulatoryToolsView(BaseResponsiveView):
                     "ceiling": self._per_year(VolunteerExpenseCalculator.MAX_ANNUAL_ALLOWANCE),
                     "description": I18nManager.tr("rt_desc_volunteer"),
                     "amount": VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE,
-                    "status": I18nManager.tr("rt_status_daily_cap").format(
-                        amount=_format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)
-                    ),
+                    "status": I18nManager.tr("rt_status_daily_cap").format(amount=_format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)),
                 },
             ]
             self.tools_data = tools
