@@ -45,24 +45,14 @@ class MembersDuesView(BaseResponsiveView):
         actions_layout.addWidget(self.subtitle_label)
 
         # A lambda keeps the "checked" argument of clicked() from being taken as the member.
-        self.add_button = create_button(
-            I18nManager.tr("add_member"), role="secondary", icon="add", on_click=lambda: self._edit_member_dialog()
-        )
-        self.edit_button = create_button(
-            I18nManager.tr("edit_member"), role="secondary", icon="edit", on_click=self._edit_selected_action
-        )
-        self.dues_button = create_button(
-            I18nManager.tr("print_dues_call"), role="secondary", icon="reports", on_click=self._print_dues_call_action
-        )
+        self.add_button = create_button(I18nManager.tr("add_member"), role="secondary", icon="add", on_click=lambda: self._edit_member_dialog())
+        self.edit_button = create_button(I18nManager.tr("edit_member"), role="secondary", icon="edit", on_click=self._edit_selected_action)
+        self.dues_button = create_button(I18nManager.tr("print_dues_call"), role="secondary", icon="reports", on_click=self._print_dues_call_action)
         self.register_button = create_button(
             I18nManager.tr("generate_member_register"), role="secondary", icon="governance", on_click=self._register_pdf_action
         )
-        self.export_button = create_button(
-            I18nManager.tr("export_contacts"), role="secondary", icon="export", on_click=self._export_contacts_action
-        )
-        self.delete_button = create_button(
-            I18nManager.tr("delete_member"), role="secondary", icon="delete", on_click=self._delete_selected_action
-        )
+        self.export_button = create_button(I18nManager.tr("export_contacts"), role="secondary", icon="export", on_click=self._export_contacts_action)
+        self.delete_button = create_button(I18nManager.tr("delete_member"), role="secondary", icon="delete", on_click=self._delete_selected_action)
 
         buttons = [
             self.add_button,
@@ -225,9 +215,7 @@ class MembersDuesView(BaseResponsiveView):
             show_message(self, I18nManager.tr("error"), I18nManager.tr("mb_dues_failed").format(error=err), "error")
             return
 
-        show_message(
-            self, I18nManager.tr("print_dues_call"), I18nManager.tr("mb_dues_done").format(path=pdf_path), "success"
-        )
+        show_message(self, I18nManager.tr("print_dues_call"), I18nManager.tr("mb_dues_done").format(path=pdf_path), "success")
 
     def _register_pdf_action(self):
         if not self.members_data:
@@ -262,9 +250,7 @@ class MembersDuesView(BaseResponsiveView):
             show_message(self, I18nManager.tr("export_contacts"), I18nManager.tr("mb_none_to_export"), "info")
             return
 
-        csv_path = self._ask_save_path(
-            I18nManager.tr("mb_export_save"), I18nManager.tr("mb_csv_filter"), "contacts_membres_asbel.csv", ".csv"
-        )
+        csv_path = self._ask_save_path(I18nManager.tr("mb_export_save"), I18nManager.tr("mb_csv_filter"), "contacts_membres_asbel.csv", ".csv")
         if csv_path is None:
             return
 
@@ -284,9 +270,7 @@ class MembersDuesView(BaseResponsiveView):
                             get_dues_status_label(str(member.get("dues_status", ""))),
                         ]
                     )
-            show_message(
-                self, I18nManager.tr("export_contacts"), I18nManager.tr("mb_export_done").format(path=csv_path), "success"
-            )
+            show_message(self, I18nManager.tr("export_contacts"), I18nManager.tr("mb_export_done").format(path=csv_path), "success")
         except Exception as err:
             show_message(self, I18nManager.tr("error"), I18nManager.tr("mb_export_failed").format(error=err), "error")
 
@@ -307,9 +291,7 @@ class MembersDuesView(BaseResponsiveView):
                         TableManager.format_cell_item(member.get("phone", "—")),
                         TableManager.format_cell_item(member.get("address", "—")),
                         TableManager.format_cell_item(member.get("admission_date", "—"), align="center"),
-                        TableManager.format_status_item(
-                            get_dues_status_label(str(member.get("dues_status", DUES_PENDING))), align="center"
-                        ),
+                        TableManager.format_status_item(get_dues_status_label(str(member.get("dues_status", DUES_PENDING))), align="center"),
                     ]
                 )
             TableManager.populate_table(self.material_table, rows)
