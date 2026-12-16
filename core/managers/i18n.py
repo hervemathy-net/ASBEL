@@ -213,7 +213,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "attach_doc": {"fr": "Joindre un Document", "nl": "Document Toevoegen", "de": "Dokument Anhängen", "en": "Attach Document"},
     "manage_categories": {"fr": "Gérer les Catégories", "nl": "Categorieën Beheren", "de": "Kategorien Verwalten", "en": "Manage Categories"},
     "save_exercise": {"fr": "Sauvegarder Exercice", "nl": "Boekjaar Opslaan", "de": "Jahr speichern", "en": "Save Fiscal Year"},
-    "sha256_fingerprint": {"fr": "Empreinte SHA-256", "nl": "SHA-256 Vingerafdruk", "de": "SHA-256 Abdruck", "en": "SHA-256 Fingerprint"},
     "cloud_backup": {"fr": "Sauvegarde Cloud", "nl": "Cloud Back-up", "de": "Cloud-Sicherung", "en": "Cloud Backup"},
     # Governance
     "draft_ag_minutes": {"fr": "Rédaction PV d'AG", "nl": "AV-notulen opstellen", "de": "GV-Protokoll", "en": "Draft AG minutes"},
