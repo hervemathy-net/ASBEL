@@ -69,16 +69,7 @@ class JournalView(BaseResponsiveView):
 
         self.entry_button = create_button(I18nManager.tr("entry_cash_bank"), role="secondary", icon="cash", on_click=lambda: self._edit_entry_action())
         self.import_button = create_button(I18nManager.tr("import_statement"), role="secondary", icon="import", on_click=self._import_statement_action)
-        self.presets_button = create_button(I18nManager.tr("import_presets"), role="secondary", icon="settings", on_click=self._edit_presets_action)
-        self.reasons_button = create_button(I18nManager.tr("motifs_and_categories"), role="secondary", icon="edit", on_click=self._edit_reasons_action)
         self.search_button = create_button(I18nManager.tr("search_and_filters"), role="secondary", icon="search", on_click=self._search_action)
-        self.missing_button = create_button(I18nManager.tr("missing_vouchers"), role="secondary", icon="refresh", on_click=self._missing_docs_action)
-        self.renumber_button = create_button(
-            I18nManager.tr("renumber_journal"),
-            role="secondary",
-            icon="refresh",
-            on_click=lambda: self._renumber_journal(interactive=True),
-        )
         self.edit_button = create_button(I18nManager.tr("edit_transaction"), role="secondary", icon="edit", on_click=self._edit_selected_action)
         self.delete_button = create_button(I18nManager.tr("delete_transaction"), role="secondary", icon="delete", on_click=self._delete_selected_action)
         # Menus grouping the less frequent actions: (label key, tooltip key, icon, callback)
