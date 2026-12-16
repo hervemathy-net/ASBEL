@@ -90,6 +90,30 @@ def _make_title(layout: QVBoxLayout, text_key: str) -> None:
     layout.addWidget(header)
 
 
+def _fit_row_height(table: MaterialTable, row: int, widgets: list[QWidget]) -> int:
+    """
+    Give a table row the height needed by the editable widgets it contains.
+
+    The height of a combo box or a spin box depends on the active theme, so it is measured
+    instead of being hard-coded.
+
+    Args:
+        table: the table holding the row.
+        row: index of the row.
+        widgets: the widgets placed in the cells of the row.
+
+    Returns:
+        The height applied to the row, in pixels.
+    """
+    height = 0
+    for widget in widgets:
+        widget.ensurePolished()
+        height = max(height, widget.sizeHint().height(), widget.minimumSizeHint().height())
+    height += 12
+    table.setRowHeight(row, height)
+    return height
+
+
 def _create_layout(dlg) -> tuple[QVBoxLayout, QHBoxLayout]:
     """
     Lay out a dialog as a scrollable content area above a fixed row of buttons.
@@ -472,6 +496,7 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
         votes_table.setRowCount(0)
         vote_rows.clear()
         votes_table.setRowCount(len(agenda))
+        row_height = 44
         for row, item in enumerate(agenda):
             kind_key = POINT_KIND_KEYS.get(item.kind, POINT_KIND_KEYS[POINT_OTHER])
             votes_table.setItem(row, 0, TableManager.format_cell_item(item.title))
@@ -487,9 +512,9 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
             votes_table.setItem(row, 5, result_item)
             decision = QLineEdit()
             votes_table.setCellWidget(row, 6, decision)
-            votes_table.setRowHeight(row, 38)
+            row_height = _fit_row_height(votes_table, row, [*spins, decision])
             vote_rows.append({"item": item, "for": spins[0], "against": spins[1], "abstain": spins[2], "result": result_item, "decision": decision})
-        votes_table.setMinimumHeight(min(420, max(200, 50 + 38 * len(agenda))))
+        votes_table.setMinimumHeight(min(440, max(200, 50 + row_height * len(agenda))))
         refresh_results()
 
     def load_convocation(_index: int = 0):
@@ -509,6 +534,7 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
 
     names = [str(member.get("name", "")) for member in members]
     attendance_table.setRowCount(len(members))
+    attendance_row_height = 44
     for row, member in enumerate(members):
         name = str(member.get("name", ""))
         label = f"{name} ({get_role_label(str(member.get('member_type', '')))})"
@@ -524,11 +550,11 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
                 proxy_combo.addItem(other, other)
         attendance_table.setCellWidget(row, 1, status_combo)
         attendance_table.setCellWidget(row, 2, proxy_combo)
-        attendance_table.setRowHeight(row, 38)
+        attendance_row_height = _fit_row_height(attendance_table, row, [status_combo, proxy_combo])
         attendance_rows.append((member, status_combo, proxy_combo))
         bind_row(status_combo, proxy_combo)
 
-    attendance_table.setMinimumHeight(min(380, max(180, 50 + 38 * len(members))))
+    attendance_table.setMinimumHeight(min(400, max(180, 50 + attendance_row_height * len(members))))
     attendance_box = QGroupBox(I18nManager.tr("gov_group_attendance"))
     attendance_layout = QVBoxLayout(attendance_box)
     attendance_layout.addWidget(attendance_table)
