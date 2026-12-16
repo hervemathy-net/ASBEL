@@ -5983,6 +5983,151 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Daily maximum per volunteer",
     },
     "rt_per_year": {"fr": "{amount} / an", "nl": "{amount} / jaar", "de": "{amount} / Jahr", "en": "{amount} / year"},
+    "rt_tool_assets": {
+        "fr": "Amortissements et Immobilisations",
+        "nl": "Afschrijvingen en Vaste Activa",
+        "de": "Abschreibungen und Anlagevermögen",
+        "en": "Depreciation and Fixed Assets",
+    },
+    "rt_desc_assets": {
+        "fr": "Valeur résiduelle des biens amortissables au 31/12",
+        "nl": "Restwaarde van de afschrijfbare goederen op 31/12",
+        "de": "Restwert der abschreibbaren Güter zum 31.12.",
+        "en": "Residual value of the depreciable assets on 31/12",
+    },
+    "rt_status_assets": {
+        "fr": "{count} bien(s) — dotation de l'exercice : {depreciation}",
+        "nl": "{count} goed(eren) — afschrijving van het boekjaar: {depreciation}",
+        "de": "{count} Gut/Güter — Abschreibung des Geschäftsjahres: {depreciation}",
+        "en": "{count} asset(s) — depreciation of the year: {depreciation}",
+    },
+    "rt_assets_button": {"fr": "Immobilisations", "nl": "Vaste activa", "de": "Anlagevermögen", "en": "Fixed assets"},
+    "rt_assets_tooltip": {
+        "fr": "Tenir le registre des biens amortissables et suivre leur valeur résiduelle",
+        "nl": "Het register van de afschrijfbare goederen bijhouden en hun restwaarde opvolgen",
+        "de": "Das Register der abschreibbaren Güter führen und ihren Restwert verfolgen",
+        "en": "Keep the register of the depreciable assets and follow their residual value",
+    },
+    "rt_assets_window": {
+        "fr": "Registre des Immobilisations",
+        "nl": "Register van de Vaste Activa",
+        "de": "Anlagenregister",
+        "en": "Fixed Assets Register",
+    },
+    "rt_assets_header": {
+        "fr": "Registre des immobilisations — Exercice {year}",
+        "nl": "Register van de vaste activa — Boekjaar {year}",
+        "de": "Anlagenregister — Geschäftsjahr {year}",
+        "en": "Fixed assets register — Fiscal year {year}",
+    },
+    "rt_assets_hint": {
+        "fr": "Chaque bien est amorti de façon linéaire, au prorata des mois (le mois d'acquisition compte en entier). "
+        "La valeur résiduelle au 31/12 alimente l'Annexe 7 ; l'achat du bien doit aussi être encodé comme dépense dans le journal.",
+        "nl": "Elk goed wordt lineair afgeschreven, pro rata per maand (de aankoopmaand telt volledig mee). "
+        "De restwaarde op 31/12 voedt Bijlage 7; de aankoop van het goed moet ook als uitgave in het dagboek worden ingevoerd.",
+        "de": "Jedes Gut wird linear und monatsanteilig abgeschrieben (der Anschaffungsmonat zählt voll). "
+        "Der Restwert zum 31.12. fließt in Anlage 7 ein; der Kauf des Guts muss auch als Ausgabe im Journal erfasst werden.",
+        "en": "Each asset is depreciated straight-line, prorated by month (the acquisition month counts in full). "
+        "The residual value on 31/12 feeds Annex 7; the purchase of the asset must also be entered as an expense in the journal.",
+    },
+    "rt_assets_col_name": {"fr": "Bien", "nl": "Goed", "de": "Gut", "en": "Asset"},
+    "rt_assets_col_date": {"fr": "Acquisition", "nl": "Aankoop", "de": "Anschaffung", "en": "Acquisition"},
+    "rt_assets_col_value": {
+        "fr": "Valeur d'acquisition (€)",
+        "nl": "Aanschaffingswaarde (€)",
+        "de": "Anschaffungswert (€)",
+        "en": "Acquisition value (€)",
+    },
+    "rt_assets_col_years": {"fr": "Durée (ans)", "nl": "Duur (jaar)", "de": "Dauer (Jahre)", "en": "Period (years)"},
+    "rt_assets_col_depreciation": {
+        "fr": "Dotation de l'exercice (€)",
+        "nl": "Afschrijving boekjaar (€)",
+        "de": "Abschreibung Geschäftsjahr (€)",
+        "en": "Depreciation of the year (€)",
+    },
+    "rt_assets_col_residual": {
+        "fr": "Valeur résiduelle au 31/12 (€)",
+        "nl": "Restwaarde op 31/12 (€)",
+        "de": "Restwert zum 31.12. (€)",
+        "en": "Residual value on 31/12 (€)",
+    },
+    "rt_assets_empty": {
+        "fr": "Aucun bien enregistré. Utilisez « Ajouter » pour encoder un bien amortissable.",
+        "nl": "Geen goed geregistreerd. Gebruik «Toevoegen» om een afschrijfbaar goed in te voeren.",
+        "de": "Kein Gut erfasst. Verwenden Sie „Hinzufügen“, um ein abschreibbares Gut zu erfassen.",
+        "en": 'No asset recorded. Use "Add" to enter a depreciable asset.',
+    },
+    "rt_assets_totals": {
+        "fr": "<b>Au 01/01 :</b> {opening} | <b>Acquisitions :</b> {acquisitions} | "
+        "<b>Dotation de l'exercice :</b> {depreciation} | <b>Valeur résiduelle au 31/12 :</b> {closing}",
+        "nl": "<b>Op 01/01:</b> {opening} | <b>Aankopen:</b> {acquisitions} | "
+        "<b>Afschrijving boekjaar:</b> {depreciation} | <b>Restwaarde op 31/12:</b> {closing}",
+        "de": "<b>Am 01/01:</b> {opening} | <b>Anschaffungen:</b> {acquisitions} | "
+        "<b>Abschreibung Geschäftsjahr:</b> {depreciation} | <b>Restwert zum 31/12:</b> {closing}",
+        "en": "<b>On 01/01:</b> {opening} | <b>Acquisitions:</b> {acquisitions} | "
+        "<b>Depreciation of the year:</b> {depreciation} | <b>Residual value on 31/12:</b> {closing}",
+    },
+    "rt_assets_action": {
+        "fr": "modification du registre des immobilisations",
+        "nl": "wijziging van het register van de vaste activa",
+        "de": "Änderung des Anlagenregisters",
+        "en": "editing the fixed assets register",
+    },
+    "rt_assets_save_failed": {
+        "fr": "Impossible d'enregistrer le registre des immobilisations.",
+        "nl": "Het register van de vaste activa kon niet worden opgeslagen.",
+        "de": "Das Anlagenregister konnte nicht gespeichert werden.",
+        "en": "Unable to save the fixed assets register.",
+    },
+    "rt_assets_select": {
+        "fr": "Veuillez cliquer sur un bien dans le tableau pour le sélectionner.",
+        "nl": "Klik op een goed in de tabel om het te selecteren.",
+        "de": "Klicken Sie auf ein Gut in der Tabelle, um es auszuwählen.",
+        "en": "Click an asset in the table to select it.",
+    },
+    "rt_assets_delete_title": {
+        "fr": "Suppression d'un bien",
+        "nl": "Verwijdering van een goed",
+        "de": "Löschen eines Guts",
+        "en": "Deletion of an asset",
+    },
+    "rt_assets_delete_confirm": {
+        "fr": "Voulez-vous supprimer le bien '{name}' du registre ?",
+        "nl": "Wilt u het goed '{name}' uit het register verwijderen?",
+        "de": "Möchten Sie das Gut '{name}' aus dem Register löschen?",
+        "en": "Do you want to delete the asset '{name}' from the register?",
+    },
+    "rt_asset_form_window": {
+        "fr": "Fiche d'un Bien Amortissable",
+        "nl": "Fiche van een Afschrijfbaar Goed",
+        "de": "Karte eines Abschreibbaren Guts",
+        "en": "Depreciable Asset Record",
+    },
+    "rt_asset_form_header": {
+        "fr": "Bien amortissable",
+        "nl": "Afschrijfbaar goed",
+        "de": "Abschreibbares Gut",
+        "en": "Depreciable asset",
+    },
+    "rt_asset_field_name": {"fr": "Désignation :", "nl": "Benaming:", "de": "Bezeichnung:", "en": "Name:"},
+    "rt_asset_field_date": {
+        "fr": "Date d'acquisition :",
+        "nl": "Datum van aankoop:",
+        "de": "Anschaffungsdatum:",
+        "en": "Acquisition date:",
+    },
+    "rt_asset_name_required": {
+        "fr": "La désignation du bien est obligatoire.",
+        "nl": "De benaming van het goed is verplicht.",
+        "de": "Die Bezeichnung des Guts ist erforderlich.",
+        "en": "The name of the asset is required.",
+    },
+    "rt_asset_date_invalid": {
+        "fr": "Saisissez la date d'acquisition au format AAAA-MM-JJ.",
+        "nl": "Voer de datum van aankoop in als JJJJ-MM-DD.",
+        "de": "Geben Sie das Anschaffungsdatum im Format JJJJ-MM-TT ein.",
+        "en": "Enter the acquisition date in the YYYY-MM-DD format.",
+    },
     "rt_exempt_ceiling": {
         "fr": "{amount} exonéré",
         "nl": "{amount} vrijgesteld",

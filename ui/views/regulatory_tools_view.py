@@ -4,6 +4,7 @@ Belgian regulatory calculators: VAT franchise, heritage tax, volunteer allowance
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import datetime
 from decimal import Decimal
 
 from core.calculators.regulatory import (
@@ -12,8 +13,10 @@ from core.calculators.regulatory import (
     VATCalculator,
     VolunteerExpenseCalculator,
 )
+from core.managers.fixed_assets import FixedAssetManager
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
+from core.models.fixed_asset import FixedAsset
 from core.utils.filenames import JOURNAL_FILE, META_FILE
 from core.utils.money import quantize_money, to_decimal
 from core.utils.session_files import read_session_json
@@ -21,6 +24,7 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_entry_details
+from ui.dialogs.messages import ask_confirmation, show_message
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.help import HelpManager
@@ -32,6 +36,7 @@ from ui.qt_compat import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QSpinBox,
     QVBoxLayout,
 )
@@ -66,8 +71,9 @@ class RegulatoryToolsView(BaseResponsiveView):
         self.heritage_button = create_button(I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_dialog)
         self.volunteer_button = create_button(I18nManager.tr("volunteers_calc"), role="secondary", icon="members", on_click=self._volunteer_dialog)
         self.depreciation_button = create_button(I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_dialog)
+        self.assets_button = create_button(I18nManager.tr("rt_assets_button"), role="secondary", icon="reports", on_click=self._assets_dialog)
 
-        buttons = [self.vat_button, self.heritage_button, self.volunteer_button, self.depreciation_button]
+        buttons = [self.vat_button, self.heritage_button, self.volunteer_button, self.depreciation_button, self.assets_button]
         actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
         self.content_layout.addWidget(actions_frame)
 
@@ -100,6 +106,7 @@ class RegulatoryToolsView(BaseResponsiveView):
             (self.heritage_button, "patrimony_tax_calc", "rt_heritage_tooltip"),
             (self.volunteer_button, "volunteers_calc", "rt_volunteer_tooltip"),
             (self.depreciation_button, "depreciation_calc", "rt_depreciation_tooltip"),
+            (self.assets_button, "rt_assets_button", "rt_assets_tooltip"),
         )
         for button, label_key, tooltip_key in buttons:
             button.setText(I18nManager.tr(label_key))
@@ -319,6 +326,200 @@ class RegulatoryToolsView(BaseResponsiveView):
         dlg.exec()
 
     # ------------------------------------------------------------------
+    # Fixed assets register
+    # ------------------------------------------------------------------
+    def _has_fiscal_year(self) -> bool:
+        """Return True when a fiscal year is open in the session."""
+        return SessionManager.get_path(META_FILE).exists() or SessionManager.get_path(JOURNAL_FILE).exists()
+
+    def _active_year(self) -> int:
+        """Return the year of the active fiscal year, or the current year when none is open."""
+        meta = read_session_json(META_FILE, {})
+        try:
+            return int(meta["year"])
+        except (KeyError, TypeError, ValueError):
+            return datetime.date.today().year
+
+    def _ensure_editable(self) -> bool:
+        """Return True when the fiscal year is open and not frozen; otherwise explain why the register is locked."""
+        if not self._has_fiscal_year():
+            show_message(self, I18nManager.tr("fw_required_dialog"), I18nManager.tr("rt_empty_table"), "warning")
+            return False
+        meta = read_session_json(META_FILE, {})
+        if isinstance(meta, dict) and meta.get("frozen"):
+            action = I18nManager.tr("rt_assets_action")
+            show_message(self, I18nManager.tr("mw_freeze_title"), I18nManager.tr("fw_frozen_text").format(action=action), "warning")
+            return False
+        return True
+
+    def _assets_dialog(self):
+        """Open the register of the fixed assets: add, edit and delete assets, with their residual value."""
+        if not self._has_fiscal_year():
+            show_message(self, I18nManager.tr("fw_required_dialog"), I18nManager.tr("rt_empty_table"), "warning")
+            return
+
+        year = self._active_year()
+        dlg, lay = self._create_dialog(I18nManager.tr("rt_assets_window"), I18nManager.tr("rt_assets_header").format(year=year), 900, 560)
+
+        hint = QLabel(I18nManager.tr("rt_assets_hint"))
+        hint.setWordWrap(True)
+        lay.addWidget(hint)
+
+        header_keys = (
+            "rt_assets_col_name",
+            "rt_assets_col_date",
+            "rt_assets_col_value",
+            "rt_assets_col_years",
+            "rt_assets_col_depreciation",
+            "rt_assets_col_residual",
+        )
+        table = MaterialTable([I18nManager.tr(key) for key in header_keys])
+        lay.addWidget(table)
+
+        totals_label = QLabel()
+        totals_label.setWordWrap(True)
+        lay.addWidget(totals_label)
+
+        assets = FixedAssetManager.load_assets()
+
+        def refresh():
+            rows = [
+                [
+                    TableManager.format_cell_item(asset.name),
+                    TableManager.format_cell_item(asset.acquisition_date, align="center"),
+                    TableManager.format_amount_item(float(asset.acquisition_value), prefix_sign=False),
+                    TableManager.format_cell_item(str(asset.depreciation_years), align="center"),
+                    TableManager.format_amount_item(float(asset.depreciation_for_year(year)), prefix_sign=False),
+                    TableManager.format_amount_item(float(asset.residual_value(year)), prefix_sign=False),
+                ]
+                for asset in assets
+            ]
+            TableManager.populate_table(table, rows, empty_message=I18nManager.tr("rt_assets_empty"))
+            summary = FixedAssetManager.summarize(assets, year)
+            totals_label.setText(
+                I18nManager.tr("rt_assets_totals").format(
+                    opening=_format_eur(summary["opening"]),
+                    acquisitions=_format_eur(summary["acquisitions"]),
+                    depreciation=_format_eur(summary["depreciation"]),
+                    closing=_format_eur(summary["closing"]),
+                )
+            )
+
+        def persist():
+            if not FixedAssetManager.save_assets(assets):
+                show_message(dlg, I18nManager.tr("error"), I18nManager.tr("rt_assets_save_failed"), "error")
+            refresh()
+
+        def selected_index() -> int | None:
+            row = table.currentRow()
+            if 0 <= row < len(assets):
+                return row
+            show_message(dlg, I18nManager.tr("jr_select_title"), I18nManager.tr("rt_assets_select"), "info")
+            return None
+
+        def add_asset():
+            if not self._ensure_editable():
+                return
+            asset = self._asset_form(year)
+            if asset is not None:
+                assets.append(asset)
+                persist()
+
+        def edit_asset():
+            if not self._ensure_editable():
+                return
+            index = selected_index()
+            if index is None:
+                return
+            asset = self._asset_form(year, assets[index])
+            if asset is not None:
+                assets[index] = asset
+                persist()
+
+        def delete_asset():
+            if not self._ensure_editable():
+                return
+            index = selected_index()
+            if index is None:
+                return
+            message = I18nManager.tr("rt_assets_delete_confirm").format(name=assets[index].name)
+            if ask_confirmation(dlg, I18nManager.tr("rt_assets_delete_title"), message):
+                del assets[index]
+                persist()
+
+        b_lay = QHBoxLayout()
+        b_lay.addWidget(create_button(I18nManager.tr("add"), role="secondary", on_click=add_asset))
+        b_lay.addWidget(create_button(I18nManager.tr("edit"), role="secondary", on_click=edit_asset))
+        b_lay.addWidget(create_button(I18nManager.tr("delete"), role="secondary", on_click=delete_asset))
+        b_lay.addStretch()
+        b_lay.addWidget(create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept))
+        lay.addLayout(b_lay)
+
+        refresh()
+        dlg.exec()
+        self.refresh_data()
+
+    def _asset_form(self, year: int, asset: FixedAsset | None = None) -> FixedAsset | None:
+        """Ask for the details of an asset (new one or edition); return it, or None when cancelled."""
+        dlg, lay = self._create_dialog(I18nManager.tr("rt_asset_form_window"), I18nManager.tr("rt_asset_form_header"), 460, 320)
+
+        today = datetime.date.today()
+        default_date = today if today.year == year else datetime.date(year, 1, 1)
+
+        form = QFormLayout()
+        edt_name = QLineEdit(asset.name if asset else "")
+        edt_date = QLineEdit(asset.acquisition_date if asset else default_date.isoformat())
+        edt_date.setPlaceholderText(I18nManager.tr("sr_date_hint"))
+
+        spn_value = QDoubleSpinBox()
+        spn_value.setRange(0.01, 10000000.0)
+        spn_value.setValue(float(asset.acquisition_value) if asset else 1500.0)
+        spn_value.setSuffix(" €")
+
+        spn_years = QSpinBox()
+        spn_years.setRange(1, 50)
+        spn_years.setValue(asset.depreciation_years if asset else 5)
+        spn_years.setSuffix(I18nManager.tr("rt_years_suffix"))
+
+        form.addRow(I18nManager.tr("rt_asset_field_name"), edt_name)
+        form.addRow(I18nManager.tr("rt_asset_field_date"), edt_date)
+        form.addRow(I18nManager.tr("rt_dep_value"), spn_value)
+        form.addRow(I18nManager.tr("rt_dep_duration"), spn_years)
+        lay.addLayout(form)
+
+        result: list[FixedAsset] = []
+
+        def validate_and_accept():
+            name = edt_name.text().strip()
+            if not name:
+                show_message(dlg, I18nManager.tr("gov_required_title"), I18nManager.tr("rt_asset_name_required"), "warning")
+                return
+            try:
+                acquired = datetime.date.fromisoformat(edt_date.text().strip())
+            except ValueError:
+                show_message(dlg, I18nManager.tr("ld_date_invalid_title"), I18nManager.tr("rt_asset_date_invalid"), "warning")
+                return
+            result.append(
+                FixedAsset(
+                    name=name,
+                    acquisition_date=acquired.isoformat(),
+                    acquisition_value=quantize_money(to_decimal(spn_value.value())),
+                    depreciation_years=spn_years.value(),
+                    pcmn_code=asset.pcmn_code if asset else "240000",
+                )
+            )
+            dlg.accept()
+
+        b_lay = QHBoxLayout()
+        b_lay.addStretch()
+        b_lay.addWidget(create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject))
+        b_lay.addWidget(create_button(I18nManager.tr("save"), role="primary", on_click=validate_and_accept))
+        lay.addLayout(b_lay)
+
+        dlg.exec()
+        return result[0] if result else None
+
+    # ------------------------------------------------------------------
     # Refresh
     # ------------------------------------------------------------------
     def refresh_data(self):
@@ -329,6 +530,9 @@ class RegulatoryToolsView(BaseResponsiveView):
             turnover, net_assets = self._load_figures()
             vat = VATCalculator.check_threshold(float(turnover))
             heritage = HeritageTaxCalculator.calculate_tax(float(max(net_assets, Decimal(0))))
+
+            fixed_assets = FixedAssetManager.load_assets()
+            assets_summary = FixedAssetManager.summarize(fixed_assets, self._active_year())
 
             heritage_threshold = _format_eur(HeritageTaxCalculator.EXEMPTION_THRESHOLD)
             if heritage["is_exempt"]:
@@ -357,6 +561,15 @@ class RegulatoryToolsView(BaseResponsiveView):
                     "description": I18nManager.tr("rt_desc_volunteer"),
                     "amount": VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE,
                     "status": I18nManager.tr("rt_status_daily_cap").format(amount=_format_eur(VolunteerExpenseCalculator.MAX_DAILY_ALLOWANCE)),
+                },
+                {
+                    "name": I18nManager.tr("rt_tool_assets"),
+                    "ceiling": "—",
+                    "description": I18nManager.tr("rt_desc_assets"),
+                    "amount": float(assets_summary["closing"]),
+                    "status": I18nManager.tr("rt_status_assets").format(
+                        count=len(fixed_assets), depreciation=_format_eur(assets_summary["depreciation"])
+                    ),
                 },
             ]
             self.tools_data = tools

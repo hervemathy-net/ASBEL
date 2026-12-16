@@ -17,8 +17,10 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from core.managers.fiscal_year import FiscalYearManager
+from core.managers.fixed_assets import FixedAssetManager
 from core.managers.i18n import I18nManager
 from core.managers.pcmn import PCMNManager
+from core.models.fixed_asset import FixedAsset
 from core.models.journal_entry import JournalEntry
 from core.utils.pdf_fonts import get_pdf_fonts
 from core.utils.supporting_docs import get_doc_label
@@ -422,13 +424,17 @@ class PdfReportManager:
         journal_items: list[Any] | None = None,
         initial_bank: Decimal = Decimal("0.00"),
         initial_cash: Decimal = Decimal("0.00"),
+        fixed_assets: list[FixedAsset] | None = None,
     ) -> str:
         """
         Generate annex 7 (statement of assets, simplified balance sheet) in A4 portrait.
 
-        The treasury is computed from the opening balances and the journal. The own funds are split into
-        the carryover (opening treasury) and the result of the year, so that assets and liabilities balance.
-        The other items (land, stocks, receivables, debts) have no data source yet and stay at zero.
+        The treasury is computed from the opening balances and the journal. The fixed assets come from the
+        register of the active fiscal year (residual value on 31 December). The own funds are split into the
+        carryover (opening treasury and opening residual value of the fixed assets) and the result of the year
+        (journal result + acquisitions - depreciation), so that assets and liabilities balance; this assumes
+        that the purchase of an asset is also entered as an expense in the journal.
+        The other items (stocks, receivables, debts) have no data source yet and stay at zero.
 
         Args:
             org_meta: Identity of the organization.
@@ -436,6 +442,8 @@ class PdfReportManager:
             journal_items: Journal entries (dictionaries or ``JournalEntry``); none by default.
             initial_bank: Bank balance on 1 January.
             initial_cash: Cash balance on 1 January.
+            fixed_assets: Fixed assets of the organization; when ``None``, the register of the active
+                fiscal year is read.
 
         Returns:
             The path of the created PDF.
@@ -458,7 +466,11 @@ class PdfReportManager:
 
         entries = [item.to_dict() if isinstance(item, JournalEntry) else item for item in journal_items or []]
         totals = FiscalYearManager.calculate_totals_and_carryover(entries, initial_bank, initial_cash)
-        carryover = initial_bank + initial_cash
+        assets = FixedAssetManager.load_assets() if fixed_assets is None else fixed_assets
+        assets_summary = FixedAssetManager.summarize(assets, int(year))
+        carryover = initial_bank + initial_cash + assets_summary["opening"]
+        year_result = totals["net_result"] + assets_summary["acquisitions"] - assets_summary["depreciation"]
+        total_assets = totals["total_treasury"] + assets_summary["closing"]
 
         assets_rows = [
             [
@@ -466,23 +478,26 @@ class PdfReportManager:
                 Paragraph(f"<b>{I18nManager.tr('pr_a7_amount_header')}</b>", styles["table_header"]),
             ],
             [Paragraph(f"<b>{I18nManager.tr('pr_a7_assets')}</b>", styles["cell"]), Paragraph("", styles["cell"])],
-            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_fixed')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
+            [
+                Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_fixed')}", styles["cell"]),
+                Paragraph(_format_euro(assets_summary["closing"]), styles["amount"]),
+            ],
             [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_stocks')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
             [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_receivables')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
             [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_bank')}", styles["cell"]), Paragraph(_format_euro(totals["final_bank"]), styles["amount"])],
             [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_cash')}", styles["cell"]), Paragraph(_format_euro(totals["final_cash"]), styles["amount"])],
             [
                 Paragraph(f"<b>{I18nManager.tr('pr_a7_total_assets')}</b>", styles["cell"]),
-                Paragraph(f"<b>{_format_euro(totals['total_treasury'])}</b>", styles["amount"]),
+                Paragraph(f"<b>{_format_euro(total_assets)}</b>", styles["amount"]),
             ],
             [Paragraph(f"<b>{I18nManager.tr('pr_a7_liabilities')}</b>", styles["cell"]), Paragraph("", styles["cell"])],
             [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_debts')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
             [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_loans')}", styles["cell"]), Paragraph("0,00 €", styles["amount"])],
             [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_carryover')}", styles["cell"]), Paragraph(_format_euro(carryover), styles["amount"])],
-            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_result')}", styles["cell"]), Paragraph(_format_euro(totals["net_result"]), styles["amount"])],
+            [Paragraph(f"&nbsp;&nbsp;• {I18nManager.tr('pr_a7_result')}", styles["cell"]), Paragraph(_format_euro(year_result), styles["amount"])],
             [
                 Paragraph(f"<b>{I18nManager.tr('pr_a7_total_liabilities')}</b>", styles["cell"]),
-                Paragraph(f"<b>{_format_euro(carryover + totals['net_result'])}</b>", styles["amount"]),
+                Paragraph(f"<b>{_format_euro(carryover + year_result)}</b>", styles["amount"]),
             ],
         ]
 

@@ -24,6 +24,7 @@ VOTING_RULES_FILE = "voting_rules.json"  # Majority and quorum required for each
 IMPORT_PRESETS_FILE = "import_presets.json"  # Bank statement import presets (CSV column mappings)
 REASONS_CATEGORIES_FILE = "reasons.json"  # Reasons and their sub-categories
 BUDGET_FILE = "budget.json"  # Forecast budget: amount planned for each income and expense account
+FIXED_ASSETS_FILE = "fixed_assets.json"  # Register of the fixed assets depreciated over several years
 DOCUMENTS_META_FILE = "documents_meta.json"  # Categories and notes of the supporting documents
 DOCUMENTS_DIR = "documents"  # Directory holding the supporting documents
 SESSION_LOG_FILE = "asbel_session.log"  # Log file of the active session
