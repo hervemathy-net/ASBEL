@@ -3827,17 +3827,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Das laufende Geschäftsjahr in seinem .asbel-Container speichern",
         "en": "Save the current fiscal year in its .asbel container",
     },
-    "da_hash_tooltip": {
-        "fr": "Calculer l'empreinte SHA-256 des documents archivés",
-        "nl": "De SHA-256-vingerafdruk van de gearchiveerde documenten berekenen",
-        "de": "Den SHA-256-Fingerabdruck der archivierten Dokumente berechnen",
-        "en": "Compute the SHA-256 fingerprint of the archived documents",
-    },
     "da_backup_tooltip": {
-        "fr": "Créer une copie de sauvegarde externe du conteneur .asbel",
-        "nl": "Een externe back-up van de .asbel-container maken",
-        "de": "Eine externe Sicherungskopie des .asbel-Containers erstellen",
-        "en": "Create an external backup copy of the .asbel container",
+        "fr": "Créer une copie de sauvegarde externe du conteneur .asbel, chiffrée par un mot de passe",
+        "nl": "Een externe back-up van de .asbel-container maken, versleuteld met een wachtwoord",
+        "de": "Eine externe Sicherungskopie des .asbel-Containers erstellen, mit Passwort verschlüsselt",
+        "en": "Create an external backup copy of the .asbel container, encrypted with a password",
     },
     "da_delete_tooltip": {
         "fr": "Supprimer le document archivé sélectionné",
@@ -4015,35 +4009,54 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Verwaltung der Kategorien",
         "en": "Management of the categories",
     },
-    "da_none_to_hash": {
-        "fr": "Aucun document archivé pour calculer l'empreinte.",
-        "nl": "Geen gearchiveerd document om de vingerafdruk te berekenen.",
-        "de": "Kein archiviertes Dokument zur Berechnung des Fingerabdrucks.",
-        "en": "No archived document to compute the fingerprint.",
+    # Password of the encrypted backups
+    "pw_field": {"fr": "Mot de passe :", "nl": "Wachtwoord:", "de": "Passwort:", "en": "Password:"},
+    "pw_field_confirm": {"fr": "Confirmation :", "nl": "Bevestiging:", "de": "Bestätigung:", "en": "Confirmation:"},
+    "pw_empty": {
+        "fr": "Le mot de passe est obligatoire.",
+        "nl": "Het wachtwoord is verplicht.",
+        "de": "Das Passwort ist erforderlich.",
+        "en": "The password is required.",
     },
-    "da_hash_header": {
-        "fr": "<b>Empreintes Cryptographiques SHA-256 des Documents :</b><br><br>",
-        "nl": "<b>Cryptografische SHA-256-vingerafdrukken van de Documenten:</b><br><br>",
-        "de": "<b>Kryptografische SHA-256-Fingerabdrücke der Dokumente:</b><br><br>",
-        "en": "<b>SHA-256 Cryptographic Fingerprints of the Documents:</b><br><br>",
+    "pw_too_short": {
+        "fr": "Le mot de passe doit comporter au moins {count} caractères.",
+        "nl": "Het wachtwoord moet minstens {count} tekens bevatten.",
+        "de": "Das Passwort muss mindestens {count} Zeichen enthalten.",
+        "en": "The password must contain at least {count} characters.",
     },
-    "da_hash_limit": {
-        "fr": "Seuls les {limit} premiers documents sur {total} sont affichés.",
-        "nl": "Alleen de eerste {limit} van de {total} documenten worden getoond.",
-        "de": "Nur die ersten {limit} von {total} Dokumenten werden angezeigt.",
-        "en": "Only the first {limit} documents out of {total} are shown.",
+    "pw_mismatch": {
+        "fr": "Les deux mots de passe ne sont pas identiques.",
+        "nl": "De twee wachtwoorden zijn niet identiek.",
+        "de": "Die beiden Passwörter sind nicht identisch.",
+        "en": "The two passwords are not identical.",
     },
-    "da_hash_dialog": {
-        "fr": "ASB€L — Empreinte Cryptographique SHA-256",
-        "nl": "ASB€L — Cryptografische SHA-256-vingerafdruk",
-        "de": "ASB€L — Kryptografischer SHA-256-Fingerabdruck",
-        "en": "ASB€L — SHA-256 Cryptographic Fingerprint",
+    "pw_backup_prompt": {
+        "fr": "La sauvegarde sera chiffrée avec un mot de passe (AES-256). "
+        "<b>Conservez-le précieusement : sans lui, la sauvegarde est définitivement irrécupérable.</b>",
+        "nl": "De back-up wordt versleuteld met een wachtwoord (AES-256). "
+        "<b>Bewaar het zorgvuldig: zonder dit wachtwoord is de back-up definitief onherstelbaar.</b>",
+        "de": "Die Sicherung wird mit einem Passwort verschlüsselt (AES-256). "
+        "<b>Bewahren Sie es sorgfältig auf: Ohne Passwort ist die Sicherung endgültig nicht wiederherstellbar.</b>",
+        "en": "The backup will be encrypted with a password (AES-256). "
+        "<b>Keep it safe: without it, the backup is permanently unrecoverable.</b>",
     },
-    "da_hash_title": {
-        "fr": "<b>Empreinte SHA-256 Certifiée</b>",
-        "nl": "<b>Gecertificeerde SHA-256-vingerafdruk</b>",
-        "de": "<b>Zertifizierter SHA-256-Fingerabdruck</b>",
-        "en": "<b>Certified SHA-256 Fingerprint</b>",
+    "pw_open_title": {
+        "fr": "Sauvegarde chiffrée",
+        "nl": "Versleutelde back-up",
+        "de": "Verschlüsselte Sicherung",
+        "en": "Encrypted backup",
+    },
+    "pw_open_prompt": {
+        "fr": "Le fichier <b>{name}</b> est chiffré. Saisissez son mot de passe.",
+        "nl": "Het bestand <b>{name}</b> is versleuteld. Voer het wachtwoord in.",
+        "de": "Die Datei <b>{name}</b> ist verschlüsselt. Geben Sie das Passwort ein.",
+        "en": "The file <b>{name}</b> is encrypted. Enter its password.",
+    },
+    "pw_wrong": {
+        "fr": "Mot de passe incorrect, ou fichier chiffré corrompu.",
+        "nl": "Onjuist wachtwoord, of het versleutelde bestand is beschadigd.",
+        "de": "Falsches Passwort oder beschädigte verschlüsselte Datei.",
+        "en": "Wrong password, or the encrypted file is corrupted.",
     },
     "da_backup_dialog": {
         "fr": "Sélectionner l'emplacement de la sauvegarde externe (.asbel)",
@@ -4064,10 +4077,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "External Backup",
     },
     "da_backup_done": {
-        "fr": "<b>Sauvegarde externe du conteneur d'exercice créée avec succès !</b><br><br><b>Emplacement :</b><br>{path}",
-        "nl": "<b>Externe back-up van de boekjaarcontainer succesvol aangemaakt!</b><br><br><b>Locatie:</b><br>{path}",
-        "de": "<b>Externe Sicherung des Geschäftsjahrcontainers erfolgreich erstellt!</b><br><br><b>Speicherort:</b><br>{path}",
-        "en": "<b>External backup of the fiscal year container created successfully!</b><br><br><b>Location:</b><br>{path}",
+        "fr": "<b>Sauvegarde externe chiffrée du conteneur d'exercice créée avec succès !</b><br><br><b>Emplacement :</b><br>{path}"
+        "<br><br>Conservez bien votre mot de passe : sans lui, cette sauvegarde est irrécupérable.",
+        "nl": "<b>Versleutelde externe back-up van de boekjaarcontainer succesvol aangemaakt!</b><br><br><b>Locatie:</b><br>{path}"
+        "<br><br>Bewaar uw wachtwoord goed: zonder dit wachtwoord is deze back-up onherstelbaar.",
+        "de": "<b>Verschlüsselte externe Sicherung des Geschäftsjahrcontainers erfolgreich erstellt!</b><br><br><b>Speicherort:</b><br>{path}"
+        "<br><br>Bewahren Sie Ihr Passwort gut auf: Ohne Passwort ist diese Sicherung nicht wiederherstellbar.",
+        "en": "<b>Encrypted external backup of the fiscal year container created successfully!</b><br><br><b>Location:</b><br>{path}"
+        "<br><br>Keep your password safe: without it, this backup is unrecoverable.",
     },
     "da_task_failed": {
         "fr": "L'opération a échoué : {error}",
@@ -6244,8 +6261,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li><b>Joindre un document :</b> bouton dédié, ou glisser-déposer d'un fichier. Choisissez sa catégorie et ajoutez une note.</li>
   <li><b>Catégories :</b> pièces justificatives, statuts et Moniteur, extraits bancaires, membres et cotisations, rapports et annexes, divers. Vous pouvez en ajouter, les renommer ou les supprimer.</li>
-  <li><b>Empreinte SHA-256 :</b> calcule l'empreinte cryptographique des documents, pour prouver qu'ils n'ont pas été modifiés.</li>
-  <li><b>Sauvegarde cloud :</b> crée une copie externe du conteneur <b>.asbel</b>, à déposer sur le support de votre choix.</li>
+  <li><b>Sauvegarde cloud :</b> crée une copie externe chiffrée (AES-256) du conteneur <b>.asbel</b>, protégée par un mot de passe de votre choix, à déposer sur le support de votre choix. Sans ce mot de passe, la copie est irrécupérable. Pour la restaurer, ouvrez-la avec « Ouvrir » du menu <b>Fichier</b>.</li>
   <li><b>Supprimer :</b> retire définitivement le document sélectionné de l'archive.</li>
 </ul>
 """,
@@ -6255,8 +6271,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li><b>Een document toevoegen:</b> via de knop of door een bestand te slepen en neer te zetten. Kies de categorie en voeg een nota toe.</li>
   <li><b>Categorieën:</b> bewijsstukken, statuten en Staatsblad, bankuittreksels, leden en bijdragen, rapporten en bijlagen, diversen. U kunt ze toevoegen, hernoemen of verwijderen.</li>
-  <li><b>SHA-256-vingerafdruk:</b> berekent de cryptografische vingerafdruk van de documenten, om te bewijzen dat ze niet zijn gewijzigd.</li>
-  <li><b>Cloud back-up:</b> maakt een externe kopie van de <b>.asbel</b>-container, die u op het medium van uw keuze kunt plaatsen.</li>
+  <li><b>Cloud back-up:</b> maakt een versleutelde (AES-256) externe kopie van de <b>.asbel</b>-container, beschermd met een wachtwoord naar keuze, die u op het medium van uw keuze kunt plaatsen. Zonder dit wachtwoord is de kopie onherstelbaar. Om ze te herstellen, opent u ze met «Openen» in het menu <b>Bestand</b>.</li>
   <li><b>Verwijderen:</b> verwijdert het geselecteerde document definitief uit het archief.</li>
 </ul>
 """,
@@ -6266,8 +6281,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li><b>Ein Dokument anhängen:</b> über die Schaltfläche oder per Drag and Drop. Wählen Sie die Kategorie und fügen Sie eine Notiz hinzu.</li>
   <li><b>Kategorien:</b> Belege, Satzung und Staatsblatt, Kontoauszüge, Mitglieder und Beiträge, Berichte und Anlagen, Sonstiges. Sie können Kategorien hinzufügen, umbenennen oder löschen.</li>
-  <li><b>SHA-256-Abdruck:</b> berechnet den kryptografischen Fingerabdruck der Dokumente, um nachzuweisen, dass sie nicht verändert wurden.</li>
-  <li><b>Cloud-Sicherung:</b> erstellt eine externe Kopie des <b>.asbel</b>-Containers, die Sie auf einem Datenträger Ihrer Wahl ablegen können.</li>
+  <li><b>Cloud-Sicherung:</b> erstellt eine verschlüsselte (AES-256) externe Kopie des <b>.asbel</b>-Containers, geschützt durch ein Passwort Ihrer Wahl, die Sie auf einem Datenträger Ihrer Wahl ablegen können. Ohne dieses Passwort ist die Kopie nicht wiederherstellbar. Zum Wiederherstellen öffnen Sie sie mit „Öffnen“ im Menü <b>Datei</b>.</li>
   <li><b>Löschen:</b> entfernt das ausgewählte Dokument endgültig aus dem Archiv.</li>
 </ul>
 """,
@@ -6277,8 +6291,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
 <ul>
   <li><b>Attach a document:</b> with the button, or by dragging and dropping a file. Choose its category and add a note.</li>
   <li><b>Categories:</b> supporting documents, articles and Gazette, bank statements, members and dues, reports and annexes, miscellaneous. You can add, rename or delete categories.</li>
-  <li><b>SHA-256 fingerprint:</b> computes the cryptographic fingerprint of the documents, to prove they have not been modified.</li>
-  <li><b>Cloud backup:</b> creates an external copy of the <b>.asbel</b> container, to store on the medium of your choice.</li>
+  <li><b>Cloud backup:</b> creates an encrypted (AES-256) external copy of the <b>.asbel</b> container, protected by a password of your choice, to store on the medium of your choice. Without this password, the copy is unrecoverable. To restore it, open it with "Open" in the <b>File</b> menu.</li>
   <li><b>Delete:</b> permanently removes the selected document from the archive.</li>
 </ul>
 """,
@@ -6911,7 +6924,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Il fonctionne entièrement hors ligne.</p>"
             "<h3>Bibliothèques utilisées</h3>"
             "<ul><li>PySide6 et Qt : LGPL v3</li><li>ReportLab : BSD 3-Clause</li><li>pypdf : BSD 3-Clause</li>"
-            "<li>openpyxl : MIT</li><li>Pillow : MIT-CMU (HPND)</li></ul>"
+            "<li>openpyxl : MIT</li><li>Pillow : MIT-CMU (HPND)</li><li>cryptography : Apache 2.0 ou BSD 3-Clause</li></ul>"
             "<h3>Polices et icônes</h3>"
             "<ul><li>Andika : SIL Open Font License 1.1</li><li>Hack : licence MIT</li><li>Lucide : licence ISC</li></ul>"
             "<p>Le détail figure dans le fichier THIRD_PARTY_LICENSES.md fourni avec le logiciel.</p>"
@@ -6922,7 +6935,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Het werkt volledig offline.</p>"
             "<h3>Gebruikte bibliotheken</h3>"
             "<ul><li>PySide6 en Qt: LGPL v3</li><li>ReportLab: BSD 3-Clause</li><li>pypdf: BSD 3-Clause</li>"
-            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li></ul>"
+            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li><li>cryptography: Apache 2.0 of BSD 3-Clause</li></ul>"
             "<h3>Lettertypen en pictogrammen</h3>"
             "<ul><li>Andika: SIL Open Font License 1.1</li><li>Hack: MIT-licentie</li><li>Lucide: ISC-licentie</li></ul>"
             "<p>De details staan in het bestand THIRD_PARTY_LICENSES.md dat met de software wordt geleverd.</p>"
@@ -6933,7 +6946,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Es arbeitet vollständig offline.</p>"
             "<h3>Verwendete Bibliotheken</h3>"
             "<ul><li>PySide6 und Qt: LGPL v3</li><li>ReportLab: BSD 3-Clause</li><li>pypdf: BSD 3-Clause</li>"
-            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li></ul>"
+            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li><li>cryptography: Apache 2.0 oder BSD 3-Clause</li></ul>"
             "<h3>Schriftarten und Symbole</h3>"
             "<ul><li>Andika: SIL Open Font License 1.1</li><li>Hack: MIT-Lizenz</li><li>Lucide: ISC-Lizenz</li></ul>"
             "<p>Einzelheiten stehen in der mitgelieferten Datei THIRD_PARTY_LICENSES.md.</p>"
@@ -6944,7 +6957,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "It works entirely offline.</p>"
             "<h3>Libraries used</h3>"
             "<ul><li>PySide6 and Qt: LGPL v3</li><li>ReportLab: BSD 3-Clause</li><li>pypdf: BSD 3-Clause</li>"
-            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li></ul>"
+            "<li>openpyxl: MIT</li><li>Pillow: MIT-CMU (HPND)</li><li>cryptography: Apache 2.0 or BSD 3-Clause</li></ul>"
             "<h3>Fonts and icons</h3>"
             "<ul><li>Andika: SIL Open Font License 1.1</li><li>Hack: MIT license</li><li>Lucide: ISC license</li></ul>"
             "<p>Details are in the THIRD_PARTY_LICENSES.md file shipped with the software.</p>"

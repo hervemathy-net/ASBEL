@@ -13,6 +13,7 @@ from core.managers.config import ConfigManager
 from core.managers.container import AsbelContainerManager
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
+from core.utils.encryption import is_encrypted_file
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard
 from ui.dialogs.legal_dialogs import (
@@ -21,6 +22,7 @@ from ui.dialogs.legal_dialogs import (
     show_overdue_reminder,
 )
 from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.password_dialogs import ask_password
 from ui.managers.factory import create_button, set_button_role
 from ui.managers.help import HelpManager
 from ui.managers.icons import get_hd_action_icon
@@ -71,6 +73,8 @@ class MainWindow(QMainWindow):
 
         self.active_year = None
         self.container_path = None
+        # Passwords of the encrypted containers opened in this session, by container path (kept in memory only)
+        self.container_passwords: dict[str, str] = {}
         self.fiscal_year_frozen = False
         self._sidebar_collapsed_val = False
         self.current_index = 0
@@ -378,11 +382,21 @@ class MainWindow(QMainWindow):
         if not path:
             return
 
+        password = None
+        if is_encrypted_file(path):
+            password = ask_password(
+                self,
+                I18nManager.tr("pw_open_title"),
+                I18nManager.tr("pw_open_prompt").format(name=os.path.basename(path)),
+            )
+            if not password:
+                return
+
         temp_dir = tempfile.mkdtemp(prefix="asbel_ex_")
         self._set_busy(True)
         run_in_background(
-            lambda: AsbelContainerManager.unpack_asbel(path, temp_dir),
-            lambda result: self._finish_open(path, temp_dir, result),
+            lambda: AsbelContainerManager.unpack_asbel(path, temp_dir, password=password),
+            lambda result: self._finish_open(path, temp_dir, result, password),
             lambda err: self._fail_open(temp_dir, err),
         )
 
@@ -396,21 +410,24 @@ class MainWindow(QMainWindow):
         shutil.rmtree(temp_dir, ignore_errors=True)
         show_message(self, I18nManager.tr("pm_open_failed_title"), I18nManager.tr("mw_open_failed").format(error=err), "error")
 
-    def _finish_open(self, path, temp_dir, result):
+    def _finish_open(self, path, temp_dir, result, password=None):
         """Make the unpacked container the active session, or report why it could not be opened."""
         self._set_busy(False)
         if not result.get("success"):
             shutil.rmtree(temp_dir, ignore_errors=True)
-            show_message(
-                self,
-                I18nManager.tr("pm_open_failed_title"),
-                I18nManager.tr("mw_open_failed").format(error=result.get("error")),
-                "error",
-            )
+            if result.get("wrong_password"):
+                message = I18nManager.tr("pw_wrong")
+            else:
+                message = I18nManager.tr("mw_open_failed").format(error=result.get("error"))
+            show_message(self, I18nManager.tr("pm_open_failed_title"), message, "error")
             return
 
         SessionManager.set_session_dir(temp_dir)
         self.container_path = path
+        if password:
+            self.container_passwords[path] = password
+        else:
+            self.container_passwords.pop(path, None)
         self.active_year = result.get("year", 2026)
         self.update_fiscal_year_display()
         self.refresh_all_views()
@@ -432,9 +449,10 @@ class MainWindow(QMainWindow):
         path = self.container_path
         session_dir = SessionManager.get_session_dir()
         year = self.active_year
+        password = self.container_passwords.get(path)
         self._set_busy(True)
         run_in_background(
-            lambda: AsbelContainerManager.pack_asbel(path, str(session_dir), year=year),
+            lambda: AsbelContainerManager.pack_asbel(path, str(session_dir), year=year, password=password),
             lambda _result: self._finish_quick_save(path),
             self._fail_save,
         )
@@ -464,17 +482,21 @@ class MainWindow(QMainWindow):
             path += ".asbel"
         session_dir = SessionManager.get_session_dir()
         year = self.active_year
+        # An encrypted container stays encrypted, with the same password, when it is exported.
+        password = self.container_passwords.get(self.container_path)
         self._set_busy(True)
         run_in_background(
-            lambda: AsbelContainerManager.pack_asbel(path, str(session_dir), year=year),
-            lambda _result: self._finish_save(path),
+            lambda: AsbelContainerManager.pack_asbel(path, str(session_dir), year=year, password=password),
+            lambda _result: self._finish_save(path, password),
             self._fail_save,
         )
 
-    def _finish_save(self, path):
+    def _finish_save(self, path, password=None):
         """Record the new container path once it is written, then refresh the interface."""
         self._set_busy(False)
         self.container_path = path
+        if password:
+            self.container_passwords[path] = password
         show_message(
             self,
             I18nManager.tr("mw_saved_title"),
@@ -557,7 +579,12 @@ class MainWindow(QMainWindow):
         if getattr(self, "container_path", None) and os.path.exists(self.container_path):
             try:
                 session_dir = SessionManager.get_session_dir()
-                AsbelContainerManager.pack_asbel(self.container_path, str(session_dir), year=self.active_year)
+                AsbelContainerManager.pack_asbel(
+                    self.container_path,
+                    str(session_dir),
+                    year=self.active_year,
+                    password=self.container_passwords.get(self.container_path),
+                )
             except Exception as err:
                 _log_ignored(err)
         SessionManager.cleanup()

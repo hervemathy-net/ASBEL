@@ -8,7 +8,6 @@ import json
 import os
 import shutil
 import tempfile
-import zipfile
 from pathlib import Path
 
 from core.managers.container import AsbelContainerManager
@@ -16,6 +15,7 @@ from core.managers.fiscal_year import FiscalYearManager
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import LegalCalendarManager
 from core.managers.session import SessionManager
+from core.utils.encryption import is_encrypted_file
 from core.utils.filenames import (
     DEADLINES_FILE,
     DOCUMENTS_DIR,
@@ -30,6 +30,7 @@ from core.utils.money import to_money
 from core.utils.session_files import read_json_file
 from core.utils.supporting_docs import is_managed_name
 from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.password_dialogs import ask_password
 from ui.dialogs.reasons_dialog import load_user_presets
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
@@ -345,6 +346,36 @@ def new_fiscal_year_wizard(parent_widget):
             item.setFlags(item.flags() & ~Qt.ItemIsEnabled)
         list_annexes.addItem(item)
 
+    # Passwords of the encrypted source containers (those already known by the main window are reused)
+    source_passwords: dict[str, str] = dict(getattr(main_win, "container_passwords", {}))
+
+    def unpack_source(source_path: str, target_dir: str) -> dict:
+        """
+        Unpack the source container, asking for its password when it is encrypted.
+
+        Args:
+            source_path: Path of the source container.
+            target_dir: Directory to extract into.
+
+        Returns:
+            The result of ``AsbelContainerManager.unpack_asbel`` (``success`` is False when cancelled).
+        """
+        password = source_passwords.get(source_path)
+        if is_encrypted_file(source_path) and not password:
+            password = ask_password(
+                dlg,
+                I18nManager.tr("pw_open_title"),
+                I18nManager.tr("pw_open_prompt").format(name=os.path.basename(source_path)),
+            )
+            if not password:
+                return {"success": False, "error": "Password entry cancelled."}
+        result = AsbelContainerManager.unpack_asbel(source_path, target_dir, password=password)
+        if result.get("success") and password:
+            source_passwords[source_path] = password
+        elif result.get("wrong_password"):
+            source_passwords.pop(source_path, None)
+        return result
+
     def detect_and_list_annexes(source_path: str):
         list_annexes.clear()
         if not source_path or not os.path.exists(source_path):
@@ -353,8 +384,10 @@ def new_fiscal_year_wizard(parent_widget):
 
         tmp_source = tempfile.mkdtemp(prefix="asbel_detect_")
         try:
-            with zipfile.ZipFile(source_path, "r") as zip_file:
-                zip_file.extractall(tmp_source)
+            result = unpack_source(source_path, tmp_source)
+            if not result.get("success"):
+                add_disabled_info(I18nManager.tr("pw_wrong" if result.get("wrong_password") else "fw_source_unreadable"))
+                return
 
             doc_dir = Path(tmp_source) / DOCUMENTS_DIR
             found_any = False
@@ -523,8 +556,12 @@ def new_fiscal_year_wizard(parent_widget):
         elif source_file and os.path.exists(source_file):
             source_tmp = tempfile.mkdtemp(prefix="asbel_src_import_")
             try:
-                with zipfile.ZipFile(source_file, "r") as zip_source:
-                    zip_source.extractall(source_tmp)
+                result = unpack_source(source_file, source_tmp)
+                if not result.get("success"):
+                    shutil.rmtree(tmp_dir, ignore_errors=True)
+                    message_key = "pw_wrong" if result.get("wrong_password") else "fw_source_unreadable"
+                    show_message(dlg, I18nManager.tr("error"), I18nManager.tr(message_key), "error")
+                    return
                 carry_over_from_source(Path(source_tmp), tmp_path, meta_data, checked_annexes)
             finally:
                 shutil.rmtree(source_tmp, ignore_errors=True)

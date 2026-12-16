@@ -6,7 +6,6 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import contextlib
 import datetime
-import hashlib
 import os
 import shutil
 
@@ -29,19 +28,17 @@ from ui.dialogs.document_dialogs import (
 )
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.password_dialogs import ask_password
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
-from ui.managers.theme import ThemeManager
 from ui.qt_compat import (
     QComboBox,
-    QDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
     QMessageBox,
     QVBoxLayout,
 )
-from ui.utils.assets import apply_window_icon
 from ui.utils.background import run_in_background
 
 
@@ -49,33 +46,6 @@ def _log_ignored(err):
     """Log an ignored incident without ever raising an exception."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Ignored incident in documents_archive_view.py: {err}")
-
-
-HASHED_FILES_LIMIT = 8
-HASH_CHUNK_SIZE = 1024 * 1024  # 1 MiB
-
-
-def _hash_files(paths: list) -> list[tuple[str, str]]:
-    """
-    Compute the SHA-256 digest of each file, reading it by chunks.
-
-    Args:
-        paths: Files to hash.
-
-    Returns:
-        ``(file name, hexadecimal digest)`` pairs; unreadable files are skipped.
-    """
-    digests = []
-    for path in paths:
-        try:
-            digest = hashlib.sha256()
-            with open(path, "rb") as file:
-                for chunk in iter(lambda file=file: file.read(HASH_CHUNK_SIZE), b""):
-                    digest.update(chunk)
-            digests.append((path.name, digest.hexdigest()))
-        except Exception as err:
-            _log_ignored(err)
-    return digests
 
 
 def _get_linked_docs() -> set[str]:
@@ -116,7 +86,6 @@ class DocumentsArchiveView(BaseResponsiveView):
         self.attach_button = create_button(I18nManager.tr("attach_doc"), role="secondary", icon="add", on_click=self._attach_document_action)
         self.categories_button = create_button(I18nManager.tr("manage_categories"), role="secondary", icon="edit", on_click=self._manage_categories_action)
         self.save_button = create_button(I18nManager.tr("save_exercise"), role="secondary", icon="save", on_click=self._save_fiscal_year_action)
-        self.hash_button = create_button(I18nManager.tr("sha256_fingerprint"), role="secondary", icon="fingerprint", on_click=self._sha256_action)
         self.backup_button = create_button(I18nManager.tr("cloud_backup"), role="secondary", icon="cloud", on_click=self._external_backup_action)
         self.replace_button = create_button(I18nManager.tr("da_replace"), role="secondary", icon="edit", on_click=self._replace_selected_action)
         self.delete_button = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_selected_action)
@@ -126,7 +95,6 @@ class DocumentsArchiveView(BaseResponsiveView):
             self.replace_button,
             self.categories_button,
             self.save_button,
-            self.hash_button,
             self.backup_button,
             self.delete_button,
         ]
@@ -171,7 +139,6 @@ class DocumentsArchiveView(BaseResponsiveView):
             (self.replace_button, "da_replace", "da_replace_tooltip"),
             (self.categories_button, "manage_categories", "da_categories_tooltip"),
             (self.save_button, "save_exercise", "da_save_tooltip"),
-            (self.hash_button, "sha256_fingerprint", "da_hash_tooltip"),
             (self.backup_button, "cloud_backup", "da_backup_tooltip"),
             (self.delete_button, "delete", "da_delete_tooltip"),
         )
@@ -289,54 +256,16 @@ class DocumentsArchiveView(BaseResponsiveView):
         if main_window and hasattr(main_window, "save_fiscal_year"):
             main_window.save_fiscal_year()
 
-    def _sha256_action(self):
-        if not self.files:
-            show_message(self, I18nManager.tr("sha256_fingerprint"), I18nManager.tr("da_none_to_hash"), "info")
-            return
-
-        paths = self.files[:HASHED_FILES_LIMIT]
-        total = len(self.files)
-        self.actions_frame.setEnabled(False)
-        run_in_background(lambda: _hash_files(paths), lambda digests: self._show_digests(digests, total), self._fail_task)
-
-    def _show_digests(self, digests, total):
-        """Show the digests computed in the background; ``total`` is the number of archived documents."""
-        self.actions_frame.setEnabled(True)
-
-        # The fingerprints are shown in the embedded monospace font (Hack).
-        mono_style = f"font-family:'{ThemeManager.get_mono_font_family()}'; font-size:11px;"
-
-        hashes_text = I18nManager.tr("da_hash_header")
-        for name, digest in digests:
-            hashes_text += f'• <b>{name} :</b><br><span style="{mono_style}">{digest}</span><br><br>'
-        if total > HASHED_FILES_LIMIT:
-            limit_text = I18nManager.tr("da_hash_limit").format(limit=HASHED_FILES_LIMIT, total=total)
-            hashes_text += f"<i>{limit_text}</i>"
-
-        dlg = QDialog(self)
-        dlg.setWindowTitle(I18nManager.tr("da_hash_dialog"))
-        dlg.resize(620, 420)
-        apply_window_icon(dlg)
-
-        lay = QVBoxLayout(dlg)
-        lay.setContentsMargins(18, 18, 18, 18)
-        lay.setSpacing(12)
-
-        hdr = QLabel(I18nManager.tr("da_hash_title"))
-        hdr.setObjectName("viewTitle")
-        lay.addWidget(hdr)
-
-        lbl_body = QLabel(hashes_text)
-        lbl_body.setWordWrap(True)
-        lay.addWidget(lbl_body)
-
-        btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
-        lay.addWidget(btn_close)
-
-        dlg.exec()
-
     def _external_backup_action(self):
         year = getattr(self.window(), "active_year", 2026)
+        password = ask_password(
+            self,
+            I18nManager.tr("da_backup_title"),
+            I18nManager.tr("pw_backup_prompt"),
+            confirm=True,
+        )
+        if not password:
+            return
         target_path = ask_file_path(
             self,
             I18nManager.tr("da_backup_dialog"),
@@ -353,7 +282,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         session_dir = SessionManager.get_session_dir()
         self.actions_frame.setEnabled(False)
         run_in_background(
-            lambda: AsbelContainerManager.pack_asbel(target_path, str(session_dir), year=year),
+            lambda: AsbelContainerManager.pack_asbel(target_path, str(session_dir), year=year, password=password),
             lambda _path: self._finish_backup(target_path),
             self._fail_task,
         )

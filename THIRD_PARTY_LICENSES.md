@@ -14,6 +14,7 @@ Les textes complets des licences se trouvent dans `assets/licenses/`.
 | pypdf | 7.3 | BSD 3-Clause | Lecture et assemblage de PDF |
 | openpyxl | 3.1 | MIT | Export Excel |
 | Pillow | 13.0 | MIT-CMU (HPND) | Traitement des images |
+| cryptography | 42+ | Apache-2.0 ou BSD 3-Clause | Chiffrement des sauvegardes (AES-256-GCM) |
 
 Qt est utilisé en liaison dynamique, comme le prévoit la LGPL v3 : l'utilisateur peut remplacer la bibliothèque par une autre version.
 

@@ -8,10 +8,12 @@ import os
 import shutil
 import tempfile
 import unittest
+import zipfile
 
-from core.managers.container import ArchiveManager
+from core.managers.container import ArchiveManager, AsbelContainerManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import ACCOUNT_BANK
+from core.utils.encryption import is_encrypted_file
 from core.utils.filenames import JOURNAL_FILE, MEMBERS_FILE, META_FILE
 
 
@@ -128,6 +130,46 @@ class TestContainerIntegration(unittest.TestCase):
             self.assertEqual(meta_data["initial_cash_balance"], 150.0)
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    def test_encrypted_container_round_trip(self):
+        """Check that an encrypted container is unreadable without its password and restored with it."""
+        tmp_src = tempfile.mkdtemp(prefix="asbel_test_enc_src_")
+        tmp_out = tempfile.mkdtemp(prefix="asbel_test_enc_out_")
+        tmp_dst = tempfile.mkdtemp(prefix="asbel_test_enc_dst_")
+        try:
+            with open(os.path.join(tmp_src, META_FILE), "w", encoding="utf-8") as f:
+                json.dump({"org_name": "ASBL Chiffrée"}, f)
+            with open(os.path.join(tmp_src, JOURNAL_FILE), "w", encoding="utf-8") as f:
+                json.dump([{"number": "001"}], f)
+
+            target = os.path.join(tmp_out, "backup.asbel")
+            AsbelContainerManager.pack_asbel(target, tmp_src, year=2026, password="secret-pass")
+            self.assertTrue(is_encrypted_file(target))
+            self.assertFalse(zipfile.is_zipfile(target))
+            self.assertEqual(os.listdir(tmp_out), ["backup.asbel"])
+
+            missing = AsbelContainerManager.unpack_asbel(target, tmp_dst)
+            self.assertFalse(missing["success"])
+            self.assertTrue(missing["wrong_password"])
+
+            wrong = AsbelContainerManager.unpack_asbel(target, tmp_dst, password="autre-mot-de-passe")
+            self.assertFalse(wrong["success"])
+            self.assertTrue(wrong["wrong_password"])
+
+            result = AsbelContainerManager.unpack_asbel(target, tmp_dst, password="secret-pass")
+            self.assertTrue(result["success"])
+            self.assertEqual(result["year"], 2026)
+            with open(os.path.join(tmp_dst, JOURNAL_FILE), encoding="utf-8") as f:
+                self.assertEqual(json.load(f), [{"number": "001"}])
+
+            plain = os.path.join(tmp_out, "plain.asbel")
+            AsbelContainerManager.pack_asbel(plain, tmp_src, year=2026)
+            self.assertFalse(is_encrypted_file(plain))
+            self.assertTrue(zipfile.is_zipfile(plain))
+        finally:
+            shutil.rmtree(tmp_src, ignore_errors=True)
+            shutil.rmtree(tmp_out, ignore_errors=True)
+            shutil.rmtree(tmp_dst, ignore_errors=True)
 
 
 if __name__ == "__main__":

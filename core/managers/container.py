@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import hashlib
+import io
 import json
 import logging
 import os
@@ -12,6 +13,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from core.utils.encryption import DecryptionError, decrypt_data, encrypt_data, is_encrypted_file
 from core.utils.filenames import DEADLINES_FILE, JOURNAL_FILE, MEMBERS_FILE, META_FILE
 
 logger = logging.getLogger("ASBEL.ContainerManager")
@@ -110,7 +112,7 @@ class AsbelContainerManager:
         return {"valid": len(errors) == 0, "errors": errors, "warnings": warnings}
 
     @staticmethod
-    def pack_asbel(asbel_path: str | Path, source_dir: str | Path, year: int | None = None) -> Path:
+    def pack_asbel(asbel_path: str | Path, source_dir: str | Path, year: int | None = None, password: str | None = None) -> Path:
         """
         Zip a session directory into a ``.asbel`` container.
 
@@ -122,6 +124,7 @@ class AsbelContainerManager:
             asbel_path: Path of the container to write.
             source_dir: Session directory to archive.
             year: Fiscal year to record. When omitted, the year already stored is kept (2026 as a last resort).
+            password: When given, the container is encrypted with it (AES-256-GCM) before being written.
 
         Returns:
             The resolved path of the container.
@@ -158,6 +161,8 @@ class AsbelContainerManager:
                 for item in source.rglob("*"):
                     if item.is_file() and not item.name.endswith(".tmp") and item.resolve() != target:
                         archive.write(item, str(item.relative_to(source)))
+            if password:
+                tmp_file.write_bytes(encrypt_data(tmp_file.read_bytes(), password))
         except Exception:
             # Never leave a partial temporary file behind.
             try:
@@ -172,16 +177,18 @@ class AsbelContainerManager:
         return target
 
     @staticmethod
-    def unpack_asbel(asbel_path: str | Path, destination_dir: str | Path) -> dict[str, Any]:
+    def unpack_asbel(asbel_path: str | Path, destination_dir: str | Path, password: str | None = None) -> dict[str, Any]:
         """
         Extract a ``.asbel`` container into a directory.
 
         Args:
             asbel_path: Container to open.
             destination_dir: Directory to extract into (created if needed).
+            password: Password of an encrypted container (ignored for a plain one).
 
         Returns:
-            On failure, ``{"success": False, "error": <message>}``. On success, a dictionary with
+            On failure, ``{"success": False, "error": <message>}``, with ``"wrong_password": True`` added when
+            the container is encrypted and the password is missing or wrong. On success, a dictionary with
             ``success``, ``year``, ``meta`` (content of ``meta.json``), ``path`` (the container) and
             ``integrity`` (see ``validate_container_integrity``).
         """
@@ -193,8 +200,18 @@ class AsbelContainerManager:
             logger.error(f"Cannot unpack: container '{source}' not found.")
             return {"success": False, "error": "Fichier conteneur introuvable."}
 
+        archive_source = source
+        if is_encrypted_file(source):
+            if not password:
+                return {"success": False, "error": "A password is required to open this container.", "wrong_password": True}
+            try:
+                archive_source = io.BytesIO(decrypt_data(source.read_bytes(), password))
+            except DecryptionError as err:
+                logger.warning(f"Cannot decrypt '{source}': {err}")
+                return {"success": False, "error": "Wrong password or corrupted container.", "wrong_password": True}
+
         try:
-            with zipfile.ZipFile(source, "r") as archive:
+            with zipfile.ZipFile(archive_source, "r") as archive:
                 archive.extractall(destination)
         except Exception as err:
             logger.error(f"Corrupted or unreadable '.asbel' container: {err}")
