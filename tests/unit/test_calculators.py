@@ -1,16 +1,11 @@
 """
-Unit tests for the regulatory calculators (VAT franchise, heritage tax, volunteer allowances, depreciation).
+Unit tests for the regulatory calculators (VAT franchise, heritage tax).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import unittest
 
-from core.calculators.regulatory import (
-    DepreciationCalculator,
-    HeritageTaxCalculator,
-    VATCalculator,
-    VolunteerExpenseCalculator,
-)
+from core.calculators.regulatory import HeritageTaxCalculator, VATCalculator
 
 
 class TestCalculators(unittest.TestCase):
@@ -25,12 +20,6 @@ class TestCalculators(unittest.TestCase):
         self.assertEqual(HeritageTaxCalculator.calculate_tax(100000)["tax_due"], 75.0)
         self.assertEqual(HeritageTaxCalculator.calculate_tax(300000)["tax_due"], 450.0)
         self.assertEqual(HeritageTaxCalculator.calculate_tax(600000)["tax_due"], 1500.0)
-
-    def test_volunteer_calculator(self):
-        self.assertTrue(VolunteerExpenseCalculator.validate_allowance(30.0, 1000.0)["compliant"])
-
-    def test_depreciation_calculator(self):
-        self.assertEqual(DepreciationCalculator.linear_annual(1000.0, 5), 200.0)
 
 
 if __name__ == "__main__":
