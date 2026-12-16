@@ -37,6 +37,7 @@ L'application respecte une séparation stricte des responsabilités :
 4. **Absence d'Émojis Texte** : Aucun émoji texte brut (ex. `➕`, `💾`, `✏️`) ne doit figurer dans les boutons ou dialogues. Utiliser exclusivement la bibliothèque vectorielle Lucide SVG HD via `get_hd_action_icon()`.
 5. **Gestion de la Compatibilité Qt** : Les imports Qt doivent passer par `ui/qt_compat.py` avec repli gracieux si PySide6/PyQt6 est absent.
 6. **Lecture et écriture JSON** : les fichiers de la session passent par `read_session_json` et `write_session_json`, et un fichier situé à un chemin quelconque par `read_json_file(path, default)` (tous dans `core/utils/session_files.py`). Les noms de fichiers viennent de `core/utils/filenames.py`. Aucune fonction `_read_json` locale.
+7. **Tableaux avec widgets de cellule** : un tableau dont les cellules contiennent des widgets (`setCellWidget` : boutons, champs de saisie) ne fixe jamais de hauteur de ligne en dur. Il appelle `resizeRowsToContents()` après avoir rempli les cellules, pour que la hauteur suive le thème et l'échelle des polices, avec `verticalHeader().setMinimumSectionSize()` comme plancher.
 
 ---
 
