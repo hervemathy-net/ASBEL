@@ -3089,10 +3089,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Nomad Campaign Merge",
     },
     "cp_merge_done": {
-        "fr": "<b>{count} commande(s) de campagne fusionnée(s) avec succès !</b>",
-        "nl": "<b>{count} campagnebestelling(en) succesvol samengevoegd!</b>",
-        "de": "<b>{count} Aktionsbestellung(en) erfolgreich zusammengeführt!</b>",
-        "en": "<b>{count} campaign order(s) merged successfully!</b>",
+        "fr": "<b>Fusion terminée !</b><br><br>• Commande(s) ajoutée(s) : {added}<br>• Commande(s) mise(s) à jour : {updated}",
+        "nl": "<b>Samenvoeging voltooid!</b><br><br>• Toegevoegde bestelling(en): {added}<br>• Bijgewerkte bestelling(en): {updated}",
+        "de": "<b>Zusammenführung abgeschlossen!</b><br><br>• Hinzugefügte Bestellung(en): {added}<br>• Aktualisierte Bestellung(en): {updated}",
+        "en": "<b>Merge completed!</b><br><br>• Order(s) added: {added}<br>• Order(s) updated: {updated}",
     },
     "cp_merge_failed": {
         "fr": "Erreur lors de la fusion : {error}",

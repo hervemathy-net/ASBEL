@@ -11,6 +11,7 @@ from typing import Any
 
 from core.models.campaign import ORDER_PAID, PAID_STATUSES
 from core.utils.money import to_money
+from core.utils.structured_reference import normalize_reference
 
 logger = logging.getLogger("ASBEL.CampaignManager")
 
@@ -26,6 +27,71 @@ class CampaignManager:
     An order is a dictionary with the keys ``amount`` (or ``total``), ``status``, ``product``
     and ``structured_reference`` (the VCS used to match the bank payments).
     """
+
+    @staticmethod
+    def next_order_number(orders_list: list[dict[str, Any]], year: int) -> int:
+        """
+        Return the number following the highest order form number of the fiscal year.
+
+        Order forms are referenced ``BC-<year>-<number>`` and the numbering is shared by all the
+        campaigns of the fiscal year.
+
+        Args:
+            orders_list: Orders of the fiscal year (all campaigns).
+            year: Year of the fiscal year.
+
+        Returns:
+            The next free number (1 when no order form exists yet).
+        """
+        prefix = f"BC-{int(year)}-"
+        numbers = []
+        for order in orders_list:
+            ref = str(order.get("ref", ""))
+            suffix = ref[len(prefix):]
+            if ref.startswith(prefix) and suffix.isdigit():
+                numbers.append(int(suffix))
+        return max(numbers, default=0) + 1
+
+    @staticmethod
+    def _order_key(order: dict[str, Any]) -> tuple:
+        """Return the identity of an order: its structured reference, else its reference, campaign and name."""
+        digits = normalize_reference(order.get("structured_reference", ""))
+        if digits:
+            return ("vcs", digits)
+        return ("ref", str(order.get("ref", "")), str(order.get("campaign", "")), str(order.get("name", "")))
+
+    @classmethod
+    def merge_orders(cls, existing: list[dict[str, Any]], imported: list[dict[str, Any]]) -> tuple[int, int]:
+        """
+        Merge imported orders (nomad export) into the orders of the fiscal year, without duplicates.
+
+        An imported order that already exists replaces the existing one when it differs: the nomad
+        device is where the orders were encoded. An unknown order is appended.
+
+        Args:
+            existing: Orders of the fiscal year, modified in place.
+            imported: Orders read from the nomad export.
+
+        Returns:
+            A tuple ``(added_count, updated_count)``.
+        """
+        index = {cls._order_key(order): position for position, order in enumerate(existing)}
+        added_count = 0
+        updated_count = 0
+        for order in imported:
+            if not isinstance(order, dict):
+                continue
+            key = cls._order_key(order)
+            if key in index:
+                position = index[key]
+                if existing[position] != order:
+                    existing[position] = order
+                    updated_count += 1
+            else:
+                existing.append(order)
+                index[key] = len(existing) - 1
+                added_count += 1
+        return added_count, updated_count
 
     @classmethod
     def calculate_campaign_stats(cls, orders_list: list[dict[str, Any]]) -> dict[str, Any]:

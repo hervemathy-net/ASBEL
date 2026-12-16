@@ -11,6 +11,7 @@ import os
 import shutil
 from pathlib import Path
 
+from core.managers.campaign import CampaignManager
 from core.managers.i18n import I18nManager
 from core.managers.order_form import OrderFormPdfExporter, read_recipients
 from core.managers.session import SessionManager
@@ -599,8 +600,11 @@ def launch_campaign(parent_widget, on_updated=None):
         # The same references are registered in the orders and printed on the order forms.
         references = [next_structured_reference() for _ in recipients]
 
+        campaigns_data = _get_campaigns_data(parent_widget)
+        first_number = CampaignManager.next_order_number(campaigns_data, year)
+
         new_orders = []
-        for number, (name, reference) in enumerate(zip(recipients, references), 1):
+        for number, (name, reference) in enumerate(zip(recipients, references), first_number):
             new_orders.append(
                 {
                     "ref": f"BC-{year}-{number:03d}",
@@ -617,7 +621,6 @@ def launch_campaign(parent_widget, on_updated=None):
                 }
             )
 
-        campaigns_data = _get_campaigns_data(parent_widget)
         campaigns_data.extend(new_orders)
         _save_campaigns(campaigns_data)
 
@@ -1058,6 +1061,9 @@ def merge_campaign(parent_widget, on_updated=None):
         parent_widget: widget the dialogs are attached to.
         on_updated: callback called once the orders have been merged.
     """
+    if not require_fiscal_year(parent_widget, I18nManager.tr("cp_merge_title")):
+        return
+
     selected = ask_file_path(parent_widget, I18nManager.tr("cp_merge_dialog"), I18nManager.tr("cp_json_filter"), mode="open")
     if selected and os.path.exists(selected):
         try:
@@ -1065,14 +1071,14 @@ def merge_campaign(parent_widget, on_updated=None):
                 imported_orders = json.load(f)
             if isinstance(imported_orders, list):
                 campaigns_data = _get_campaigns_data(parent_widget)
-                campaigns_data.extend(imported_orders)
+                added_count, updated_count = CampaignManager.merge_orders(campaigns_data, imported_orders)
                 _save_campaigns(campaigns_data)
                 if on_updated:
                     on_updated()
                 show_message(
                     parent_widget,
                     I18nManager.tr("cp_merge_title"),
-                    I18nManager.tr("cp_merge_done").format(count=len(imported_orders)),
+                    I18nManager.tr("cp_merge_done").format(added=added_count, updated=updated_count),
                     "success",
                 )
         except Exception as err:
