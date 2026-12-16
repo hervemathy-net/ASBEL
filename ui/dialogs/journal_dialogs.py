@@ -16,7 +16,7 @@ from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH, JournalEntry
 from core.utils.filenames import DOCUMENTS_DIR
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
-from core.utils.supporting_docs import copy_document, get_doc_label
+from core.utils.supporting_docs import copy_document, get_doc_label, is_managed_name
 from ui.components.material_table import MaterialTable
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
@@ -35,6 +35,120 @@ from ui.qt_compat import (
     QVBoxLayout,
 )
 from ui.utils.assets import apply_window_icon
+
+
+def is_doc_matching(name: str, keyword: str) -> bool:
+    """
+    Tell whether a document file name matches a filter typed by the user.
+
+    The filter can be the document number (``3`` or ``003``, or the beginning of a number) or a
+    part of the name.
+
+    Args:
+        name: File name of the document (``003_Proximus.pdf``).
+        keyword: Text typed in the filter field.
+
+    Returns:
+        True when the document must be shown.
+    """
+    keyword = keyword.strip().lower()
+    if not keyword:
+        return True
+    if is_managed_name(name):
+        label = get_doc_label(name)
+        if keyword.isdigit() and int(label) == int(keyword):
+            return True
+        if label.startswith(keyword):
+            return True
+        text = name.split("_", 1)[1].lower()
+    else:
+        text = name.lower()
+    return keyword in text
+
+
+def pick_existing_document(parent_widget) -> str | None:
+    """
+    Let the user pick a supporting document already archived in the fiscal year.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
+
+    Returns:
+        The file name of the chosen document, or None when nothing was chosen.
+    """
+    docs_dir = SessionManager.get_path(DOCUMENTS_DIR)
+    names = sorted(path.name for path in docs_dir.iterdir() if path.is_file()) if docs_dir.is_dir() else []
+    if not names:
+        show_message(parent_widget, I18nManager.tr("pd_dialog"), I18nManager.tr("pd_none"), "info")
+        return None
+
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("pd_dialog"))
+    dlg.setWindowTitle(I18nManager.tr("pd_dialog"))
+    dlg.resize(560, 460)
+    apply_window_icon(dlg)
+
+    lay = QVBoxLayout(dlg)
+    lay.setContentsMargins(18, 18, 18, 18)
+    lay.setSpacing(12)
+
+    hdr = QLabel(I18nManager.tr("pd_header"))
+    hdr.setObjectName("viewTitle")
+    lay.addWidget(hdr)
+
+    txt_filter = QLineEdit()
+    txt_filter.setPlaceholderText(I18nManager.tr("pd_filter_hint"))
+    txt_filter.setClearButtonEnabled(True)
+    lay.addWidget(txt_filter)
+
+    table = MaterialTable([I18nManager.tr("pd_col_number"), I18nManager.tr("da_col_file")])
+    lay.addWidget(table.get_widget(dlg), 1)
+
+    shown = []
+    chosen = {"name": None}
+
+    def refresh():
+        shown[:] = [name for name in names if is_doc_matching(name, txt_filter.text())]
+        if not shown:
+            TableManager.populate_table(table, [], empty_message=I18nManager.tr("pd_no_match"))
+            return
+        rows = []
+        for name in shown:
+            number = get_doc_label(name) if is_managed_name(name) else "—"
+            rows.append([TableManager.format_cell_item(number, align="center"), TableManager.format_cell_item(name)])
+        TableManager.populate_table(table, rows)
+
+    def choose(row):
+        if not 0 <= row < len(shown):
+            show_message(dlg, I18nManager.tr("jr_select_title"), I18nManager.tr("md_select"), "info")
+            return
+        chosen["name"] = shown[row]
+        dlg.accept()
+
+    def choose_on_enter():
+        choose(0 if len(shown) == 1 else table.currentRow())
+
+    txt_filter.textChanged.connect(lambda _: refresh())
+    txt_filter.returnPressed.connect(choose_on_enter)
+    table.cellDoubleClicked.connect(lambda row, _col: choose(row))
+
+    btn_choose = create_button(
+        I18nManager.tr("pd_choose"),
+        role="primary",
+        icon="open",
+        tooltip=I18nManager.tr("pd_choose_tooltip"),
+        on_click=lambda: choose(table.currentRow()),
+    )
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
+
+    btn_lay = QHBoxLayout()
+    btn_lay.addWidget(btn_choose, 2)
+    btn_lay.addWidget(btn_cancel, 1)
+    lay.addLayout(btn_lay)
+
+    refresh()
+    txt_filter.setFocus()
+    dlg.exec()
+    return chosen["name"]
 
 
 def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | None = None, on_updated=None):
@@ -158,16 +272,33 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
 
     btn_browse_doc = create_button(I18nManager.tr("attach_doc"), role="secondary", icon="open")
 
-    pending_doc = {"source": None}
+    # "source": file to copy on save; "existing": name of a document already archived (no copy)
+    pending_doc = {"source": None, "existing": None}
 
     def browse_document():
         source = ask_file_path(dlg, I18nManager.tr("jr_form_pick_doc"), I18nManager.tr("jr_form_doc_filter"), mode="open")
         if source and os.path.exists(source):
             # The file is copied and renamed on save, once the order number of the entry is known
             pending_doc["source"] = source
+            pending_doc["existing"] = None
             txt_supporting_doc.setText(os.path.basename(source))
 
     btn_browse_doc.clicked.connect(browse_document)
+
+    def use_existing_document():
+        name = pick_existing_document(dlg)
+        if name:
+            pending_doc["source"] = None
+            pending_doc["existing"] = name
+            txt_supporting_doc.setText(get_doc_label(name))
+
+    btn_existing_doc = create_button(
+        I18nManager.tr("pd_button"),
+        role="secondary",
+        icon="open",
+        tooltip=I18nManager.tr("pd_button_tooltip"),
+        on_click=use_existing_document,
+    )
 
     lbl_date_feedback = QLabel()
     lbl_date_feedback.setObjectName("subText")
@@ -189,7 +320,10 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
     f_lay.addRow(I18nManager.tr("jr_form_account"), combo_account)
     f_lay.addRow(I18nManager.tr("jr_form_note"), txt_note)
     f_lay.addRow(I18nManager.tr("jr_form_doc"), txt_supporting_doc)
-    f_lay.addRow("", btn_browse_doc)
+    doc_buttons = QHBoxLayout()
+    doc_buttons.addWidget(btn_browse_doc)
+    doc_buttons.addWidget(btn_existing_doc)
+    f_lay.addRow("", doc_buttons)
 
     lay.addLayout(f_lay)
 
@@ -203,6 +337,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
 
         amount = Decimal(str(amount_value)).quantize(Decimal("0.01"))
         previous_doc = str(item_to_edit.get("supporting_doc") or "—") if is_edit else "—"
+        supporting_doc = pending_doc["existing"] or previous_doc
         journal_entry = JournalEntry(
             entry_id=item_to_edit.get("entry_id") if is_edit else None,
             date=txt_date.text().strip(),
@@ -214,7 +349,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
             expense=Decimal("0.00") if is_income else amount,
             account=combo_account.currentData(),
             note=txt_note.text().strip(),
-            supporting_doc=previous_doc,
+            supporting_doc=supporting_doc,
             number=str(item_to_edit.get("number", "")) if is_edit else "",
         )
         entry = journal_entry.to_dict()
@@ -358,10 +493,32 @@ def attach_missing_docs(parent_widget, journal_data: list, on_updated=None):
         tooltip=I18nManager.tr("md_attach_tooltip"),
         on_click=lambda: pick_document(table.currentRow()),
     )
+    def link_existing(row):
+        if not 0 <= row < len(missing):
+            show_message(dlg, I18nManager.tr("jr_select_title"), I18nManager.tr("md_select"), "info")
+            return
+        if not require_fiscal_year(dlg, I18nManager.tr("md_action")):
+            return
+        name = pick_existing_document(dlg)
+        if not name:
+            return
+        missing[row]["supporting_doc"] = name
+        if on_updated:
+            on_updated()
+        refresh()
+
+    btn_existing = create_button(
+        I18nManager.tr("pd_button"),
+        role="secondary",
+        icon="open",
+        tooltip=I18nManager.tr("pd_button_tooltip"),
+        on_click=lambda: link_existing(table.currentRow()),
+    )
     btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
 
     btn_lay = QHBoxLayout()
     btn_lay.addWidget(btn_attach, 2)
+    btn_lay.addWidget(btn_existing, 2)
     btn_lay.addWidget(btn_close, 1)
     lay.addLayout(btn_lay)
 

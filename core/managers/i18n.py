@@ -733,6 +733,57 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Hinzufügen eines Belegs",
         "en": "adding a supporting document",
     },
+    # Picker of an already archived supporting document
+    "pd_button": {
+        "fr": "Pièce existante",
+        "nl": "Bestaand stuk",
+        "de": "Vorh. Beleg",
+        "en": "Existing document",
+    },
+    "pd_button_tooltip": {
+        "fr": "Rattacher une pièce déjà archivée dans l'exercice, sans la copier à nouveau",
+        "nl": "Een reeds in het boekjaar gearchiveerd stuk koppelen, zonder het opnieuw te kopiëren",
+        "de": "Einen bereits im Geschäftsjahr archivierten Beleg zuordnen, ohne ihn erneut zu kopieren",
+        "en": "Attach a document already archived in the fiscal year, without copying it again",
+    },
+    "pd_dialog": {
+        "fr": "Pièce déjà archivée",
+        "nl": "Reeds gearchiveerd stuk",
+        "de": "Bereits archivierter Beleg",
+        "en": "Already archived document",
+    },
+    "pd_header": {
+        "fr": "<b>Choisir une pièce justificative déjà archivée</b>",
+        "nl": "<b>Een reeds gearchiveerd bewijsstuk kiezen</b>",
+        "de": "<b>Einen bereits archivierten Beleg auswählen</b>",
+        "en": "<b>Choose an already archived supporting document</b>",
+    },
+    "pd_filter_hint": {
+        "fr": "Filtrer par numéro de pièce (ex. 12) ou par nom...",
+        "nl": "Filteren op stuknummer (bv. 12) of op naam...",
+        "de": "Nach Belegnummer (z. B. 12) oder Name filtern...",
+        "en": "Filter by document number (e.g. 12) or by name...",
+    },
+    "pd_col_number": {"fr": "N° pièce", "nl": "Stuknr.", "de": "Beleg-Nr.", "en": "Doc. no."},
+    "pd_choose": {"fr": "Choisir", "nl": "Kiezen", "de": "Auswählen", "en": "Choose"},
+    "pd_choose_tooltip": {
+        "fr": "Rattacher la pièce sélectionnée",
+        "nl": "Het geselecteerde stuk koppelen",
+        "de": "Den ausgewählten Beleg zuordnen",
+        "en": "Attach the selected document",
+    },
+    "pd_none": {
+        "fr": "Aucune pièce n'est archivée dans cet exercice.",
+        "nl": "Er is geen stuk gearchiveerd in dit boekjaar.",
+        "de": "In diesem Geschäftsjahr ist kein Beleg archiviert.",
+        "en": "No document is archived in this fiscal year.",
+    },
+    "pd_no_match": {
+        "fr": "Aucune pièce ne correspond au filtre.",
+        "nl": "Geen stuk komt overeen met de filter.",
+        "de": "Kein Beleg entspricht dem Filter.",
+        "en": "No document matches the filter.",
+    },
     # Journal entry dialog
     "jr_form_dialog": {
         "fr": "Saisie d'Écriture Comptable",
