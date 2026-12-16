@@ -468,22 +468,73 @@ class BankParserManager:
                 gaps[index] = gap
         return gaps
 
+    @staticmethod
+    def _chain_day(entries: list[JournalEntry], indexes: list[int], start: Decimal) -> list[int]:
+        """Return the entry indexes of a day that follow one another by balance, starting from the balance ``start``."""
+        chain: list[int] = []
+        remaining = list(indexes)
+        balance = start
+        while True:
+            following = next(
+                (i for i in remaining if entries[i].balance is not None and entries[i].balance == balance + entries[i].net_amount),
+                None,
+            )
+            if following is None:
+                return chain
+            chain.append(following)
+            remaining.remove(following)
+            balance = entries[following].balance
+
+    @classmethod
+    def _order_day(cls, entries: list[JournalEntry], indexes: list[int], start: Decimal | None) -> list[int]:
+        """
+        Order the entries of one day so that their balances follow one another.
+
+        Args:
+            entries: All the entries of the statement.
+            indexes: Indexes of the entries of the day, in file order.
+            start: Balance at the end of the previous day, or None when unknown.
+
+        Returns:
+            The longest chain found, then the entries that do not fit in it in file order.
+        """
+        with_balance = [i for i in indexes if entries[i].balance is not None]
+        starts = [] if start is None else [start]
+        starts += [entries[i].balance - entries[i].net_amount for i in with_balance]
+        best: list[int] = []
+        for candidate in starts:
+            chain = cls._chain_day(entries, indexes, candidate)
+            if len(chain) > len(best):
+                best = chain
+            if len(best) == len(with_balance):
+                break
+        return best + [i for i in indexes if i not in best]
+
     @classmethod
     def _chronological_order(cls, entries: list[JournalEntry]) -> list[int]:
-        """Return the entry indexes from the oldest to the newest, whether the file lists the oldest or the newest line first."""
-        forward = list(range(len(entries)))
-        backward = forward[::-1]
-        if len(cls._balance_gaps(entries, backward)) < len(cls._balance_gaps(entries, forward)):
-            return backward
-        return forward
+        """Return the entry indexes from the oldest to the newest, the lines of a same day being chained by their balances."""
+        days: dict[str, list[int]] = {}
+        for index, entry in enumerate(entries):
+            days.setdefault(entry.date, []).append(index)
+
+        order: list[int] = []
+        balance: Decimal | None = None
+        for date in sorted(days):
+            day_order = cls._order_day(entries, days[date], balance)
+            order.extend(day_order)
+            last = next((entries[i].balance for i in reversed(day_order) if entries[i].balance is not None), None)
+            if last is not None:
+                balance = last
+        return order
 
     @classmethod
     def find_balance_gaps(cls, entries: list[JournalEntry]) -> dict[int, Decimal]:
         """
         Check that each balance of a statement equals the previous balance plus the income minus the expense.
 
-        The order of the file is detected: the one giving the fewest breaks is taken as chronological.
-        A line without balance cannot be checked. A missing operation breaks the chain only once.
+        The lines are sorted by date, whatever the order of the file. Inside a day, they are ordered so that
+        the balances follow one another. A line without balance cannot be checked. A missing operation
+        breaks the chain only once.
 
         Args:
             entries: Entries parsed from one statement, in file order.

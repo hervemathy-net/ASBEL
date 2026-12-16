@@ -149,6 +149,46 @@ class TestBankParserManager(unittest.TestCase):
         self.assertTrue(all(entry.balance_gap == Decimal("0.00") for entry in entries))
         self.assertIsNone(BankParserManager.get_closing_balance(entries))
 
+    def test_several_operations_of_a_day_follow_the_balances(self):
+        # Newest day first, but the operations of the 11th are listed oldest first
+        newest_first = (
+            "12/03/2026;-25,00;C;x;1050,00",
+            "11/03/2026;-20,00;B1;x;1080,00",
+            "11/03/2026;-5,00;B2;x;1075,00",
+            "10/03/2026;100,00;A;x;1100,00",
+        )
+        # Oldest day first, but the operations of the 11th are listed newest first
+        oldest_first = (
+            "10/03/2026;100,00;A;x;1100,00",
+            "11/03/2026;-5,00;B2;x;1075,00",
+            "11/03/2026;-20,00;B1;x;1080,00",
+            "12/03/2026;-25,00;C;x;1050,00",
+        )
+        for rows in (newest_first, oldest_first):
+            entries = self._parse_statement(rows)
+            self.assertTrue(all(entry.balance_gap == Decimal("0.00") for entry in entries))
+            self.assertEqual(BankParserManager.get_closing_balance(entries), ("2026-03-12", Decimal("1050.00")))
+
+    def test_closing_balance_is_the_last_of_the_last_day(self):
+        rows = (
+            "10/03/2026;100,00;A;x;1100,00",
+            "11/03/2026;-5,00;B2;x;1075,00",
+            "11/03/2026;-20,00;B1;x;1080,00",
+        )
+        entries = self._parse_statement(rows)
+        self.assertEqual(BankParserManager.get_closing_balance(entries), ("2026-03-11", Decimal("1075.00")))
+
+    def test_gap_is_still_flagged_inside_a_day(self):
+        # The operation of -50.00 is missing between B1 and B2
+        rows = (
+            "10/03/2026;100,00;A;x;1100,00",
+            "11/03/2026;-20,00;B1;x;1080,00",
+            "11/03/2026;-5,00;B2;x;1025,00",
+        )
+        entries = self._parse_statement(rows)
+        gaps = {entry.counterparty: entry.balance_gap for entry in entries}
+        self.assertEqual(gaps, {"A": Decimal("0.00"), "B1": Decimal("0.00"), "B2": Decimal("-50.00")})
+
     def test_entry_serialization_keeps_missing_balance(self):
         data = JournalEntry(date="2026-03-10", income=Decimal("5.00")).to_dict()
         self.assertIsNone(data["balance"])
