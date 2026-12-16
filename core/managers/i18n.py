@@ -220,7 +220,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     # Satellites
     "vat_franchise_calc": {"fr": "Franchise TVA", "nl": "Btw-vrijstelling", "de": "MwSt.-Befreiung", "en": "VAT franchise"},
     "patrimony_tax_calc": {"fr": "Taxe patrimoine", "nl": "Vermogenstaks", "de": "Vermögenssteuer", "en": "Patrimony tax"},
-    "depreciation_calc": {"fr": "Amortissements", "nl": "Afschrijvingen", "de": "Abschreibungen", "en": "Depreciation"},
     # Reports
     "full_journal_pdf": {"fr": "Livre-Journal PDF", "nl": "Volledig Boek PDF", "de": "Journal PDF", "en": "Full Journal PDF"},
     "annex_8_pdf": {
@@ -5909,12 +5908,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Die jährliche Vermögenssteuer (IPM) simulieren",
         "en": "Simulate the annual patrimony tax (IPM)",
     },
-    "rt_depreciation_tooltip": {
-        "fr": "Calculer la dotation annuelle d'un amortissement linéaire",
-        "nl": "De jaarlijkse afschrijving volgens de lineaire methode berekenen",
-        "de": "Die jährliche Abschreibung nach der linearen Methode berechnen",
-        "en": "Compute the annual charge of a straight-line depreciation",
-    },
     "rt_col_module": {
         "fr": "Module / Outil Réglementaire",
         "nl": "Module / Wettelijk Hulpmiddel",
@@ -6213,18 +6206,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "(tarief per schijf van 0,15 %, 0,30 % en 0,45 % boven {threshold})",
         "de": "(gestaffelte Sätze von 0,15 %, 0,30 % und 0,45 % über {threshold})",
         "en": "(bracket rates of 0.15 %, 0.30 % and 0.45 % above {threshold})",
-    },
-    "rt_depreciation_window": {
-        "fr": "Calculateur d'Amortissements Linéaires",
-        "nl": "Calculator Lineaire Afschrijvingen",
-        "de": "Rechner Lineare Abschreibungen",
-        "en": "Straight-Line Depreciation Calculator",
-    },
-    "rt_depreciation_header": {
-        "fr": "Tableau d'Amortissement du Matériel et Équipements",
-        "nl": "Afschrijvingstabel van Materiaal en Uitrusting",
-        "de": "Abschreibungstabelle für Material und Ausrüstung",
-        "en": "Depreciation Schedule of Equipment",
     },
     "rt_dep_value": {
         "fr": "Valeur d'acquisition (€) :",

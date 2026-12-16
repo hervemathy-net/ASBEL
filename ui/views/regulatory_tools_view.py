@@ -1,13 +1,13 @@
 """
 Regulatory Tools View — ASB€L
-Belgian regulatory calculators: VAT franchise, heritage tax and depreciation, plus the register of the fixed assets.
+Belgian regulatory calculators: VAT franchise and heritage tax, plus the register of the fixed assets.
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import datetime
 from decimal import Decimal
 
-from core.calculators.regulatory import DepreciationCalculator, HeritageTaxCalculator, VATCalculator
+from core.calculators.regulatory import HeritageTaxCalculator, VATCalculator
 from core.managers.fixed_assets import FixedAssetManager
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
@@ -43,7 +43,7 @@ def _format_eur(value) -> str:
 
 
 class RegulatoryToolsView(BaseResponsiveView):
-    """View listing the Belgian regulatory calculators (VAT, heritage tax, depreciation) and the fixed assets register."""
+    """View listing the Belgian regulatory calculators (VAT, heritage tax) and the fixed assets register."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -64,10 +64,9 @@ class RegulatoryToolsView(BaseResponsiveView):
 
         self.vat_button = create_button(I18nManager.tr("vat_franchise_calc"), role="secondary", icon="calculator", on_click=self._vat_dialog)
         self.heritage_button = create_button(I18nManager.tr("patrimony_tax_calc"), role="secondary", icon="reports", on_click=self._heritage_tax_dialog)
-        self.depreciation_button = create_button(I18nManager.tr("depreciation_calc"), role="secondary", icon="calendar", on_click=self._depreciation_dialog)
         self.assets_button = create_button(I18nManager.tr("rt_assets_button"), role="secondary", icon="reports", on_click=self._assets_dialog)
 
-        buttons = [self.vat_button, self.heritage_button, self.depreciation_button, self.assets_button]
+        buttons = [self.vat_button, self.heritage_button, self.assets_button]
         actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
         self.content_layout.addWidget(actions_frame)
 
@@ -98,7 +97,6 @@ class RegulatoryToolsView(BaseResponsiveView):
         buttons = (
             (self.vat_button, "vat_franchise_calc", "rt_vat_tooltip"),
             (self.heritage_button, "patrimony_tax_calc", "rt_heritage_tooltip"),
-            (self.depreciation_button, "depreciation_calc", "rt_depreciation_tooltip"),
             (self.assets_button, "rt_assets_button", "rt_assets_tooltip"),
         )
         for button, label_key, tooltip_key in buttons:
@@ -239,41 +237,6 @@ class RegulatoryToolsView(BaseResponsiveView):
         recompute()
 
         self._add_footer(dlg, lay, "ipm", I18nManager.tr("rt_help_ipm"), I18nManager.tr("rt_help_ipm_tooltip"))
-        dlg.exec()
-
-    def _depreciation_dialog(self):
-        dlg, lay = self._create_dialog(I18nManager.tr("rt_depreciation_window"), I18nManager.tr("rt_depreciation_header"), 500, 360)
-
-        f_lay = QFormLayout()
-        spn_value = QDoubleSpinBox()
-        spn_value.setRange(1.0, 100000.0)
-        spn_value.setValue(1500.0)
-        spn_value.setSuffix(" €")
-
-        spn_duration = QSpinBox()
-        spn_duration.setRange(1, 30)
-        spn_duration.setValue(5)
-        spn_duration.setSuffix(I18nManager.tr("rt_years_suffix"))
-
-        f_lay.addRow(I18nManager.tr("rt_dep_value"), spn_value)
-        f_lay.addRow(I18nManager.tr("rt_dep_duration"), spn_duration)
-        lay.addLayout(f_lay)
-
-        lbl_res = QLabel()
-        lbl_res.setWordWrap(True)
-        lay.addWidget(lbl_res)
-
-        result_label = I18nManager.tr("rt_dep_result")
-
-        def recompute():
-            annual = DepreciationCalculator.linear_annual(spn_value.value(), spn_duration.value())
-            lbl_res.setText(f"<b>{result_label}</b> <font color='{ThemeManager.get_color_hex('info')}'><b>{self._per_year(annual)}</b></font>")
-
-        spn_value.valueChanged.connect(recompute)
-        spn_duration.valueChanged.connect(recompute)
-        recompute()
-
-        self._add_footer(dlg, lay)
         dlg.exec()
 
     # ------------------------------------------------------------------
