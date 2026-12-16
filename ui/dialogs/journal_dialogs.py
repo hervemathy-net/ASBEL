@@ -14,6 +14,7 @@ from core.managers.journal_numbering import renumber_entries
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH, JournalEntry
+from core.utils.entry_ids import next_entry_id
 from core.utils.filenames import DOCUMENTS_DIR, META_FILE
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
@@ -341,7 +342,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         previous_doc = str(item_to_edit.get("supporting_doc") or "—") if is_edit else "—"
         supporting_doc = pending_doc["existing"] or previous_doc
         journal_entry = JournalEntry(
-            entry_id=item_to_edit.get("entry_id") if is_edit else None,
+            entry_id=(item_to_edit.get("entry_id") if is_edit else None) or next_entry_id(journal_data),
             date=txt_date.text().strip(),
             counterparty=txt_counterparty.text().strip() or I18nManager.tr("jr_default_counterparty"),
             reason=reason,

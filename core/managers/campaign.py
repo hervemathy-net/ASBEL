@@ -9,7 +9,7 @@ import re
 from decimal import Decimal
 from typing import Any
 
-from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_PAID, ORDER_PAID_TRANSFER, PAID_STATUSES
+from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_CANCELLED, ORDER_PAID, ORDER_PAID_TRANSFER, PAID_STATUSES
 from core.utils.money import quantize_money, to_money
 from core.utils.structured_reference import normalize_reference
 
@@ -108,9 +108,74 @@ class CampaignManager:
                     order["received_amount"] = float(income)
                 order["status"] = status
                 order["payment_date"] = entry.get("date", "")
+                if entry.get("entry_id") is not None:
+                    order["journal_entry_id"] = entry["entry_id"]
                 break
 
         return paid_count, check_count
+
+    @staticmethod
+    def summarize_closing(orders_list: list[dict[str, Any]]) -> dict[str, Any]:
+        """
+        Summarize the orders of a campaign for its closing report.
+
+        Cancelled orders are ignored. The paid orders give the amount collected, the orders whose payment
+        has to be checked give the amount received, and the others give the amount still to collect.
+
+        Args:
+            orders_list: Orders of the campaign.
+
+        Returns:
+            A dictionary with ``order_count``, ``paid_count``, ``paid_total``, ``check_count``, ``check_total``,
+            ``pending_count`` and ``pending_total`` (totals are ``Decimal``).
+        """
+        summary = {
+            "order_count": 0,
+            "paid_count": 0,
+            "paid_total": Decimal("0.00"),
+            "check_count": 0,
+            "check_total": Decimal("0.00"),
+            "pending_count": 0,
+            "pending_total": Decimal("0.00"),
+        }
+        for order in orders_list:
+            status = str(order.get("status", ""))
+            if status == ORDER_CANCELLED:
+                continue
+            summary["order_count"] += 1
+            if status in PAID_STATUSES:
+                group, amount = "paid", to_money(order.get("amount"))
+            elif status == ORDER_AMOUNT_CHECK:
+                group, amount = "check", to_money(order.get("received_amount"))
+            else:
+                group, amount = "pending", to_money(order.get("amount"))
+            summary[f"{group}_count"] += 1
+            summary[f"{group}_total"] += amount
+        return summary
+
+    @staticmethod
+    def find_campaign_entries(campaign_name: str, orders_list: list[dict[str, Any]], journal_data: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """
+        Find the journal entries belonging to a campaign.
+
+        An entry belongs to the campaign when an order was matched with it (``journal_entry_id``),
+        or when its reason is the name of the campaign (entries typed by hand).
+
+        Args:
+            campaign_name: Name of the campaign.
+            orders_list: Orders of this campaign.
+            journal_data: Journal entries.
+
+        Returns:
+            The matching entries (the same dictionaries as in ``journal_data``).
+        """
+        linked_ids = {str(order["journal_entry_id"]) for order in orders_list if order.get("journal_entry_id") is not None}
+        name = str(campaign_name).lower()
+        return [
+            entry
+            for entry in journal_data
+            if (entry.get("entry_id") is not None and str(entry["entry_id"]) in linked_ids) or str(entry.get("reason", "")).lower() == name
+        ]
 
     @staticmethod
     def next_order_number(orders_list: list[dict[str, Any]], year: int) -> int:

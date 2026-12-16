@@ -3,7 +3,7 @@
 from decimal import Decimal
 
 from core.managers.campaign import CampaignManager
-from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_PAID_TRANSFER, ORDER_PENDING
+from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_CANCELLED, ORDER_PAID_TRANSFER, ORDER_PENDING
 
 REFERENCE = "+++202/6000/00117+++"
 
@@ -79,3 +79,35 @@ def test_settle_amount_check_keeps_a_different_amount():
     order = make_order(amount=11.0, status=ORDER_AMOUNT_CHECK, received_amount=12.5)
     CampaignManager.settle_amount_check(order)
     assert order["status"] == ORDER_AMOUNT_CHECK
+
+
+def test_matched_order_keeps_the_id_of_the_entry():
+    orders = [make_order()]
+    payment = dict(make_payment(12.5), entry_id=7)
+    CampaignManager.match_payments(orders, [payment])
+    assert orders[0]["journal_entry_id"] == 7
+
+
+def test_summarize_closing_separates_paid_to_check_and_pending():
+    orders = [
+        make_order(amount=10.0, status=ORDER_PAID_TRANSFER),
+        make_order(amount=20.0, status=ORDER_AMOUNT_CHECK, received_amount=15.0),
+        make_order(amount=5.0),
+        make_order(amount=8.0, status=ORDER_CANCELLED),
+    ]
+    summary = CampaignManager.summarize_closing(orders)
+    assert summary["order_count"] == 3
+    assert (summary["paid_count"], summary["paid_total"]) == (1, Decimal("10.00"))
+    assert (summary["check_count"], summary["check_total"]) == (1, Decimal("15.00"))
+    assert (summary["pending_count"], summary["pending_total"]) == (1, Decimal("5.00"))
+
+
+def test_find_campaign_entries_by_id_and_by_reason():
+    orders = [make_order(journal_entry_id=3)]
+    journal = [
+        {"entry_id": 3, "reason": "+++202/6000/00117+++"},
+        {"entry_id": 4, "reason": "Souper"},
+        {"entry_id": 5, "reason": "Autre"},
+    ]
+    found = CampaignManager.find_campaign_entries("souper", orders, journal)
+    assert [entry["entry_id"] for entry in found] == [3, 4]

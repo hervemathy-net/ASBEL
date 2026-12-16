@@ -2951,6 +2951,22 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Name der endgültig abzuschließenden Aktion ({names}):",
         "en": "Name of the campaign to close permanently ({names}):",
     },
+    "cp_close_unpaid": {
+        "fr": "<b>Des commandes de cette campagne ne sont pas soldées :</b><br><br>• Non payées : {pending}<br>• Montant à vérifier : {check}<br><br>"
+        "Le bilan de clôture les signalera. Voulez-vous clôturer quand même ?",
+        "nl": "<b>Een aantal bestellingen van deze campagne zijn niet vereffend:</b><br><br>• Niet betaald: {pending}<br>• Bedrag te controleren: {check}<br><br>"
+        "De afsluitingsbalans zal ze vermelden. Wilt u toch afsluiten?",
+        "de": "<b>Einige Bestellungen dieser Aktion sind nicht beglichen:</b><br><br>• Nicht bezahlt: {pending}<br>• Betrag zu prüfen: {check}<br><br>"
+        "Die Abschlussbilanz wird sie ausweisen. Möchten Sie trotzdem abschließen?",
+        "en": "<b>Some orders of this campaign are not settled:</b><br><br>• Unpaid: {pending}<br>• Amount to check: {check}<br><br>"
+        "The closing report will list them. Do you want to close anyway?",
+    },
+    "cp_close_failed": {
+        "fr": "Impossible de créer le bilan de clôture : {error}",
+        "nl": "De afsluitingsbalans kon niet worden aangemaakt: {error}",
+        "de": "Die Abschlussbilanz konnte nicht erstellt werden: {error}",
+        "en": "Unable to create the closing report: {error}",
+    },
     "cp_close_save": {
         "fr": "Sélectionner l'emplacement de sauvegarde du Bilan de Clôture PDF",
         "nl": "Kies waar de Afsluitingsbalans PDF wordt opgeslagen",
@@ -7924,7 +7940,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "1. RÉSULTATS FINANCIERS :\n"
         "----------------------------------------------------------------------\n"
         "Nombre de commandes traitées : {count}\n"
-        "Montant total encaissé : {total}\n\n"
+        "Commandes payées : {paid_count}\n"
+        "Montant total encaissé : {total}\n"
+        "Paiements à vérifier ({check_count}) : montant reçu {check_total}\n"
+        "Reste à encaisser ({pending_count} commande(s)) : {pending_total}\n\n"
         "2. ATTESTATION DE CONFORMITÉ NUMÉRIQUE :\n"
         "----------------------------------------------------------------------\n"
         "Le présent bilan récapitule l'ensemble des souscriptions et encaissements\n"
@@ -7941,7 +7960,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "1. FINANCIËLE RESULTATEN:\n"
         "----------------------------------------------------------------------\n"
         "Aantal verwerkte bestellingen: {count}\n"
-        "Totaal geïnd bedrag: {total}\n\n"
+        "Betaalde bestellingen: {paid_count}\n"
+        "Totaal geïnd bedrag: {total}\n"
+        "Te controleren betalingen ({check_count}): ontvangen bedrag {check_total}\n"
+        "Nog te innen ({pending_count} bestelling(en)): {pending_total}\n\n"
         "2. VERKLARING VAN DIGITALE CONFORMITEIT:\n"
         "----------------------------------------------------------------------\n"
         "Deze balans vat alle inschrijvingen en inningen samen\n"
@@ -7958,7 +7980,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "1. FINANZERGEBNISSE:\n"
         "----------------------------------------------------------------------\n"
         "Anzahl bearbeiteter Bestellungen: {count}\n"
-        "Gesamtbetrag der Einnahmen: {total}\n\n"
+        "Bezahlte Bestellungen: {paid_count}\n"
+        "Gesamtbetrag der Einnahmen: {total}\n"
+        "Zu prüfende Zahlungen ({check_count}): erhaltener Betrag {check_total}\n"
+        "Noch einzuziehen ({pending_count} Bestellung(en)): {pending_total}\n\n"
         "2. BESCHEINIGUNG DER DIGITALEN KONFORMITÄT:\n"
         "----------------------------------------------------------------------\n"
         "Diese Bilanz fasst alle Zeichnungen und Einnahmen zusammen,\n"
@@ -7975,7 +8000,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "1. FINANCIAL RESULTS:\n"
         "----------------------------------------------------------------------\n"
         "Number of orders processed: {count}\n"
-        "Total amount collected: {total}\n\n"
+        "Paid orders: {paid_count}\n"
+        "Total amount collected: {total}\n"
+        "Payments to check ({check_count}): amount received {check_total}\n"
+        "Still to collect ({pending_count} order(s)): {pending_total}\n\n"
         "2. DIGITAL COMPLIANCE STATEMENT:\n"
         "----------------------------------------------------------------------\n"
         "This report summarizes all the subscriptions and payments\n"

@@ -26,9 +26,12 @@ from core.models.campaign import (
     ORDER_PENDING,
     PAID_STATUSES,
 )
-from core.utils.filenames import CAMPAIGN_EXPORT_FILE, CAMPAIGNS_FILE
+from core.utils.entry_ids import assign_entry_ids
+from core.utils.filenames import CAMPAIGN_EXPORT_FILE, CAMPAIGNS_FILE, DOCUMENTS_DIR, JOURNAL_FILE
 from core.utils.organization import get_organization_metadata
+from core.utils.session_files import read_session_json, write_session_json
 from core.utils.structured_reference import next_structured_reference
+from core.utils.supporting_docs import copy_document, has_supporting_doc
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import (
     ask_confirmation,
@@ -798,14 +801,10 @@ def match_payments(parent_widget, on_updated=None):
 
     campaigns_data = _get_campaigns_data(parent_widget)
 
-    journal_path = SessionManager.get_path("journal.json")
-    journal_data = []
-    if journal_path.exists():
-        try:
-            with open(journal_path, encoding="utf-8") as f:
-                journal_data = json.load(f)
-        except Exception as err:
-            _log_ignored(err)
+    journal_data = read_session_json(JOURNAL_FILE, [])
+    # An order keeps the id of the entry that paid it, so every entry needs one
+    if assign_entry_ids(journal_data):
+        write_session_json(JOURNAL_FILE, journal_data)
 
     paid_count, check_count = CampaignManager.match_payments(campaigns_data, journal_data)
 
@@ -895,10 +894,13 @@ def close_campaign(parent_widget, on_updated=None):
         return
 
     orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
-    for order in orders:
-        order["closed"] = True
-        order["campaign_status"] = CAMPAIGN_CLOSED
-    _save_campaigns(campaigns_data)
+    summary = CampaignManager.summarize_closing(orders)
+    if (summary["pending_count"] or summary["check_count"]) and not ask_confirmation(
+        parent_widget,
+        I18nManager.tr("cp_close_dialog_title"),
+        I18nManager.tr("cp_close_unpaid").format(pending=summary["pending_count"], check=summary["check_count"]),
+    ):
+        return
 
     today = datetime.date.today().strftime("%d/%m/%Y")
     slug = campaign_name.replace(" ", "_").replace("'", "_")
@@ -911,32 +913,46 @@ def close_campaign(parent_widget, on_updated=None):
     if not target_path.lower().endswith(".pdf"):
         target_path += ".pdf"
 
-    documents_dir = SessionManager.get_path("documents")
-    documents_dir.mkdir(parents=True, exist_ok=True)
     pdf_path = Path(target_path)
+    report = I18nManager.tr("cp_close_report").format(
+        name=campaign_name,
+        date=today,
+        count=summary["order_count"],
+        paid_count=summary["paid_count"],
+        total=_format_euro(summary["paid_total"]),
+        check_count=summary["check_count"],
+        check_total=_format_euro(summary["check_total"]),
+        pending_count=summary["pending_count"],
+        pending_total=_format_euro(summary["pending_total"]),
+    )
 
-    total_collected = sum(float(x.get("amount", 0) or 0) for x in orders)
+    # The report is attached to the entries of the campaign that have no document yet
+    journal_data = read_session_json(JOURNAL_FILE, [])
+    entries = [entry for entry in CampaignManager.find_campaign_entries(campaign_name, orders, journal_data) if not has_supporting_doc(entry)]
+    first = min(entries, key=lambda entry: str(entry.get("number", ""))) if entries else {}
 
-    report = I18nManager.tr("cp_close_report").format(name=campaign_name, date=today, count=len(orders), total=_format_euro(total_collected))
+    try:
+        with open(pdf_path, "w", encoding="utf-8") as f:
+            f.write(report)
+        doc_name = copy_document(
+            pdf_path,
+            first.get("number", ""),
+            first.get("counterparty") or campaign_name,
+            SessionManager.get_path(DOCUMENTS_DIR),
+        )
+    except OSError as err:
+        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cp_close_failed").format(error=err), "error")
+        return
 
-    with open(pdf_path, "w", encoding="utf-8") as f:
-        f.write(report)
+    for entry in entries:
+        entry["supporting_doc"] = doc_name
+    if entries:
+        write_session_json(JOURNAL_FILE, journal_data)
 
-    journal_path = SessionManager.get_path("journal.json")
-    if journal_path.exists():
-        try:
-            with open(journal_path, encoding="utf-8") as f:
-                journal_data = json.load(f)
-            updated = False
-            for entry in journal_data:
-                if str(entry.get("reason", "")).lower() == campaign_name.lower():
-                    entry["supporting_doc"] = report_name
-                    updated = True
-            if updated:
-                with open(journal_path, "w", encoding="utf-8") as f:
-                    json.dump(journal_data, f, indent=2, ensure_ascii=False)
-        except Exception as err:
-            _log_ignored(err)
+    for order in orders:
+        order["closed"] = True
+        order["campaign_status"] = CAMPAIGN_CLOSED
+    _save_campaigns(campaigns_data)
 
     if on_updated:
         on_updated()
@@ -944,7 +960,7 @@ def close_campaign(parent_widget, on_updated=None):
     show_message(
         parent_widget,
         I18nManager.tr("cp_closed_title"),
-        I18nManager.tr("cp_closed_done").format(name=campaign_name, report=report_name),
+        I18nManager.tr("cp_closed_done").format(name=campaign_name, report=doc_name),
         "success",
     )
 
