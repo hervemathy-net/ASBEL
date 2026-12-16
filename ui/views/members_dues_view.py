@@ -8,7 +8,7 @@ import csv
 import webbrowser
 from decimal import Decimal
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from core.managers.dues_reconciliation import DuesReconciliationManager
 from core.managers.i18n import I18nManager
@@ -195,9 +195,8 @@ class MembersDuesView(BaseResponsiveView):
     @staticmethod
     def _open_mail(address: str, subject: str, body: str) -> bool:
         """Open the default mail client with a prefilled message. Return False when it cannot be opened."""
-        body_crlf = body.replace("\n", "\r\n")
-        url = f"mailto:{quote(address, safe='@')}?subject={quote(subject, safe='')}&body={quote(body_crlf, safe='')}"
-        return webbrowser.open(url)
+        query = urlencode({"subject": subject, "body": body.replace("\n", "\r\n")}, quote_via=quote)
+        return webbrowser.open(f"mailto:{quote(address, safe='@')}?{query}")
 
     def _send_dues_call_action(self):
         """Open a prefilled e-mail with the dues call (amount, bank details and structured communication)."""
