@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import datetime
+import html
 import os
 from decimal import Decimal
 
@@ -17,7 +18,7 @@ from core.utils.filenames import DOCUMENTS_DIR, META_FILE
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
 from core.utils.session_files import read_session_json, write_session_json
-from core.utils.supporting_docs import copy_document, get_doc_label, is_managed_name
+from core.utils.supporting_docs import copy_document, delete_document, get_doc_label, has_supporting_doc, is_doc_shared, is_managed_name
 from ui.components.material_table import MaterialTable
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
@@ -465,7 +466,48 @@ def edit_opening_balances(parent_widget, on_updated=None):
 
 def is_doc_missing(entry: dict) -> bool:
     """Return True when a journal entry has no supporting document attached."""
-    return str(entry.get("supporting_doc") or "") in ("", "—", "-", "None", "null")
+    return not has_supporting_doc(entry)
+
+
+def get_document_notice(entry: dict, entries: list) -> str:
+    """
+    Build the text added to the confirmation of the deletion of an entry, about its supporting document.
+
+    Args:
+        entry: Entry about to be deleted.
+        entries: Entries of the journal (including this one).
+
+    Returns:
+        An HTML fragment saying that the document is deleted too, or kept because another entry uses it
+        (empty string when the entry has no document).
+    """
+    if not has_supporting_doc(entry):
+        return ""
+    key = "jr_delete_doc_shared" if is_doc_shared(entry, entries) else "jr_delete_doc_removed"
+    return "<br><br>" + I18nManager.tr(key).format(name=html.escape(str(entry["supporting_doc"])))
+
+
+def release_document(parent_widget, entry: dict, entries: list):
+    """
+    Delete the supporting document of an entry that has just been removed from the journal.
+
+    The document is kept when another entry still uses it. A failure is reported to the user.
+
+    Args:
+        parent_widget: widget the message is attached to.
+        entry: Entry that has been removed.
+        entries: Entries remaining in the journal.
+    """
+    if not has_supporting_doc(entry) or is_doc_shared(entry, entries):
+        return
+    name = str(entry["supporting_doc"])
+    if not delete_document(name, SessionManager.get_path(DOCUMENTS_DIR)):
+        show_message(
+            parent_widget,
+            I18nManager.tr("error"),
+            I18nManager.tr("jr_delete_doc_failed").format(name=html.escape(name)),
+            "warning",
+        )
 
 
 def attach_missing_docs(parent_widget, journal_data: list, on_updated=None):

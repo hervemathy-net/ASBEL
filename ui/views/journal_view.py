@@ -22,7 +22,13 @@ from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.detail_dialogs import show_supporting_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.import_preset_dialogs import check_bank_balance, edit_import_preset, import_statement_file
-from ui.dialogs.journal_dialogs import attach_missing_docs, edit_journal_entry, edit_opening_balances
+from ui.dialogs.journal_dialogs import (
+    attach_missing_docs,
+    edit_journal_entry,
+    edit_opening_balances,
+    get_document_notice,
+    release_document,
+)
 from ui.dialogs.messages import (
     ask_confirmation,
     ask_file_path,
@@ -255,17 +261,20 @@ class JournalView(BaseResponsiveView):
             current_row = table.currentRow() if hasattr(table, "currentRow") else -1
             if 0 <= current_row < len(entries):
                 entry = entries[current_row]
+                confirmation = I18nManager.tr("jr_delete_confirm").format(
+                    counterparty=entry.get("counterparty", "—"),
+                    reason=entry.get("reason", "—"),
+                    date=entry.get("date", "—"),
+                )
                 if ask_confirmation(
                     self,
                     I18nManager.tr("jr_delete_confirm_title"),
-                    I18nManager.tr("jr_delete_confirm").format(
-                        counterparty=entry.get("counterparty", "—"),
-                        reason=entry.get("reason", "—"),
-                        date=entry.get("date", "—"),
-                    ),
+                    confirmation + get_document_notice(entry, self.journal_data),
                 ):
                     if entry in self.journal_data:
                         self.journal_data.remove(entry)
+                    # The document is deleted before the renumbering, which only renames the remaining ones
+                    release_document(self, entry, self.journal_data)
                     self._renumber_journal(interactive=False)
                     self.refresh_data()
                     show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("jr_deleted"), "success")

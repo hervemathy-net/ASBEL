@@ -14,6 +14,7 @@ from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
 from core.utils.supporting_docs import get_doc_label
 from ui.components.material_table import MaterialTable
+from ui.dialogs.journal_dialogs import get_document_notice, release_document
 from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
 from ui.dialogs.reasons_dialog import load_reasons_categories
 from ui.managers.factory import create_button
@@ -386,9 +387,11 @@ def search_journal(parent_widget, on_updated=None):
         row = table_widget.currentRow() if table_widget else -1
         if 0 <= row < len(filtered):
             entry = filtered[row]
-            if ask_confirmation(dlg, I18nManager.tr("jr_delete_title"), I18nManager.tr("sr_delete_confirm").format(number=entry.get("number", ""))):
+            confirmation = I18nManager.tr("sr_delete_confirm").format(number=entry.get("number", ""))
+            if ask_confirmation(dlg, I18nManager.tr("jr_delete_title"), confirmation + get_document_notice(entry, journal_data)):
                 if entry in journal_data:
                     journal_data.remove(entry)
+                    release_document(dlg, entry, journal_data)
                     write_session_json(JOURNAL_FILE, journal_data)
                     if callable(on_updated):
                         on_updated()

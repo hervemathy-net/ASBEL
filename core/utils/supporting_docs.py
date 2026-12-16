@@ -4,6 +4,7 @@ ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import logging
 import re
 import shutil
 import unicodedata
@@ -14,8 +15,13 @@ from typing import Any
 from core.utils.filenames import DOCUMENTS_META_FILE
 from core.utils.session_files import read_session_json, write_session_json
 
+logger = logging.getLogger("ASBEL.SupportingDocs")
+
 _MAX_LENGTH = 30
 _MANAGED_PATTERN = re.compile(r"^\d{3,}_")
+
+# Values stored in ``supporting_doc`` when an entry has no document.
+_NO_DOCUMENT = ("", "—", "-", "None", "null")
 
 
 def clean_name(text: str) -> str:
@@ -63,6 +69,55 @@ def build_doc_name(number: str, counterparty: str, source_name: str, existing_na
         name = f"{stem}-{index}{extension}"
         index += 1
     return name
+
+
+def has_supporting_doc(entry: dict[str, Any]) -> bool:
+    """Tell whether a journal entry has a supporting document attached."""
+    return str(entry.get("supporting_doc") or "") not in _NO_DOCUMENT
+
+
+def is_doc_shared(entry: dict[str, Any], entries: list[dict[str, Any]]) -> bool:
+    """
+    Tell whether another entry of the journal uses the same supporting document as an entry.
+
+    Args:
+        entry: Journal entry whose document is checked.
+        entries: Journal entries; the entry itself (same object) is ignored.
+
+    Returns:
+        True when at least one other entry references the same document.
+    """
+    if not has_supporting_doc(entry):
+        return False
+    doc = str(entry["supporting_doc"])
+    return any(other is not entry and str(other.get("supporting_doc") or "") == doc for other in entries)
+
+
+def delete_document(name: str, docs_dir: str | Path) -> bool:
+    """
+    Delete a supporting document and its filing information (``documents_meta.json``).
+
+    A document that is already missing counts as deleted.
+
+    Args:
+        name: File name of the document.
+        docs_dir: Documents directory.
+
+    Returns:
+        True when the document is gone, False when the file could not be deleted.
+    """
+    file_name = Path(str(name)).name
+    try:
+        (Path(docs_dir) / file_name).unlink(missing_ok=True)
+    except OSError as err:
+        logger.warning(f"Cannot delete the document {file_name}: {err}")
+        return False
+
+    meta = read_session_json(DOCUMENTS_META_FILE, {})
+    files = meta.get("files") if isinstance(meta, dict) else None
+    if isinstance(files, dict) and files.pop(file_name, None) is not None:
+        write_session_json(DOCUMENTS_META_FILE, meta)
+    return True
 
 
 def is_managed_name(name: str) -> bool:

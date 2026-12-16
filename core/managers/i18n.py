@@ -559,6 +559,24 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Der Eintrag wurde aus dem Journal gelöscht.",
         "en": "The entry has been deleted from the Journal.",
     },
+    "jr_delete_doc_removed": {
+        "fr": "<b>Attention :</b> la pièce justificative <b>{name}</b> sera aussi supprimée définitivement.",
+        "nl": "<b>Opgelet:</b> het bewijsstuk <b>{name}</b> wordt ook definitief verwijderd.",
+        "de": "<b>Achtung:</b> Der Beleg <b>{name}</b> wird ebenfalls endgültig gelöscht.",
+        "en": "<b>Warning:</b> the supporting document <b>{name}</b> will also be permanently deleted.",
+    },
+    "jr_delete_doc_shared": {
+        "fr": "La pièce justificative <b>{name}</b> est utilisée par une autre écriture : elle sera conservée.",
+        "nl": "Het bewijsstuk <b>{name}</b> wordt door een andere inschrijving gebruikt: het blijft bewaard.",
+        "de": "Der Beleg <b>{name}</b> wird von einem anderen Eintrag verwendet: Er bleibt erhalten.",
+        "en": "The supporting document <b>{name}</b> is used by another entry: it will be kept.",
+    },
+    "jr_delete_doc_failed": {
+        "fr": "L'écriture a été supprimée, mais la pièce justificative <b>{name}</b> n'a pas pu être supprimée de l'exercice.",
+        "nl": "De inschrijving is verwijderd, maar het bewijsstuk <b>{name}</b> kon niet uit het boekjaar worden verwijderd.",
+        "de": "Der Eintrag wurde gelöscht, aber der Beleg <b>{name}</b> konnte nicht aus dem Geschäftsjahr gelöscht werden.",
+        "en": "The entry has been deleted, but the supporting document <b>{name}</b> could not be deleted from the fiscal year.",
+    },
     "jr_presets_title": {
         "fr": "Édition des modèles d'importation",
         "nl": "Bewerken van de importsjablonen",
