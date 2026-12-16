@@ -15,7 +15,7 @@
 Kleinen Vereinigungen (Schulen, Sportvereine, Nachbarschaftskomitees, Kulturkreise) fehlen oft einfache, kostenlose Werkzeuge, die auf die belgischen Vorschriften zugeschnitten sind. ASB€L bietet eine ethische und souveräne Alternative:
 
 * **100 % lokal und vertraulich:** Es ist kein externer Webserver beteiligt. Die Finanzdaten, das Mitgliederverzeichnis und die Belege bleiben ausschließlich unter der Kontrolle der Vorstandsmitglieder.
-* **Eigenständiger Geschäftsjahrcontainer (`.asbel`):** Ein vollständiges Geschäftsjahr (Buchhaltung, Kontaktdaten, Mitgliederverzeichnis, Protokolle und angehängte Dateien) wird in einer einzigen Datei gebündelt, mit SHA-256-Integritätsprüfung.
+* **Eigenständiger Geschäftsjahrcontainer (`.asbel`):** Ein vollständiges Geschäftsjahr (Buchhaltung, Kontaktdaten, Mitgliederverzeichnis, Protokolle und angehängte Dateien) wird in einer einzigen Datei gebündelt, mit Integritätsprüfung. Externe Sicherungen werden mit einem Passwort verschlüsselt (AES-256).
 * **Auf die belgische Gesetzgebung ausgerichtet:**
   * Vereinfachte Einnahmen- und Ausgabenbuchhaltung, mit Anlage 8 als PDF (A4 quer).
   * Vermögensübersicht zum Abschluss, mit Anlage 7 als PDF (A4 hoch).
@@ -47,7 +47,7 @@ Die Anwendung hat zehn Hauptansichten, die über die Seitenleiste erreichbar sin
 | **Kasse** | Veranstaltungskasse: Tickets, Kassenbestand, Öffnen und Schließen der Sitzung, Kassenblatt und Export. |
 | **Mitglieder und Beiträge** | Mitgliederverzeichnis, Jahresbeiträge, Beitragsaufforderung mit EPC-SEPA-QR-Code, offizielles Verzeichnis als PDF, CSV-Export der Kontakte. |
 | **Verwaltung** | Beschlüsse der Generalversammlung, Prüfung der Beschlussfähigkeit, Veröffentlichungspflichten, Protokoll als PDF. |
-| **Dokumente** | Ablage der Belege nach Kategorie, SHA-256-Fingerabdrücke, externe Sicherung. |
+| **Dokumente** | Ablage der Belege nach Kategorie, externe Sicherung, mit einem Passwort verschlüsselt (AES-256). |
 | **Regulatorische Werkzeuge** | Belgische Rechner: MwSt.-Befreiungsschwelle, Vermögenssteuer (IPM), Aufwandsentschädigungen für Freiwillige und Abschreibung des Anlagevermögens. |
 | **Berichte** | PDF-Berichte: Anlage 8 (Jahresabschluss), Anlage 7 (Vermögen), vollständiges Journal und Haushaltsplan, mit einer Anzeige „aktuell" oder „neu zu erzeugen". |
 | **Einstellungen** | Sprache, Design (hell, dunkel, hohe Lesbarkeit), Schriftgröße und weitere Präferenzen. |
@@ -155,7 +155,7 @@ ASB€L enthält die folgenden Ressourcen Dritter, die ihre eigene Lizenz behalt
 | [Andika](https://software.sil.org/andika/) | Hauptschrift | SIL Open Font License 1.1, Copyright SIL Global. Siehe [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt). |
 | [Lucide](https://lucide.dev/) | Symbole (SVG) | ISC-Lizenz und MIT-Lizenz für die von Feather abgeleiteten Symbole. Siehe [`assets/icons/lucide/LICENSE`](assets/icons/lucide/LICENSE). |
 
-Die Oberfläche basiert auf [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/) und die PDF-Dokumente auf [ReportLab](https://www.reportlab.com/).
+Die Oberfläche basiert auf [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/), die PDF-Dokumente auf [ReportLab](https://www.reportlab.com/) und die Verschlüsselung der Sicherungen auf [cryptography](https://cryptography.io/).
 
 ---
 

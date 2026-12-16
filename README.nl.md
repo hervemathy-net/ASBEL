@@ -15,7 +15,7 @@
 Kleine verenigingen (scholen, sportclubs, wijkcomités, culturele kringen) beschikken vaak niet over eenvoudige, gratis tools die zijn afgestemd op de Belgische regelgeving. ASB€L biedt een ethisch en soeverein alternatief:
 
 * **100% lokaal en vertrouwelijk:** er is geen externe webserver bij betrokken. De financiële gegevens, het ledenregister en de bewijsstukken blijven onder de uitsluitende controle van de bestuurders.
-* **Zelfstandige boekjaarcontainer (`.asbel`):** een volledig jaarlijks boekjaar (boekhouding, contactgegevens, ledenregister, notulen en bijgevoegde bestanden) wordt in één bestand gebundeld, met een SHA-256-integriteitscontrole.
+* **Zelfstandige boekjaarcontainer (`.asbel`):** een volledig jaarlijks boekjaar (boekhouding, contactgegevens, ledenregister, notulen en bijgevoegde bestanden) wordt in één bestand gebundeld, met een integriteitscontrole. Externe back-ups worden versleuteld met een wachtwoord (AES-256).
 * **Ontworpen voor de Belgische wetgeving:**
   * Vereenvoudigde boekhouding van ontvangsten en uitgaven, met Bijlage 8 in PDF (A4 liggend).
   * Staat van het vermogen bij afsluiting, met Bijlage 7 in PDF (A4 staand).
@@ -47,7 +47,7 @@ De toepassing heeft tien hoofdweergaven, bereikbaar via de zijbalk.
 | **Kassa** | Evenementenkassa: tickets, kasvoorschot, openen en afsluiten van de sessie, kasblad en export. |
 | **Leden en bijdragen** | Ledenregister, jaarlijkse bijdragen, bijdrageoproep met EPC-SEPA-QR-code, officieel register in PDF, CSV-export van de contactgegevens. |
 | **Bestuur** | Akten van de algemene vergadering, controle van het quorum, publicatieverplichtingen, notulen in PDF. |
-| **Documenten** | Indeling van de bewijsstukken per categorie, SHA-256-vingerafdrukken, externe back-up. |
+| **Documenten** | Indeling van de bewijsstukken per categorie, externe back-up versleuteld met een wachtwoord (AES-256). |
 | **Regelgevende tools** | Belgische rekenmodules: btw-vrijstellingsdrempel, belasting op het vermogen (RPB), vrijwilligersvergoedingen en afschrijving van vaste activa. |
 | **Rapporten** | PDF-rapporten: Bijlage 8 (jaarrekening), Bijlage 7 (vermogen), volledig dagboek en voorlopige begroting, met een indicator « up-to-date » of « opnieuw te genereren ». |
 | **Instellingen** | Taal, thema (licht, donker, hoge leesbaarheid), lettergrootte en andere voorkeuren. |
@@ -155,7 +155,7 @@ ASB€L bevat de volgende bronnen van derden, die hun eigen licentie behouden:
 | [Andika](https://software.sil.org/andika/) | Hoofdlettertype | SIL Open Font License 1.1, copyright SIL Global. Zie [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt). |
 | [Lucide](https://lucide.dev/) | Pictogrammen (SVG) | ISC-licentie, en MIT-licentie voor de pictogrammen afgeleid van Feather. Zie [`assets/icons/lucide/LICENSE`](assets/icons/lucide/LICENSE). |
 
-De interface is gebouwd met [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/) en de PDF-documenten met [ReportLab](https://www.reportlab.com/).
+De interface is gebouwd met [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/), de PDF-documenten met [ReportLab](https://www.reportlab.com/) en de versleuteling van de back-ups met [cryptography](https://cryptography.io/).
 
 ---
 

@@ -17,7 +17,7 @@ In Belgium the legal form is called ASBL in French, VZW in Dutch and WBO in Germ
 Small associations (schools, sports clubs, neighbourhood committees, cultural circles) often lack simple, free tools adapted to Belgian regulations. ASB€L is an ethical, sovereign alternative:
 
 * **100% local and confidential:** no external web server is involved. Financial data, the members register and supporting documents stay under the exclusive control of the directors.
-* **Self-contained fiscal year container (`.asbel`):** a whole annual fiscal year (accounts, contact details, members register, minutes and attached files) is packed into a single file, with SHA-256 integrity checks.
+* **Self-contained fiscal year container (`.asbel`):** a whole annual fiscal year (accounts, contact details, members register, minutes and attached files) is packed into a single file, with integrity checks. External backups are encrypted with a password (AES-256).
 * **Built around Belgian rules:**
   * Simplified income / expense accounting, with the Annex 8 PDF (A4 landscape).
   * Statement of assets at closing, with the Annex 7 PDF (A4 portrait).
@@ -49,7 +49,7 @@ The application has ten main views, reachable from the sidebar.
 | **Counter** | Event cash desk: tickets, cash float, session opening and closing, cash sheet and export. |
 | **Members and dues** | Register of members, yearly dues, dues call with an EPC-SEPA QR code, official register as PDF, CSV export of contacts. |
 | **Governance** | General assembly acts, quorum check, publication requirements, minutes as PDF. |
-| **Documents** | Filing of supporting documents by category, SHA-256 fingerprints, external backup. |
+| **Documents** | Filing of supporting documents by category, external backup encrypted with a password (AES-256). |
 | **Regulatory tools** | Belgian calculators: VAT exemption threshold, heritage tax (IPM), volunteer allowances and depreciation of fixed assets. |
 | **Reports** | PDF reports: Annex 8 (annual accounts), Annex 7 (assets), complete journal and forecast budget, with an indicator showing whether each report is up to date. |
 | **Settings** | Language, theme (light, dark, high readability), font size and other preferences. |
@@ -157,7 +157,7 @@ ASB€L embeds the following third-party resources, which keep their own license
 | [Andika](https://software.sil.org/andika/) | Main font | SIL Open Font License 1.1, copyright SIL Global. See [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt). |
 | [Lucide](https://lucide.dev/) | Icons (SVG) | ISC License, and MIT License for the icons derived from Feather. See [`assets/icons/lucide/LICENSE`](assets/icons/lucide/LICENSE). |
 
-The interface is built with [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/) and the PDF documents with [ReportLab](https://www.reportlab.com/).
+The interface is built with [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/), the PDF documents with [ReportLab](https://www.reportlab.com/) and the backup encryption with [cryptography](https://cryptography.io/).
 
 ---
 

@@ -15,7 +15,7 @@
 Les petites associations (écoles, clubs sportifs, comités de quartier, cercles culturels) manquent souvent d'outils simples, gratuits et adaptés aux spécificités réglementaires belges. ASB€L propose une alternative éthique et souveraine :
 
 * **100 % locale et confidentielle :** aucun serveur web externe n'intervient. Les données financières, le registre des membres et les pièces justificatives restent sous le contrôle exclusif des administrateurs.
-* **Conteneur d'exercice autonome (`.asbel`) :** un exercice comptable annuel complet (comptabilité, coordonnées, registre des membres, procès-verbaux et fichiers joints) est regroupé dans un fichier unique, avec contrôle d'intégrité SHA-256.
+* **Conteneur d'exercice autonome (`.asbel`) :** un exercice comptable annuel complet (comptabilité, coordonnées, registre des membres, procès-verbaux et fichiers joints) est regroupé dans un fichier unique, avec contrôle d'intégrité. Les sauvegardes externes sont chiffrées par un mot de passe (AES-256).
 * **Pensé pour la législation belge :**
   * Comptabilité simplifiée recettes / dépenses, avec l'Annexe 8 en PDF (A4 paysage).
   * État du patrimoine à la clôture, avec l'Annexe 7 en PDF (A4 portrait).
@@ -47,7 +47,7 @@ L'application compte dix vues principales, accessibles depuis la barre latérale
 | **Comptoir** | Caisse événementielle : tickets, fonds de caisse, ouverture et clôture de session, feuille de caisse et export. |
 | **Membres et cotisations** | Registre des membres, cotisations annuelles, appel de cotisation avec QR Code EPC-SEPA, registre officiel en PDF, export CSV des contacts. |
 | **Gouvernance** | Actes d'assemblée générale, vérification du quorum, obligations de publication, procès-verbal en PDF. |
-| **Documents** | Classement des pièces justificatives par catégorie, empreintes SHA-256, sauvegarde externe. |
+| **Documents** | Classement des pièces justificatives par catégorie, sauvegarde externe chiffrée par un mot de passe (AES-256). |
 | **Outils réglementaires** | Calculateurs belges : seuil de franchise TVA, impôt sur le patrimoine (IPM), indemnités de volontaires et amortissement des immobilisations. |
 | **Rapports** | Rapports PDF : Annexe 8 (comptes annuels), Annexe 7 (patrimoine), livre-journal complet et budget prévisionnel, avec un indicateur « à jour » ou « à régénérer ». |
 | **Réglages** | Langue, thème (clair, sombre, haute lisibilité), taille de police et autres préférences. |
@@ -153,7 +153,7 @@ ASB€L embarque les ressources tierces suivantes, qui gardent leur propre licen
 | [Andika](https://software.sil.org/andika/) | Police principale | SIL Open Font License 1.1, copyright SIL Global. Voir [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt). |
 | [Lucide](https://lucide.dev/) | Icônes (SVG) | Licence ISC, et licence MIT pour les icônes dérivées de Feather. Voir [`assets/icons/lucide/LICENSE`](assets/icons/lucide/LICENSE). |
 
-L'interface repose sur [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/) et les documents PDF sur [ReportLab](https://www.reportlab.com/).
+L'interface repose sur [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/), les documents PDF sur [ReportLab](https://www.reportlab.com/) et le chiffrement des sauvegardes sur [cryptography](https://cryptography.io/).
 
 ---
 
