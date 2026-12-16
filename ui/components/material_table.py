@@ -34,6 +34,8 @@ class MaterialTable(QTableWidget):
         self._has_ratios = False
         # True while the columns are wider than the viewport (horizontal scrolling)
         self._is_scrolling = False
+        # Row currently highlighted as the target of a file drag (-1 when none)
+        self._drop_row = -1
         if headers:
             self.setColumnCount(len(headers))
             self.setHorizontalHeaderLabels(headers)
@@ -125,21 +127,55 @@ class MaterialTable(QTableWidget):
         total_width = sum(self.columnWidth(c) for c in range(self.columnCount()))
         self._is_scrolling = total_width > viewport_width
 
+    @staticmethod
+    def _event_position(event):
+        """Return the position of a drag or drop event as a QPoint (Qt5/Qt6 compatible)."""
+        return event.position().toPoint() if hasattr(event, "position") else event.pos()
+
+    def _highlight_drop_row(self, event):
+        """
+        Highlight the row under the cursor as the target of the file drag.
+
+        Args:
+            event: The drag enter or drag move event.
+        """
+        row = self.rowAt(self._event_position(event).y())
+        if row == self._drop_row:
+            return
+        self._drop_row = row
+        if row >= 0:
+            self.selectRow(row)
+        else:
+            self.clearSelection()
+
+    def _clear_drop_highlight(self):
+        """Remove the drop target highlight, if any."""
+        if self._drop_row != -1:
+            self._drop_row = -1
+            self.clearSelection()
+
     def dragEnterEvent(self, event):
         if event.mimeData() and event.mimeData().hasUrls():
             event.acceptProposedAction()
+            self._highlight_drop_row(event)
         else:
             super().dragEnterEvent(event)
 
     def dragMoveEvent(self, event):
         if event.mimeData() and event.mimeData().hasUrls():
             event.acceptProposedAction()
+            self._highlight_drop_row(event)
         else:
             super().dragMoveEvent(event)
+
+    def dragLeaveEvent(self, event):
+        self._clear_drop_highlight()
+        super().dragLeaveEvent(event)
 
     def dropEvent(self, event):
         if event.mimeData() and event.mimeData().hasUrls():
             event.acceptProposedAction()
+            self._clear_drop_highlight()
             urls = event.mimeData().urls()
             file_paths = []
             for u in urls:
@@ -152,7 +188,7 @@ class MaterialTable(QTableWidget):
                     sig = inspect.signature(self._file_drop_callback)
                     params = len(sig.parameters)
                     if params == 3:
-                        pos = event.position().toPoint() if hasattr(event, "position") else event.pos()
+                        pos = self._event_position(event)
                         row = self.rowAt(pos.y())
                         col = self.columnAt(pos.x())
                         self._file_drop_callback(file_paths, row, col)
