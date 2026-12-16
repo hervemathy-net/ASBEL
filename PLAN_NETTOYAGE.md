@@ -101,3 +101,40 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Piste de correction** : un README par langue (`README.md` en anglais, `README.fr.md`, `README.nl.md`, `README.de.md`) avec, en tête de chaque fichier, une ligne de liens pour passer d'une langue à l'autre. Reprendre l'architecture du chapitre 2 de `CONVENTIONS.md` et les modules actuels.
 - **Crédits à ajouter** : polices Hack et Andika, icônes Lucide, avec un lien vers leur fichier de licence déjà présent dans le dépôt.
 - **Avancement** : les 4 README sont rédigés (`README.md` en anglais, `README.fr.md`, `README.nl.md`, `README.de.md`) et `pyproject.toml` déclare `requires-python = ">=3.10"` (les README l'indiquent, avec Python 3.15 comme version de développement). La relecture NL et DE est jugée acceptée. Reste à faire : retirer ou compléter la mention des exécutables GitHub Actions une fois la compilation en place. Supprimer ensuite cette tâche.
+
+---
+
+## 🧭 REPRISE (SECTION TEMPORAIRE : À SUPPRIMER UNE FOIS LA VALIDATION TERMINÉE)
+
+### Ce que nous testons : campagnes, bons de commande et rapprochement des paiements
+
+Dernier état : 363 tests verts (`QT_QPA_PLATFORM=offscreen uv run pytest`). Les tests prouvent la logique, pas le comportement dans l'interface, d'où la validation manuelle ci-dessous.
+
+- **Retour du bon.** Double-clic sur « Bon rendu » : une quantité par produit du catalogue, total calculé en direct, statut du bon « Effectué ». Les anciennes commandes sans catalogue gardent la saisie libre du montant.
+- **Modification d'une commande.** Statut du bon et statut du paiement (en attente ou effectué), « Statut commande » supprimé, liste « Campagne rattachée » alimentée par les campagnes.
+- **Références.** `BC-<année>-<n>` continue d'une campagne à l'autre dans l'exercice. Le compteur de communication structurée est plafonné à 999 999.
+- **Fusion nomade.** Plus de doublons : une commande est identifiée par sa communication structurée (à défaut référence, campagne et nom). Elle est mise à jour si elle existe, ajoutée sinon.
+- **Rapprochement des paiements.** Critères : communication structurée, référence du bon (`BC-2026-001`), ou nom complet avec montant exact. Montant différent : statut « Montant à vérifier », montant reçu conservé. L'identifiant de l'écriture est noté dans la commande (`journal_entry_id`).
+- **Clôture d'une campagne.** Bilan en vrai PDF (`core/utils/text_pdf.py`), copié dans `documents/` et rattaché aux écritures liées qui n'ont pas déjà de pièce. Il distingue encaissé, à vérifier et reste à encaisser, et une confirmation est demandée s'il reste des commandes impayées.
+
+### À vérifier à la main demain
+
+1. **Rapprochement avec ta ligne réelle** (`30/11/2026;…;19,00;Caprasse;;BC-2026-001;…`) : lancer « Rapprocher paiements ». La commande doit passer en « Payé (virement) » si le montant est exact.
+2. **Mauvais montant avec la bonne référence.** Le statut doit être « Montant à vérifier », avec le montant reçu affiché.
+3. **Si rien n'est rapproché.** Le message affiche le nombre de commandes non payées examinées et de recettes trouvées. Une valeur à 0 oriente le diagnostic : 0 recette signifie que le journal n'est pas enregistré ou que les écritures ne sont pas des recettes ; 0 commande signifie que tout est déjà payé.
+4. **Clôture.** Le PDF doit s'ouvrir avec un lecteur PDF, le bilan doit apparaître comme pièce jointe des écritures rapprochées et « Voir la pièce » doit l'ouvrir.
+5. **Fusion nomade.** Rejouer ton scénario : exporter, importer sur l'appareil nomade, modifier, puis fusionner dans l'ASBEL d'origine. Il ne doit plus y avoir de doublons.
+
+### Points ouverts à me demander
+
+- **Feuille de caisse du comptoir** (`ui/dialogs/counter_dialogs.py`) : elle écrit probablement aussi du texte brut sous extension `.pdf`. Ajoute le fichier au chat pour que je la fasse passer par `write_text_pdf`.
+- **Police du PDF de clôture** : `write_text_pdf` essaie les clés `mono`, `regular`, puis une police quelconque, faute de connaître les clés de `get_pdf_fonts()`. Ajoute `core/utils/pdf_fonts.py` au chat pour cibler la bonne.
+- **Ancienne méthode** `CampaignManager.reconcile_vcs_payments` : plus utilisée que par `tests/unit/test_campaign_manager.py`. Ajoute ce fichier pour que je supprime la méthode et adapte le test (règle « un seul chemin »).
+- **Imports bancaires.** Les identifiants d'écriture ne sont attribués qu'au rapprochement et à la saisie manuelle. Ajoute le fichier d'import du journal pour qu'ils soient donnés dès l'import.
+- **Écritures rapprochées non rattachées.** Si le lien commande/écriture manque après rapprochement, ajoute le fichier de la vue du journal, qui garde peut-être sa liste en mémoire et écrase les identifiants.
+- **Clôture à rattacher a posteriori.** Un paiement rapproché après la clôture ne reçoit pas le bilan. Dis-moi si tu veux un bouton pour régénérer ou rattacher le bilan.
+- **Fenêtre « Supprimer campagne »** : vérifier visuellement que les boutons ne sont plus collés (hauteur minimale ajoutée).
+
+### Pour reprendre
+
+Commence par la vérification 1 ci-dessus, puis dis-moi ce que tu constates : le message exact affiché, ou ce qui diffère de l'attendu. Si tout est conforme, demande-moi de traiter les points ouverts dans l'ordre : feuille de caisse, ancienne méthode `reconcile_vcs_payments`, identifiants à l'import. Quand la validation est terminée, demande-moi de supprimer cette section.
