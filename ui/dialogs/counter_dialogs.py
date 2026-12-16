@@ -188,9 +188,7 @@ def open_counter(parent_widget, on_updated=None):
         lay_ask.addWidget(lbl_ask)
 
         btn_new = create_button(I18nManager.tr("cd_new_session"), role="primary", icon="new", tooltip=I18nManager.tr("cd_new_tooltip"))
-        btn_update = create_button(
-            I18nManager.tr("cd_update_session"), role="secondary", icon="edit", tooltip=I18nManager.tr("cd_update_tooltip")
-        )
+        btn_update = create_button(I18nManager.tr("cd_update_session"), role="secondary", icon="edit", tooltip=I18nManager.tr("cd_update_tooltip"))
         btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg_ask.reject)
 
         def choice_new():
@@ -292,9 +290,7 @@ def open_counter(parent_widget, on_updated=None):
         )
         dlg.accept()
 
-    btn_start = create_button(
-        I18nManager.tr("validate"), role="primary", icon="counter", tooltip=I18nManager.tr("cd_start_tooltip"), on_click=start_session
-    )
+    btn_start = create_button(I18nManager.tr("validate"), role="primary", icon="counter", tooltip=I18nManager.tr("cd_start_tooltip"), on_click=start_session)
 
     lay.addWidget(btn_start)
     dlg.exec()
@@ -555,11 +551,7 @@ def close_counter(parent_widget):
         return
 
     initial_float = float(parent_widget.session_config.get("initial_float", 100.0))
-    electronic_total = sum(
-        float(ticket.get("total", 0.0))
-        for ticket in parent_widget.counter_data
-        if ticket.get("mode") in (PAYMENT_QR, PAYMENT_CARD)
-    )
+    electronic_total = sum(float(ticket.get("total", 0.0)) for ticket in parent_widget.counter_data if ticket.get("mode") in (PAYMENT_QR, PAYMENT_CARD))
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
     dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_close_window')}")
@@ -644,9 +636,7 @@ def close_counter(parent_widget):
         slug = event_name.replace(" ", "_").replace("'", "_")
         file_name = I18nManager.tr("cd_report_filename").format(year=_fiscal_year(), slug=slug)
 
-        target_path = ask_file_path(
-            dlg, I18nManager.tr("cd_report_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=file_name
-        )
+        target_path = ask_file_path(dlg, I18nManager.tr("cd_report_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=file_name)
         if not target_path:
             return
 
@@ -669,16 +659,12 @@ def close_counter(parent_widget):
         show_message(
             dlg,
             I18nManager.tr("cd_closed_title"),
-            I18nManager.tr("cd_closed").format(
-                net=_euro(net_cash), electronic=_euro(electronic_total), total=_euro(global_receipts), file=file_name
-            ),
+            I18nManager.tr("cd_closed").format(net=_euro(net_cash), electronic=_euro(electronic_total), total=_euro(global_receipts), file=file_name),
             "success",
         )
         dlg.accept()
 
-    btn_pdf = create_button(
-        I18nManager.tr("cd_close_button"), role="primary", icon="pdf", tooltip=I18nManager.tr("cd_close_tooltip"), on_click=generate_report
-    )
+    btn_pdf = create_button(I18nManager.tr("cd_close_button"), role="primary", icon="pdf", tooltip=I18nManager.tr("cd_close_tooltip"), on_click=generate_report)
 
     lay.addWidget(btn_pdf)
     dlg.exec()
