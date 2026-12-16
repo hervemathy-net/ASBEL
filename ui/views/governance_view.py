@@ -53,7 +53,6 @@ class GovernanceView(BaseResponsiveView):
         self.calendar_button = create_button(
             I18nManager.tr("legal_calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self)
         )
-        self.ubo_button = create_button(I18nManager.tr("ubo_administrators"), role="secondary", icon="members", on_click=self._ubo_register_dialog)
         self.delete_button = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_selected_action)
         buttons = [
             self.convocation_button,
