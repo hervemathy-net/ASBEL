@@ -15,6 +15,7 @@ from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.encryption import is_encrypted_file
 from ui.components.responsive_grid import ResponsiveGrid
+from ui.dialogs.bank_statement_dialogs import remind_statements
 from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard
 from ui.dialogs.legal_dialogs import (
     edit_organization_details,
@@ -437,8 +438,10 @@ class MainWindow(QMainWindow):
             I18nManager.tr("mw_loaded").format(year=self.active_year, file=os.path.basename(path)),
             "success",
         )
-        if ConfigManager.get("show_legal_reminders", True):
-            show_overdue_reminder(self)
+        # One reminder at a time: the bank statements are only mentioned when no deadline is overdue
+        # (the alert stays visible in the documents view anyway).
+        if ConfigManager.get("show_legal_reminders", True) and not show_overdue_reminder(self):
+            remind_statements(self)
 
     def save_fiscal_year(self):
         """Save the fiscal year silently in its current .asbel container (export when there is none yet)."""

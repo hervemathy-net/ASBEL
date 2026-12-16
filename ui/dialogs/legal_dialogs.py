@@ -320,7 +320,7 @@ def show_deadlines_calendar(parent_widget):
     dlg.exec()
 
 
-def show_overdue_reminder(parent_widget):
+def show_overdue_reminder(parent_widget) -> bool:
     """
     Remind the user of the overdue legal deadlines of the active fiscal year.
 
@@ -328,15 +328,18 @@ def show_overdue_reminder(parent_widget):
 
     Args:
         parent_widget: widget the dialog is attached to.
+
+    Returns:
+        True when the dialog was displayed, False otherwise.
     """
     if not SessionManager.get_session_dir().exists():
-        return
+        return False
 
     active_year = _active_year()
     overdue = LegalCalendarManager.get_overdue_deadlines(active_year)
 
     if not overdue:
-        return
+        return False
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("ld_overdue_dialog"))
 
@@ -398,3 +401,4 @@ def show_overdue_reminder(parent_widget):
 
     lay.addLayout(btn_lay)
     dlg.exec()
+    return True
