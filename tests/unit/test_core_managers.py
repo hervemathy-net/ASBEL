@@ -9,12 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from core.calculators.regulatory import (
-    DepreciationCalculator,
-    HeritageTaxCalculator,
-    VATCalculator,
-    VolunteerExpenseCalculator,
-)
+from core.calculators.regulatory import HeritageTaxCalculator, VATCalculator
 from core.managers.config import ConfigManager
 from core.managers.session import SessionManager
 
@@ -44,12 +39,6 @@ class TestCoreManagers(unittest.TestCase):
 
         tax_res = HeritageTaxCalculator.calculate_tax(100000.0)
         self.assertEqual(tax_res["tax_due"], 75.0)
-
-        vol_res = VolunteerExpenseCalculator.validate_allowance(30.0, 500.0)
-        self.assertTrue(vol_res["compliant"])
-
-        dep_val = DepreciationCalculator.linear_annual(1000.0, 5)
-        self.assertEqual(dep_val, 200.0)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 """
-Regulatory calculators — Belgian VAT franchise, heritage tax, volunteer allowances and depreciation
+Regulatory calculators — Belgian VAT franchise and heritage tax
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -60,40 +60,3 @@ class HeritageTaxCalculator:
             tax += (top - lower) * rate
         tax = quantize_money(tax)
         return {"patrimony": net_patrimony, "exemption_limit": cls.EXEMPTION_THRESHOLD, "tax_due": float(tax), "is_exempt": tax == 0}
-
-
-class VolunteerExpenseCalculator:
-    """Legal ceilings of the flat-rate expense allowances paid to volunteers."""
-
-    MAX_DAILY_ALLOWANCE = 41.48
-    MAX_ANNUAL_ALLOWANCE = 1659.29
-
-    @classmethod
-    def validate_allowance(cls, daily_amount: float, annual_amount: float) -> dict[str, Any]:
-        """
-        Check the daily and yearly allowances of a volunteer against the legal ceilings.
-
-        Returns:
-            A dictionary with ``daily_ok``, ``annual_ok``, ``compliant`` (both ceilings respected)
-            and a display ``status``.
-        """
-        daily_ok = to_decimal(daily_amount) <= to_decimal(cls.MAX_DAILY_ALLOWANCE)
-        annual_ok = to_decimal(annual_amount) <= to_decimal(cls.MAX_ANNUAL_ALLOWANCE)
-        compliant = daily_ok and annual_ok
-        return {
-            "daily_ok": daily_ok,
-            "annual_ok": annual_ok,
-            "compliant": compliant,
-            "status": "Conforme ONSS / Fisc" if compliant else "Dépassement de Plafond Légitime",
-        }
-
-
-class DepreciationCalculator:
-    """Straight-line depreciation."""
-
-    @classmethod
-    def linear_annual(cls, asset_value: float, duration_years: int) -> float:
-        """Return the yearly depreciation of an asset (0.0 when the duration is not strictly positive)."""
-        if duration_years <= 0:
-            return 0.0
-        return float(quantize_money(to_decimal(asset_value) / to_decimal(duration_years)))
