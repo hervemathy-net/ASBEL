@@ -15,7 +15,7 @@ from core.utils.filenames import DOCUMENTS_META_FILE
 from core.utils.session_files import read_session_json, write_session_json
 
 _MAX_LENGTH = 30
-_MANAGED_PATTERN = re.compile(r"^\d{4}-\d{3}_")
+_MANAGED_PATTERN = re.compile(r"^\d{3,}_")
 
 
 def clean_name(text: str) -> str:
@@ -40,7 +40,7 @@ def build_doc_name(number: str, counterparty: str, source_name: str, existing_na
     """
     Build the file name of a supporting document: ``<number>_<counterparty>.<extension>``.
 
-    The number of an entry already starts with the year (``2026-003``). A numeric suffix (``-2``,
+    The number of an entry is its order number in the journal (``003``). A numeric suffix (``-2``,
     ``-3``...) is added when the name is already taken.
 
     Args:
@@ -66,8 +66,25 @@ def build_doc_name(number: str, counterparty: str, source_name: str, existing_na
 
 
 def is_managed_name(name: str) -> bool:
-    """Tell whether a document name follows the ``<year>-<index>_<counterparty>`` convention."""
+    """Tell whether a document name follows the ``<number>_<counterparty>`` convention."""
     return bool(_MANAGED_PATTERN.match(str(name or "")))
+
+
+def get_doc_label(name: Any) -> str:
+    """
+    Return what is shown for a supporting document: its number when its name follows the
+    naming convention, otherwise the name itself.
+
+    Args:
+        name: File name of the document as stored (``003_Proximus.pdf``), or a placeholder such as "—".
+
+    Returns:
+        The order number (``003``) for a managed document, else the name unchanged.
+    """
+    text = str(name or "")
+    if is_managed_name(text):
+        return text.split("_", 1)[0]
+    return text
 
 
 def copy_document(source: str | Path, number: str, counterparty: str, docs_dir: str | Path) -> str:

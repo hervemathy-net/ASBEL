@@ -15,6 +15,7 @@ from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR, DOCUMENTS_META_FILE
 from core.utils.session_files import read_session_json, write_session_json
+from core.utils.supporting_docs import get_doc_label
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
@@ -417,7 +418,7 @@ class DocumentsArchiveView(BaseResponsiveView):
                 file_meta = files_dict.get(file_path.name, {})
                 rows.append(
                     [
-                        TableManager.format_cell_item(file_path.name),
+                        TableManager.format_cell_item(get_doc_label(file_path.name), tooltip=file_path.name),
                         TableManager.format_cell_item(file_meta.get("date", "2026-01-01"), align="center"),
                         TableManager.format_cell_item(get_category_label(file_meta.get("category", FALLBACK_CATEGORY))),
                         TableManager.format_cell_item(file_meta.get("note", I18nManager.tr("da_default_note"))),

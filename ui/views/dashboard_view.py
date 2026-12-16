@@ -14,6 +14,7 @@ from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
 from core.utils.session_files import read_session_json, write_session_json
+from core.utils.supporting_docs import get_doc_label
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
@@ -182,7 +183,7 @@ class DashboardView(BaseResponsiveView):
                     amount_item = TableManager.format_amount_item(amount, show_sign=True)
                     note_item = TableManager.format_cell_item(entry.get("note", "—") if entry.get("note") else "—")
                     doc_name = entry.get("supporting_doc")
-                    doc_text = f"{doc_name}" if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
+                    doc_text = get_doc_label(doc_name) if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
                     doc_item = TableManager.format_cell_item(doc_text, align="center")
                     rows.append([date_item, counterparty_item, reason_item, category_item, amount_item, note_item, doc_item])
                 TableManager.populate_table(self.material_table, rows)
@@ -211,8 +212,7 @@ class DashboardView(BaseResponsiveView):
                     new_entries = handle_import_duplicates(self, journal, entries)
                     if new_entries:
                         journal.extend(new_entries)
-                        year = read_session_json(META_FILE, {}).get("year", 2026)
-                        renumber_entries(journal, year, SessionManager.get_path(DOCUMENTS_DIR))
+                        renumber_entries(journal, SessionManager.get_path(DOCUMENTS_DIR))
                         write_session_json(JOURNAL_FILE, journal)
                         self.refresh_data()
                         show_message(

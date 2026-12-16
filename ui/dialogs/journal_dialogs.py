@@ -13,11 +13,10 @@ from core.managers.journal_numbering import renumber_entries
 from core.managers.pcmn import PCMNManager
 from core.managers.session import SessionManager
 from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH, JournalEntry
-from core.utils.filenames import DOCUMENTS_DIR, META_FILE
+from core.utils.filenames import DOCUMENTS_DIR
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
-from core.utils.session_files import read_session_json
-from core.utils.supporting_docs import copy_document
+from core.utils.supporting_docs import copy_document, get_doc_label
 from ui.components.material_table import MaterialTable
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
@@ -154,7 +153,7 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
         combo_account.setCurrentIndex(1)
 
     txt_note = QLineEdit(str(item_to_edit.get("note", "")) if is_edit else "")
-    txt_supporting_doc = QLineEdit(str(item_to_edit.get("supporting_doc", "")) if is_edit else "")
+    txt_supporting_doc = QLineEdit(get_doc_label(item_to_edit.get("supporting_doc", "")) if is_edit else "")
     txt_supporting_doc.setReadOnly(True)
 
     btn_browse_doc = create_button(I18nManager.tr("attach_doc"), role="secondary", icon="open")
@@ -227,9 +226,8 @@ def edit_journal_entry(parent_widget, journal_data: list, item_to_edit: dict | N
 
         if pending_doc["source"]:
             # Number the entries first, so that the document is named after its final number
-            year = read_session_json(META_FILE, {}).get("year", 2026)
             documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
-            renumber_entries(journal_data, year, documents_dir)
+            renumber_entries(journal_data, documents_dir)
             try:
                 entry["supporting_doc"] = copy_document(pending_doc["source"], entry["number"], entry["counterparty"], documents_dir)
             except OSError as err:

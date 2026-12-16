@@ -21,6 +21,7 @@ from core.managers.i18n import I18nManager
 from core.managers.pcmn import PCMNManager
 from core.models.journal_entry import JournalEntry
 from core.utils.pdf_fonts import get_pdf_fonts
+from core.utils.supporting_docs import get_doc_label
 
 
 def _format_euro(value: Decimal, sign: str = "") -> str:
@@ -223,7 +224,7 @@ class PdfReportManager:
                     Paragraph(income_text, styles["amount"]),
                     Paragraph(expense_text, styles["amount"]),
                     Paragraph(_account_label(str(entry.account)), styles["cell"]),
-                    Paragraph(str(entry.supporting_doc), styles["cell"]),
+                    Paragraph(get_doc_label(entry.supporting_doc), styles["cell"]),
                 ]
             )
 

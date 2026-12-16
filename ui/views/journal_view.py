@@ -15,7 +15,7 @@ from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE, META_FILE
 from core.utils.formatters import format_euro
 from core.utils.money import to_money
 from core.utils.session_files import read_session_json, write_session_json
-from core.utils.supporting_docs import copy_document
+from core.utils.supporting_docs import copy_document, get_doc_label
 from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
@@ -324,7 +324,7 @@ class JournalView(BaseResponsiveView):
             return
 
         year = read_session_json(META_FILE, {}).get("year", 2026)
-        renumber_entries(self.journal_data, year, SessionManager.get_path(DOCUMENTS_DIR))
+        renumber_entries(self.journal_data, SessionManager.get_path(DOCUMENTS_DIR))
 
         self._save_journal()
         self.refresh_data()
@@ -371,7 +371,7 @@ class JournalView(BaseResponsiveView):
                 account_item = TableManager.format_cell_item(get_account_label(entry.get("account", "—")), align="center")
                 note_item = TableManager.format_cell_item(entry.get("note", "—") if entry.get("note") else "—")
                 doc_name = entry.get("supporting_doc")
-                doc_text = f"{doc_name}" if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
+                doc_text = get_doc_label(doc_name) if doc_name and str(doc_name) not in ["—", "-", "None", "null"] else "—"
                 doc_item = TableManager.format_cell_item(doc_text, align="center")
 
                 rows.append(
@@ -456,7 +456,7 @@ class JournalView(BaseResponsiveView):
                     show_message(
                         self,
                         I18nManager.tr("jr_attached_title"),
-                        I18nManager.tr("jr_attached").format(name=entry["supporting_doc"]),
+                        I18nManager.tr("jr_attached").format(name=get_doc_label(entry["supporting_doc"])),
                         "success",
                     )
                     break

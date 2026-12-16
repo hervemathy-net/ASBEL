@@ -7648,16 +7648,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "cp_default_category": {"fr": "Ventes", "nl": "Verkopen", "de": "Verkäufe", "en": "Sales"},
     "cp_default_campaign": {"fr": "Campagne", "nl": "Campagne", "de": "Aktion", "en": "Campaign"},
     "cp_close_filename": {
-        "fr": "{year}-PJ_Bilan_{slug}.pdf",
-        "nl": "{year}-PJ_Afsluiting_{slug}.pdf",
-        "de": "{year}-PJ_Abschluss_{slug}.pdf",
-        "en": "{year}-PJ_Closing_{slug}.pdf",
+        "fr": "PJ_Bilan_{slug}.pdf",
+        "nl": "PJ_Afsluiting_{slug}.pdf",
+        "de": "PJ_Abschluss_{slug}.pdf",
+        "en": "PJ_Closing_{slug}.pdf",
     },
     "cd_report_filename": {
-        "fr": "{year}-PJ_Feuille_Caisse_{slug}.pdf",
-        "nl": "{year}-PJ_Kasblad_{slug}.pdf",
-        "de": "{year}-PJ_Kassenblatt_{slug}.pdf",
-        "en": "{year}-PJ_Cash_Sheet_{slug}.pdf",
+        "fr": "PJ_Feuille_Caisse_{slug}.pdf",
+        "nl": "PJ_Kasblad_{slug}.pdf",
+        "de": "PJ_Kassenblatt_{slug}.pdf",
+        "en": "PJ_Cash_Sheet_{slug}.pdf",
     },
 }
 

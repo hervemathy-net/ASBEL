@@ -770,7 +770,7 @@ def close_campaign(parent_widget, on_updated=None):
 
     today = datetime.date.today().strftime("%d/%m/%Y")
     slug = campaign_name.replace(" ", "_").replace("'", "_")
-    report_name = I18nManager.tr("cp_close_filename").format(year=_active_year(parent_widget), slug=slug)
+    report_name = I18nManager.tr("cp_close_filename").format(slug=slug)
 
     target_path = ask_file_path(parent_widget, I18nManager.tr("cp_close_save"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=report_name)
     if not target_path:

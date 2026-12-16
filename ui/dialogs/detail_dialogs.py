@@ -8,6 +8,7 @@ from pathlib import Path
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR
+from core.utils.supporting_docs import get_doc_label
 from ui.dialogs.campaign_dialogs import ORDER_STATUS_KEYS, get_order_status_label
 from ui.dialogs.counter_dialogs import get_payment_mode_label, get_ticket_status_label
 from ui.dialogs.member_dialogs import get_dues_status_label, get_role_label
@@ -165,6 +166,7 @@ _VALUE_LABELS = {
     "kind": get_governance_kind_label,
     "mode": get_payment_mode_label,
     "account": get_account_label,
+    "supporting_doc": get_doc_label,
 }
 
 

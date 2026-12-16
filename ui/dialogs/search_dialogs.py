@@ -12,6 +12,7 @@ from core.models.journal_entry import ACCOUNT_BANK, ACCOUNT_CASH
 from core.utils.filenames import JOURNAL_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
+from core.utils.supporting_docs import get_doc_label
 from ui.components.material_table import MaterialTable
 from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
 from ui.dialogs.reasons_dialog import load_reasons_categories
@@ -288,7 +289,7 @@ def search_journal(parent_widget, on_updated=None):
                 account_item = TableManager.format_cell_item(get_account_label(entry.get("account", "—")), align="center")
                 note_item = TableManager.format_cell_item(entry.get("note", "—") if entry.get("note") else "—")
                 doc = entry.get("supporting_doc")
-                doc_text = f"{doc}" if doc and str(doc) not in ["—", "-", "None", "null"] else "—"
+                doc_text = get_doc_label(doc) if doc and str(doc) not in ["—", "-", "None", "null"] else "—"
                 doc_item = TableManager.format_cell_item(doc_text, align="center")
 
                 rows.append(
