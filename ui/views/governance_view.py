@@ -4,6 +4,7 @@ Register of general assemblies and board minutes, with legal formalities shortcu
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import html
 from pathlib import Path
 
 from core.managers.governance import GovernanceManager
@@ -31,6 +32,8 @@ class GovernanceView(BaseResponsiveView):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.governance_data = []
+        # Rows of the table: ("act", act dictionary) or ("convocation", Convocation)
+        self.entries: list[tuple[str, object]] = []
         self._build_contents()
 
     def _build_contents(self):
@@ -94,13 +97,64 @@ class GovernanceView(BaseResponsiveView):
         self.material_table.setHorizontalHeaderLabels(self._get_headers())
 
     def _on_cell_double_clicked(self, row, col):
-        if not self.governance_data or row < 0 or row >= len(self.governance_data):
+        if not 0 <= row < len(self.entries):
             return
-        act = self.governance_data[row]
-        show_entry_details(self, act, sheet_type="governance", on_delete=self._delete_act)
+        kind, item = self.entries[row]
+        if kind == "act":
+            show_entry_details(self, item, sheet_type="governance", on_delete=self._delete_act)
+        else:
+            self._show_convocation(item)
 
         if hasattr(self, "material_table") and self.material_table:
             self.material_table.clear_cell_focus()
+
+    @staticmethod
+    def _entry_date(entry) -> str:
+        """Return the date used to sort a row of the table."""
+        kind, item = entry
+        return str(item.get("date", "")) if kind == "act" else item.meeting_date
+
+    def _has_minutes(self, convocation) -> bool:
+        """Tell whether minutes were already drafted from a convocation."""
+        for act in self.governance_data:
+            if act.get("kind") == convocation.kind and convocation.meeting_date in (act.get("date"), act.get("convocation_date")):
+                return True
+        return False
+
+    def _build_entries(self) -> list[tuple[str, object]]:
+        """List the acts and the convocations still waiting for their minutes, most recent first."""
+        entries: list[tuple[str, object]] = [("act", act) for act in self.governance_data]
+        for convocation in GovernanceManager.load_convocations():
+            if not self._has_minutes(convocation):
+                entries.append(("convocation", convocation))
+        entries.sort(key=self._entry_date, reverse=True)
+        return entries
+
+    def _show_convocation(self, convocation):
+        """Show the details of a convocation."""
+        agenda = "<br>".join(f"{number}. {html.escape(point.title)}" for number, point in enumerate(convocation.agenda, 1))
+        message = I18nManager.tr("gov_conv_detail").format(
+            kind=get_governance_kind_label(convocation.kind),
+            date=convocation.meeting_date,
+            time=convocation.meeting_time or "—",
+            location=html.escape(convocation.location or "—"),
+            agenda=agenda,
+        )
+        show_message(self, I18nManager.tr("gov_conv_title"), message, "info")
+
+    def _delete_convocation(self, convocation):
+        """Delete a convocation after confirmation."""
+        message = I18nManager.tr("gov_conv_delete_confirm").format(kind=get_governance_kind_label(convocation.kind), date=convocation.meeting_date)
+        if not ask_confirmation(self, I18nManager.tr("gov_delete_confirm_title"), message):
+            return
+        convocations = GovernanceManager.load_convocations()
+        if convocation in convocations:
+            convocations.remove(convocation)
+        if GovernanceManager.save_convocations(convocations):
+            self.refresh_data()
+            show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("gov_conv_deleted"), "success")
+        else:
+            show_message(self, I18nManager.tr("error"), I18nManager.tr("gov_conv_failed"), "error")
 
     def _draft_minutes_dialog(self):
         act = draft_minutes(self)
@@ -144,15 +198,18 @@ class GovernanceView(BaseResponsiveView):
         if not require_fiscal_year(self, I18nManager.tr("gov_delete_title_req")):
             return
 
-        if not self.governance_data:
+        if not self.entries:
             show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("gov_none_to_delete"), "info")
             return
 
         table = self.material_table.get_widget(self.container)
         current_row = table.currentRow() if table else -1
 
-        if 0 <= current_row < len(self.governance_data):
-            act = self.governance_data[current_row]
+        if 0 <= current_row < len(self.entries):
+            kind, act = self.entries[current_row]
+            if kind == "convocation":
+                self._delete_convocation(act)
+                return
             if ask_confirmation(
                 self,
                 I18nManager.tr("gov_delete_confirm_title"),
@@ -166,15 +223,23 @@ class GovernanceView(BaseResponsiveView):
     def refresh_data(self):
         self.retranslate_ui()
         self.governance_data = GovernanceManager.load_governance_acts()
+        self.entries = self._build_entries()
 
-        if self.governance_data:
+        if self.entries:
             rows = []
-            for act in self.governance_data:
-                kind_item = TableManager.format_cell_item(get_governance_kind_label(str(act.get("kind", "—"))))
-                date_item = TableManager.format_cell_item(act.get("date", "—"), align="center")
-                body_item = TableManager.format_cell_item(act.get("body", "—"))
-                file_item = TableManager.format_cell_item(act.get("file_name", "PV_AG.pdf"), align="center")
-                status_item = TableManager.format_status_item(get_governance_status_label(str(act.get("status", "—"))), align="center")
+            for kind, item in self.entries:
+                if kind == "act":
+                    kind_item = TableManager.format_cell_item(get_governance_kind_label(str(item.get("kind", "—"))))
+                    date_item = TableManager.format_cell_item(item.get("date", "—"), align="center")
+                    body_item = TableManager.format_cell_item(item.get("body", "—"))
+                    file_item = TableManager.format_cell_item(item.get("file_name", "PV_AG.pdf"), align="center")
+                    status_item = TableManager.format_status_item(get_governance_status_label(str(item.get("status", "—"))), align="center")
+                else:
+                    kind_item = TableManager.format_cell_item(get_governance_kind_label(item.kind))
+                    date_item = TableManager.format_cell_item(item.meeting_date, align="center")
+                    body_item = TableManager.format_cell_item(item.location or "—")
+                    file_item = TableManager.format_cell_item("—", align="center")
+                    status_item = TableManager.format_status_item(I18nManager.tr("gov_status_convened"), align="center")
                 rows.append([kind_item, date_item, body_item, file_item, status_item])
             TableManager.populate_table(self.material_table, rows)
         else:

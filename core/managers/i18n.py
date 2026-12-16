@@ -4261,6 +4261,30 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "3. Closing of the Meeting and Annexes",
     },
     "gov_pdf_annexes": {"fr": "Annexes :", "nl": "Bijlagen:", "de": "Anlagen:", "en": "Annexes:"},
+    "gov_status_convened": {
+        "fr": "Convocation envoyée",
+        "nl": "Oproeping verstuurd",
+        "de": "Einladung versendet",
+        "en": "Notice sent",
+    },
+    "gov_conv_detail": {
+        "fr": "<b>{kind}</b> — {date} à {time}<br>Lieu : {location}<br><br><b>Ordre du jour :</b><br>{agenda}",
+        "nl": "<b>{kind}</b> — {date} om {time}<br>Plaats: {location}<br><br><b>Agenda:</b><br>{agenda}",
+        "de": "<b>{kind}</b> — {date} um {time}<br>Ort: {location}<br><br><b>Tagesordnung:</b><br>{agenda}",
+        "en": "<b>{kind}</b> — {date} at {time}<br>Place: {location}<br><br><b>Agenda:</b><br>{agenda}",
+    },
+    "gov_conv_delete_confirm": {
+        "fr": "<b>Voulez-vous supprimer la convocation :</b><br><br>• {kind} ({date}) ?",
+        "nl": "<b>Wilt u de oproeping verwijderen:</b><br><br>• {kind} ({date}) ?",
+        "de": "<b>Möchten Sie die Einladung löschen:</b><br><br>• {kind} ({date}) ?",
+        "en": "<b>Do you want to delete the notice:</b><br><br>• {kind} ({date}) ?",
+    },
+    "gov_conv_deleted": {
+        "fr": "La convocation a été supprimée.",
+        "nl": "De oproeping is verwijderd.",
+        "de": "Die Einladung wurde gelöscht.",
+        "en": "The notice has been deleted.",
+    },
     # Documents screen
     "da_subtitle": {
         "fr": "<b>Classement des Pièces, Catégories et Conteneurs .asbel :</b>",

@@ -46,10 +46,12 @@ from ui.qt_compat import (
     QDesktopServices,
     QDoubleSpinBox,
     QFormLayout,
+    QFrame,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QScrollArea,
     QSpinBox,
     QTextEdit,
     QUrl,
@@ -86,6 +88,41 @@ def _make_title(layout: QVBoxLayout, text_key: str) -> None:
     header = QLabel(I18nManager.tr(text_key))
     header.setObjectName("viewTitle")
     layout.addWidget(header)
+
+
+def _create_layout(dlg) -> tuple[QVBoxLayout, QHBoxLayout]:
+    """
+    Lay out a dialog as a scrollable content area above a fixed row of buttons.
+
+    The content keeps its natural size and scrolls when the dialog is smaller,
+    instead of squeezing its fields on top of each other.
+
+    Args:
+        dlg: the dialog to lay out.
+
+    Returns:
+        The layout of the content, and the layout of the buttons.
+    """
+    outer = QVBoxLayout(dlg)
+    outer.setContentsMargins(18, 18, 18, 18)
+    outer.setSpacing(12)
+
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QFrame.NoFrame)
+    scroll.viewport().setAutoFillBackground(False)
+
+    content = QWidget()
+    content_layout = QVBoxLayout(content)
+    content_layout.setContentsMargins(0, 0, 6, 0)
+    content_layout.setSpacing(12)
+    scroll.setWidget(content)
+    content.setAutoFillBackground(False)
+    outer.addWidget(scroll, 1)
+
+    buttons = QHBoxLayout()
+    outer.addLayout(buttons)
+    return content_layout, buttons
 
 
 class _AgendaEditor(QWidget):
@@ -163,10 +200,9 @@ def edit_convocation(parent_widget) -> None:
     emails = GovernanceManager.get_member_emails(_read_members())
     today = datetime.date.today()
 
-    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("gov_conv_dialog"), min_width=640, min_height=520)
-    layout = QVBoxLayout(dlg)
-    layout.setContentsMargins(18, 18, 18, 18)
-    layout.setSpacing(12)
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("gov_conv_dialog"), min_width=640, min_height=480)
+    layout, buttons = _create_layout(dlg)
+    dlg.resize(700, 660)
 
     _make_title(layout, "gov_conv_header")
     hint = QLabel(I18nManager.tr("gov_conv_hint"))
@@ -258,8 +294,6 @@ def edit_convocation(parent_widget) -> None:
         2,
     )
     buttons.addWidget(create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject), 1)
-    layout.addLayout(buttons)
-
     dlg.exec()
 
 
@@ -275,10 +309,9 @@ def edit_voting_rules(parent_widget) -> None:
 
     rules = GovernanceManager.load_voting_rules()
 
-    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("gov_rules_dialog"), min_width=620)
-    layout = QVBoxLayout(dlg)
-    layout.setContentsMargins(18, 18, 18, 18)
-    layout.setSpacing(12)
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("gov_rules_dialog"), min_width=620, min_height=420)
+    layout, buttons = _create_layout(dlg)
+    dlg.resize(700, 620)
 
     _make_title(layout, "gov_rules_header")
     hint = QLabel(I18nManager.tr("gov_rules_hint"))
@@ -320,11 +353,8 @@ def edit_voting_rules(parent_widget) -> None:
         show_message(dlg, I18nManager.tr("gov_rules_title"), I18nManager.tr("gov_rules_saved"), "success")
         dlg.accept()
 
-    buttons = QHBoxLayout()
     buttons.addWidget(create_button(I18nManager.tr("save"), role="primary", icon="save", on_click=save_rules), 2)
     buttons.addWidget(create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject), 1)
-    layout.addLayout(buttons)
-
     dlg.exec()
 
 
@@ -356,10 +386,9 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
     effective_total = GovernanceManager.calculate_member_stats(members)["effective"]
     saved_acts: list[dict[str, Any]] = []
 
-    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("gov_minutes_dialog"), min_width=860, min_height=720)
-    layout = QVBoxLayout(dlg)
-    layout.setContentsMargins(18, 18, 18, 18)
-    layout.setSpacing(12)
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("gov_minutes_dialog"), min_width=860, min_height=520)
+    layout, buttons = _create_layout(dlg)
+    dlg.resize(920, 780)
     _make_title(layout, "gov_minutes_header")
 
     # Session
@@ -459,7 +488,9 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
             votes_table.setItem(row, 5, result_item)
             decision = QLineEdit()
             votes_table.setCellWidget(row, 6, decision)
+            votes_table.setRowHeight(row, 38)
             vote_rows.append({"item": item, "for": spins[0], "against": spins[1], "abstain": spins[2], "result": result_item, "decision": decision})
+        votes_table.setMinimumHeight(min(420, max(200, 50 + 38 * len(agenda))))
         refresh_results()
 
     def load_convocation(_index: int = 0):
@@ -494,9 +525,11 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
                 proxy_combo.addItem(other, other)
         attendance_table.setCellWidget(row, 1, status_combo)
         attendance_table.setCellWidget(row, 2, proxy_combo)
+        attendance_table.setRowHeight(row, 38)
         attendance_rows.append((member, status_combo, proxy_combo))
         bind_row(status_combo, proxy_combo)
 
+    attendance_table.setMinimumHeight(min(380, max(180, 50 + 38 * len(members))))
     attendance_box = QGroupBox(I18nManager.tr("gov_group_attendance"))
     attendance_layout = QVBoxLayout(attendance_box)
     attendance_layout.addWidget(attendance_table)
@@ -616,6 +649,7 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
             {
                 "kind": convocation.kind,
                 "date": date_text,
+                "convocation_date": convocation.meeting_date,
                 "body": assembly.body,
                 "file_name": Path(pdf_path).name,
                 "status": status,
@@ -631,7 +665,5 @@ def draft_minutes(parent_widget) -> dict[str, Any] | None:
         2,
     )
     buttons.addWidget(create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject), 1)
-    layout.addLayout(buttons)
-
     dlg.exec()
     return saved_acts[0] if saved_acts else None
