@@ -67,21 +67,13 @@ class GovernanceView(BaseResponsiveView):
         self.subtitle_label = QLabel()
         act_layout.addWidget(self.subtitle_label)
 
-        self.draft_button = create_button(
-            I18nManager.tr("draft_ag_minutes"), role="secondary", icon="new", on_click=self._draft_minutes_dialog
-        )
-        self.publish_button = create_button(
-            I18nManager.tr("publish_gazette"), role="secondary", icon="export", on_click=self._publish_gazette_dialog
-        )
+        self.draft_button = create_button(I18nManager.tr("draft_ag_minutes"), role="secondary", icon="new", on_click=self._draft_minutes_dialog)
+        self.publish_button = create_button(I18nManager.tr("publish_gazette"), role="secondary", icon="export", on_click=self._publish_gazette_dialog)
         self.calendar_button = create_button(
             I18nManager.tr("legal_calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self)
         )
-        self.ubo_button = create_button(
-            I18nManager.tr("ubo_administrators"), role="secondary", icon="members", on_click=self._ubo_register_dialog
-        )
-        self.delete_button = create_button(
-            I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_selected_action
-        )
+        self.ubo_button = create_button(I18nManager.tr("ubo_administrators"), role="secondary", icon="members", on_click=self._ubo_register_dialog)
+        self.delete_button = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_selected_action)
         buttons = [self.draft_button, self.publish_button, self.calendar_button, self.ubo_button, self.delete_button]
         act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
         self.content_layout.addWidget(act_frame)
@@ -214,9 +206,7 @@ class GovernanceView(BaseResponsiveView):
             # there is no vote per resolution.
             lines = txt_resolutions.toPlainText().strip().split("\n")
             resolutions = [
-                AssemblyResolution(
-                    title=I18nManager.tr("gov_resolution_default_title"), description=line.strip(), status=RESOLUTION_APPROVED
-                )
+                AssemblyResolution(title=I18nManager.tr("gov_resolution_default_title"), description=line.strip(), status=RESOLUTION_APPROVED)
                 for line in lines
                 if line.strip()
             ]
@@ -231,9 +221,7 @@ class GovernanceView(BaseResponsiveView):
                 )
 
             default_name = f"{date_text[:4]}-PV_{assembly.assembly_type}_{date_text}.pdf"
-            path = ask_file_path(
-                dlg, I18nManager.tr("gov_save_dialog"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name
-            )
+            path = ask_file_path(dlg, I18nManager.tr("gov_save_dialog"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name)
             if not path:
                 return
             if not path.lower().endswith(".pdf"):
@@ -374,9 +362,7 @@ class GovernanceView(BaseResponsiveView):
             if ask_confirmation(
                 self,
                 I18nManager.tr("gov_delete_confirm_title"),
-                I18nManager.tr("gov_delete_confirm").format(
-                    kind=get_governance_kind_label(str(act.get("kind", "—"))), date=act.get("date", "—")
-                ),
+                I18nManager.tr("gov_delete_confirm").format(kind=get_governance_kind_label(str(act.get("kind", "—"))), date=act.get("date", "—")),
             ):
                 self._remove_act(act)
                 show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("gov_act_deleted"), "success")
@@ -394,9 +380,7 @@ class GovernanceView(BaseResponsiveView):
                 date_item = TableManager.format_cell_item(act.get("date", "—"), align="center")
                 body_item = TableManager.format_cell_item(act.get("body", "—"))
                 file_item = TableManager.format_cell_item(act.get("file_name", "PV_AG.pdf"), align="center")
-                status_item = TableManager.format_status_item(
-                    get_governance_status_label(str(act.get("status", "—"))), align="center"
-                )
+                status_item = TableManager.format_status_item(get_governance_status_label(str(act.get("status", "—"))), align="center")
                 rows.append([kind_item, date_item, body_item, file_item, status_item])
             TableManager.populate_table(self.material_table, rows)
         else:

@@ -52,9 +52,7 @@ _BOARD_KEYWORDS = re.compile(
     r"|verwalter|ernennung|rücktritt|ruecktritt|verwaltungsrat"
     r"|director|appointment|resignation|\bboard\b"
 )
-_SEAT_KEYWORDS = re.compile(
-    r"siège|siege|adres|zetel|gesellschaftssitz|\bsitz\b|address|registered office|headquarters"
-)
+_SEAT_KEYWORDS = re.compile(r"siège|siege|adres|zetel|gesellschaftssitz|\bsitz\b|address|registered office|headquarters")
 
 
 def _code_text(keys: dict[str, str], code: str) -> str:
@@ -227,9 +225,7 @@ class GovernanceManager:
 
         pdf.setFont(fonts["main"], 9)
         pdf.setFillColor(HexColor("#64748b"))
-        header_text = I18nManager.tr("gov_pdf_header").format(
-            cbe=org_info.get("cbe_number", "—"), date=assembly.meeting_date, location=assembly.location
-        )
+        header_text = I18nManager.tr("gov_pdf_header").format(cbe=org_info.get("cbe_number", "—"), date=assembly.meeting_date, location=assembly.location)
         pdf.drawString(20 * mm, 259 * mm, header_text)
 
         pdf.setStrokeColor(HexColor("#e2e8f0"))
@@ -244,9 +240,7 @@ class GovernanceManager:
         y -= 6 * mm
 
         pdf.setFont(fonts["main"], 10)
-        members_text = I18nManager.tr("gov_pdf_members").format(
-            present=assembly.members_present, represented=assembly.members_represented
-        )
+        members_text = I18nManager.tr("gov_pdf_members").format(present=assembly.members_present, represented=assembly.members_represented)
         pdf.drawString(20 * mm, y, members_text)
         y -= 6 * mm
         pdf.drawString(20 * mm, y, I18nManager.tr("gov_pdf_body").format(body=assembly.body or "—"))

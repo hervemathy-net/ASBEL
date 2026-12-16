@@ -135,8 +135,7 @@ class TestGovernanceManager(unittest.TestCase):
     def test_generate_pv_pdf_with_every_status_code(self):
         org_info = {"name": "Test ASBL", "cbe_number": "0123.456.789"}
         resolutions = [
-            AssemblyResolution(title="A", description="Texte", status=status)
-            for status in (RESOLUTION_APPROVED, RESOLUTION_REJECTED, RESOLUTION_POSTPONED)
+            AssemblyResolution(title="A", description="Texte", status=status) for status in (RESOLUTION_APPROVED, RESOLUTION_REJECTED, RESOLUTION_POSTPONED)
         ]
         for index, registry_status in enumerate((REGISTRY_TO_FILE, REGISTRY_FILED, REGISTRY_NOT_REQUIRED)):
             assembly = GeneralAssembly(meeting_date="2026-06-15", registry_status=registry_status)
