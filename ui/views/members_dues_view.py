@@ -52,7 +52,7 @@ class MembersDuesView(BaseResponsiveView):
         # A lambda keeps the "checked" argument of clicked() from being taken as the member.
         self.add_button = create_button(I18nManager.tr("add_member"), role="secondary", icon="add", on_click=lambda: self._edit_member_dialog())
         self.edit_button = create_button(I18nManager.tr("edit_member"), role="secondary", icon="edit", on_click=self._edit_selected_action)
-        self.dues_button = create_button(I18nManager.tr("print_dues_call"), role="secondary", icon="reports", on_click=self._print_dues_call_action)
+        self.dues_button = create_button(I18nManager.tr("print_dues_call"), role="secondary", icon="reports", on_click=self._send_dues_call_action)
         self.register_button = create_button(
             I18nManager.tr("generate_member_register"), role="secondary", icon="governance", on_click=self._register_pdf_action
         )
