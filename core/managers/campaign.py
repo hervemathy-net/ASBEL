@@ -10,14 +10,11 @@ import unicodedata
 from decimal import Decimal
 from typing import Any
 
-from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_CANCELLED, ORDER_PAID, ORDER_PAID_TRANSFER, PAID_STATUSES
+from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_CANCELLED, ORDER_PAID_TRANSFER, PAID_STATUSES
 from core.utils.money import quantize_money, to_money
 from core.utils.structured_reference import normalize_reference
 
 logger = logging.getLogger("ASBEL.CampaignManager")
-
-# Structured communication (VCS): +++123/4567/89012+++
-_VCS_PATTERN = re.compile(r"\+{3}\s*\d{3}/\d{4}/\d{5}\s*\+{3}")
 
 
 def _plain(text: Any) -> str:
@@ -276,50 +273,3 @@ class CampaignManager:
             "pending_count": pending_count,
             "sales_by_product": sales_by_product,
         }
-
-    @classmethod
-    def reconcile_vcs_payments(cls, orders_list: list[dict[str, Any]], journal_data: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
-        """
-        Mark the orders as paid when a matching income exists in the journal.
-
-        An income matches an order when its reason, note or counterparty contains the structured
-        communication of the order and its amount covers the order amount.
-
-        Args:
-            orders_list: Orders of the campaign (not modified).
-            journal_data: Journal entries (dictionaries with ``income``, ``reason``, ``note``, ``counterparty``).
-
-        Returns:
-            A tuple ``(updated_orders, matched_count)`` where the orders are copies and ``matched_count``
-            is the number of orders newly marked "paid".
-        """
-        matched_count = 0
-        paid_by_vcs: dict[str, Decimal] = {}
-
-        for entry in journal_data:
-            income = to_money(entry.get("income"))
-            if income <= Decimal("0.00"):
-                continue
-
-            text = f"{entry.get('reason', '')} {entry.get('note', '')} {entry.get('counterparty', '')}"
-            match = _VCS_PATTERN.search(text)
-            if match:
-                paid_by_vcs[match.group(0).replace(" ", "")] = income
-
-        updated_orders = []
-        for order in orders_list:
-            order_copy = dict(order)
-            vcs_ref = str(order_copy.get("structured_reference", "")).replace(" ", "")
-
-            if vcs_ref in paid_by_vcs:
-                paid_amount = paid_by_vcs[vcs_ref]
-                order_amount = to_money(order_copy.get("amount"))
-
-                if paid_amount >= order_amount and str(order_copy.get("status", "")) not in PAID_STATUSES:
-                    order_copy["status"] = ORDER_PAID
-                    matched_count += 1
-                    logger.info(f"Order {vcs_ref} reconciled ({paid_amount} €).")
-
-            updated_orders.append(order_copy)
-
-        return updated_orders, matched_count

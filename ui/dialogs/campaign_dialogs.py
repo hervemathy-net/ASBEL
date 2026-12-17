@@ -14,6 +14,7 @@ from pathlib import Path
 from core.managers.campaign import CampaignManager
 from core.managers.i18n import I18nManager
 from core.managers.order_form import OrderFormPdfExporter, read_recipients
+from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
 from core.models.campaign import (
     FORM_DONE,
@@ -33,7 +34,6 @@ from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
 from core.utils.structured_reference import next_structured_reference
 from core.utils.supporting_docs import copy_document, has_supporting_doc
-from core.utils.text_pdf import write_text_pdf
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import (
     ask_confirmation,
@@ -886,7 +886,6 @@ def show_supplier_summary(parent_widget):
     if not orders:
         show_message(parent_widget, I18nManager.tr("supplier_summary"), I18nManager.tr("cp_summary_empty").format(name=campaign_name), "info")
         return
-    total_amount = sum(float(x.get("amount", 0.0)) for x in orders)
 
     slug = "".join(c if c.isalnum() else "_" for c in campaign_name).strip("_") or I18nManager.tr("cp_default_campaign")
     target_path = ask_file_path(
@@ -902,20 +901,8 @@ def show_supplier_summary(parent_widget):
     if not target_path.lower().endswith(".pdf"):
         target_path += ".pdf"
 
-    lines = "\n".join(
-        f"- {order.get('name', '—')} : {_format_euro(order.get('amount', 0))} ({get_order_status_label(order.get('form_status', '—'))})"
-        for order in orders
-    )
-    report = I18nManager.tr("cp_summary_report").format(
-        name=campaign_name,
-        date=datetime.date.today().strftime("%d/%m/%Y"),
-        count=len(orders),
-        total=_format_euro(total_amount),
-        lines=lines,
-    )
-
     try:
-        write_text_pdf(target_path, report, title=campaign_name)
+        PdfReportManager.generate_supplier_summary_pdf(orders, campaign_name, get_organization_metadata(), target_path)
     except OSError as err:
         show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
         return
@@ -954,7 +941,6 @@ def close_campaign(parent_widget, on_updated=None):
     ):
         return
 
-    today = datetime.date.today().strftime("%d/%m/%Y")
     slug = campaign_name.replace(" ", "_").replace("'", "_")
     report_name = I18nManager.tr("cp_close_filename").format(slug=slug)
 
@@ -966,17 +952,6 @@ def close_campaign(parent_widget, on_updated=None):
         target_path += ".pdf"
 
     pdf_path = Path(target_path)
-    report = I18nManager.tr("cp_close_report").format(
-        name=campaign_name,
-        date=today,
-        count=summary["order_count"],
-        paid_count=summary["paid_count"],
-        total=_format_euro(summary["paid_total"]),
-        check_count=summary["check_count"],
-        check_total=_format_euro(summary["check_total"]),
-        pending_count=summary["pending_count"],
-        pending_total=_format_euro(summary["pending_total"]),
-    )
 
     # The report is attached to the entries of the campaign that have no document yet
     journal_data = read_session_json(JOURNAL_FILE, [])
@@ -984,7 +959,7 @@ def close_campaign(parent_widget, on_updated=None):
     first = min(entries, key=lambda entry: str(entry.get("number", ""))) if entries else {}
 
     try:
-        write_text_pdf(pdf_path, report, title=campaign_name)
+        PdfReportManager.generate_campaign_closing_pdf(campaign_name, summary, get_organization_metadata(), pdf_path)
         doc_name = copy_document(
             pdf_path,
             first.get("number", ""),

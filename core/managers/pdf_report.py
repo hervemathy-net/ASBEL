@@ -4,6 +4,7 @@ ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
+import datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,7 @@ from core.managers.i18n import I18nManager
 from core.managers.pcmn import PCMNManager
 from core.models.fixed_asset import FixedAsset
 from core.models.journal_entry import JournalEntry
+from core.utils.money import to_money
 from core.utils.pdf_fonts import get_pdf_fonts
 from core.utils.supporting_docs import get_doc_label
 
@@ -134,6 +136,52 @@ class PdfReportManager:
             "amount": amount_style,
             "table_header": table_header_style,
         }
+
+    @classmethod
+    def _start_document(cls, org_meta: dict[str, Any], output_path: str | Path, title: str, subtitle: str) -> tuple[SimpleDocTemplate, Path, dict[str, ParagraphStyle], list]:
+        """
+        Create the A4 portrait document shared by the short documents (organization line, title and subtitle).
+
+        Returns:
+            A tuple ``(document, output file, styles, elements already added)``.
+        """
+        output_file = Path(output_path).resolve()
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+
+        doc = SimpleDocTemplate(str(output_file), pagesize=A4, leftMargin=36, rightMargin=36, topMargin=36, bottomMargin=40, title=title)
+        styles = cls._create_styles()
+
+        name, cbe_number, _iban, _year = _org_fields(org_meta)
+        elements = [
+            Paragraph(I18nManager.tr("pr_org_line").format(name=escape(str(name)), cbe=escape(str(cbe_number))), styles["meta"]),
+            Spacer(1, 6),
+            Paragraph(escape(title), styles["title"]),
+            Paragraph(escape(subtitle), styles["subtitle"]),
+        ]
+        return doc, output_file, styles, elements
+
+    @staticmethod
+    def _cell(text: Any, style: ParagraphStyle, bold: bool = False) -> Paragraph:
+        """Build a table cell from a plain text (escaped for ReportLab)."""
+        content = escape(str(text))
+        return Paragraph(f"<b>{content}</b>" if bold else content, style)
+
+    @staticmethod
+    def _grid_table(rows: list[list[Paragraph]], col_widths: list[int], total_row: bool = False) -> Table:
+        """Build a table with a green header row, alternating body rows and, optionally, a highlighted last row."""
+        table = Table(rows, colWidths=col_widths, repeatRows=1)
+        last_body = len(rows) - 2 if total_row else len(rows) - 1
+        commands = [
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#047857")),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ]
+        if last_body >= 1:
+            commands.append(("ROWBACKGROUNDS", (0, 1), (-1, last_body), [colors.white, colors.HexColor("#f8fafc")]))
+        if total_row:
+            commands.append(("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#dcfce7")))
+        table.setStyle(TableStyle(commands))
+        return table
 
     @classmethod
     def generate_journal_pdf(
@@ -605,5 +653,160 @@ class PdfReportManager:
         )
 
         elements.append(budget_table)
+        doc.build(elements, canvasmaker=NumberedCanvas)
+        return str(output_file)
+
+    @classmethod
+    def generate_supplier_summary_pdf(cls, orders: list[dict[str, Any]], campaign_name: str, org_meta: dict[str, Any], output_path: str | Path) -> str:
+        """
+        Generate the summary of a campaign to hand over to the supplier, in A4 portrait.
+
+        It gives the totals, the quantities to order per product and the detail of every order.
+
+        Args:
+            orders: Orders actually placed in the campaign.
+            campaign_name: Name of the campaign.
+            org_meta: Identity of the organization.
+            output_path: File to create.
+
+        Returns:
+            The path of the created PDF.
+        """
+        subtitle = I18nManager.tr("pr_sp_subtitle").format(name=campaign_name, date=datetime.date.today().strftime("%d/%m/%Y"))
+        doc, output_file, styles, elements = cls._start_document(org_meta, output_path, I18nManager.tr("pr_sp_title"), subtitle)
+        header, cell, amount = styles["table_header"], styles["cell"], styles["amount"]
+
+        total = sum((to_money(order.get("amount")) for order in orders), Decimal("0.00"))
+        quantities: dict[str, int] = {}
+        for order in orders:
+            for product, quantity in (order.get("items") or {}).items():
+                quantities[product] = quantities.get(product, 0) + int(quantity or 0)
+
+        summary_rows = [
+            [cls._cell(I18nManager.tr("pr_sp_summary"), header, True), cls._cell("", header)],
+            [cls._cell(I18nManager.tr("pr_sp_order_count"), cell), cls._cell(len(orders), amount)],
+            [cls._cell(I18nManager.tr("pr_sp_total_amount"), cell), cls._cell(_format_euro(total), amount)],
+        ]
+        elements += [cls._grid_table(summary_rows, [380, 143]), Spacer(1, 14)]
+
+        if quantities:
+            product_rows = [[cls._cell(I18nManager.tr("pr_sp_products_header"), header, True), cls._cell(I18nManager.tr("pr_sp_col_quantity"), header, True)]]
+            product_rows += [[cls._cell(product, cell), cls._cell(quantity, amount)] for product, quantity in sorted(quantities.items())]
+            elements += [cls._grid_table(product_rows, [380, 143]), Spacer(1, 14)]
+
+        order_rows = [
+            [
+                cls._cell(I18nManager.tr("cp_col_client"), header, True),
+                cls._cell(I18nManager.tr("pr_sp_col_items"), header, True),
+                cls._cell(I18nManager.tr("col_amount"), header, True),
+            ]
+        ]
+        for order in orders:
+            items = ", ".join(f"{product} × {quantity}" for product, quantity in (order.get("items") or {}).items()) or "—"
+            order_rows.append([cls._cell(order.get("name", "—"), cell), cls._cell(items, cell), cls._cell(_format_euro(to_money(order.get("amount"))), amount)])
+        order_rows.append([cls._cell(I18nManager.tr("pr_totals"), cell, True), cls._cell("", cell), cls._cell(_format_euro(total), amount, True)])
+        elements.append(cls._grid_table(order_rows, [170, 233, 120], total_row=True))
+
+        doc.build(elements, canvasmaker=NumberedCanvas)
+        return str(output_file)
+
+    @classmethod
+    def generate_campaign_closing_pdf(cls, campaign_name: str, summary: dict[str, Any], org_meta: dict[str, Any], output_path: str | Path) -> str:
+        """
+        Generate the closing report of a campaign, in A4 portrait.
+
+        Args:
+            campaign_name: Name of the campaign.
+            summary: Figures of the campaign, as returned by ``CampaignManager.summarize_closing``.
+            org_meta: Identity of the organization.
+            output_path: File to create.
+
+        Returns:
+            The path of the created PDF.
+        """
+        subtitle = I18nManager.tr("pr_cl_subtitle").format(name=campaign_name, date=datetime.date.today().strftime("%d/%m/%Y"))
+        doc, output_file, styles, elements = cls._start_document(org_meta, output_path, I18nManager.tr("pr_cl_title"), subtitle)
+        header, cell, amount = styles["table_header"], styles["cell"], styles["amount"]
+
+        elements += [Paragraph(f"<b>{escape(I18nManager.tr('pr_cl_status'))}</b>", styles["meta"]), Spacer(1, 10)]
+
+        rows = [
+            [
+                cls._cell(I18nManager.tr("pr_cl_results"), header, True),
+                cls._cell(I18nManager.tr("pr_cl_col_orders"), header, True),
+                cls._cell(I18nManager.tr("col_amount"), header, True),
+            ],
+            [cls._cell(I18nManager.tr("pr_cl_processed"), cell), cls._cell(summary["order_count"], amount), cls._cell("—", amount)],
+            [
+                cls._cell(I18nManager.tr("pr_cl_paid"), cell),
+                cls._cell(summary["paid_count"], amount),
+                cls._cell(_format_euro(summary["paid_total"]), amount),
+            ],
+            [
+                cls._cell(I18nManager.tr("pr_cl_check"), cell),
+                cls._cell(summary["check_count"], amount),
+                cls._cell(_format_euro(summary["check_total"]), amount),
+            ],
+            [
+                cls._cell(I18nManager.tr("pr_cl_pending"), cell),
+                cls._cell(summary["pending_count"], amount),
+                cls._cell(_format_euro(summary["pending_total"]), amount),
+            ],
+        ]
+        elements += [cls._grid_table(rows, [293, 90, 140]), Spacer(1, 16)]
+
+        elements.append(Paragraph(f"<b>{escape(I18nManager.tr('pr_cl_attestation_header'))}</b>", styles["meta"]))
+        elements.append(Spacer(1, 4))
+        elements.append(Paragraph(escape(I18nManager.tr("pr_cl_attestation").format(name=campaign_name)), cell))
+        elements.append(Spacer(1, 14))
+        elements.append(Paragraph(escape(I18nManager.tr("pr_cl_note")), styles["subtitle"]))
+
+        doc.build(elements, canvasmaker=NumberedCanvas)
+        return str(output_file)
+
+    @classmethod
+    def generate_cash_sheet_pdf(cls, event_name: str, figures: dict[str, Any], org_meta: dict[str, Any], output_path: str | Path) -> str:
+        """
+        Generate the cash sheet (closing count) of a counter session, in A4 portrait.
+
+        Args:
+            event_name: Name of the event or counter.
+            figures: Amounts of the session, under the keys ``initial`` (cash float), ``counted`` (cash counted),
+                ``net`` (net cash receipts), ``electronic`` (QR code and card sales) and ``total``.
+            org_meta: Identity of the organization.
+            output_path: File to create.
+
+        Returns:
+            The path of the created PDF.
+        """
+        subtitle = I18nManager.tr("pr_cs_subtitle").format(event=event_name, date=datetime.date.today().strftime("%d/%m/%Y"))
+        doc, output_file, styles, elements = cls._start_document(org_meta, output_path, I18nManager.tr("pr_cs_title"), subtitle)
+        header, cell, amount = styles["table_header"], styles["cell"], styles["amount"]
+        values = {key: to_money(value) for key, value in figures.items()}
+
+        def section(title: str, lines: list[tuple[str, Decimal]], is_total: bool = False) -> Table:
+            rows = [[cls._cell(title, header, True), cls._cell(I18nManager.tr("col_amount"), header, True)]]
+            rows += [[cls._cell(label, cell, is_total), cls._cell(_format_euro(value), amount, is_total)] for label, value in lines]
+            return cls._grid_table(rows, [380, 143], total_row=is_total)
+
+        elements += [
+            section(
+                I18nManager.tr("pr_cs_cash_header"),
+                [
+                    (I18nManager.tr("pr_cs_initial"), values["initial"]),
+                    (I18nManager.tr("pr_cs_counted"), values["counted"]),
+                    (I18nManager.tr("pr_cs_net"), values["net"]),
+                ],
+            ),
+            Spacer(1, 14),
+            section(I18nManager.tr("pr_cs_electronic_header"), [(I18nManager.tr("pr_cs_electronic"), values["electronic"])]),
+            Spacer(1, 14),
+            section(I18nManager.tr("pr_cs_total_header"), [(I18nManager.tr("pr_cs_total"), values["total"])], is_total=True),
+            Spacer(1, 40),
+            Paragraph(escape(I18nManager.tr("pr_cs_signature")), cell),
+            Spacer(1, 20),
+            Paragraph(escape(I18nManager.tr("pr_cs_note")), styles["subtitle"]),
+        ]
+
         doc.build(elements, canvasmaker=NumberedCanvas)
         return str(output_file)

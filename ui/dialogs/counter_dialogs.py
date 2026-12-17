@@ -10,11 +10,11 @@ import os
 import shutil
 
 from core.managers.i18n import I18nManager
+from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
 from core.sepa.qr_generator import generate_sepa_qr, matrix_to_qpixmap
 from core.utils.filenames import COUNTER_EXPORT_FILE, DOCUMENTS_DIR
 from core.utils.organization import get_organization_metadata
-from core.utils.text_pdf import write_text_pdf
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
@@ -632,7 +632,6 @@ def close_counter(parent_widget):
         counted, net_cash, global_receipts = totals()
 
         event_name = parent_widget.session_config.get("event_name", I18nManager.tr("cd_default_counter"))
-        date_text = datetime.date.today().strftime("%d/%m/%Y")
         slug = event_name.replace(" ", "_").replace("'", "_")
         file_name = I18nManager.tr("cd_report_filename").format(slug=slug)
 
@@ -645,17 +644,9 @@ def close_counter(parent_widget):
 
         SessionManager.get_path(DOCUMENTS_DIR).mkdir(parents=True, exist_ok=True)
 
-        report = I18nManager.tr("cd_report_text").format(
-            event=event_name,
-            date=date_text,
-            initial=_euro(initial_float),
-            counted=_euro(counted),
-            net=_euro(net_cash),
-            electronic=_euro(electronic_total),
-            total=_euro(global_receipts),
-        )
+        figures = {"initial": initial_float, "counted": counted, "net": net_cash, "electronic": electronic_total, "total": global_receipts}
         try:
-            write_text_pdf(target_path, report, title=event_name)
+            PdfReportManager.generate_cash_sheet_pdf(event_name, figures, get_organization_metadata(), target_path)
         except OSError as err:
             show_message(dlg, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
             return

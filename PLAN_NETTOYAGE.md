@@ -115,7 +115,7 @@ Dernier état : 358 tests verts (`QT_QPA_PLATFORM=offscreen uv run pytest`). Les
 - **Références.** Plus de référence `BC-...` : la communication structurée (VCS) est la seule référence d'une commande. Son compteur est plafonné à 999 999.
 - **Fusion nomade.** Plus de doublons : une commande est identifiée par sa communication structurée (à défaut campagne et nom). Elle est mise à jour si elle existe, ajoutée sinon.
 - **Rapprochement des paiements.** Critères : communication structurée, ou nom complet avec montant exact. Montant différent : statut « Montant à vérifier », montant reçu conservé. L'identifiant de l'écriture est noté dans la commande (`journal_entry_id`).
-- **Clôture d'une campagne.** Bilan en vrai PDF (`core/utils/text_pdf.py`), copié dans `documents/` et rattaché aux écritures liées qui n'ont pas déjà de pièce. Il distingue encaissé, à vérifier et reste à encaisser, et une confirmation est demandée s'il reste des commandes impayées.
+- **Clôture d'une campagne.** Bilan PDF mis en page comme les autres exports (`PdfReportManager`), copié dans `documents/` et rattaché aux écritures liées qui n'ont pas déjà de pièce. Il distingue encaissé, à vérifier et reste à encaisser, et une confirmation est demandée s'il reste des commandes impayées.
 
 ### À vérifier à la main demain
 
@@ -124,11 +124,10 @@ Dernier état : 358 tests verts (`QT_QPA_PLATFORM=offscreen uv run pytest`). Les
 3. **Si rien n'est rapproché.** Le message affiche le nombre de commandes non payées examinées et de recettes trouvées. Une valeur à 0 oriente le diagnostic : 0 recette signifie que le journal n'est pas enregistré ou que les écritures ne sont pas des recettes ; 0 commande signifie que tout est déjà payé.
 4. **Clôture.** Le PDF doit s'ouvrir avec un lecteur PDF, le bilan doit apparaître comme pièce jointe des écritures rapprochées et « Voir la pièce » doit l'ouvrir.
 5. **Fusion nomade.** Rejouer ton scénario : exporter, importer sur l'appareil nomade, modifier, puis fusionner dans l'ASBEL d'origine. Il ne doit plus y avoir de doublons.
+6. **PDF.** La synthèse fournisseur (avec les quantités à commander par produit), le bilan de clôture et la feuille de caisse du comptoir ont la même mise en page que les autres exports (en-tête de l'association, tableaux, pagination).
 
 ### Points ouverts à me demander
 
-- **Attribut `ref` du modèle de commande** (`core/models/campaign.py`) : à retirer, avec sa sérialisation. Ajoute le fichier au chat.
-- **Ancienne méthode** `CampaignManager.reconcile_vcs_payments` : plus utilisée que par `tests/unit/test_campaign_manager.py`. Ajoute ce fichier pour que je supprime la méthode et adapte le test (règle « un seul chemin »).
 - **Imports bancaires.** Les identifiants d'écriture ne sont attribués qu'au rapprochement et à la saisie manuelle. Ajoute le fichier d'import du journal pour qu'ils soient donnés dès l'import.
 - **Écritures rapprochées non rattachées.** Si le lien commande/écriture manque après rapprochement, ajoute le fichier de la vue du journal, qui garde peut-être sa liste en mémoire et écrase les identifiants.
 - **Clôture à rattacher a posteriori.** Un paiement rapproché après la clôture ne reçoit pas le bilan. Dis-moi si tu veux un bouton pour régénérer ou rattacher le bilan.

@@ -1,5 +1,5 @@
 """
-Unit tests for CampaignManager (statistics and reconciliation of the VCS payments)
+Unit tests for CampaignManager (statistics of the orders)
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
@@ -25,13 +25,6 @@ class TestCampaignManager(unittest.TestCase):
         self.assertEqual(stats["paid_count"], 1)
         self.assertEqual(stats["pending_count"], 1)
 
-    def test_reconcile_vcs_payments(self):
-        journal = [{"date": "2026-03-01", "income": 25.0, "expense": 0.0, "reason": "Paiement +++202/6001/00014+++"}]
-        reconciled, count = CampaignManager.reconcile_vcs_payments(self.orders, journal)
-        self.assertEqual(count, 1)
-        self.assertEqual(reconciled[0]["status"], "paid")
-        # The input orders are not modified
-        self.assertEqual(self.orders[0]["status"], "pending")
 
     def test_all_paid_codes_count_as_paid(self):
         orders = [

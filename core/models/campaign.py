@@ -30,13 +30,11 @@ class CampaignOrder:
     One order of a sales / pre-order campaign.
 
     Attributes:
-        ref: Order reference (typically the structured communication, VCS).
         name: Name of the customer.
         amount: Amount of the order (``Decimal``, 2 decimals).
         status: Order status code (e.g. "pending", "paid").
     """
 
-    ref: str
     name: str
     amount: Decimal = Decimal("0.00")
     status: str = ORDER_PENDING
@@ -48,13 +46,12 @@ class CampaignOrder:
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the order to a JSON-compatible dictionary (amount as float)."""
-        return {"ref": self.ref, "name": self.name, "amount": float(self.amount), "status": self.status}
+        return {"name": self.name, "amount": float(self.amount), "status": self.status}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "CampaignOrder":
         """Build an order from a dictionary produced by ``to_dict``; missing keys use the defaults."""
         return cls(
-            ref=str(data.get("ref", "")),
             name=str(data.get("name", "")),
             amount=Decimal(str(data.get("amount", 0.0) or 0.0)).quantize(Decimal("0.01")),
             status=str(data.get("status", ORDER_PENDING)),
