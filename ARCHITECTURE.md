@@ -109,6 +109,58 @@ La liste des fichiers du conteneur et leurs constantes figure dans `CONVENTIONS.
 
 ---
 
+## Formats de fichiers
+
+| Extension | Rôle | Contenu |
+| :--- | :--- | :--- |
+| `.asbel` | Conteneur complet d'un exercice comptable | Tous les fichiers de données listés dans `CONVENTIONS.md` (chapitre 6) : journal, membres, échéances, gouvernance, budget, campagnes, comptoir, documents... |
+| `.pasbel` | Fichier nomade, version « light » du `.asbel` | Uniquement les données nécessaires aux campagnes et au comptoir. Il sert à transporter ces données hors de l'exercice complet, sans y embarquer le reste (journal, membres, gouvernance...). |
+
+> **À compléter** : le module qui lit et écrit les `.pasbel`, la liste exacte des fichiers qu'ils contiennent, leur éventuel chiffrement et leur numéro de version. Les constantes des fichiers de campagne et de comptoir sont dans `core/utils/filenames.py` (`CAMPAIGNS_FILE`, `CAMPAIGN_EXPORT_FILE`, `COUNTER_TICKETS_FILE`, `COUNTER_SESSION_FILE`, `COUNTER_EXPORT_FILE`).
+
+---
+
+## Où trouver quoi
+
+| Besoin | Emplacement |
+| :--- | :--- |
+| Ajouter ou modifier un texte affiché | `TRANSLATIONS` dans `core/managers/i18n.py` (4 langues), lu avec `I18nManager.tr()` |
+| Libellé d'un compte du PCMN | Clé `pcmn_<code>` de `TRANSLATIONS`, lue par `PCMNManager.get_account_name()` |
+| Nom d'un fichier de données | `core/utils/filenames.py` |
+| Lire ou écrire un JSON de la session | `core/utils/session_files.py` (`read_session_json`, `write_session_json`, `read_json_file`) |
+| Convertir ou arrondir un montant | `core/utils/money.py` (`to_money`, `to_decimal`, `quantize_money`) |
+| Préférences de l'utilisateur (langue, thème, échelle des polices) | `core/managers/config.py` (`ConfigManager`, fichier `config.json`) |
+| Dossier de travail, sauvegardes `.bak`, journal de session | `core/managers/session.py` (`SessionManager`) |
+| Ouvrir, enregistrer, contrôler un `.asbel` | `core/managers/container.py` (`AsbelContainerManager`) |
+| Chiffrer ou déchiffrer un conteneur | `core/utils/encryption.py` |
+| Totaux, report à nouveau, gel d'un exercice | `core/managers/fiscal_year.py` (`FiscalYearManager`) |
+| Échéances légales et tableau de bord | `core/managers/legal_calendar.py` (`LegalCalendarManager`) |
+| Calculs TVA, IPM, volontaires, amortissements | `core/calculators/` |
+| Immobilisations | `core/models/fixed_asset.py` |
+| Règles de vote et gouvernance | `core/models/governance.py` |
+| Import des extraits bancaires | `core/managers/bank_parser.py` |
+| QR Code de paiement SEPA | `core/sepa/qr_generator.py` |
+| Rapports PDF | `core/managers/pdf_report.py`, polices dans `core/utils/pdf_fonts.py` |
+| Pièces justificatives (noms, renommage) | `core/utils/supporting_docs.py` |
+| Validation (BCE, IBAN, communication structurée, NRN) | `core/utils/validators.py` |
+| Numéro d'une nouvelle écriture | `core/utils/entry_ids.py` |
+| Campagnes, comptoir, fichiers `.pasbel` | Voir la note « À compléter » de la section « Formats de fichiers » |
+| Importer Qt | `ui/qt_compat.py` |
+| Couleurs, polices, contrastes, thèmes | `ui/managers/theme.py` (`ThemeManager`) |
+| Icônes | `ui/managers/icons.py` (`get_icon`, `get_hd_action_icon`) |
+| Créer un bouton | `ui/managers/factory.py` (`create_button`) |
+| Créer ou remplir un tableau | `ui/managers/table.py` (`TableManager`), composant dans `ui/components/material_table.py` |
+| Carte de statistique | `ui/components/stat_card.py` |
+| Dialogue modal thématisé | `ui/managers/dialog.py` (`DialogManager`) |
+| Message, confirmation, toast | `ui/managers/notification.py` (`NotificationManager`) |
+| Validation visuelle d'un formulaire | `ui/managers/form.py` (`FormManager`) |
+| Barre latérale et navigation | `ui/managers/sidebar.py` (`SidebarManager`), `ui/views/main_window.py` |
+| Chemins des ressources, chargement des polices | `ui/utils/assets.py` |
+| Traitement long sans bloquer l'interface | `ui/utils/background.py` (`run_in_background`) |
+| Lancer les tests | Section « Tests automatisés » du README ; fichiers dans `tests/` |
+
+---
+
 ## Internationalisation
 
 Tout texte affiché passe par `I18nManager.tr()`, qui lit le dictionnaire `TRANSLATIONS` (`core/managers/i18n.py`). `TranslatorManager` installe en plus les traductions Qt (`assets/i18n/*.qm`) pour les boîtes standard de Qt. Les règles détaillées sont dans `CONVENTIONS.md` (chapitre 4).
