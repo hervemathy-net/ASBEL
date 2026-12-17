@@ -3341,13 +3341,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Formula A: Tickets / Refreshment Bar Counter (Ultra-Fast Mode)",
     },
     "cd_formula_a_desc": {
-        "fr": "<i>• Espèces physiques : aucun encodage au verre près (décompte au comptage du soir).<br>"
-        "• QR Code SEPA : pavé numérique rapide pour générer le code QR instantanément.</i>",
-        "nl": "<i>• Fysiek cash: geen invoer per glas (telling bij het avondtellen).<br>"
-        "• SEPA-QR-code: snel numeriek toetsenbord om de QR-code onmiddellijk te genereren.</i>",
-        "de": "<i>• Bargeld: keine Erfassung pro Glas (Zählung beim Abendabschluss).<br>"
-        "• SEPA-QR-Code: schnelles Zahlenfeld, um den QR-Code sofort zu erzeugen.</i>",
-        "en": "<i>• Physical cash: no entry per glass (counted at the evening count).<br>• SEPA QR code: quick keypad to generate the QR code instantly.</i>",
+        "fr": "<i>• Tickets de 1 à 3 valeurs définies à l'ouverture : indiquez le nombre de tickets, le montant se calcule seul.<br>"
+        "• Paiement en espèces (compté au soir) ou par code QR SEPA.</i>",
+        "nl": "<i>• Tickets van 1 tot 3 waarden die bij de opening worden bepaald: geef het aantal tickets op, het bedrag wordt automatisch berekend.<br>"
+        "• Betaling in cash (geteld 's avonds) of met SEPA-QR-code.</i>",
+        "de": "<i>• Tickets mit 1 bis 3 bei der Eröffnung festgelegten Werten: Geben Sie die Anzahl der Tickets an, der Betrag wird automatisch berechnet.<br>"
+        "• Zahlung bar (abends gezählt) oder per SEPA-QR-Code.</i>",
+        "en": "<i>• Tickets with 1 to 3 values set at opening: enter the number of tickets, the amount is calculated automatically.<br>"
+        "• Payment in cash (counted in the evening) or with a SEPA QR code.</i>",
     },
     "cd_formula_b": {
         "fr": "Formule B : Caisse Produits / Marché (Catalogue et Articles)",
@@ -3356,14 +3357,38 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Formula B: Products / Market Counter (Catalog and Items)",
     },
     "cd_formula_b_desc": {
-        "fr": "<i>• Catalogue d'articles avec prix unitaires, panier et calcul automatique du total.<br>"
+        "fr": "<i>• Produits ajoutés par vos soins (nom et prix), panier et calcul automatique du total.<br>"
         "• Règlement immédiat au choix en Cash, QR Code SEPA ou Carte.</i>",
-        "nl": "<i>• Catalogus van artikelen met eenheidsprijzen, winkelmandje en automatische berekening van het totaal.<br>"
+        "nl": "<i>• Producten die u zelf toevoegt (naam en prijs), winkelmandje en automatische berekening van het totaal.<br>"
         "• Onmiddellijke betaling naar keuze in cash, met SEPA-QR-code of met kaart.</i>",
-        "de": "<i>• Artikelkatalog mit Stückpreisen, Warenkorb und automatischer Berechnung der Summe.<br>"
+        "de": "<i>• Von Ihnen hinzugefügte Produkte (Name und Preis), Warenkorb und automatische Berechnung der Summe.<br>"
         "• Sofortige Zahlung wahlweise bar, per SEPA-QR-Code oder mit Karte.</i>",
-        "en": "<i>• Catalog of items with unit prices, basket and automatic calculation of the total.<br>"
+        "en": "<i>• Products you add yourself (name and price), basket and automatic calculation of the total.<br>"
         "• Immediate payment by cash, SEPA QR code or card.</i>",
+    },
+    "cd_ticket_values_label": {
+        "fr": "<b>Valeurs des tickets vendus (0 = inutilisée) :</b>",
+        "nl": "<b>Waarden van de verkochte tickets (0 = ongebruikt):</b>",
+        "de": "<b>Werte der verkauften Tickets (0 = nicht verwendet):</b>",
+        "en": "<b>Values of the tickets sold (0 = unused):</b>",
+    },
+    "cd_ticket_value_row": {
+        "fr": "Valeur du ticket {number} :",
+        "nl": "Waarde van ticket {number}:",
+        "de": "Wert des Tickets {number}:",
+        "en": "Value of ticket {number}:",
+    },
+    "cd_ticket_values_required": {
+        "fr": "Indiquez au moins une valeur de ticket supérieure à 0 € pour la formule Tickets.",
+        "nl": "Geef minstens één ticketwaarde groter dan 0 € op voor de formule Tickets.",
+        "de": "Geben Sie für die Formel Tickets mindestens einen Ticketwert über 0 € an.",
+        "en": "Enter at least one ticket value greater than 0 € for the Tickets formula.",
+    },
+    "cd_ticket_values_missing": {
+        "fr": "Aucune valeur de ticket n'est définie pour cette session. Utilisez « Ouvrir Comptoir » puis « Modifier la session » pour les indiquer.",
+        "nl": "Voor deze sessie is geen ticketwaarde bepaald. Gebruik «Kassa Openen» en daarna «Sessie wijzigen» om ze op te geven.",
+        "de": "Für diese Sitzung ist kein Ticketwert festgelegt. Verwenden Sie „Kasse Öffnen“ und danach „Sitzung ändern“, um sie anzugeben.",
+        "en": 'No ticket value is defined for this session. Use "Open Counter" then "Edit session" to set them.',
     },
     "cd_start_tooltip": {
         "fr": "Valider la configuration de la caisse",
@@ -3398,17 +3423,30 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "<b>Schnelles Kassieren (Getränkestand / Tickets)</b>",
         "en": "<b>Quick Collection (Refreshment Bar / Tickets)</b>",
     },
-    "cd_order_amount": {
-        "fr": "Montant de la commande (€) :",
-        "nl": "Bedrag van de bestelling (€):",
-        "de": "Bestellbetrag (€):",
-        "en": "Order amount (€):",
+    "cd_ticket_row": {
+        "fr": "Tickets de {value} :",
+        "nl": "Tickets van {value}:",
+        "de": "Tickets zu {value}:",
+        "en": "Tickets of {value}:",
     },
-    "cd_quick_adjust": {
-        "fr": "<b>Ajustement rapide :</b>",
-        "nl": "<b>Snelle aanpassing:</b>",
-        "de": "<b>Schnelle Anpassung:</b>",
-        "en": "<b>Quick adjustment:</b>",
+    "cd_tickets_total": {
+        "fr": "<b>Total : {amount}</b>",
+        "nl": "<b>Totaal: {amount}</b>",
+        "de": "<b>Summe: {amount}</b>",
+        "en": "<b>Total: {amount}</b>",
+    },
+    "cd_reset_short": {"fr": "RAZ", "nl": "Wissen", "de": "Leeren", "en": "Clear"},
+    "cd_reset_tooltip": {
+        "fr": "Remettre les quantités à zéro",
+        "nl": "De hoeveelheden op nul zetten",
+        "de": "Die Mengen auf null setzen",
+        "en": "Reset the quantities to zero",
+    },
+    "cd_reset_basket_tooltip": {
+        "fr": "Vider le panier",
+        "nl": "Het winkelmandje leegmaken",
+        "de": "Den Warenkorb leeren",
+        "en": "Empty the basket",
     },
     "cd_pay_mode": {
         "fr": "<b>Mode de Règlement :</b>",
@@ -3457,10 +3495,34 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "<b>Item Selection and Customer Basket</b>",
     },
     "cd_catalog_label": {
-        "fr": "<b>Catalogue d'Articles Prédéfinis :</b>",
-        "nl": "<b>Catalogus van Vooraf Bepaalde Artikelen:</b>",
-        "de": "<b>Katalog vordefinierter Artikel:</b>",
-        "en": "<b>Catalog of Predefined Items:</b>",
+        "fr": "<b>Produits (un clic ajoute au panier) :</b>",
+        "nl": "<b>Producten (een klik voegt toe aan het winkelmandje):</b>",
+        "de": "<b>Produkte (ein Klick fügt dem Warenkorb hinzu):</b>",
+        "en": "<b>Products (one click adds to the basket):</b>",
+    },
+    "cd_products_empty": {
+        "fr": "Aucun produit pour l'instant : ajoutez-en avec le bouton « Ajouter » ci-dessous.",
+        "nl": "Nog geen producten: voeg ze toe met de knop «Toevoegen» hieronder.",
+        "de": "Noch keine Produkte: Fügen Sie sie mit der Schaltfläche „Hinzufügen“ unten hinzu.",
+        "en": 'No product yet: add some with the "Add" button below.',
+    },
+    "cd_product_name_hint": {
+        "fr": "Nom du produit (ex. Confiture)",
+        "nl": "Naam van het product (bv. Jam)",
+        "de": "Produktname (z. B. Marmelade)",
+        "en": "Product name (e.g. Jam)",
+    },
+    "cd_add_product_tooltip": {
+        "fr": "Ajouter ce produit à la liste et au panier. Vous pouvez en ajouter autant que nécessaire avant de valider la vente.",
+        "nl": "Dit product aan de lijst en het winkelmandje toevoegen. U kunt er zoveel toevoegen als nodig vóór u de verkoop bevestigt.",
+        "de": "Dieses Produkt der Liste und dem Warenkorb hinzufügen. Sie können beliebig viele hinzufügen, bevor Sie den Verkauf bestätigen.",
+        "en": "Add this product to the list and to the basket. You can add as many as needed before validating the sale.",
+    },
+    "cd_product_invalid": {
+        "fr": "Indiquez le nom du produit et un prix supérieur à 0 €.",
+        "nl": "Geef de naam van het product en een prijs groter dan 0 € op.",
+        "de": "Geben Sie den Produktnamen und einen Preis über 0 € an.",
+        "en": "Enter the product name and a price greater than 0 €.",
     },
     "cd_basket_total": {
         "fr": "<b>Total Panier : {amount}</b>",
@@ -7756,31 +7818,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Tickets / Drankstand",
         "de": "Tickets / Getränkestand",
         "en": "Tickets / Refreshment bar",
-    },
-    "cd_item_jam": {
-        "fr": "Confiture Artisanale",
-        "nl": "Ambachtelijke jam",
-        "de": "Handgemachte Marmelade",
-        "en": "Homemade jam",
-    },
-    "cd_item_juice": {"fr": "Jus de Pomme 1L", "nl": "Appelsap 1L", "de": "Apfelsaft 1 l", "en": "Apple juice 1L"},
-    "cd_item_book": {
-        "fr": "Livre Souvenir ASBL",
-        "nl": "Aandenkenboek VZW",
-        "de": "Erinnerungsbuch WBO",
-        "en": "NPO souvenir book",
-    },
-    "cd_item_shirt": {
-        "fr": "T-Shirt / Goodies",
-        "nl": "T-shirt / Goodies",
-        "de": "T-Shirt / Goodies",
-        "en": "T-shirt / Goodies",
-    },
-    "cd_item_misc": {
-        "fr": "Article Divers / Custom",
-        "nl": "Diverse artikelen / Aangepast",
-        "de": "Verschiedene Artikel / Individuell",
-        "en": "Miscellaneous item / Custom",
     },
     "gov_default_location": {
         "fr": "Siège Social",

@@ -5,11 +5,14 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import datetime
+import html
+from decimal import Decimal
 
 from core.managers.i18n import I18nManager
 from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
 from core.utils.filenames import DOCUMENTS_DIR
+from core.utils.money import to_money
 from core.utils.organization import get_organization_metadata, load_metadata
 from core.utils.structured_reference import next_structured_reference
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
@@ -23,6 +26,7 @@ from ui.qt_compat import (
     QDialog,
     QDoubleSpinBox,
     QFormLayout,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -38,6 +42,8 @@ from ui.utils.assets import apply_window_icon
 # Id of the ticket line recording the initial cash float.
 _FLOAT_TICKET_ID = "FOND-INIT"
 _TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M"
+# Maximum number of different ticket values of formula A
+_MAX_TICKET_VALUES = 3
 
 # Stored codes of the ticket status (translated only when displayed)
 TICKET_COLLECTED = "collected"
@@ -203,7 +209,7 @@ def open_counter(parent_widget, on_updated=None):
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
     dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_config_window')}")
-    dlg.resize(560, 420)
+    dlg.resize(560, 560)
     apply_window_icon(dlg)
 
     lay = QVBoxLayout(dlg)
@@ -249,6 +255,27 @@ def open_counter(parent_widget, on_updated=None):
 
     lay.addWidget(rad_tickets)
     lay.addWidget(lbl_tickets_desc)
+
+    # Values of the tickets sold with formula A (0 = value not used)
+    values_box = QWidget()
+    values_lay = QVBoxLayout(values_box)
+    values_lay.setContentsMargins(24, 0, 0, 0)
+    values_lay.addWidget(QLabel(I18nManager.tr("cd_ticket_values_label")))
+    values_form = QFormLayout()
+    saved_values = [float(value) for value in parent_widget.session_config.get("ticket_values", [])]
+    value_spinners = []
+    for index in range(_MAX_TICKET_VALUES):
+        value_spinner = QDoubleSpinBox()
+        value_spinner.setRange(0, 1000)
+        value_spinner.setSuffix("€")
+        value_spinner.setValue(saved_values[index] if index < len(saved_values) else 0.0)
+        value_spinners.append(value_spinner)
+        values_form.addRow(I18nManager.tr("cd_ticket_value_row").format(number=index + 1), value_spinner)
+    values_lay.addLayout(values_form)
+    lay.addWidget(values_box)
+    rad_tickets.toggled.connect(values_box.setVisible)
+    values_box.setVisible(rad_tickets.isChecked())
+
     lay.addWidget(rad_products)
     lay.addWidget(lbl_products_desc)
 
@@ -256,8 +283,21 @@ def open_counter(parent_widget, on_updated=None):
         event_name = txt_event.text().strip() or I18nManager.tr("cd_default_counter")
         initial_float = spn_float.value()
         formula = "products" if rad_products.isChecked() else "tickets"
+        ticket_values = sorted({spinner.value() for spinner in value_spinners if spinner.value() > 0})
+        if formula == "tickets" and not ticket_values:
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("cd_ticket_values_required"), "error")
+            return
+        # The products entered during the session are kept when only the configuration is edited
+        products = parent_widget.session_config.get("products", []) if action_mode[0] == "update" else []
 
-        parent_widget.session_config = {"event_name": event_name, "formula": formula, "initial_float": initial_float, "status": "open"}
+        parent_widget.session_config = {
+            "event_name": event_name,
+            "formula": formula,
+            "initial_float": initial_float,
+            "ticket_values": ticket_values,
+            "products": products,
+            "status": "open",
+        }
 
         if action_mode[0] == "new":
             parent_widget.counter_data = [_float_entry(event_name, initial_float)]
@@ -306,10 +346,15 @@ def collect_payment(parent_widget, on_updated=None):
 
 
 def _sell_tickets(parent_widget, on_updated=None):
-    """Formula A (tickets / bar): quick keypad, cash or SEPA QR code."""
+    """Formula A (tickets / bar): number of tickets of each value, paid in cash or with a SEPA QR code."""
+    ticket_values = [to_money(value) for value in parent_widget.session_config.get("ticket_values", [])]
+    if not ticket_values:
+        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cd_ticket_values_missing"), "error")
+        return
+
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
     dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_tickets_window')}")
-    dlg.resize(480, 360)
+    dlg.resize(480, 400)
     apply_window_icon(dlg)
 
     lay = QVBoxLayout(dlg)
@@ -321,26 +366,40 @@ def _sell_tickets(parent_widget, on_updated=None):
     lay.addWidget(hdr)
 
     f_lay = QFormLayout()
-    spn_amount = QDoubleSpinBox()
-    spn_amount.setRange(0.10, 1000.0)
-    spn_amount.setValue(5.00)
-    spn_amount.setSuffix("€")
-
-    f_lay.addRow(I18nManager.tr("cd_order_amount"), spn_amount)
+    quantity_spinners = {}  # ticket value -> spinner
+    for value in ticket_values:
+        spinner = QSpinBox()
+        spinner.setRange(0, 1000)
+        quantity_spinners[value] = spinner
+        f_lay.addRow(I18nManager.tr("cd_ticket_row").format(value=_euro(value)), spinner)
     lay.addLayout(f_lay)
 
-    # Quick amount buttons
-    lbl_q = QLabel(I18nManager.tr("cd_quick_adjust"))
-    lay.addWidget(lbl_q)
+    lbl_total = QLabel()
+    lbl_total.setObjectName("viewTitle")
 
-    q_lay = QHBoxLayout()
-    for add_v in [1.0, 2.0, 5.0, 10.0, 20.0]:
-        b_add = create_button(f"+{add_v:g}€", role="secondary", on_click=lambda _, v=add_v: spn_amount.setValue(spn_amount.value() + v))
-        q_lay.addWidget(b_add)
+    def get_total() -> Decimal:
+        return sum((value * spinner.value() for value, spinner in quantity_spinners.items()), Decimal("0.00"))
 
-    b_reset = create_button(I18nManager.tr("sr_reset"), role="secondary", on_click=lambda: spn_amount.setValue(0.0))
-    q_lay.addWidget(b_reset)
-    lay.addLayout(q_lay)
+    def get_detail() -> str:
+        parts = [f"{spinner.value()}x {_euro(value)}" for value, spinner in quantity_spinners.items() if spinner.value() > 0]
+        return f"{I18nManager.tr('cd_detail_tickets')} : {', '.join(parts)}"
+
+    def update_total():
+        lbl_total.setText(I18nManager.tr("cd_tickets_total").format(amount=_euro(get_total())))
+
+    def reset_quantities():
+        for spinner in quantity_spinners.values():
+            spinner.setValue(0)
+
+    for spinner in quantity_spinners.values():
+        spinner.valueChanged.connect(update_total)
+    update_total()
+
+    btn_reset = create_button(I18nManager.tr("cd_reset_short"), role="secondary", icon="refresh", tooltip=I18nManager.tr("cd_reset_tooltip"), on_click=reset_quantities)
+    total_lay = QHBoxLayout()
+    total_lay.addWidget(lbl_total, 1)
+    total_lay.addWidget(btn_reset)
+    lay.addLayout(total_lay)
 
     # Payment method
     lbl_m = QLabel(I18nManager.tr("cd_pay_mode"))
@@ -350,21 +409,25 @@ def _sell_tickets(parent_widget, on_updated=None):
     btn_cash = create_button(I18nManager.tr("ct_mode_cash"), role="secondary", icon="cash", tooltip=I18nManager.tr("cd_cash_tooltip"))
 
     def pay_by_qr():
-        amount = spn_amount.value()
-        if amount <= 0:
+        total = get_total()
+        if total <= 0:
             show_message(dlg, I18nManager.tr("error"), I18nManager.tr("cd_amount_positive"), "error")
             return
+        detail = get_detail()
         dlg.accept()
-        _show_sepa_qr(parent_widget, amount, I18nManager.tr("cd_detail_tickets"), on_updated)
+        _show_sepa_qr(parent_widget, float(total), detail, on_updated)
 
     def pay_cash():
-        amount = spn_amount.value()
-        ticket = _new_ticket(parent_widget, I18nManager.tr("cd_detail_tickets"), PAYMENT_CASH, amount, TICKET_COLLECTED_CASH)
+        total = get_total()
+        if total <= 0:
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("cd_amount_positive"), "error")
+            return
+        ticket = _new_ticket(parent_widget, get_detail(), PAYMENT_CASH, float(total), TICKET_COLLECTED_CASH)
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
             dlg,
             I18nManager.tr("cd_cash_sale_title"),
-            I18nManager.tr("cd_cash_sale").format(amount=_euro(amount)),
+            I18nManager.tr("cd_cash_sale").format(amount=_euro(total)),
             "success",
         )
         dlg.accept()
@@ -378,10 +441,12 @@ def _sell_tickets(parent_widget, on_updated=None):
 
 
 def _sell_products(parent_widget, on_updated=None):
-    """Formula B (products / market): catalog of articles and basket."""
+    """Formula B (products / market): products entered by the user, basket and payment."""
+    products = parent_widget.session_config.setdefault("products", [])
+
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
     dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_products_window')}")
-    dlg.resize(540, 460)
+    dlg.resize(560, 560)
     apply_window_icon(dlg)
 
     lay = QVBoxLayout(dlg)
@@ -392,40 +457,96 @@ def _sell_products(parent_widget, on_updated=None):
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
-    catalog = [
-        (I18nManager.tr("cd_item_jam"), 4.00),
-        (I18nManager.tr("cd_item_juice"), 3.50),
-        (I18nManager.tr("cd_item_book"), 10.00),
-        (I18nManager.tr("cd_item_shirt"), 15.00),
-        (I18nManager.tr("cd_item_misc"), 1.00),
-    ]
+    lay.addWidget(QLabel(I18nManager.tr("cd_catalog_label")))
+
+    lbl_empty = QLabel(I18nManager.tr("cd_products_empty"))
+    lbl_empty.setObjectName("subText")
+    lbl_empty.setWordWrap(True)
+    lay.addWidget(lbl_empty)
+
+    products_lay = QGridLayout()
+    lay.addLayout(products_lay)
+
+    # New product: name and price
+    new_lay = QHBoxLayout()
+    txt_name = QLineEdit()
+    txt_name.setPlaceholderText(I18nManager.tr("cd_product_name_hint"))
+    spn_price = QDoubleSpinBox()
+    spn_price.setRange(0, 1000)
+    spn_price.setSuffix("€")
+    btn_add = create_button(I18nManager.tr("add"), role="secondary", icon="new", tooltip=I18nManager.tr("cd_add_product_tooltip"))
+    new_lay.addWidget(txt_name, 1)
+    new_lay.addWidget(spn_price)
+    new_lay.addWidget(btn_add)
+    lay.addLayout(new_lay)
+
+    lbl_basket = QLabel()
+    lbl_basket.setWordWrap(True)
+    lay.addWidget(lbl_basket)
+
+    lbl_total = QLabel()
+    lbl_total.setObjectName("viewTitle")
+    btn_reset = create_button(I18nManager.tr("cd_reset_short"), role="secondary", icon="refresh", tooltip=I18nManager.tr("cd_reset_basket_tooltip"))
+    total_lay = QHBoxLayout()
+    total_lay.addWidget(lbl_total, 1)
+    total_lay.addWidget(btn_reset)
+    lay.addLayout(total_lay)
 
     basket = {}  # (name, unit price) -> quantity
 
-    lbl_catalog = QLabel(I18nManager.tr("cd_catalog_label"))
-    lay.addWidget(lbl_catalog)
+    def get_total() -> Decimal:
+        return sum((price * quantity for (_name, price), quantity in basket.items()), Decimal("0.00"))
 
-    grid_lay = QHBoxLayout()
+    def update_basket():
+        lines = [f"{quantity}x {html.escape(name)} — {_euro(price * quantity)}" for (name, price), quantity in basket.items()]
+        lbl_basket.setText("<br>".join(lines))
+        lbl_total.setText(I18nManager.tr("cd_basket_total").format(amount=_euro(get_total())))
 
-    lbl_total = QLabel(I18nManager.tr("cd_basket_total").format(amount=_euro(0)))
-    lbl_total.setObjectName("viewTitle")
+    def add_to_basket(name: str, price: Decimal):
+        basket[(name, price)] = basket.get((name, price), 0) + 1
+        update_basket()
 
-    def update_total():
-        total = sum(quantity * price for (_name, price), quantity in basket.items())
-        lbl_total.setText(I18nManager.tr("cd_basket_total").format(amount=_euro(total)))
+    def reset_basket():
+        basket.clear()
+        update_basket()
 
-    for item_name, price in catalog:
-        btn_product = create_button(f"{item_name}\n({_euro(price)})", role="secondary")
+    def refresh_products():
+        while products_lay.count():
+            item = products_lay.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        lbl_empty.setVisible(not products)
+        for index, product in enumerate(products):
+            name = str(product.get("name", ""))
+            price = to_money(product.get("price", 0))
+            btn_product = create_button(
+                f"{name}\n({_euro(price)})",
+                role="secondary",
+                on_click=lambda _checked=False, n=name, p=price: add_to_basket(n, p),
+            )
+            products_lay.addWidget(btn_product, index // 3, index % 3)
 
-        def add_item(name=item_name, unit_price=price):
-            basket[(name, unit_price)] = basket.get((name, unit_price), 0) + 1
-            update_total()
+    def add_product():
+        name = txt_name.text().strip()
+        price = to_money(spn_price.value())
+        if not name or price <= 0:
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("cd_product_invalid"), "error")
+            return
+        is_known = any(str(product.get("name", "")).lower() == name.lower() and to_money(product.get("price", 0)) == price for product in products)
+        if not is_known:
+            products.append({"name": name, "price": float(price)})
+            parent_widget._save_counter()
+            refresh_products()
+        add_to_basket(name, price)
+        txt_name.clear()
+        spn_price.setValue(0.0)
+        txt_name.setFocus()
 
-        btn_product.clicked.connect(add_item)
-        grid_lay.addWidget(btn_product)
-
-    lay.addLayout(grid_lay)
-    lay.addWidget(lbl_total)
+    btn_add.clicked.connect(add_product)
+    txt_name.returnPressed.connect(add_product)
+    btn_reset.clicked.connect(reset_basket)
+    refresh_products()
+    update_basket()
 
     f_lay = QFormLayout()
     combo_mode = QComboBox()
@@ -436,7 +557,7 @@ def _sell_products(parent_widget, on_updated=None):
     lay.addLayout(f_lay)
 
     def validate_basket():
-        total = sum(quantity * price for (_name, price), quantity in basket.items())
+        total = get_total()
         if total <= 0:
             show_message(dlg, I18nManager.tr("cd_basket_empty_title"), I18nManager.tr("cd_basket_empty"), "error")
             return
@@ -446,9 +567,9 @@ def _sell_products(parent_widget, on_updated=None):
 
         if mode == PAYMENT_QR:
             dlg.accept()
-            _show_sepa_qr(parent_widget, total, detail, on_updated)
+            _show_sepa_qr(parent_widget, float(total), detail, on_updated)
         else:
-            _record_ticket(parent_widget, _new_ticket(parent_widget, detail, mode, total, TICKET_COLLECTED), on_updated)
+            _record_ticket(parent_widget, _new_ticket(parent_widget, detail, mode, float(total), TICKET_COLLECTED), on_updated)
             show_message(
                 dlg,
                 I18nManager.tr("cd_sale_done_title"),

@@ -45,6 +45,8 @@ class CounterView(BaseResponsiveView):
             "event_name": "",
             "formula": "tickets",  # 'tickets' or 'products'
             "initial_float": 100.0,
+            "ticket_values": [],  # values of the tickets sold (formula 'tickets')
+            "products": [],  # products entered during the session (formula 'products')
             "status": "closed",  # 'open' or 'closed'
         }
         self._build_contents()
