@@ -3,7 +3,10 @@ Tests unitaires : copie .bak avant écrasement et refus d'un conteneur corrompu
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
-from core.managers.container import AsbelContainerManager
+import json
+import zipfile
+
+from core.managers.container import FORMAT_VERSION, AsbelContainerManager
 
 
 def _make_session(tmp_path, journal_text="[]"):
@@ -64,3 +67,40 @@ def test_unpack_missing_file_returns_error(tmp_path):
 
     assert result["success"] is False
     assert result["error"]
+
+
+def _write_container(path, meta):
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("meta.json", json.dumps(meta))
+        archive.writestr("journal.json", "[]")
+
+
+def test_pack_writes_current_format_version(tmp_path):
+    source = _make_session(tmp_path)
+    target = tmp_path / "year.asbel"
+    AsbelContainerManager.pack_asbel(target, source, year=2026)
+
+    result = AsbelContainerManager.unpack_asbel(target, tmp_path / "out")
+
+    assert result["success"] is True
+    assert result["meta"]["format_version"] == FORMAT_VERSION
+
+
+def test_unpack_refuses_unknown_format_version(tmp_path):
+    target = tmp_path / "future.asbel"
+    _write_container(target, {"year": 2026, "format_version": "99.0"})
+
+    result = AsbelContainerManager.unpack_asbel(target, tmp_path / "out")
+
+    assert result["success"] is False
+    assert "99.0" in result["error"]
+
+
+def test_unpack_refuses_missing_format_version(tmp_path):
+    target = tmp_path / "old.asbel"
+    _write_container(target, {"year": 2026})
+
+    result = AsbelContainerManager.unpack_asbel(target, tmp_path / "out")
+
+    assert result["success"] is False
+    assert FORMAT_VERSION in result["error"]

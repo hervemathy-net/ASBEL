@@ -23,6 +23,9 @@ logger = logging.getLogger("ASBEL.ContainerManager")
 
 _HASH_CHUNK_SIZE = 1024 * 1024  # 1 MiB
 
+# Version of the container format, written in meta.json. A container of another version is refused.
+FORMAT_VERSION = "1.0"
+
 
 class ArchiveManager:
     """Creation of ZIP archives together with the SHA-256 checksum of their content."""
@@ -147,7 +150,7 @@ class AsbelContainerManager:
                 logger.warning(f"Cannot read {META_FILE} while packing: {err}")
 
         meta_data["application"] = "ASB€L"
-        meta_data["format_version"] = "1.0"
+        meta_data["format_version"] = FORMAT_VERSION
         if year:
             meta_data["year"] = int(year)
         elif not meta_data.get("year"):
@@ -193,7 +196,8 @@ class AsbelContainerManager:
             password: Password of an encrypted container (ignored for a plain one).
 
         Returns:
-            On failure (including a container whose data files are corrupted, which is refused),
+            On failure (including a container whose data files are corrupted or whose format version
+            is not ``FORMAT_VERSION``, which are refused),
             ``{"success": False, "error": <message>}``, with ``"wrong_password": True`` added when
             the container is encrypted and the password is missing or wrong. On success, a dictionary with
             ``success``, ``year``, ``meta`` (content of ``meta.json``), ``path`` (the container) and
@@ -241,6 +245,14 @@ class AsbelContainerManager:
                     meta = json.load(f)
             except Exception as err:
                 logger.warning(f"{META_FILE} could not be fully read while unpacking: {err}")
+            else:
+                version = meta.get("format_version")
+                if version != FORMAT_VERSION:
+                    logger.error(f"Container refused, unsupported format version: {version!r}")
+                    return {
+                        "success": False,
+                        "error": I18nManager.tr("cn_unknown_version").format(version=version or "?", expected=FORMAT_VERSION),
+                    }
 
         return {
             "success": True,

@@ -8672,6 +8672,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Corrupted data files:<br>{error}<br><br>The container was not opened to avoid any data loss. "
         'If a ".bak" copy exists next to the file, rename it to ".asbel" and open it.',
     },
+    "cn_unknown_version": {
+        "fr": "Ce fichier utilise une version du format ({version}) que cette version d'ASB€L ne sait pas lire (version attendue : {expected}).",
+        "nl": "Dit bestand gebruikt een formaatversie ({version}) die deze versie van ASB€L niet kan lezen (verwachte versie: {expected}).",
+        "de": "Diese Datei verwendet eine Formatversion ({version}), die diese Version von ASB€L nicht lesen kann (erwartete Version: {expected}).",
+        "en": "This file uses a format version ({version}) that this version of ASB€L cannot read (expected version: {expected}).",
+    },
     # Order forms added afterwards
     "cp_add_order": {"fr": "Ajouter un bon", "nl": "Bon toevoegen", "de": "Schein hinzufügen", "en": "Add an order form"},
     "cp_add_order_tooltip": {
