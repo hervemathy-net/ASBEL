@@ -859,7 +859,11 @@ def show_supplier_summary(parent_widget):
     if not ok or not campaign_name:
         return
 
-    orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
+    # Only the orders actually placed (an amount of 0 means the form has not been handed back)
+    orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower() and to_money(x.get("amount")) > 0]
+    if not orders:
+        show_message(parent_widget, I18nManager.tr("supplier_summary"), I18nManager.tr("cp_summary_empty").format(name=campaign_name), "info")
+        return
     total_amount = sum(float(x.get("amount", 0.0)) for x in orders)
 
     slug = "".join(c if c.isalnum() else "_" for c in campaign_name).strip("_") or I18nManager.tr("cp_default_campaign")
