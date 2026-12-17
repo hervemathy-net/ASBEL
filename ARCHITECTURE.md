@@ -36,7 +36,7 @@ asbel/
 │   ├── calculators/           # Calculateurs réglementaires belges (TVA, IPM, volontaires, amortissements), importés directement
 │   │   └── regulatory.py      # VATCalculator (franchise TVA) et HeritageTaxCalculator (IPM)
 │   ├── managers/              # Managers métier
-│   │   ├── session.py         # SessionManager : dossier de travail temporaire, sauvegardes .bak, journal de session
+│   │   ├── session.py         # SessionManager : dossier de travail temporaire (accès propriétaire seul), nettoyage des sessions abandonnées, sauvegardes .bak, journal de session
 │   │   ├── container.py       # AsbelContainerManager : création, extraction et contrôle d'intégrité des .asbel
 │   │   ├── config.py          # ConfigManager : préférences de l'utilisateur (config.json), mises en cache
 │   │   ├── fiscal_year.py     # FiscalYearManager : totaux, report à nouveau, gel et dégel d'un exercice
@@ -193,14 +193,14 @@ Contenu d'un `.pasbel` (archive ZIP produite par `AsbelContainerManager.pack_asb
 
 | Fichier | Contenu |
 | :--- | :--- |
-| `meta.json` | Identité de l'association (`org_name`, `cbe_number`, `iban`, `year`), drapeau `partial` à `true`, bloc de références structurées réservé à l'appareil (`vcs_counter` et `vcs_limit`) et préfixe des tickets (`ticket_prefix`, de la forme `N1`, `N2`...). |
+| `meta.json` | Identité de l'association (`org_name`, `cbe_number`, `iban`, `year`), version du format (`format_version`), drapeau `partial` à `true`, bloc de références structurées réservé à l'appareil (`vcs_counter` et `vcs_limit`) et préfixe des tickets (`ticket_prefix`, de la forme `N1`, `N2`...). |
 | `campaigns.json` | Uniquement les commandes non clôturées de l'exercice principal. |
 | `counter_tickets.json` | Vide à la création : les tickets sont encodés sur l'appareil nomade. |
 | `counter_session.json` | Session de comptoir de l'exercice principal, si elle existe. |
 
 Règles de fonctionnement :
 
-- **Pas de chiffrement ni de version** : `create_package` n'appelle pas `pack_asbel` avec un mot de passe, et `meta.json` ne porte pas de `format_version` (voir la tâche 1.2 de `PLAN_NETTOYAGE.md`).
+- **Pas de chiffrement, mais une version** : `create_package` n'appelle pas `pack_asbel` avec un mot de passe. En revanche `pack_asbel` écrit `format_version` (constante `FORMAT_VERSION` de `core/managers/container.py`) dans le `meta.json` de tout conteneur, `.pasbel` compris. `unpack_asbel`, utilisé aussi par `merge_package`, refuse un fichier dont la version est absente ou différente (clé `cn_unknown_version`).
 - **Réservation** : chaque création réserve `NOMAD_VCS_BLOCK` (1000) références structurées dans l'exercice principal avec `reserve_references`, et incrémente `nomad_count` dans son `meta.json`. Les références générées sur l'appareil nomade ne peuvent donc pas entrer en conflit avec celles de l'exercice principal.
 - **Fusion** : `merge_package` refuse un fichier qui n'est pas nomade (clé `nm_not_nomad`) ou dont l'année diffère de l'exercice actif (clé `nm_wrong_year`). Les commandes sont fusionnées champ par champ avec `CampaignManager.merge_orders`. Les tickets sont ajoutés si leur `ticket_id` est inconnu. La session du comptoir du fichier n'est reprise que si elle est ouverte (`status` égal à `open`) et si l'exercice n'a pas lui-même de session ouverte.
 - **Ouverture directe** : « Ouvrir » accepte aussi les `.pasbel` (clé `mw_open_filter`). La fenêtre principale affiche alors le statut `mw_status_partial` et signale que les autres modules sont indisponibles (clé `mw_partial_module`).

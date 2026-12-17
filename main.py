@@ -79,6 +79,7 @@ def main():
 
     try:
         from core.managers.config import ConfigManager
+        from core.managers.session import SessionManager
         from ui.managers.theme import ThemeManager
         from ui.managers.translator import TranslatorManager
         from ui.qt_compat import QApplication
@@ -90,6 +91,9 @@ def main():
             load_custom_fonts,
         )
         from ui.views.main_window import MainWindow
+
+        # Remove the working directories abandoned by a previous crash.
+        SessionManager.cleanup_stale_sessions()
 
         app = QApplication(sys.argv)
         if hasattr(app, "setStyle"):

@@ -16,10 +16,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ## 🔴 Priorité 1 : ROBUSTESSE ET INTÉGRITÉ DES DONNÉES (AVANT PRODUCTION)
 
-### 1.3 Confidentialité du répertoire de session
-- **Symptôme** : le répertoire de session contient les données en clair.
-- **Piste de correction** : vérifier qu'il est créé en mode `0700`, et nettoyé au lancement suivant après un plantage (`SessionManager.cleanup`).
-
 ### 1.4 Gestion globale des erreurs
 - **Symptôme** : `main.py` n'intercepte que l'erreur fatale au démarrage (message en dur en français sur `stderr`). Une exception dans un slot Qt peut fermer l'application sans trace utile.
 - **Piste de correction** : installer un `sys.excepthook` qui écrit dans `SESSION_LOG_FILE` (en anglais) et affiche un message traduit via `I18nManager.tr()`.

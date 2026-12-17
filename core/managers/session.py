@@ -9,9 +9,21 @@ import logging
 import os
 import shutil
 import tempfile
+import time
 from pathlib import Path
 
 from core.utils.filenames import SESSION_LOG_FILE
+
+SESSION_DIR_PREFIX = "asbel_session_"
+STALE_SESSION_SECONDS = 24 * 60 * 60  # A session directory untouched for a day is considered abandoned.
+
+_module_logger = logging.getLogger("ASBEL.SessionManager")
+
+
+def _restrict_to_owner(path: str | Path) -> None:
+    """Make a directory accessible to its owner only (mode 0700 on POSIX, best effort elsewhere)."""
+    with contextlib.suppress(OSError):
+        os.chmod(path, 0o700)
 
 
 class SessionManager:
@@ -27,10 +39,44 @@ class SessionManager:
 
     @classmethod
     def get_session_dir(cls) -> Path:
-        """Return the session directory, creating a temporary one if none exists yet."""
+        """Return the session directory, creating an owner-only temporary one if none exists yet."""
         if cls._session_dir is None or not os.path.exists(cls._session_dir):
-            cls._session_dir = tempfile.mkdtemp(prefix="asbel_session_")
+            cls._session_dir = tempfile.mkdtemp(prefix=SESSION_DIR_PREFIX)
+            _restrict_to_owner(cls._session_dir)
         return Path(cls._session_dir)
+
+    @classmethod
+    def cleanup_stale_sessions(cls) -> int:
+        """
+        Delete the session directories left behind by a crashed run.
+
+        Only the directories of the current user whose last modification is older than
+        ``STALE_SESSION_SECONDS`` are removed, so that the session of another running instance is kept.
+
+        Returns:
+            The number of directories removed.
+        """
+        removed = 0
+        now = time.time()
+        current = Path(cls._session_dir).resolve() if cls._session_dir else None
+        for candidate in Path(tempfile.gettempdir()).glob(f"{SESSION_DIR_PREFIX}*"):
+            try:
+                if candidate.is_symlink() or not candidate.is_dir():
+                    continue
+                if current is not None and candidate.resolve() == current:
+                    continue
+                info = candidate.stat()
+                if hasattr(os, "getuid") and info.st_uid != os.getuid():
+                    continue
+                if now - info.st_mtime < STALE_SESSION_SECONDS:
+                    continue
+                shutil.rmtree(candidate, ignore_errors=True)
+                removed += 1
+            except OSError as err:
+                _module_logger.warning(f"Cannot inspect stale session directory '{candidate}': {err}")
+        if removed:
+            _module_logger.info(f"Removed {removed} stale session directory(ies)")
+        return removed
 
     @classmethod
     def set_session_dir(cls, path_dir: str):
@@ -44,6 +90,7 @@ class SessionManager:
         """
         cls.cleanup()
         cls._session_dir = str(Path(path_dir).resolve())
+        _restrict_to_owner(cls._session_dir)
 
     @classmethod
     def get_path(cls, rel_path: str = "") -> Path:
