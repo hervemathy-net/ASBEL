@@ -20,6 +20,7 @@ from reportlab.pdfgen import canvas
 from core.managers.i18n import SUPPORTED_LANGUAGES, I18nManager
 from core.managers.session import SessionManager
 from core.sepa.qr_generator import generate_sepa_qr, strip_accents_qr
+from core.utils.formatters import format_euro
 from core.utils.organization import get_organization_metadata
 from core.utils.pdf_fonts import get_pdf_fonts
 from core.utils.structured_reference import next_structured_reference
@@ -230,6 +231,80 @@ class OrderFormPdfExporter:
                         for dy in range(scale):
                             pixels[(col + border) * scale + dx, (row + border) * scale + dy] = (0, 0, 0)
         img.save(qr_path)
+
+    @staticmethod
+    def export_payment_page(output_pdf_path: str, label: str, reference: str, amount: float) -> str:
+        """
+        Create the one-page payment sheet of a single participant.
+
+        It shows the SEPA QR code (amount included), the account of the association and the structured
+        reference. It is used for an order form added afterwards, when printing the whole series again
+        is not worth it.
+
+        Args:
+            output_pdf_path: Path of the PDF to create.
+            label: Name of the participant.
+            reference: Structured reference to pay with.
+            amount: Amount of the order.
+
+        Returns:
+            The path of the created PDF.
+        """
+        organization = get_organization_metadata()
+        org_name = organization.get("name") or I18nManager.tr("org_default_name")
+        org_iban = organization.get("iban") or "BE00 0000 0000 0000"
+
+        out_dir = os.path.dirname(output_pdf_path)
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+
+        fonts = get_pdf_fonts()
+        page_width, page_height = A4
+        cx = page_width / 2.0
+        pdf = canvas.Canvas(output_pdf_path, pagesize=A4)
+
+        y = draw_wrapped_centred_text(pdf, org_name, cx, page_height - 30 * mm, 150, fonts["bold"], 14, HexColor("#047857"), 5.5)
+        pdf.setFont(fonts["bold"], 11)
+        pdf.setFillColor(HexColor("#1a5276"))
+        pdf.drawCentredString(cx, y - 6 * mm, I18nManager.tr("of_page_title"))
+        y = draw_wrapped_centred_text(pdf, label, cx, y - 16 * mm, 150, fonts["bold"], 12, HexColor("#1e3a8a"), 5)
+
+        pdf.setFont(fonts["main"], 10)
+        pdf.setFillColor(HexColor("#475569"))
+        pdf.drawCentredString(cx, y - 8 * mm, I18nManager.tr("of_pay_title"))
+        pdf.drawCentredString(cx, y - 13 * mm, I18nManager.tr("of_pay_scan"))
+
+        qr_size = 70 * mm
+        qr_bottom = y - 20 * mm - qr_size
+        matrix = generate_sepa_qr(org_iban, org_name, float(amount), reference).get("matrix")
+        if matrix:
+            border = 4
+            module = qr_size / (len(matrix) + 2 * border)
+            left = cx - qr_size / 2.0
+            pdf.setFillColor(HexColor("#000000"))
+            for row_index, row in enumerate(matrix):
+                for col_index, is_dark in enumerate(row):
+                    if is_dark:
+                        pdf.rect(
+                            left + (col_index + border) * module,
+                            qr_bottom + qr_size - (row_index + border + 1) * module,
+                            module + 0.1,
+                            module + 0.1,
+                            stroke=0,
+                            fill=1,
+                        )
+
+        y = qr_bottom - 10 * mm
+        pdf.setFont(fonts["bold"], 12)
+        pdf.setFillColor(HexColor("#0f172a"))
+        pdf.drawCentredString(cx, y, I18nManager.tr("of_pay_amount").format(amount=format_euro(amount)))
+        account_text = I18nManager.tr("of_pay_account").format(name=org_name, iban=org_iban)
+        y = draw_wrapped_centred_text(pdf, account_text, cx, y - 9 * mm, 150, fonts["mono"], 9, HexColor("#1e3a8a"), 4)
+        reference_text = I18nManager.tr("of_pay_reference").format(reference=reference)
+        draw_wrapped_centred_text(pdf, reference_text, cx, y - 3 * mm, 150, fonts["mono_bold"], 10, HexColor("#0f172a"), 4)
+
+        pdf.save()
+        return output_pdf_path
 
     @staticmethod
     def export_order_forms(

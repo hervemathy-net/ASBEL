@@ -12,8 +12,10 @@ import tempfile
 from core.managers.config import ConfigManager
 from core.managers.container import AsbelContainerManager
 from core.managers.i18n import I18nManager
+from core.managers.nomad import NomadManager
 from core.managers.session import SessionManager
 from core.utils.encryption import is_encrypted_file
+from core.utils.filenames import NOMAD_EXTENSION
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.dialogs.bank_statement_dialogs import remind_statements
 from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard
@@ -62,6 +64,10 @@ def _log_ignored(err):
     """Log an ignored incident without ever raising an exception."""
     with contextlib.suppress(Exception):
         SessionManager.get_logger().debug(f"Ignored incident in main_window.py: {err}")
+
+
+# Modules available when a nomad file (partial container) is open
+NOMAD_MODULES = ("campaigns", "counter")
 
 
 class MainWindow(QMainWindow):
@@ -213,6 +219,11 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(I18nManager.tr("mw_credit"))
 
     @property
+    def is_partial(self) -> bool:
+        """Tell whether the open container is a nomad file, which only carries the campaigns and the counter."""
+        return bool(self.container_path) and NomadManager.is_partial()
+
+    @property
     def sidebar_scroll(self):
         if hasattr(self, "sidebar_manager") and self.sidebar_manager:
             return self.sidebar_manager.scroll_area
@@ -315,7 +326,10 @@ class MainWindow(QMainWindow):
 
     def update_fiscal_year_display(self):
         """Refresh the fiscal year banner and the freeze button."""
-        freeze_str = I18nManager.tr("mw_status_frozen" if self.fiscal_year_frozen else "mw_status_unfrozen")
+        if self.is_partial:
+            freeze_str = I18nManager.tr("mw_status_partial")
+        else:
+            freeze_str = I18nManager.tr("mw_status_frozen" if self.fiscal_year_frozen else "mw_status_unfrozen")
         is_narrow = ResponsiveManager.is_narrow(self.width())
         separator = "<br>" if is_narrow else " &nbsp;|&nbsp; "
 
@@ -346,6 +360,7 @@ class MainWindow(QMainWindow):
             self.freeze_action.setIcon(icon)
         # The file button turns red while the fiscal year is frozen, so the state stays visible
         set_button_role(self.file_button, role)
+        self.freeze_action.setEnabled(not self.is_partial)
 
     def refresh_all_views(self):
         """Reload the data of every view."""
@@ -366,7 +381,7 @@ class MainWindow(QMainWindow):
         path = ask_file_path(
             self,
             I18nManager.tr("sc_desc_open_exercise"),
-            I18nManager.tr("da_container_filter"),
+            I18nManager.tr("mw_open_filter"),
             mode="open",
         )
         if not path:
@@ -427,9 +442,11 @@ class MainWindow(QMainWindow):
             I18nManager.tr("mw_loaded").format(year=self.active_year, file=os.path.basename(path)),
             "success",
         )
-        # One reminder at a time: the bank statements are only mentioned when no deadline is overdue
-        # (the alert stays visible in the documents view anyway).
-        if ConfigManager.get("show_legal_reminders", True) and not show_overdue_reminder(self):
+        # A nomad file goes straight to its campaigns. Otherwise, one reminder at a time: the bank statements
+        # are only mentioned when no deadline is overdue (the alert stays visible in the documents view anyway).
+        if self.is_partial:
+            self.display_module("campaigns")
+        elif ConfigManager.get("show_legal_reminders", True) and not show_overdue_reminder(self):
             remind_statements(self)
 
     def save_fiscal_year(self):
@@ -459,18 +476,21 @@ class MainWindow(QMainWindow):
 
     def export_fiscal_year(self):
         """Export the fiscal year as a .asbel container, at a new location or under a new name."""
-        default_name = I18nManager.tr("fw_default_filename").format(year=self.active_year)
-        path = ask_file_path(
-            self,
-            I18nManager.tr("mw_export_title"),
-            I18nManager.tr("da_container_filter"),
-            mode="save",
-            default_name=default_name,
-        )
+        # A nomad file is never exported as a complete fiscal year
+        if self.is_partial:
+            default_name = os.path.basename(self.container_path)
+            filter_text = I18nManager.tr("nm_filter")
+        else:
+            default_name = I18nManager.tr("fw_default_filename").format(year=self.active_year)
+            filter_text = I18nManager.tr("da_container_filter")
+        path = ask_file_path(self, I18nManager.tr("mw_export_title"), filter_text, mode="save", default_name=default_name)
         if not path:
             return
 
-        if not path.endswith(".asbel") and not path.endswith(".zip"):
+        if self.is_partial:
+            if not path.endswith(NOMAD_EXTENSION):
+                path += NOMAD_EXTENSION
+        elif not path.endswith((".asbel", ".zip")):
             path += ".asbel"
         session_dir = SessionManager.get_session_dir()
         year = self.active_year
@@ -538,6 +558,9 @@ class MainWindow(QMainWindow):
         self.update_fiscal_year_display()
 
     def switch_view(self, index: int, from_sidebar: bool = False):
+        if self.is_partial and 0 <= index < len(self.modules) and self.modules[index][0] not in NOMAD_MODULES:
+            self.statusBar().showMessage(I18nManager.tr("mw_partial_module"), 5000)
+            return
         if 0 <= index < len(self.modules):
             self.current_index = index
             self.stacked_widget.setCurrentIndex(index)

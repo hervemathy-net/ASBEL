@@ -10,11 +10,14 @@ import unicodedata
 from decimal import Decimal
 from typing import Any
 
-from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_CANCELLED, ORDER_PAID_TRANSFER, PAID_STATUSES
+from core.models.campaign import ORDER_AMOUNT_CHECK, ORDER_CANCELLED, ORDER_PAID_TRANSFER, ORDER_PENDING, PAID_STATUSES
 from core.utils.money import quantize_money, to_money
 from core.utils.structured_reference import normalize_reference
 
 logger = logging.getLogger("ASBEL.CampaignManager")
+
+# Fields of an order that belong to the fiscal year: a nomad device never changes the payment nor the closing
+MAIN_FIELDS = ("status", "received_amount", "payment_date", "journal_entry_id", "closed", "campaign_status")
 
 
 def _plain(text: Any) -> str:
@@ -203,8 +206,9 @@ class CampaignManager:
         """
         Merge imported orders (nomad export) into the orders of the fiscal year, without duplicates.
 
-        An imported order that already exists replaces the existing one when it differs: the nomad
-        device is where the orders were encoded. An unknown order is appended.
+        An imported order that already exists updates the existing one, except for the fields that belong to
+        the fiscal year (``MAIN_FIELDS``: payment and closing): the nomad device is where the order forms
+        were encoded, not where the payments are matched. An unknown order is appended, as unpaid.
 
         Args:
             existing: Orders of the fiscal year, modified in place.
@@ -220,16 +224,42 @@ class CampaignManager:
             if not isinstance(order, dict):
                 continue
             key = cls._order_key(order)
+            incoming = {name: value for name, value in order.items() if name not in MAIN_FIELDS}
             if key in index:
                 position = index[key]
-                if existing[position] != order:
-                    existing[position] = order
+                merged = {**existing[position], **incoming}
+                cls.settle_amount_check(merged)
+                if merged != existing[position]:
+                    existing[position] = merged
                     updated_count += 1
             else:
-                existing.append(order)
+                incoming["status"] = ORDER_PENDING
+                existing.append(incoming)
                 index[key] = len(existing) - 1
                 added_count += 1
         return added_count, updated_count
+
+    @staticmethod
+    def split_orders(orders: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """
+        Split the orders actually placed (form handed back with an amount) between paid and unpaid ones.
+
+        Cancelled orders are ignored, and an order whose payment has to be checked counts as unpaid.
+
+        Args:
+            orders: Orders of a campaign.
+
+        Returns:
+            A tuple ``(paid_orders, unpaid_orders)``.
+        """
+        paid_orders: list[dict[str, Any]] = []
+        unpaid_orders: list[dict[str, Any]] = []
+        for order in orders:
+            status = str(order.get("status", ""))
+            if status == ORDER_CANCELLED or to_money(order.get("amount")) <= Decimal("0.00"):
+                continue
+            (paid_orders if status in PAID_STATUSES else unpaid_orders).append(order)
+        return paid_orders, unpaid_orders
 
     @classmethod
     def calculate_campaign_stats(cls, orders_list: list[dict[str, Any]]) -> dict[str, Any]:

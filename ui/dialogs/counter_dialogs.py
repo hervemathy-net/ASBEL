@@ -5,18 +5,16 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import datetime
-import json
-import os
-import shutil
 
 from core.managers.i18n import I18nManager
 from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
-from core.sepa.qr_generator import generate_sepa_qr, matrix_to_qpixmap
-from core.utils.filenames import COUNTER_EXPORT_FILE, DOCUMENTS_DIR
-from core.utils.organization import get_organization_metadata
+from core.utils.filenames import DOCUMENTS_DIR
+from core.utils.organization import get_organization_metadata, load_metadata
+from core.utils.structured_reference import next_structured_reference
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.payment_dialogs import show_payment_qr
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.theme import ThemeManager
@@ -25,7 +23,6 @@ from ui.qt_compat import (
     QDialog,
     QDoubleSpinBox,
     QFormLayout,
-    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -33,7 +30,6 @@ from ui.qt_compat import (
     QRadioButton,
     QScrollArea,
     QSpinBox,
-    Qt,
     QVBoxLayout,
     QWidget,
 )
@@ -104,13 +100,6 @@ def _euro(value) -> str:
     return f"{value:,.2f} €".replace(",", "").replace(".", ",")
 
 
-def _fiscal_year() -> int:
-    """Return the year of the active fiscal year (the current year when it is unknown)."""
-    try:
-        return int(get_organization_metadata().get("year"))
-    except (TypeError, ValueError):
-        return datetime.date.today().year
-
 
 def _new_ticket(parent_widget, detail: str, mode: str, total: float, status: str, **extra) -> dict:
     """
@@ -124,8 +113,11 @@ def _new_ticket(parent_widget, detail: str, mode: str, total: float, status: str
         status: Status code of the ticket.
         **extra: Additional keys stored in the ticket (e.g. ``structured_reference``).
     """
+    # A nomad file numbers its tickets with its own prefix, so that they never collide with the ones of the fiscal year
+    prefix = load_metadata().get("ticket_prefix")
+    prefix_label = f"{prefix}-" if prefix else ""
     return {
-        "ticket_id": f"TK-{len(parent_widget.counter_data) + 1:03d}",
+        "ticket_id": f"TK-{prefix_label}{len(parent_widget.counter_data) + 1:03d}",
         "timestamp": datetime.datetime.now().strftime(_TIMESTAMP_FORMAT),
         "detail": detail,
         "mode": mode,
@@ -474,48 +466,14 @@ def _sell_products(parent_widget, on_updated=None):
 
 
 def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
-    """Show the SEPA QR code payment window, with a unique structured reference."""
-    organization = get_organization_metadata()
-    iban = organization.get("iban") or "BE00 0000 0000 0000"
-    beneficiary_name = organization.get("name") or I18nManager.tr("org_default_name")
+    """Show the SEPA QR code payment window, with a unique structured reference, and record the sale once paid."""
+    try:
+        reference = next_structured_reference()
+    except ValueError:
+        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("nm_vcs_exhausted"), "error")
+        return
 
-    sequence = len(parent_widget.counter_data) + 1
-    check_digits = sequence % 97 or 97
-    reference = f"+++{_fiscal_year():04d}/9000/{sequence:03d}{check_digits:02d}+++"
-
-    sepa_data = generate_sepa_qr(iban=iban, beneficiary_name=beneficiary_name, amount=amount, reference=reference)
-
-    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
-    dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_qr_window')}")
-    dlg.resize(460, 520)
-    apply_window_icon(dlg)
-
-    lay = QVBoxLayout(dlg)
-    lay.setContentsMargins(18, 18, 18, 18)
-    lay.setSpacing(12)
-
-    hdr = QLabel(I18nManager.tr("cd_scan_header").format(amount=_euro(amount)))
-    hdr.setObjectName("viewTitle")
-    hdr.setAlignment(Qt.AlignCenter)
-    lay.addWidget(hdr)
-
-    qpix = matrix_to_qpixmap(sepa_data.get("matrix"), target_px=240)
-    if qpix:
-        lbl_img = QLabel()
-        lbl_img.setAlignment(Qt.AlignCenter)
-        lbl_img.setPixmap(qpix)
-        lay.addWidget(lbl_img)
-
-    card_info = QFrame()
-    card_info.setProperty("class", "card-frame")
-    f_info = QFormLayout(card_info)
-    f_info.addRow(I18nManager.tr("cd_qr_amount"), QLabel(f"<b>{_euro(amount)}</b>"))
-    f_info.addRow(I18nManager.tr("cd_qr_ref"), QLabel(f"<b><font color='{ThemeManager.get_color_hex('info')}'>{reference}</font></b>"))
-    f_info.addRow(I18nManager.tr("cd_qr_beneficiary"), QLabel(f"{beneficiary_name}"))
-    f_info.addRow(I18nManager.tr("cd_qr_iban"), QLabel(f"<code>{iban}</code>"))
-    lay.addWidget(card_info)
-
-    def confirm_payment():
+    def confirm_payment(dlg):
         ticket = _new_ticket(parent_widget, detail, PAYMENT_QR, amount, TICKET_PAID_QR, structured_reference=reference)
         _record_ticket(parent_widget, ticket, on_updated)
         show_message(
@@ -524,19 +482,8 @@ def _show_sepa_qr(parent_widget, amount: float, detail: str, on_updated=None):
             I18nManager.tr("cd_qr_paid").format(amount=_euro(amount), ref=reference),
             "success",
         )
-        dlg.accept()
 
-    btn_confirm = create_button(
-        I18nManager.tr("cd_paid_button"), role="primary", icon="save", tooltip=I18nManager.tr("cd_paid_tooltip"), on_click=confirm_payment
-    )
-    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
-
-    b_lay = QHBoxLayout()
-    b_lay.addWidget(btn_confirm, 2)
-    b_lay.addWidget(btn_cancel, 1)
-    lay.addLayout(b_lay)
-
-    dlg.exec()
+    show_payment_qr(parent_widget, amount, reference, on_confirm=confirm_payment)
 
 
 def close_counter(parent_widget):
@@ -710,75 +657,3 @@ def delete_counter(parent_widget, on_updated=None):
         if on_updated:
             on_updated()
         show_message(parent_widget, I18nManager.tr("cd_reset_done_title"), I18nManager.tr("cd_reset_done"), "success")
-
-
-def export_counter(parent_widget):
-    """
-    Export the counter session and its tickets to a JSON file for another device.
-
-    A copy of the file is also stored in the session directory.
-
-    Args:
-        parent_widget: The counter view (exposing ``session_config`` and ``counter_data``).
-    """
-    target_path = ask_file_path(
-        parent_widget,
-        I18nManager.tr("cd_export_save"),
-        I18nManager.tr("cp_json_filter"),
-        mode="save",
-        default_name=COUNTER_EXPORT_FILE,
-    )
-    if not target_path:
-        return
-
-    if not target_path.lower().endswith(".json"):
-        target_path += ".json"
-
-    try:
-        with open(target_path, "w", encoding="utf-8") as f:
-            json.dump({"session": parent_widget.session_config, "tickets": parent_widget.counter_data}, f, indent=2, ensure_ascii=False)
-
-        # Also keep a copy in the session directory
-        shutil.copy(target_path, SessionManager.get_path(COUNTER_EXPORT_FILE))
-
-        show_message(parent_widget, I18nManager.tr("cd_export_title"), I18nManager.tr("cd_export_done").format(path=target_path), "success")
-    except Exception as err:
-        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cp_export_failed").format(error=err), "error")
-
-
-def merge_counter(parent_widget, on_updated=None):
-    """
-    Merge a counter export file (see ``export_counter``) into the current counter.
-
-    The session of the file replaces the current one and its tickets are appended.
-
-    Args:
-        parent_widget: The counter view (exposing ``session_config`` and ``counter_data``).
-        on_updated: Optional function called after the tickets have been merged.
-    """
-    path = ask_file_path(parent_widget, I18nManager.tr("cd_merge_dialog"), I18nManager.tr("cp_json_filter"), mode="open")
-    if path and os.path.exists(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-            new_tickets = []
-            if isinstance(data, dict):
-                if data.get("session"):
-                    parent_widget.session_config = data.get("session")
-                new_tickets = data.get("tickets", [])
-            elif isinstance(data, list):
-                new_tickets = data
-
-            if new_tickets:
-                parent_widget.counter_data.extend(new_tickets)
-                parent_widget._save_counter()
-                if on_updated:
-                    on_updated()
-                show_message(
-                    parent_widget,
-                    I18nManager.tr("cd_merge_title"),
-                    I18nManager.tr("cd_merge_done").format(count=len(new_tickets)),
-                    "success",
-                )
-        except Exception as err:
-            show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cd_merge_failed").format(error=err), "error")

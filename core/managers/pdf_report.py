@@ -657,14 +657,51 @@ class PdfReportManager:
         return str(output_file)
 
     @classmethod
-    def generate_supplier_summary_pdf(cls, orders: list[dict[str, Any]], campaign_name: str, org_meta: dict[str, Any], output_path: str | Path) -> str:
+    def _order_listing(cls, orders: list[dict[str, Any]], title: str, styles: dict[str, ParagraphStyle], with_total: bool) -> list:
+        """
+        Build the listing of orders (customer, items, structured reference, amount), preceded by its title.
+
+        Args:
+            orders: Orders to list.
+            title: Title shown above the table.
+            styles: Paragraph styles, as returned by ``_create_styles``.
+            with_total: Whether a last row gives the total amount.
+
+        Returns:
+            The flowables to add to the document.
+        """
+        header, cell, amount = styles["table_header"], styles["cell"], styles["amount"]
+        rows = [[cls._cell(I18nManager.tr(key), header, True) for key in ("cp_col_client", "pr_sp_col_items", "pr_col_reference", "col_amount")]]
+        total = Decimal("0.00")
+        for order in orders:
+            value = to_money(order.get("amount"))
+            total += value
+            items = ", ".join(f"{product} × {quantity}" for product, quantity in (order.get("items") or {}).items()) or "—"
+            rows.append(
+                [
+                    cls._cell(order.get("name", "—"), cell),
+                    cls._cell(items, cell),
+                    cls._cell(order.get("structured_reference", "—"), styles["mono"]),
+                    cls._cell(_format_euro(value), amount),
+                ]
+            )
+        if with_total:
+            rows.append([cls._cell(I18nManager.tr("pr_totals"), cell, True), cls._cell("", cell), cls._cell("", cell), cls._cell(_format_euro(total), amount, True)])
+        return [Paragraph(f"<b>{escape(title)}</b>", styles["meta"]), Spacer(1, 4), cls._grid_table(rows, [125, 165, 113, 120], with_total)]
+
+    @classmethod
+    def generate_supplier_summary_pdf(
+        cls, paid_orders: list[dict[str, Any]], unpaid_orders: list[dict[str, Any]], campaign_name: str, org_meta: dict[str, Any], output_path: str | Path
+    ) -> str:
         """
         Generate the summary of a campaign to hand over to the supplier, in A4 portrait.
 
-        It gives the totals, the quantities to order per product and the detail of every order.
+        The totals, the quantities to order per product and the detail only count the paid orders. A second
+        table lists the order forms received but not paid yet, which are counted nowhere else.
 
         Args:
-            orders: Orders actually placed in the campaign.
+            paid_orders: Paid orders of the campaign.
+            unpaid_orders: Orders whose form was handed back but which are not paid.
             campaign_name: Name of the campaign.
             org_meta: Identity of the organization.
             output_path: File to create.
@@ -676,15 +713,15 @@ class PdfReportManager:
         doc, output_file, styles, elements = cls._start_document(org_meta, output_path, I18nManager.tr("pr_sp_title"), subtitle)
         header, cell, amount = styles["table_header"], styles["cell"], styles["amount"]
 
-        total = sum((to_money(order.get("amount")) for order in orders), Decimal("0.00"))
+        total = sum((to_money(order.get("amount")) for order in paid_orders), Decimal("0.00"))
         quantities: dict[str, int] = {}
-        for order in orders:
+        for order in paid_orders:
             for product, quantity in (order.get("items") or {}).items():
                 quantities[product] = quantities.get(product, 0) + int(quantity or 0)
 
         summary_rows = [
             [cls._cell(I18nManager.tr("pr_sp_summary"), header, True), cls._cell("", header)],
-            [cls._cell(I18nManager.tr("pr_sp_order_count"), cell), cls._cell(len(orders), amount)],
+            [cls._cell(I18nManager.tr("pr_sp_order_count"), cell), cls._cell(len(paid_orders), amount)],
             [cls._cell(I18nManager.tr("pr_sp_total_amount"), cell), cls._cell(_format_euro(total), amount)],
         ]
         elements += [cls._grid_table(summary_rows, [380, 143]), Spacer(1, 14)]
@@ -694,30 +731,28 @@ class PdfReportManager:
             product_rows += [[cls._cell(product, cell), cls._cell(quantity, amount)] for product, quantity in sorted(quantities.items())]
             elements += [cls._grid_table(product_rows, [380, 143]), Spacer(1, 14)]
 
-        order_rows = [
-            [
-                cls._cell(I18nManager.tr("cp_col_client"), header, True),
-                cls._cell(I18nManager.tr("pr_sp_col_items"), header, True),
-                cls._cell(I18nManager.tr("col_amount"), header, True),
-            ]
-        ]
-        for order in orders:
-            items = ", ".join(f"{product} × {quantity}" for product, quantity in (order.get("items") or {}).items()) or "—"
-            order_rows.append([cls._cell(order.get("name", "—"), cell), cls._cell(items, cell), cls._cell(_format_euro(to_money(order.get("amount"))), amount)])
-        order_rows.append([cls._cell(I18nManager.tr("pr_totals"), cell, True), cls._cell("", cell), cls._cell(_format_euro(total), amount, True)])
-        elements.append(cls._grid_table(order_rows, [170, 233, 120], total_row=True))
+        if paid_orders:
+            elements += [*cls._order_listing(paid_orders, I18nManager.tr("pr_sp_orders_header"), styles, with_total=True), Spacer(1, 14)]
+        if unpaid_orders:
+            elements += cls._order_listing(unpaid_orders, I18nManager.tr("pr_sp_unpaid_header"), styles, with_total=False)
 
         doc.build(elements, canvasmaker=NumberedCanvas)
         return str(output_file)
 
     @classmethod
-    def generate_campaign_closing_pdf(cls, campaign_name: str, summary: dict[str, Any], org_meta: dict[str, Any], output_path: str | Path) -> str:
+    def generate_campaign_closing_pdf(
+        cls, campaign_name: str, summary: dict[str, Any], paid_orders: list[dict[str, Any]], org_meta: dict[str, Any], output_path: str | Path
+    ) -> str:
         """
         Generate the closing report of a campaign, in A4 portrait.
+
+        A closed campaign is settled: the report only gives the paid orders (totals, then the detail of
+        each order, which makes it the supporting document of all the related entries).
 
         Args:
             campaign_name: Name of the campaign.
             summary: Figures of the campaign, as returned by ``CampaignManager.summarize_closing``.
+            paid_orders: Paid orders of the campaign, listed after the totals.
             org_meta: Identity of the organization.
             output_path: File to create.
 
@@ -736,24 +771,15 @@ class PdfReportManager:
                 cls._cell(I18nManager.tr("pr_cl_col_orders"), header, True),
                 cls._cell(I18nManager.tr("col_amount"), header, True),
             ],
-            [cls._cell(I18nManager.tr("pr_cl_processed"), cell), cls._cell(summary["order_count"], amount), cls._cell("—", amount)],
             [
                 cls._cell(I18nManager.tr("pr_cl_paid"), cell),
                 cls._cell(summary["paid_count"], amount),
                 cls._cell(_format_euro(summary["paid_total"]), amount),
             ],
-            [
-                cls._cell(I18nManager.tr("pr_cl_check"), cell),
-                cls._cell(summary["check_count"], amount),
-                cls._cell(_format_euro(summary["check_total"]), amount),
-            ],
-            [
-                cls._cell(I18nManager.tr("pr_cl_pending"), cell),
-                cls._cell(summary["pending_count"], amount),
-                cls._cell(_format_euro(summary["pending_total"]), amount),
-            ],
         ]
         elements += [cls._grid_table(rows, [293, 90, 140]), Spacer(1, 16)]
+        if paid_orders:
+            elements += [*cls._order_listing(paid_orders, I18nManager.tr("pr_cl_listing_header"), styles, with_total=True), Spacer(1, 16)]
 
         elements.append(Paragraph(f"<b>{escape(I18nManager.tr('pr_cl_attestation_header'))}</b>", styles["meta"]))
         elements.append(Spacer(1, 4))

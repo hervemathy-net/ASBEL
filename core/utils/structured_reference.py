@@ -10,6 +10,7 @@ import re
 from core.managers.session import SessionManager
 from core.utils.filenames import META_FILE
 from core.utils.organization import load_metadata
+from core.utils.session_files import write_session_json
 
 # The counter takes 6 digits in the 10-digit base number (4 for the year)
 MAX_COUNTER = 999_999
@@ -56,13 +57,15 @@ def next_structured_reference(target_year: int | None = None) -> str:
         The formatted structured communication.
 
     Raises:
-        ValueError: When the counter of the fiscal year exceeds ``MAX_COUNTER``.
+        ValueError: When the counter exceeds ``MAX_COUNTER`` or, on a nomad device, the block of
+            counters reserved to it (``vcs_limit`` of ``meta.json``).
     """
     meta = load_metadata()
     year = int(target_year or meta.get("year", 2026) or 2026)
     counter = int(meta.get("vcs_counter", 0)) + 1
-    if counter > MAX_COUNTER:
-        raise ValueError(f"Structured reference counter exceeds {MAX_COUNTER}")
+    limit = min(int(meta.get("vcs_limit", MAX_COUNTER)), MAX_COUNTER)
+    if counter > limit:
+        raise ValueError(f"Structured reference counter exceeds {limit}")
     meta["vcs_counter"] = counter
 
     try:
@@ -77,3 +80,31 @@ def next_structured_reference(target_year: int | None = None) -> str:
 
     full_number = f"{base_number}{check_digits:02d}"
     return f"+++{full_number[:3]}/{full_number[3:7]}/{full_number[7:]}+++"
+
+
+def reserve_references(count: int) -> tuple[int, int]:
+    """
+    Reserve a block of consecutive counters of the fiscal year, for a nomad device.
+
+    The device numbers its structured references inside this block, so that they never
+    collide with the ones of the fiscal year.
+
+    Args:
+        count: Number of references to reserve.
+
+    Returns:
+        The first and the last counters of the block.
+
+    Raises:
+        ValueError: When the block would exceed ``MAX_COUNTER``.
+        OSError: When ``meta.json`` cannot be written.
+    """
+    meta = load_metadata()
+    first = int(meta.get("vcs_counter", 0)) + 1
+    last = first + count - 1
+    if last > MAX_COUNTER:
+        raise ValueError(f"Structured reference counter exceeds {MAX_COUNTER}")
+    meta["vcs_counter"] = last
+    if not write_session_json(META_FILE, meta):
+        raise OSError(f"Cannot write {META_FILE}")
+    return first, last

@@ -10,6 +10,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import html
 
 from core.managers.i18n import I18nManager
+from core.managers.nomad import NomadManager
 from core.utils.filenames import COUNTER_SESSION_FILE, COUNTER_TICKETS_FILE
 from core.utils.formatters import format_euro
 from core.utils.session_files import read_session_json, write_session_json
@@ -22,15 +23,14 @@ from ui.dialogs.counter_dialogs import (
     close_counter,
     collect_payment,
     delete_counter,
-    export_counter,
     get_payment_mode_label,
     get_ticket_status_label,
-    merge_counter,
     open_counter,
 )
 from ui.dialogs.detail_dialogs import show_entry_details
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
+from ui.dialogs.nomad_dialogs import export_nomad, merge_nomad
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.managers.theme import ThemeManager
@@ -103,8 +103,8 @@ class CounterView(BaseResponsiveView):
             (self.sale_button, "direct_sale", "ct_sale_tooltip"),
             (self.close_button, "counter_close", "ct_close_tooltip"),
             (self.delete_button, "delete", "ct_delete_tooltip"),
-            (self.export_button, "nomad_export", "ct_export_tooltip"),
-            (self.merge_button, "nomad_merge", "ct_merge_tooltip"),
+            (self.export_button, "nomad_export", "nm_export_tooltip"),
+            (self.merge_button, "nomad_merge", "nm_merge_tooltip"),
         )
         for button, label_key, tooltip_key in buttons:
             button.setText(I18nManager.tr(label_key))
@@ -134,6 +134,11 @@ class CounterView(BaseResponsiveView):
 
     def refresh_data(self):
         self.retranslate_ui()
+
+        # Exporting and merging belong to the fiscal year, not to a nomad file
+        is_main = not NomadManager.is_partial()
+        self.export_button.setEnabled(is_main)
+        self.merge_button.setEnabled(is_main)
 
         session = read_session_json(COUNTER_SESSION_FILE, None)
         if isinstance(session, dict):
@@ -197,7 +202,7 @@ class CounterView(BaseResponsiveView):
         delete_counter(self, on_updated=self.refresh_data)
 
     def _export_counter_action(self):
-        export_counter(self)
+        export_nomad(self)
 
     def _merge_counter_action(self):
-        merge_counter(self, on_updated=self.refresh_data)
+        merge_nomad(self, on_updated=self.refresh_data)

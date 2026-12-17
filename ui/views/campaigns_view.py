@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 from core.managers.i18n import I18nManager
+from core.managers.nomad import NomadManager
 from core.models.campaign import ORDER_PAID_TRANSFER, ORDER_PENDING, PAID_STATUSES
 from core.utils.filenames import CAMPAIGNS_FILE
 from core.utils.session_files import read_session_json, write_session_json
@@ -12,21 +13,21 @@ from ui.components.material_table import MaterialTable
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.components.responsive_scroll import BaseResponsiveView
 from ui.dialogs.campaign_dialogs import (
+    add_order,
     close_campaign,
     delete_campaign_or_order,
     edit_order,
-    export_campaign,
     get_order_status_label,
     get_payment_label,
     launch_campaign,
     match_payments,
-    merge_campaign,
     record_form_return,
     show_supplier_summary,
 )
 from ui.dialogs.detail_dialogs import show_entry_details
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
+from ui.dialogs.nomad_dialogs import export_nomad, merge_nomad
 from ui.managers.factory import create_button
 from ui.managers.table import TableManager
 from ui.qt_compat import (
@@ -59,6 +60,7 @@ class CampaignsView(BaseResponsiveView):
         actions_layout.addWidget(self.subtitle_label)
 
         self.launch_button = create_button(I18nManager.tr("launch_campaign"), role="secondary", icon="campaign", on_click=self._launch_campaign_action)
+        self.add_button = create_button(I18nManager.tr("cp_add_order"), role="secondary", icon="add", on_click=self._add_order_action)
         self.match_button = create_button(I18nManager.tr("reconcile_payments"), role="secondary", icon="refresh", on_click=self._match_payments_action)
         self.summary_button = create_button(I18nManager.tr("supplier_summary"), role="secondary", icon="reports", on_click=self._supplier_summary_action)
         self.close_button = create_button(I18nManager.tr("close_campaign"), role="secondary", icon="lock", on_click=self._close_campaign_action)
@@ -68,6 +70,7 @@ class CampaignsView(BaseResponsiveView):
 
         buttons = [
             self.launch_button,
+            self.add_button,
             self.match_button,
             self.summary_button,
             self.close_button,
@@ -116,12 +119,13 @@ class CampaignsView(BaseResponsiveView):
 
         buttons = (
             (self.launch_button, "launch_campaign", "cp_launch_tooltip"),
+            (self.add_button, "cp_add_order", "cp_add_order_tooltip"),
             (self.match_button, "reconcile_payments", None),
             (self.summary_button, "supplier_summary", "cp_summary_tooltip"),
             (self.close_button, "close_campaign", None),
             (self.delete_button, "delete_campaign", "cp_delete_tooltip"),
-            (self.export_button, "nomad_export", "cp_export_tooltip"),
-            (self.merge_button, "nomad_merge", "cp_merge_tooltip"),
+            (self.export_button, "nomad_export", "nm_export_tooltip"),
+            (self.merge_button, "nomad_merge", "nm_merge_tooltip"),
         )
         for button, label_key, tooltip_key in buttons:
             button.setText(I18nManager.tr(label_key))
@@ -133,6 +137,20 @@ class CampaignsView(BaseResponsiveView):
             self.combo_status_filter.setItemText(index, label)
 
         self.material_table.setHorizontalHeaderLabels(self._get_headers())
+
+    def _update_buttons(self):
+        """Limit a nomad file to the encoding of order forms: payments, closing and exports belong to the fiscal year."""
+        is_main = not NomadManager.is_partial()
+        for button in (
+            self.launch_button,
+            self.match_button,
+            self.summary_button,
+            self.close_button,
+            self.delete_button,
+            self.export_button,
+            self.merge_button,
+        ):
+            button.setEnabled(is_main)
 
     def _on_cell_double_clicked(self, row, col):
         source = getattr(self, "filtered_campaigns_data", self.campaigns_data)
@@ -147,6 +165,8 @@ class CampaignsView(BaseResponsiveView):
             record_form_return(self, order, on_updated=self._on_order_updated)
             return
         elif col == 5:  # Toggle the payment status (an amount to check is accepted as paid)
+            if NomadManager.is_partial():  # The payment belongs to the fiscal year, not to a nomad file
+                return
             is_paid = order.get("status", ORDER_PENDING) in PAID_STATUSES
             order["status"] = ORDER_PENDING if is_paid else ORDER_PAID_TRANSFER
             order.pop("received_amount", None)
@@ -176,6 +196,7 @@ class CampaignsView(BaseResponsiveView):
     def refresh_data(self):
         """Reload the orders from the session and refill the table according to the status filter."""
         self.retranslate_ui()
+        self._update_buttons()
 
         data = read_session_json(CAMPAIGNS_FILE, [])
         self.campaigns_data = data
@@ -232,8 +253,11 @@ class CampaignsView(BaseResponsiveView):
     def _delete_campaign_action(self):
         delete_campaign_or_order(self, on_updated=self.refresh_data)
 
+    def _add_order_action(self):
+        add_order(self, on_updated=self.refresh_data)
+
     def _export_campaign_action(self):
-        export_campaign(self)
+        export_nomad(self)
 
     def _merge_campaign_action(self):
-        merge_campaign(self, on_updated=self.refresh_data)
+        merge_nomad(self, on_updated=self.refresh_data)

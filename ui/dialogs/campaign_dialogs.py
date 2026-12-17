@@ -13,6 +13,7 @@ from pathlib import Path
 
 from core.managers.campaign import CampaignManager
 from core.managers.i18n import I18nManager
+from core.managers.nomad import NomadManager
 from core.managers.order_form import OrderFormPdfExporter, read_recipients
 from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
@@ -28,7 +29,7 @@ from core.models.campaign import (
     PAID_STATUSES,
 )
 from core.utils.entry_ids import assign_entry_ids
-from core.utils.filenames import CAMPAIGN_EXPORT_FILE, CAMPAIGNS_FILE, DOCUMENTS_DIR, JOURNAL_FILE
+from core.utils.filenames import CAMPAIGNS_FILE, DOCUMENTS_DIR, JOURNAL_FILE
 from core.utils.money import to_money
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json, write_session_json
@@ -41,6 +42,7 @@ from ui.dialogs.messages import (
     show_layout_preview_dialog,
     show_message,
 )
+from ui.dialogs.payment_dialogs import show_payment_qr
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.qt_compat import (
@@ -298,7 +300,9 @@ def record_form_return(parent_widget, order: dict, on_updated=None):
         else:
             order["amount"] = float(spn_amount.value())
         order["form_status"] = FORM_DONE
-        CampaignManager.settle_amount_check(order)
+        # The payment belongs to the fiscal year: a nomad file never settles it
+        if not NomadManager.is_partial():
+            CampaignManager.settle_amount_check(order)
         if on_updated:
             on_updated()
         dlg.accept()
@@ -363,6 +367,8 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
         combo_payment.addItem(get_order_status_label(status), status)
     is_paid = str(item.get("status", ORDER_PENDING)) in PAID_STATUSES
     combo_payment.setCurrentIndex(combo_payment.findData(ORDER_PAID if is_paid else ORDER_PENDING))
+    # The payment belongs to the fiscal year: a nomad file cannot change it
+    combo_payment.setEnabled(not NomadManager.is_partial())
 
     txt_note = QLineEdit(str(item.get("note", "")))
 
@@ -402,7 +408,8 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
                 item["status"] = ORDER_PAID
         elif current_status in PAID_STATUSES:
             item["status"] = ORDER_PENDING
-        CampaignManager.settle_amount_check(item)
+        if not NomadManager.is_partial():
+            CampaignManager.settle_amount_check(item)
         item["note"] = txt_note.text().strip()
 
         if on_updated:
@@ -881,9 +888,11 @@ def show_supplier_summary(parent_widget):
     if not campaign_name:
         return
 
-    # Only the orders actually placed (an amount of 0 means the form has not been handed back)
-    orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower() and to_money(x.get("amount")) > 0]
-    if not orders:
+    # Only the orders actually placed count (an amount of 0 means the form has not been handed back),
+    # and only the paid ones are summed up: the others are listed apart.
+    campaign_orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
+    paid_orders, unpaid_orders = CampaignManager.split_orders(campaign_orders)
+    if not paid_orders and not unpaid_orders:
         show_message(parent_widget, I18nManager.tr("supplier_summary"), I18nManager.tr("cp_summary_empty").format(name=campaign_name), "info")
         return
 
@@ -902,7 +911,7 @@ def show_supplier_summary(parent_widget):
         target_path += ".pdf"
 
     try:
-        PdfReportManager.generate_supplier_summary_pdf(orders, campaign_name, get_organization_metadata(), target_path)
+        PdfReportManager.generate_supplier_summary_pdf(paid_orders, unpaid_orders, campaign_name, get_organization_metadata(), target_path)
     except OSError as err:
         show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
         return
@@ -959,7 +968,8 @@ def close_campaign(parent_widget, on_updated=None):
     first = min(entries, key=lambda entry: str(entry.get("number", ""))) if entries else {}
 
     try:
-        PdfReportManager.generate_campaign_closing_pdf(campaign_name, summary, get_organization_metadata(), pdf_path)
+        paid_orders, _unpaid_orders = CampaignManager.split_orders(orders)
+        PdfReportManager.generate_campaign_closing_pdf(campaign_name, summary, paid_orders, get_organization_metadata(), pdf_path)
         doc_name = copy_document(
             pdf_path,
             first.get("number", ""),
@@ -1128,67 +1138,142 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
 
 
 # ---------------------------------------------------------------------------
-# Mobile export / merge
+# Order forms added afterwards
 # ---------------------------------------------------------------------------
-def export_campaign(parent_widget):
-    """
-    Export the campaign orders to a JSON file, to carry them to another device.
-
-    A copy of the export is also kept in the active fiscal year.
-
-    Args:
-        parent_widget: widget the dialogs are attached to.
-    """
-    campaigns_data = _get_campaigns_data(parent_widget)
-
+def _save_payment_page(parent_widget, order: dict):
+    """Ask where to save the one-page payment sheet of an order, then write it."""
+    slug = "".join(c if c.isalnum() else "_" for c in str(order.get("name", ""))).strip("_") or I18nManager.tr("cp_default_campaign")
     target_path = ask_file_path(
         parent_widget,
-        I18nManager.tr("cp_export_save"),
-        I18nManager.tr("cp_json_filter"),
+        I18nManager.tr("pq_save_dialog"),
+        I18nManager.tr("pdf_files_filter"),
         mode="save",
-        default_name=CAMPAIGN_EXPORT_FILE,
+        default_name=I18nManager.tr("pq_pdf_filename").format(slug=slug),
     )
     if not target_path:
         return
 
-    if not target_path.lower().endswith(".json"):
-        target_path += ".json"
+    if not target_path.lower().endswith(".pdf"):
+        target_path += ".pdf"
 
     try:
-        with open(target_path, "w", encoding="utf-8") as f:
-            json.dump(campaigns_data, f, indent=2, ensure_ascii=False)
+        OrderFormPdfExporter.export_payment_page(target_path, str(order.get("name", "")), order["structured_reference"], float(order["amount"]))
+    except OSError as err:
+        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
+        return
 
-        shutil.copy(target_path, SessionManager.get_path(CAMPAIGN_EXPORT_FILE))
-
-        show_message(parent_widget, I18nManager.tr("cp_export_title"), I18nManager.tr("cp_export_done").format(path=target_path), "success")
+    try:
+        documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
+        documents_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy(target_path, documents_dir / Path(target_path).name)
     except Exception as err:
-        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cp_export_failed").format(error=err), "error")
+        _log_ignored(err)
+
+    show_message(parent_widget, I18nManager.tr("sr_pdf_done_title"), I18nManager.tr("sr_pdf_done").format(path=target_path), "success")
 
 
-def merge_campaign(parent_widget, on_updated=None):
+def add_order(parent_widget, on_updated=None):
     """
-    Merge the orders of a campaign export (JSON file) into the orders of the active fiscal year.
+    Add an order form afterwards to a running campaign (a forgotten participant, a leftover sold on delivery day).
+
+    The order gets its own structured reference and the SEPA QR code of the payment is shown. On a complete
+    fiscal year, a one-page payment sheet can also be saved as a PDF; a nomad file only shows the QR code.
 
     Args:
         parent_widget: widget the dialogs are attached to.
-        on_updated: callback called once the orders have been merged.
+        on_updated: callback called once the order has been registered.
     """
-    selected = ask_file_path(parent_widget, I18nManager.tr("cp_merge_dialog"), I18nManager.tr("cp_json_filter"), mode="open")
-    if selected and os.path.exists(selected):
+    if not require_fiscal_year(parent_widget, I18nManager.tr("cp_add_title")):
+        return
+
+    campaigns_data = _get_campaigns_data(parent_widget)
+    names = _campaign_names(campaigns_data, active_only=True)
+    if not names:
+        show_message(parent_widget, I18nManager.tr("cp_add_title"), I18nManager.tr("cp_add_none"), "info")
+        return
+
+    campaign_name = _ask_campaign(parent_widget, I18nManager.tr("cp_add_title"), I18nManager.tr("cp_add_prompt"), names)
+    if not campaign_name:
+        return
+
+    template = next(order for order in campaigns_data if str(order.get("campaign", "")) == campaign_name and not order.get("closed"))
+    catalog = template.get("catalog") or {}
+
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_add_dialog"), min_width=460)
+
+    lay = QVBoxLayout(dlg)
+    lay.setContentsMargins(18, 18, 18, 18)
+    lay.setSpacing(12)
+
+    hdr = QLabel(I18nManager.tr("cp_add_header").format(campaign=campaign_name))
+    hdr.setObjectName("viewTitle")
+    lay.addWidget(hdr)
+
+    form = QFormLayout()
+    txt_name = QLineEdit()
+    form.addRow(I18nManager.tr("cp_edit_name"), txt_name)
+    lbl_total = QLabel()
+    spins = {}
+    spn_amount = QDoubleSpinBox()
+    spn_amount.setRange(0.0, 100000.0)
+    spn_amount.setSuffix(" €")
+    if catalog:
+        spins = _add_quantity_fields(form, {"catalog": catalog, "items": {}}, lbl_total)
+    else:
+        form.addRow(I18nManager.tr("cp_edit_amount"), spn_amount)
+    lay.addLayout(form)
+    if spins:
+        lay.addWidget(lbl_total)
+
+    created = []
+
+    def save_order():
+        name = txt_name.text().strip()
+        if not name:
+            show_message(dlg, I18nManager.tr("cp_wizard_info_required"), I18nManager.tr("cp_add_name_required"), "warning")
+            return
+        quantities = _read_quantities(spins) if spins else {}
+        amount = float(CampaignManager.compute_total(catalog, quantities)) if spins else float(spn_amount.value())
+        if amount <= 0:
+            show_message(dlg, I18nManager.tr("cp_wizard_info_required"), I18nManager.tr("cp_add_empty"), "warning")
+            return
         try:
-            with open(selected, encoding="utf-8") as f:
-                imported_orders = json.load(f)
-            if isinstance(imported_orders, list):
-                campaigns_data = _get_campaigns_data(parent_widget)
-                added_count, updated_count = CampaignManager.merge_orders(campaigns_data, imported_orders)
-                _save_campaigns(campaigns_data)
-                if on_updated:
-                    on_updated()
-                show_message(
-                    parent_widget,
-                    I18nManager.tr("cp_merge_title"),
-                    I18nManager.tr("cp_merge_done").format(added=added_count, updated=updated_count),
-                    "success",
-                )
-        except Exception as err:
-            show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("cp_merge_failed").format(error=err), "error")
+            reference = next_structured_reference()
+        except ValueError:
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("nm_vcs_exhausted"), "error")
+            return
+
+        order = {
+            "date": datetime.date.today().strftime("%Y-%m-%d"),
+            "name": name,
+            "campaign": campaign_name,
+            "category": template.get("category", ""),
+            "amount": amount,
+            "structured_reference": reference,
+            "form_status": FORM_DONE,
+            "status": ORDER_PENDING,
+            "items": quantities,
+            "catalog": catalog,
+        }
+        campaigns_data.append(order)
+        _save_campaigns(campaigns_data)
+        created.append(order)
+        dlg.accept()
+
+    btn_lay = QHBoxLayout()
+    btn_save = create_button(I18nManager.tr("validate"), role="primary", icon="save", tooltip=I18nManager.tr("cp_add_save_tooltip"), on_click=save_order)
+    btn_close = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
+    btn_lay.addWidget(btn_save, 2)
+    btn_lay.addWidget(btn_close, 1)
+    lay.addLayout(btn_lay)
+
+    txt_name.setFocus()
+    if dlg.exec() != QDialog.Accepted or not created:
+        return
+
+    order = created[0]
+    if on_updated:
+        on_updated()
+    # A nomad file only shows the QR code: the payment sheet PDF is made from the complete fiscal year
+    on_save_pdf = None if NomadManager.is_partial() else (lambda payment_dlg: _save_payment_page(payment_dlg, order))
+    show_payment_qr(parent_widget, order["amount"], order["structured_reference"], label=order["name"], on_save_pdf=on_save_pdf)

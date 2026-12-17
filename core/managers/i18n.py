@@ -2418,18 +2418,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Eine Aktion oder einen Bestellschein löschen",
         "en": "Delete a campaign or an order form",
     },
-    "cp_export_tooltip": {
-        "fr": "Exporter la campagne pour l'encodage hors-ligne sur un autre appareil",
-        "nl": "De campagne exporteren voor offline invoer op een ander toestel",
-        "de": "Die Aktion für die Offline-Erfassung auf einem anderen Gerät exportieren",
-        "en": "Export the campaign for offline entry on another device",
-    },
-    "cp_merge_tooltip": {
-        "fr": "Fusionner les commandes encodées sur un autre appareil",
-        "nl": "De op een ander toestel ingevoerde bestellingen samenvoegen",
-        "de": "Die auf einem anderen Gerät erfassten Bestellungen zusammenführen",
-        "en": "Merge the orders entered on another device",
-    },
     "cp_filter_label": {
         "fr": "<b>Affichage des Campagnes :</b>",
         "nl": "<b>Weergave van de Campagnes:</b>",
@@ -3075,60 +3063,90 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Die Aktion '{name}' und ihre Bestellungen wurden gelöscht.",
         "en": "The campaign '{name}' and its orders have been deleted.",
     },
-    # Campaign dialogs — mobile export / merge
-    "cp_json_filter": {
-        "fr": "Fichiers JSON Nomades (*.json)",
-        "nl": "Mobiele JSON-bestanden (*.json)",
-        "de": "Mobile JSON-Dateien (*.json)",
-        "en": "Nomad JSON files (*.json)",
+    # Nomad files (.pasbel) carrying the campaigns and the counter to another device
+    "nm_export_tooltip": {
+        "fr": "Créer un fichier nomade (.pasbel) avec les campagnes et le comptoir, à encoder sur un autre appareil",
+        "nl": "Een mobiel bestand (.pasbel) met de campagnes en de kassa aanmaken, om op een ander toestel in te voeren",
+        "de": "Eine mobile Datei (.pasbel) mit den Aktionen und der Kasse erstellen, um sie auf einem anderen Gerät zu erfassen",
+        "en": "Create a nomad file (.pasbel) with the campaigns and the counter, to be filled in on another device",
     },
-    "cp_export_save": {
-        "fr": "Sélectionner l'emplacement d'export de la Campagne Nomade",
-        "nl": "Kies waar de Mobiele Campagne wordt geëxporteerd",
-        "de": "Speicherort für den Export der Mobilen Aktion wählen",
-        "en": "Choose where to export the Nomad Campaign",
+    "nm_merge_tooltip": {
+        "fr": "Fusionner un fichier nomade (.pasbel) encodé sur un autre appareil",
+        "nl": "Een op een ander toestel ingevuld mobiel bestand (.pasbel) samenvoegen",
+        "de": "Eine auf einem anderen Gerät erfasste mobile Datei (.pasbel) zusammenführen",
+        "en": "Merge a nomad file (.pasbel) filled in on another device",
     },
-    "cp_export_title": {
-        "fr": "Export Campagne Nomade",
-        "nl": "Export Mobiele Campagne",
-        "de": "Export Mobile Aktion",
-        "en": "Nomad Campaign Export",
+    "nm_filter": {
+        "fr": "Fichiers nomades ASB€L (*.pasbel)",
+        "nl": "Mobiele ASB€L-bestanden (*.pasbel)",
+        "de": "Mobile ASB€L-Dateien (*.pasbel)",
+        "en": "ASB€L nomad files (*.pasbel)",
     },
-    "cp_export_done": {
-        "fr": "<b>Campagne nomade exportée avec succès !</b><br><br><b>Emplacement :</b><br>{path}",
-        "nl": "<b>Mobiele campagne succesvol geëxporteerd!</b><br><br><b>Locatie:</b><br>{path}",
-        "de": "<b>Mobile Aktion erfolgreich exportiert!</b><br><br><b>Speicherort:</b><br>{path}",
-        "en": "<b>Nomad campaign exported successfully!</b><br><br><b>Location:</b><br>{path}",
+    "nm_default_filename": {
+        "fr": "nomade_{year}.pasbel",
+        "nl": "mobiel_{year}.pasbel",
+        "de": "mobil_{year}.pasbel",
+        "en": "nomad_{year}.pasbel",
     },
-    "cp_export_failed": {
+    "nm_export_title": {"fr": "Export nomade", "nl": "Mobiele export", "de": "Mobiler Export", "en": "Nomad export"},
+    "nm_export_save": {
+        "fr": "Sélectionner l'emplacement du fichier nomade (.pasbel)",
+        "nl": "Kies waar het mobiele bestand (.pasbel) wordt opgeslagen",
+        "de": "Speicherort der mobilen Datei (.pasbel) wählen",
+        "en": "Choose where to save the nomad file (.pasbel)",
+    },
+    "nm_export_done": {
+        "fr": "<b>Fichier nomade créé avec succès !</b><br><br><b>Emplacement :</b><br>{path}<br><br>"
+        "Il contient les campagnes en cours et la session du comptoir. Ouvrez-le avec « Ouvrir » sur l'autre appareil.",
+        "nl": "<b>Mobiel bestand succesvol aangemaakt!</b><br><br><b>Locatie:</b><br>{path}<br><br>"
+        "Het bevat de lopende campagnes en de kassasessie. Open het met «Openen» op het andere toestel.",
+        "de": "<b>Mobile Datei erfolgreich erstellt!</b><br><br><b>Speicherort:</b><br>{path}<br><br>"
+        "Sie enthält die laufenden Aktionen und die Kassensitzung. Öffnen Sie sie mit „Öffnen“ auf dem anderen Gerät.",
+        "en": "<b>Nomad file created successfully!</b><br><br><b>Location:</b><br>{path}<br><br>"
+        "It holds the running campaigns and the counter session. Open it with \"Open\" on the other device.",
+    },
+    "nm_export_failed": {
         "fr": "Erreur lors de l'export nomade : {error}",
         "nl": "Fout bij de mobiele export: {error}",
         "de": "Fehler beim mobilen Export: {error}",
         "en": "Error during the nomad export: {error}",
     },
-    "cp_merge_dialog": {
-        "fr": "Importer Campagne Nomade",
-        "nl": "Mobiele Campagne Importeren",
-        "de": "Mobile Aktion Importieren",
-        "en": "Import Nomad Campaign",
+    "nm_merge_title": {"fr": "Import nomade", "nl": "Mobiele import", "de": "Mobiler Import", "en": "Nomad import"},
+    "nm_merge_done": {
+        "fr": "<b>Fusion terminée !</b><br><br>• Commande(s) ajoutée(s) : {added}<br>• Commande(s) mise(s) à jour : {updated}"
+        "<br>• Ticket(s) de caisse ajouté(s) : {tickets}",
+        "nl": "<b>Samenvoeging voltooid!</b><br><br>• Toegevoegde bestelling(en): {added}<br>• Bijgewerkte bestelling(en): {updated}"
+        "<br>• Toegevoegde kasticket(s): {tickets}",
+        "de": "<b>Zusammenführung abgeschlossen!</b><br><br>• Hinzugefügte Bestellung(en): {added}<br>• Aktualisierte Bestellung(en): {updated}"
+        "<br>• Hinzugefügte Kassenbon(s): {tickets}",
+        "en": "<b>Merge completed!</b><br><br>• Order(s) added: {added}<br>• Order(s) updated: {updated}<br>• Counter ticket(s) added: {tickets}",
     },
-    "cp_merge_title": {
-        "fr": "Import Campagne Nomade",
-        "nl": "Import Mobiele Campagne",
-        "de": "Import Mobile Aktion",
-        "en": "Nomad Campaign Import",
-    },
-    "cp_merge_done": {
-        "fr": "<b>Fusion terminée !</b><br><br>• Commande(s) ajoutée(s) : {added}<br>• Commande(s) mise(s) à jour : {updated}",
-        "nl": "<b>Samenvoeging voltooid!</b><br><br>• Toegevoegde bestelling(en): {added}<br>• Bijgewerkte bestelling(en): {updated}",
-        "de": "<b>Zusammenführung abgeschlossen!</b><br><br>• Hinzugefügte Bestellung(en): {added}<br>• Aktualisierte Bestellung(en): {updated}",
-        "en": "<b>Merge completed!</b><br><br>• Order(s) added: {added}<br>• Order(s) updated: {updated}",
-    },
-    "cp_merge_failed": {
+    "nm_merge_failed": {
         "fr": "Erreur lors de la fusion : {error}",
         "nl": "Fout bij het samenvoegen: {error}",
         "de": "Fehler beim Zusammenführen: {error}",
         "en": "Error during the merge: {error}",
+    },
+    "nm_not_nomad": {
+        "fr": "Ce fichier n'est pas un fichier nomade ASB€L (.pasbel).",
+        "nl": "Dit bestand is geen mobiel ASB€L-bestand (.pasbel).",
+        "de": "Diese Datei ist keine mobile ASB€L-Datei (.pasbel).",
+        "en": "This file is not an ASB€L nomad file (.pasbel).",
+    },
+    "nm_wrong_year": {
+        "fr": "Ce fichier nomade concerne l'exercice {nomad} et non l'exercice {year}.",
+        "nl": "Dit mobiele bestand betreft boekjaar {nomad} en niet boekjaar {year}.",
+        "de": "Diese mobile Datei betrifft das Geschäftsjahr {nomad} und nicht das Geschäftsjahr {year}.",
+        "en": "This nomad file belongs to fiscal year {nomad}, not to fiscal year {year}.",
+    },
+    "nm_vcs_exhausted": {
+        "fr": "Les communications structurées réservées à cet appareil sont épuisées. "
+        "Créez un nouveau fichier nomade depuis l'exercice principal.",
+        "nl": "De voor dit toestel gereserveerde gestructureerde mededelingen zijn op. "
+        "Maak een nieuw mobiel bestand aan vanuit het hoofdboekjaar.",
+        "de": "Die für dieses Gerät reservierten strukturierten Mitteilungen sind aufgebraucht. "
+        "Erstellen Sie aus dem Haupt-Geschäftsjahr eine neue mobile Datei.",
+        "en": "The structured references reserved to this device are used up. Create a new nomad file from the main fiscal year.",
     },
     # Counter screen
     "ct_subtitle": {
@@ -3692,49 +3710,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "De kassa is volledig hersteld en gesloten.",
         "de": "Die Kasse wurde vollständig zurückgesetzt und geschlossen.",
         "en": "The cash counter has been completely reset and closed.",
-    },
-    # Counter dialogs — mobile export / merge
-    "cd_export_save": {
-        "fr": "Sélectionner l'emplacement d'export de la Caisse Nomade",
-        "nl": "Kies waar de Mobiele Kassa wordt geëxporteerd",
-        "de": "Speicherort für den Export der Mobilen Kasse wählen",
-        "en": "Choose where to export the Nomad Counter",
-    },
-    "cd_export_title": {
-        "fr": "Export Caisse Nomade",
-        "nl": "Export Mobiele Kassa",
-        "de": "Export Mobile Kasse",
-        "en": "Nomad Counter Export",
-    },
-    "cd_export_done": {
-        "fr": "<b>Session nomade de caisse exportée avec succès !</b><br><br><b>Emplacement :</b><br>{path}",
-        "nl": "<b>Mobiele kassasessie succesvol geëxporteerd!</b><br><br><b>Locatie:</b><br>{path}",
-        "de": "<b>Mobile Kassensitzung erfolgreich exportiert!</b><br><br><b>Speicherort:</b><br>{path}",
-        "en": "<b>Nomad counter session exported successfully!</b><br><br><b>Location:</b><br>{path}",
-    },
-    "cd_merge_dialog": {
-        "fr": "Importer Caisse Nomade",
-        "nl": "Mobiele Kassa Importeren",
-        "de": "Mobile Kasse Importieren",
-        "en": "Import Nomad Counter",
-    },
-    "cd_merge_title": {
-        "fr": "Import Caisse Nomade",
-        "nl": "Import Mobiele Kassa",
-        "de": "Import Mobile Kasse",
-        "en": "Nomad Counter Import",
-    },
-    "cd_merge_done": {
-        "fr": "<b>{count} ligne(s) de caisse comptoir fusionnée(s) avec succès !</b>",
-        "nl": "<b>{count} kassarij(en) succesvol samengevoegd!</b>",
-        "de": "<b>{count} Kassenzeile(n) erfolgreich zusammengeführt!</b>",
-        "en": "<b>{count} counter row(s) merged successfully!</b>",
-    },
-    "cd_merge_failed": {
-        "fr": "Erreur lors de la fusion de caisse : {error}",
-        "nl": "Fout bij het samenvoegen van de kassa: {error}",
-        "de": "Fehler beim Zusammenführen der Kasse: {error}",
-        "en": "Error during the counter merge: {error}",
     },
     # Governance screen
     "gov_subtitle": {
@@ -8286,17 +8261,30 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "pr_sp_summary": {"fr": "RÉCAPITULATIF", "nl": "OVERZICHT", "de": "ÜBERSICHT", "en": "SUMMARY"},
     "pr_sp_order_count": {
-        "fr": "Nombre total de commandes reçues",
-        "nl": "Totaal aantal ontvangen bestellingen",
-        "de": "Gesamtzahl der eingegangenen Bestellungen",
-        "en": "Total number of orders received",
+        "fr": "Nombre de commandes payées",
+        "nl": "Aantal betaalde bestellingen",
+        "de": "Anzahl der bezahlten Bestellungen",
+        "en": "Number of paid orders",
     },
     "pr_sp_total_amount": {
-        "fr": "Montant total estimé des ventes",
-        "nl": "Geschat totaalbedrag van de verkopen",
-        "de": "Geschätzter Gesamtbetrag der Verkäufe",
-        "en": "Estimated total amount of sales",
+        "fr": "Montant total des commandes payées",
+        "nl": "Totaalbedrag van de betaalde bestellingen",
+        "de": "Gesamtbetrag der bezahlten Bestellungen",
+        "en": "Total amount of paid orders",
     },
+    "pr_sp_orders_header": {
+        "fr": "COMMANDES PAYÉES",
+        "nl": "BETAALDE BESTELLINGEN",
+        "de": "BEZAHLTE BESTELLUNGEN",
+        "en": "PAID ORDERS",
+    },
+    "pr_sp_unpaid_header": {
+        "fr": "BONS REÇUS, NON PAYÉS (non comptabilisés ci-dessus)",
+        "nl": "ONTVANGEN BONNEN, NIET BETAALD (hierboven niet meegerekend)",
+        "de": "ERHALTENE SCHEINE, NICHT BEZAHLT (oben nicht mitgezählt)",
+        "en": "FORMS RECEIVED, NOT PAID (not counted above)",
+    },
+    "pr_col_reference": {"fr": "Communication", "nl": "Mededeling", "de": "Mitteilung", "en": "Reference"},
     "pr_sp_products_header": {
         "fr": "QUANTITÉS À COMMANDER",
         "nl": "TE BESTELLEN HOEVEELHEDEN",
@@ -8336,25 +8324,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "FINANCIAL RESULTS",
     },
     "pr_cl_col_orders": {"fr": "Commandes", "nl": "Bestellingen", "de": "Bestellungen", "en": "Orders"},
-    "pr_cl_processed": {
-        "fr": "Commandes traitées",
-        "nl": "Verwerkte bestellingen",
-        "de": "Bearbeitete Bestellungen",
-        "en": "Orders processed",
-    },
     "pr_cl_paid": {
         "fr": "Payées — montant encaissé",
         "nl": "Betaald — geïnd bedrag",
         "de": "Bezahlt — eingenommener Betrag",
         "en": "Paid — amount collected",
     },
-    "pr_cl_check": {
-        "fr": "Paiements à vérifier — montant reçu",
-        "nl": "Te controleren betalingen — ontvangen bedrag",
-        "de": "Zu prüfende Zahlungen — erhaltener Betrag",
-        "en": "Payments to check — amount received",
+    "pr_cl_listing_header": {
+        "fr": "DÉTAIL DES COMMANDES PAYÉES",
+        "nl": "OVERZICHT VAN DE BETAALDE BESTELLINGEN",
+        "de": "ÜBERSICHT DER BEZAHLTEN BESTELLUNGEN",
+        "en": "DETAIL OF THE PAID ORDERS",
     },
-    "pr_cl_pending": {"fr": "Reste à encaisser", "nl": "Nog te innen", "de": "Noch einzuziehen", "en": "Still to collect"},
     "pr_cl_attestation_header": {
         "fr": "ATTESTATION DE CONFORMITÉ NUMÉRIQUE",
         "nl": "VERKLARING VAN DIGITALE CONFORMITEIT",
@@ -8525,6 +8506,93 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "PJ_Kassenblatt_{slug}.pdf",
         "en": "PJ_Cash_Sheet_{slug}.pdf",
     },
+    # Main window — nomad files
+    "mw_status_partial": {"fr": "NOMADE", "nl": "MOBIEL", "de": "MOBIL", "en": "NOMAD"},
+    "mw_partial_module": {
+        "fr": "Ce module n'est pas disponible dans un fichier nomade : seuls les campagnes et le comptoir s'y encodent.",
+        "nl": "Deze module is niet beschikbaar in een mobiel bestand: alleen de campagnes en de kassa worden er ingevoerd.",
+        "de": "Dieses Modul ist in einer mobilen Datei nicht verfügbar: Nur Aktionen und Kasse werden dort erfasst.",
+        "en": "This module is not available in a nomad file: only the campaigns and the counter are entered there.",
+    },
+    "mw_open_filter": {
+        "fr": "Conteneurs et fichiers nomades ASB€L (*.asbel *.pasbel *.zip)",
+        "nl": "ASB€L-containers en mobiele bestanden (*.asbel *.pasbel *.zip)",
+        "de": "ASB€L-Container und mobile Dateien (*.asbel *.pasbel *.zip)",
+        "en": "ASB€L containers and nomad files (*.asbel *.pasbel *.zip)",
+    },
+    # Order forms added afterwards
+    "cp_add_order": {"fr": "Ajouter un bon", "nl": "Bon toevoegen", "de": "Schein hinzufügen", "en": "Add an order form"},
+    "cp_add_order_tooltip": {
+        "fr": "Ajouter un bon de commande à une campagne en cours (oubli, reste à vendre le jour de la livraison...)",
+        "nl": "Een bestelbon toevoegen aan een lopende campagne (vergeten, overschot te verkopen op de leveringsdag...)",
+        "de": "Einen Bestellschein zu einer laufenden Aktion hinzufügen (vergessen, Rest am Liefertag zu verkaufen...)",
+        "en": "Add an order form to a running campaign (forgotten, leftover to sell on delivery day...)",
+    },
+    "cp_add_title": {
+        "fr": "Ajout d'un bon de commande",
+        "nl": "Toevoeging van een bestelbon",
+        "de": "Hinzufügen eines Bestellscheins",
+        "en": "Adding an order form",
+    },
+    "cp_add_prompt": {
+        "fr": "Choisissez la campagne à laquelle ajouter le bon :",
+        "nl": "Kies de campagne waaraan de bon wordt toegevoegd:",
+        "de": "Wählen Sie die Aktion, zu der der Schein hinzugefügt wird:",
+        "en": "Choose the campaign to add the form to:",
+    },
+    "cp_add_dialog": {"fr": "Nouveau bon de commande", "nl": "Nieuwe bestelbon", "de": "Neuer Bestellschein", "en": "New order form"},
+    "cp_add_header": {
+        "fr": "<b>Nouveau bon pour la campagne '{campaign}'</b>",
+        "nl": "<b>Nieuwe bon voor de campagne '{campaign}'</b>",
+        "de": "<b>Neuer Schein für die Aktion '{campaign}'</b>",
+        "en": "<b>New form for the campaign '{campaign}'</b>",
+    },
+    "cp_add_none": {
+        "fr": "Aucune campagne en cours. Lancez d'abord une campagne.",
+        "nl": "Geen lopende campagne. Start eerst een campagne.",
+        "de": "Keine laufende Aktion. Starten Sie zuerst eine Aktion.",
+        "en": "No running campaign. Launch a campaign first.",
+    },
+    "cp_add_name_required": {
+        "fr": "Le nom du participant est obligatoire.",
+        "nl": "De naam van de deelnemer is verplicht.",
+        "de": "Der Name des Teilnehmers ist erforderlich.",
+        "en": "The name of the participant is required.",
+    },
+    "cp_add_empty": {
+        "fr": "Indiquez au moins une quantité (ou un montant supérieur à 0 €).",
+        "nl": "Geef minstens één hoeveelheid op (of een bedrag groter dan 0 €).",
+        "de": "Geben Sie mindestens eine Menge an (oder einen Betrag über 0 €).",
+        "en": "Enter at least one quantity (or an amount greater than 0 €).",
+    },
+    "cp_add_save_tooltip": {
+        "fr": "Enregistrer le bon et afficher le code QR de versement",
+        "nl": "De bon opslaan en de QR-code voor de betaling tonen",
+        "de": "Den Schein speichern und den QR-Code für die Zahlung anzeigen",
+        "en": "Save the form and show the payment QR code",
+    },
+    # Payment sheet of a single participant
+    "pq_save_pdf": {"fr": "Enregistrer le PDF", "nl": "PDF opslaan", "de": "PDF speichern", "en": "Save the PDF"},
+    "pq_save_pdf_tooltip": {
+        "fr": "Enregistrer une fiche de versement d'une page (QR code et communication structurée), à remettre au participant",
+        "nl": "Een betalingsfiche van één pagina (QR-code en gestructureerde mededeling) opslaan, om aan de deelnemer te bezorgen",
+        "de": "Ein einseitiges Zahlungsblatt (QR-Code und strukturierte Mitteilung) speichern, das dem Teilnehmer übergeben wird",
+        "en": "Save a one-page payment sheet (QR code and structured reference) to hand over to the participant",
+    },
+    "pq_save_dialog": {
+        "fr": "Sélectionner l'emplacement de la fiche de versement PDF",
+        "nl": "Kies waar de betalingsfiche PDF wordt opgeslagen",
+        "de": "Speicherort für das Zahlungsblatt-PDF wählen",
+        "en": "Choose where to save the payment sheet PDF",
+    },
+    "pq_pdf_filename": {
+        "fr": "Versement_{slug}.pdf",
+        "nl": "Betaling_{slug}.pdf",
+        "de": "Zahlung_{slug}.pdf",
+        "en": "Payment_{slug}.pdf",
+    },
+    "of_page_title": {"fr": "FICHE DE VERSEMENT", "nl": "BETALINGSFICHE", "de": "ZAHLUNGSBLATT", "en": "PAYMENT SLIP"},
+    "of_pay_amount": {"fr": "Montant : {amount}", "nl": "Bedrag: {amount}", "de": "Betrag: {amount}", "en": "Amount: {amount}"},
 }
 
 
