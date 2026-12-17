@@ -14,14 +14,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ---
 
-## 🟠 Priorité 2 : OUTILLAGE DE CONTRÔLE
-
-### 2.2 Importer uniquement les classes Qt utilisées dans `ui/qt_compat.py`
-- **Symptôme** : `vulture` signale `QButtonGroup` et `QMenu` comme inutilisés aux lignes 32 et 112.
-- **Piste de correction** : `grep` des importeurs. Si aucun module ne les importe depuis `ui.qt_compat`, retirer les deux imports (PySide6 et PyQt6).
-
----
-
 ## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
 
 ### 3.1 Un objet, un chemin d'import
