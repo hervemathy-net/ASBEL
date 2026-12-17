@@ -112,23 +112,22 @@ Dernier état : 363 tests verts (`QT_QPA_PLATFORM=offscreen uv run pytest`). Les
 
 - **Retour du bon.** Double-clic sur « Bon rendu » : une quantité par produit du catalogue, total calculé en direct, statut du bon « Effectué ». Les anciennes commandes sans catalogue gardent la saisie libre du montant.
 - **Modification d'une commande.** Statut du bon et statut du paiement (en attente ou effectué), « Statut commande » supprimé, liste « Campagne rattachée » alimentée par les campagnes.
-- **Références.** `BC-<année>-<n>` continue d'une campagne à l'autre dans l'exercice. Le compteur de communication structurée est plafonné à 999 999.
+- **Références.** Plus de référence `BC-...` : la communication structurée (VCS) est la seule référence d'une commande. Son compteur est plafonné à 999 999.
 - **Fusion nomade.** Plus de doublons : une commande est identifiée par sa communication structurée (à défaut référence, campagne et nom). Elle est mise à jour si elle existe, ajoutée sinon.
 - **Rapprochement des paiements.** Critères : communication structurée, référence du bon (`BC-2026-001`), ou nom complet avec montant exact. Montant différent : statut « Montant à vérifier », montant reçu conservé. L'identifiant de l'écriture est noté dans la commande (`journal_entry_id`).
 - **Clôture d'une campagne.** Bilan en vrai PDF (`core/utils/text_pdf.py`), copié dans `documents/` et rattaché aux écritures liées qui n'ont pas déjà de pièce. Il distingue encaissé, à vérifier et reste à encaisser, et une confirmation est demandée s'il reste des commandes impayées.
 
 ### À vérifier à la main demain
 
-1. **Rapprochement avec ta ligne réelle** (`30/11/2026;…;19,00;Caprasse;;BC-2026-001;…`) : lancer « Rapprocher paiements ». La commande doit passer en « Payé (virement) » si le montant est exact.
-2. **Mauvais montant avec la bonne référence.** Le statut doit être « Montant à vérifier », avec le montant reçu affiché.
+1. **Rapprochement avec une ligne réelle** : importer un virement portant la communication structurée d'une commande, puis lancer « Rapprocher paiements ». La commande doit passer en « Payé (virement) » si le montant est exact.
+2. **Mauvais montant avec la bonne communication structurée.** Le statut doit être « Montant à vérifier », avec le montant reçu affiché.
 3. **Si rien n'est rapproché.** Le message affiche le nombre de commandes non payées examinées et de recettes trouvées. Une valeur à 0 oriente le diagnostic : 0 recette signifie que le journal n'est pas enregistré ou que les écritures ne sont pas des recettes ; 0 commande signifie que tout est déjà payé.
 4. **Clôture.** Le PDF doit s'ouvrir avec un lecteur PDF, le bilan doit apparaître comme pièce jointe des écritures rapprochées et « Voir la pièce » doit l'ouvrir.
 5. **Fusion nomade.** Rejouer ton scénario : exporter, importer sur l'appareil nomade, modifier, puis fusionner dans l'ASBEL d'origine. Il ne doit plus y avoir de doublons.
 
 ### Points ouverts à me demander
 
-- **Feuille de caisse du comptoir** (`ui/dialogs/counter_dialogs.py`) : elle écrit probablement aussi du texte brut sous extension `.pdf`. Ajoute le fichier au chat pour que je la fasse passer par `write_text_pdf`.
-- **Police du PDF de clôture** : `write_text_pdf` essaie les clés `mono`, `regular`, puis une police quelconque, faute de connaître les clés de `get_pdf_fonts()`. Ajoute `core/utils/pdf_fonts.py` au chat pour cibler la bonne.
+- **Attribut `ref` du modèle de commande** (`core/models/campaign.py`) : à retirer, avec sa sérialisation. Ajoute le fichier au chat.
 - **Ancienne méthode** `CampaignManager.reconcile_vcs_payments` : plus utilisée que par `tests/unit/test_campaign_manager.py`. Ajoute ce fichier pour que je supprime la méthode et adapte le test (règle « un seul chemin »).
 - **Imports bancaires.** Les identifiants d'écriture ne sont attribués qu'au rapprochement et à la saisie manuelle. Ajoute le fichier d'import du journal pour qu'ils soient donnés dès l'import.
 - **Écritures rapprochées non rattachées.** Si le lien commande/écriture manque après rapprochement, ajoute le fichier de la vue du journal, qui garde peut-être sa liste en mémoire et écrase les identifiants.

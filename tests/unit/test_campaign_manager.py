@@ -12,8 +12,8 @@ from core.managers.campaign import CampaignManager
 class TestCampaignManager(unittest.TestCase):
     def setUp(self):
         self.orders = [
-            {"ref": "CMD-014", "structured_reference": "+++202/6001/00014+++", "amount": 25.0, "status": "pending"},
-            {"ref": "CMD-025", "structured_reference": "+++202/6001/00025+++", "amount": 50.0, "status": "paid"},
+            {"structured_reference": "+++202/6001/00014+++", "amount": 25.0, "status": "pending"},
+            {"structured_reference": "+++202/6001/00025+++", "amount": 50.0, "status": "paid"},
         ]
 
     def test_campaign_stats(self):

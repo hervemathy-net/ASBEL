@@ -74,7 +74,6 @@ _FIELD_LABELS = {
     "ceiling": "dt_field_ceiling",
     "description": "dt_field_description",
     "amount": "col_amount",
-    "ref": "cp_col_ref",
     "campaign": "dt_field_campaign",
     "form_status": "dt_field_form_status",
     "items": "dt_field_items",
