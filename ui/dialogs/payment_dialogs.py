@@ -8,7 +8,6 @@ from core.managers.i18n import I18nManager
 from core.sepa.qr_generator import generate_sepa_qr, matrix_to_qpixmap
 from core.utils.formatters import format_euro
 from core.utils.organization import get_organization_metadata
-from ui.dialogs.messages import show_message  # noqa: F401  (kept for the callbacks' convenience)
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
 from ui.managers.theme import ThemeManager

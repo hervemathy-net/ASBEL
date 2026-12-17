@@ -16,11 +16,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
 
-### 3.1 Un objet, un chemin d'import
-- **Symptôme** : `ask_confirmation` existe dans `ui/dialogs/messages.py` et comme relais dans `NotificationManager` (aucun appelant des relais vu pour `ask_confirmation`). `ui/dialogs/__init__.py` réexporte des noms de `messages.py` (second chemin d'import). `ui/dialogs/payment_dialogs.py` importe `show_message` sans l'utiliser (`noqa: F401`). `get_icon_paths` (`ui/utils/assets.py`) n'est appelée que dans ce module, et son nom est très proche de `get_icon_path` et `get_qicon`.
-- **Décision** : garder `get_icon` (fonction du module `ui/managers/icons.py`, citée au §8) en plus de `IconManager.get_icon`, car elle est utilisée partout.
-- **Piste de correction** : `grep` de `NotificationManager` et de `from ui.dialogs import`, supprimer les relais sans appelant et les réexports de `ui/dialogs/__init__.py` (en corrigeant les imports), retirer l'import mort de `payment_dialogs.py`, renommer `get_icon_paths` en `_find_icon_files`, mettre à jour les tests.
-
 ### 3.2 Compatibilité résiduelle dans `ResponsiveGrid`
 - **Symptôme** : `ResponsiveGrid.__init__` accepte un `QWidget` en 2e position comme parent (« Compatibility: the views call ResponsiveGrid(items, container) »), ce qui contredit le §6 (aucun alias de compatibilité).
 - **Piste de correction** : corriger les appels dans les vues (`parent=` nommé) et simplifier la signature.

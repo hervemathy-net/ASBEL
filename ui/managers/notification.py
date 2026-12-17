@@ -1,5 +1,5 @@
 """
-NotificationManager — Centralized messages, floating toasts and confirmation dialogs
+NotificationManager — Centralized messages and floating toasts
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -95,8 +95,9 @@ class ToastNotification(QFrame):
 
 class NotificationManager:
     """
-    Single entry point for all the user notifications:
-    messages, confirmations, floating toasts and pickers.
+    Single entry point for the notifications shown by the managers:
+    message boxes and floating toasts. Confirmations, prompts and file pickers
+    come from ``ui.dialogs.messages``.
     """
 
     @staticmethod
@@ -116,13 +117,6 @@ class NotificationManager:
         show_message(parent, title, message, type_msg="info")
 
     @staticmethod
-    def show_success(parent, title: str, message: str):
-        """Show a success message box."""
-        from ui.dialogs.messages import show_message
-
-        show_message(parent, title, message, type_msg="success")
-
-    @staticmethod
     def show_warning(parent, title: str, message: str):
         """Show a warning message box."""
         from ui.dialogs.messages import show_message
@@ -135,31 +129,3 @@ class NotificationManager:
         from ui.dialogs.messages import show_message
 
         show_message(parent, title, message, type_msg="error")
-
-    @staticmethod
-    def ask_confirmation(parent, title: str, message: str) -> bool:
-        """Ask the user to confirm an action. Returns True when confirmed."""
-        from ui.dialogs.messages import ask_confirmation
-
-        return ask_confirmation(parent, title, message)
-
-    @staticmethod
-    def ask_text(parent, title: str, message: str, default_value: str = "") -> tuple[str, bool]:
-        """Ask the user for a text. Returns the text and whether it was accepted."""
-        from ui.dialogs.messages import ask_text
-
-        return ask_text(parent, title, message, default_value=default_value)
-
-    @staticmethod
-    def ask_number(parent, title: str, message: str, min_val: int = 2000, max_val: int = 2100, default_value: int = 2026) -> tuple[int, bool]:
-        """Ask the user for an integer. Returns the number and whether it was accepted."""
-        from ui.dialogs.messages import ask_number
-
-        return ask_number(parent, title, message, min_val, max_val, default_value)
-
-    @staticmethod
-    def select_file(parent, title: str, filter_str: str | None = None, mode: str = "open", default_name: str = "") -> str:
-        """Open a file picker. Returns the chosen path, or an empty string."""
-        from ui.dialogs.messages import ask_file_path
-
-        return ask_file_path(parent, title, filter_str, mode=mode, default_name=default_name)

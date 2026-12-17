@@ -128,7 +128,7 @@ def get_base_dir() -> Path:
     return Path(__file__).resolve().parent.parent.parent
 
 
-def get_icon_paths():
+def _find_icon_files():
     """Return the paths ``(png, ico)`` of the application icon, each one being None when not found."""
     base_dir = get_base_dir()
     pkg_dir = Path(__file__).resolve().parent
@@ -155,13 +155,13 @@ def get_icon_paths():
 
 def get_icon_path():
     """Return the path of the application icon (PNG first, then ICO), or an empty string."""
-    png_p, ico_p = get_icon_paths()
+    png_p, ico_p = _find_icon_files()
     return png_p or ico_p or ""
 
 
 def get_qicon():
     """Return the application icon as a ``QIcon``, or None when it cannot be loaded."""
-    png_p, ico_p = get_icon_paths()
+    png_p, ico_p = _find_icon_files()
     icon_file = ico_p if (sys.platform == "win32" and ico_p) else (png_p or ico_p)
     if icon_file and os.path.exists(icon_file):
         try:
