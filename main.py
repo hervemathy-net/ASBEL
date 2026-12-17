@@ -5,6 +5,9 @@ Simplified accounting and management for Belgian nano non-profit associations.
 
 Design, review and tests: Hervé Mathy.
 GNU General Public License v3.0 (GPLv3).
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version.
 """
 
 import os
