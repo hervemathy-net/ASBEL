@@ -341,17 +341,18 @@ def handle_import_duplicates(parent, existing_entries: list[dict], new_entries: 
 
 def show_layout_preview_dialog(mode_num: int, parent_dialog=None):
     """
-    Show a modal window with the explanatory diagram of an order form layout (``layout_1.png`` or ``layout_2.png``).
+    Show a modal window with the explanatory diagram of an order form layout (``layout_<n>.png``).
 
     Args:
-        mode_num: Layout number, 1 (two forms per A4 landscape page) or 2 (one form per page).
+        mode_num: Layout number, 1 (two forms per A4 landscape page), 2 (one form per landscape page)
+            or 3 (one form per A4 page, user file on the front, generated part on the back).
         parent_dialog: Parent dialog.
     """
     file_name = f"layout_{mode_num}.png"
     img_path = get_asset_path(file_name)
 
     dlg = QDialog(parent_dialog)
-    layout_title = I18nManager.tr("ms_layout_model_1" if mode_num == 1 else "ms_layout_model_2")
+    layout_title = I18nManager.tr(f"ms_layout_model_{mode_num}")
     dlg.setWindowTitle(I18nManager.tr("ms_layout_window").format(title=layout_title))
     dlg.resize(720, 540)
     apply_window_icon(dlg)
