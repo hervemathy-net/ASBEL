@@ -22,7 +22,7 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ### 1.2 Version du format de données
 - **Symptôme** : les anciens conteneurs ne sont plus lus (CONVENTIONS §6), mais `meta.json` ne porte pas de numéro de version du format, donc un conteneur d'une autre version ne peut pas être refusé proprement.
-- **Piste de correction** : ajouter une clé `format_version` dans `meta.json` (constante dans `core/utils/filenames.py` ou `core/managers/container.py`) et refuser avec un message traduit un conteneur de version inconnue.
+- **Piste de correction** : ajouter une clé `format_version` dans `meta.json` (constante dans `core/utils/filenames.py` ou `core/managers/container.py`) et refuser avec un message traduit un conteneur de version inconnue. Écrire aussi cette clé dans le `meta.json` des `.pasbel` (`NomadManager.create_package`) et la contrôler dans `NomadManager.merge_package`.
 
 ### 1.3 Confidentialité du répertoire de session
 - **Symptôme** : le répertoire de session contient les données en clair.
