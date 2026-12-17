@@ -3179,18 +3179,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Die Kasse und ihre Verkäufe löschen",
         "en": "Delete the counter and its sales",
     },
-    "ct_export_tooltip": {
-        "fr": "Exporter le comptoir pour l'encodage hors-ligne sur un autre appareil",
-        "nl": "De kassa exporteren voor offline invoer op een ander toestel",
-        "de": "Die Kasse für die Offline-Erfassung auf einem anderen Gerät exportieren",
-        "en": "Export the counter for offline entry on another device",
-    },
-    "ct_merge_tooltip": {
-        "fr": "Fusionner les ventes encodées sur un autre appareil",
-        "nl": "De op een ander toestel ingevoerde verkopen samenvoegen",
-        "de": "Die auf einem anderen Gerät erfassten Verkäufe zusammenführen",
-        "en": "Merge the sales entered on another device",
-    },
     "ct_col_ticket": {"fr": "N° Ticket", "nl": "Ticketnr.", "de": "Ticket-Nr.", "en": "Ticket No."},
     "ct_col_datetime": {"fr": "Date / Heure", "nl": "Datum / Uur", "de": "Datum / Uhrzeit", "en": "Date / Time"},
     "ct_col_description": {
