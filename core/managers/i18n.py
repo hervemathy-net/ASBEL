@@ -2906,35 +2906,71 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Geben Sie die zusammenzufassende Aktion ein ({names}):",
         "en": "Enter the campaign to summarize ({names}):",
     },
-    "cp_summary_title": {
-        "fr": "<b>Synthèse Fournisseur / Bon Global — {name}</b><br><br>",
-        "nl": "<b>Besteloverzicht Leverancier / Globale Bon — {name}</b><br><br>",
-        "de": "<b>Lieferantenübersicht / Gesamtschein — {name}</b><br><br>",
-        "en": "<b>Supplier Summary / Global Order — {name}</b><br><br>",
+    "cp_summary_save": {
+        "fr": "Sélectionner l'emplacement de sauvegarde de la Synthèse Fournisseur PDF",
+        "nl": "Kies waar het Besteloverzicht Leverancier PDF wordt opgeslagen",
+        "de": "Speicherort für die Lieferantenübersicht-PDF wählen",
+        "en": "Choose where to save the Supplier Summary PDF",
     },
-    "cp_summary_count": {
-        "fr": "• <b>Nombre total de commandes reçues :</b> {count}<br>",
-        "nl": "• <b>Totaal aantal ontvangen bestellingen:</b> {count}<br>",
-        "de": "• <b>Gesamtzahl der eingegangenen Bestellungen:</b> {count}<br>",
-        "en": "• <b>Total number of orders received:</b> {count}<br>",
+    "cp_summary_filename": {
+        "fr": "Synthese_fournisseur_{slug}.pdf",
+        "nl": "Besteloverzicht_{slug}.pdf",
+        "de": "Lieferantenuebersicht_{slug}.pdf",
+        "en": "Supplier_Summary_{slug}.pdf",
     },
-    "cp_summary_total": {
-        "fr": "• <b>Montant total estimé des ventes :</b> {amount}<br><br>",
-        "nl": "• <b>Geschat totaalbedrag van de verkopen:</b> {amount}<br><br>",
-        "de": "• <b>Geschätzter Gesamtbetrag der Verkäufe:</b> {amount}<br><br>",
-        "en": "• <b>Estimated total amount of sales:</b> {amount}<br><br>",
-    },
-    "cp_summary_detail": {
-        "fr": "<b>Détail des destinataires et souscriptions :</b><br>",
-        "nl": "<b>Detail van de ontvangers en inschrijvingen:</b><br>",
-        "de": "<b>Details zu Empfängern und Zeichnungen:</b><br>",
-        "en": "<b>Details of the recipients and subscriptions:</b><br>",
-    },
-    "cp_summary_more": {
-        "fr": "<i>... et {count} autre(s) commande(s).</i>",
-        "nl": "<i>... en nog {count} andere bestelling(en).</i>",
-        "de": "<i>... und {count} weitere Bestellung(en).</i>",
-        "en": "<i>... and {count} other order(s).</i>",
+    "cp_summary_report": {
+        "fr": "======================================================================\n"
+        "ASB€L — SYNTHÈSE FOURNISSEUR / BON DE COMMANDE GLOBAL\n"
+        "======================================================================\n\n"
+        "Campagne / Motif : {name}\n"
+        "Date : {date}\n\n"
+        "1. TOTAUX :\n"
+        "----------------------------------------------------------------------\n"
+        "Nombre total de commandes reçues : {count}\n"
+        "Montant total estimé des ventes : {total}\n\n"
+        "2. DÉTAIL DES DESTINATAIRES ET SOUSCRIPTIONS :\n"
+        "----------------------------------------------------------------------\n"
+        "{lines}\n\n"
+        "[Document généré automatiquement par ASB€L]\n",
+        "nl": "======================================================================\n"
+        "ASB€L — BESTELOVERZICHT LEVERANCIER / GLOBALE BESTELBON\n"
+        "======================================================================\n\n"
+        "Campagne / Reden: {name}\n"
+        "Datum: {date}\n\n"
+        "1. TOTALEN:\n"
+        "----------------------------------------------------------------------\n"
+        "Totaal aantal ontvangen bestellingen: {count}\n"
+        "Geschat totaalbedrag van de verkopen: {total}\n\n"
+        "2. DETAIL VAN DE ONTVANGERS EN INSCHRIJVINGEN:\n"
+        "----------------------------------------------------------------------\n"
+        "{lines}\n\n"
+        "[Automatisch gegenereerd door ASB€L]\n",
+        "de": "======================================================================\n"
+        "ASB€L — LIEFERANTENÜBERSICHT / GESAMTBESTELLSCHEIN\n"
+        "======================================================================\n\n"
+        "Aktion / Motiv: {name}\n"
+        "Datum: {date}\n\n"
+        "1. SUMMEN:\n"
+        "----------------------------------------------------------------------\n"
+        "Gesamtzahl der eingegangenen Bestellungen: {count}\n"
+        "Geschätzter Gesamtbetrag der Verkäufe: {total}\n\n"
+        "2. DETAILS ZU EMPFÄNGERN UND ZEICHNUNGEN:\n"
+        "----------------------------------------------------------------------\n"
+        "{lines}\n\n"
+        "[Automatisch von ASB€L erstellt]\n",
+        "en": "======================================================================\n"
+        "ASB€L — SUPPLIER SUMMARY / GLOBAL ORDER FORM\n"
+        "======================================================================\n\n"
+        "Campaign / Reason: {name}\n"
+        "Date: {date}\n\n"
+        "1. TOTALS:\n"
+        "----------------------------------------------------------------------\n"
+        "Total number of orders received: {count}\n"
+        "Estimated total amount of sales: {total}\n\n"
+        "2. DETAILS OF THE RECIPIENTS AND SUBSCRIPTIONS:\n"
+        "----------------------------------------------------------------------\n"
+        "{lines}\n\n"
+        "[Automatically generated by ASB€L]\n",
     },
     # Campaign dialogs — closing
     "cp_close_dialog_title": {

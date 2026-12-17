@@ -8,13 +8,13 @@ import datetime
 import json
 import os
 import shutil
-from pathlib import Path
 
 from core.managers.i18n import I18nManager
 from core.managers.session import SessionManager
 from core.sepa.qr_generator import generate_sepa_qr, matrix_to_qpixmap
 from core.utils.filenames import COUNTER_EXPORT_FILE, DOCUMENTS_DIR
 from core.utils.organization import get_organization_metadata
+from core.utils.text_pdf import write_text_pdf
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_file_path, show_message
 from ui.managers.dialog import DialogManager
@@ -654,7 +654,11 @@ def close_counter(parent_widget):
             electronic=_euro(electronic_total),
             total=_euro(global_receipts),
         )
-        Path(target_path).write_text(report, encoding="utf-8")
+        try:
+            write_text_pdf(target_path, report, title=event_name)
+        except OSError as err:
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
+            return
 
         show_message(
             dlg,

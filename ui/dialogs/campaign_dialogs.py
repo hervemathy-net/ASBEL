@@ -862,17 +862,39 @@ def show_supplier_summary(parent_widget):
     orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
     total_amount = sum(float(x.get("amount", 0.0)) for x in orders)
 
-    summary = I18nManager.tr("cp_summary_title").format(name=campaign_name)
-    summary += I18nManager.tr("cp_summary_count").format(count=len(orders))
-    summary += I18nManager.tr("cp_summary_total").format(amount=_format_euro(total_amount))
-    summary += I18nManager.tr("cp_summary_detail")
+    slug = "".join(c if c.isalnum() else "_" for c in campaign_name).strip("_") or I18nManager.tr("cp_default_campaign")
+    target_path = ask_file_path(
+        parent_widget,
+        I18nManager.tr("cp_summary_save"),
+        I18nManager.tr("pdf_files_filter"),
+        mode="save",
+        default_name=I18nManager.tr("cp_summary_filename").format(slug=slug),
+    )
+    if not target_path:
+        return
 
-    for order in orders[:10]:
-        summary += f"- {order.get('name', '—')} : {_format_euro(order.get('amount', 0))} ({get_order_status_label(order.get('form_status', '—'))})<br>"
-    if len(orders) > 10:
-        summary += I18nManager.tr("cp_summary_more").format(count=len(orders) - 10)
+    if not target_path.lower().endswith(".pdf"):
+        target_path += ".pdf"
 
-    show_message(parent_widget, I18nManager.tr("supplier_summary"), summary, "info")
+    lines = "\n".join(
+        f"- {order.get('name', '—')} : {_format_euro(order.get('amount', 0))} ({get_order_status_label(order.get('form_status', '—'))})"
+        for order in orders
+    )
+    report = I18nManager.tr("cp_summary_report").format(
+        name=campaign_name,
+        date=datetime.date.today().strftime("%d/%m/%Y"),
+        count=len(orders),
+        total=_format_euro(total_amount),
+        lines=lines,
+    )
+
+    try:
+        write_text_pdf(target_path, report, title=campaign_name)
+    except OSError as err:
+        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
+        return
+
+    show_message(parent_widget, I18nManager.tr("sr_pdf_done_title"), I18nManager.tr("sr_pdf_done").format(path=target_path), "success")
 
 
 def close_campaign(parent_widget, on_updated=None):
