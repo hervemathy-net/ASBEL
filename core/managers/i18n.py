@@ -8649,6 +8649,19 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "ASB€L-Container und mobile Dateien (*.asbel *.pasbel *.zip)",
         "en": "ASB€L containers and nomad files (*.asbel *.pasbel *.zip)",
     },
+    # Errors raised when opening a container
+    "cn_not_found": {
+        "fr": "Fichier conteneur introuvable.",
+        "nl": "Containerbestand niet gevonden.",
+        "de": "Containerdatei nicht gefunden.",
+        "en": "Container file not found.",
+    },
+    "cn_invalid_zip": {
+        "fr": "Conteneur ZIP invalide : {error}",
+        "nl": "Ongeldige ZIP-container: {error}",
+        "de": "Ungültiger ZIP-Container: {error}",
+        "en": "Invalid ZIP container: {error}",
+    },
     # Order forms added afterwards
     "cp_add_order": {"fr": "Ajouter un bon", "nl": "Bon toevoegen", "de": "Schein hinzufügen", "en": "Add an order form"},
     "cp_add_order_tooltip": {

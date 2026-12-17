@@ -7,6 +7,7 @@ The file names come from ``core.utils.filenames``.
 
 import contextlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -55,9 +56,41 @@ def read_session_json(filename: str, default: Any = None) -> Any:
     return read_json_file(SessionManager.get_path(filename), default)
 
 
+def write_json_file(path: str | Path, data: Any) -> bool:
+    """
+    Write a JSON file atomically at any path.
+
+    The content is serialised in memory first, written to a temporary file of the same
+    directory, flushed to disk, then moved over the target with ``os.replace``. An existing
+    file is therefore never left truncated by a crash or a serialisation error.
+
+    Args:
+        path: Path of the file.
+        data: JSON-serialisable content.
+
+    Returns:
+        True if the file was written, False otherwise.
+    """
+    path = Path(path)
+    tmp_path = path.with_name(path.name + ".tmp")
+    try:
+        content = json.dumps(data, indent=2, ensure_ascii=False)
+        with open(tmp_path, "w", encoding="utf-8") as file:
+            file.write(content)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(tmp_path, path)
+        return True
+    except Exception as err:
+        _log_failure("write", path.name, err)
+        with contextlib.suppress(OSError):
+            tmp_path.unlink(missing_ok=True)
+        return False
+
+
 def write_session_json(filename: str, data: Any) -> bool:
     """
-    Write a JSON file in the active session directory.
+    Write a JSON file atomically in the active session directory.
 
     Args:
         filename: Name of the file inside the session directory.
@@ -66,10 +99,4 @@ def write_session_json(filename: str, data: Any) -> bool:
     Returns:
         True if the file was written, False otherwise.
     """
-    try:
-        with open(SessionManager.get_path(filename), "w", encoding="utf-8") as file:
-            json.dump(data, file, indent=2, ensure_ascii=False)
-        return True
-    except Exception as err:
-        _log_failure("write", filename, err)
-        return False
+    return write_json_file(SessionManager.get_path(filename), data)

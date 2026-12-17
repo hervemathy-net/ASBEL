@@ -13,8 +13,10 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from core.managers.i18n import I18nManager
 from core.utils.encryption import DecryptionError, decrypt_data, encrypt_data, is_encrypted_file
 from core.utils.filenames import DEADLINES_FILE, JOURNAL_FILE, MEMBERS_FILE, META_FILE
+from core.utils.session_files import write_json_file
 
 logger = logging.getLogger("ASBEL.ContainerManager")
 
@@ -149,11 +151,8 @@ class AsbelContainerManager:
         elif not meta_data.get("year"):
             meta_data["year"] = 2026
 
-        try:
-            with open(meta_path, "w", encoding="utf-8") as f:
-                json.dump(meta_data, f, indent=2, ensure_ascii=False)
-        except Exception as err:
-            logger.error(f"Cannot write {META_FILE} while packing: {err}")
+        if not write_json_file(meta_path, meta_data):
+            logger.error(f"Cannot write {META_FILE} while packing")
 
         tmp_file = target.with_suffix(target.suffix + ".tmp")
         try:
@@ -198,7 +197,7 @@ class AsbelContainerManager:
 
         if not source.exists():
             logger.error(f"Cannot unpack: container '{source}' not found.")
-            return {"success": False, "error": "Fichier conteneur introuvable."}
+            return {"success": False, "error": I18nManager.tr("cn_not_found")}
 
         archive_source = source
         if is_encrypted_file(source):
@@ -215,7 +214,7 @@ class AsbelContainerManager:
                 archive.extractall(destination)
         except Exception as err:
             logger.error(f"Corrupted or unreadable '.asbel' container: {err}")
-            return {"success": False, "error": f"Conteneur ZIP invalide : {err}"}
+            return {"success": False, "error": I18nManager.tr("cn_invalid_zip").format(error=err)}
 
         integrity = AsbelContainerManager.validate_container_integrity(destination)
         if not integrity["valid"]:
