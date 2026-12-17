@@ -15,14 +15,14 @@ L'application respecte une séparation stricte des responsabilités :
 /workspace/
 ├── core/                  # Moteur Métier pur Python (AUCUNE dépendance GUI Qt)
 │   ├── calculators/       # Calculs réglementaires (TVA, IPM, Amortissements)
-│   ├── managers/          # 13 Managers Métier (Session, Conteneur, PCMN, PDF...)
-│   ├── models/            # 8 Modèles de données typés (Decimal, Dataclasses)
+│   ├── managers/          # Managers Métier (Session, Conteneur, PCMN, PDF, Nomade...)
+│   ├── models/            # Modèles de données typés (Decimal, Dataclasses)
 │   ├── regulatory/        # Nomenclature PCMN légale JSON (AR/CSA)
 │   └── utils/             # Validateurs, noms des fichiers de données, montants (money), lecture et écriture JSON (session_files)
 ├── ui/                    # Interface Graphique (PySide6 / PyQt6)
 │   ├── components/        # Tableaux Material, Grilles réactives, Carte KPI
 │   ├── dialogs/           # Sub-dialogues d'encodage et fenêtres modales
-│   ├── managers/          # 13 Managers Graphiques (Thème, Icones, Formulaires...)
+│   ├── managers/          # Managers Graphiques (Thème, Icones, Formulaires...)
 │   ├── styles/            # Moteur de thèmes QSS (Clair, Sombre, Haute Lisibilité)
 │   └── views/             # 10 Vues principales (Livre-Journal, Membres, AG...)
 └── assets/                # Ressources embarquées (Polices TTF, Icônes Lucide SVG, i18n .qm)
@@ -91,10 +91,8 @@ L'application respecte une séparation stricte des responsabilités :
 | `MEMBERS_FILE` | `members.json` |
 | `DEADLINES_FILE` | `deadlines.json` |
 | `CAMPAIGNS_FILE` | `campaigns.json` |
-| `CAMPAIGN_EXPORT_FILE` | `campaign_export.json` |
 | `COUNTER_TICKETS_FILE` | `counter_tickets.json` (liste des tickets) |
 | `COUNTER_SESSION_FILE` | `counter_session.json` (configuration et état de la session) |
-| `COUNTER_EXPORT_FILE` | `counter_export.json` |
 | `GOVERNANCE_FILE` | `governance.json` |
 | `CONVOCATIONS_FILE` | `convocations.json` (convocations envoyées aux membres) |
 | `VOTING_RULES_FILE` | `voting_rules.json` (majorité et quorum par type de point) |
@@ -104,6 +102,7 @@ L'application respecte une séparation stricte des responsabilités :
 | `DOCUMENTS_DIR` | `documents/` |
 | `SESSION_LOG_FILE` | `asbel_session.log` |
 | `BUDGET_FILE` | `budget.json` |
+| `FIXED_ASSETS_FILE` | `fixed_assets.json` (registre des immobilisations) |
 
 - Dans `convocations.json` et `governance.json`, `kind` vaut `ago`, `age`, `ca` ou `bureau`, et le type d'un point vaut un code `POINT_*` de `core/models/governance.py` (libellé : clé `gov_point_<code>`). Dans `voting_rules.json`, la clé d'une règle est ce code de point et `majority` vaut `unanimity`, `simple`, `two_thirds` ou `four_fifths`.
 
@@ -141,6 +140,7 @@ Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `Config
 | modèle d'importation bancaire | `import_preset` |
 | communication structurée (VCS) | `structured_reference` |
 | conteneur `.asbel` | `container` |
+| fichier nomade `.pasbel` | `nomad` |
 | tableau | `table` |
 | vue / dialogue | `view` / `dialog` |
 | année de l'exercice | `year` |

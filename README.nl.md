@@ -120,16 +120,21 @@ Beide documenten zijn in het Frans geschreven.
 | `journal.json` | Boekingen van het dagboek. |
 | `members.json` | Leden en bijdragen. |
 | `deadlines.json` | Wettelijke termijnen. |
-| `campaigns.json`, `campaign_export.json` | Campagnes en bestellingen. |
-| `counter_tickets.json`, `counter_session.json`, `counter_export.json` | Kassatickets, sessie en export. |
+| `campaigns.json` | Campagnes en bestellingen. |
+| `counter_tickets.json`, `counter_session.json` | Kassatickets en sessie. |
 | `governance.json` | Akten van de algemene vergadering. |
 | `budget.json` | Voorlopige begroting. |
+| `fixed_assets.json` | Register van de vaste activa. |
 | `import_presets.json` | Sjablonen voor bankimport. |
 | `reasons.json` | Redenen en categorieën. |
 | `documents_meta.json`, `documents/` | Bewijsstukken en hun metagegevens. |
 | `asbel_session.log` | Sessielogboek. |
 
 De voorkeuren van de gebruiker (taal, thema...) worden apart bewaard in `config.json`.
+
+### Nomadisch bestand (`.pasbel`)
+
+Een `.pasbel`-bestand is een gedeeltelijke container met alleen de campagnes en de kassa. Het wordt naar een ander apparaat meegenomen en daarna in het boekjaar samengevoegd.
 
 ---
 

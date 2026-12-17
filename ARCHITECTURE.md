@@ -34,7 +34,7 @@ asbel/
 │   └── models/                # Schémas explicatifs des modèles de bons de commande
 ├── core/                      # Moteur métier (aucune dépendance Qt)
 │   ├── calculators/           # Calculateurs réglementaires belges (TVA, IPM, volontaires, amortissements), importés directement
-│   │   └── regulatory.py      # Calculs réglementaires
+│   │   └── regulatory.py      # VATCalculator (franchise TVA) et HeritageTaxCalculator (IPM)
 │   ├── managers/              # Managers métier
 │   │   ├── session.py         # SessionManager : dossier de travail temporaire, sauvegardes .bak, journal de session
 │   │   ├── container.py       # AsbelContainerManager : création, extraction et contrôle d'intégrité des .asbel
@@ -49,7 +49,7 @@ asbel/
 │   │   ├── journal_numbering.py # Numérotation du livre-journal
 │   │   ├── budget.py          # Budget
 │   │   ├── campaign.py        # Campagnes
-│   │   ├── nomad.py           # Fichiers nomades .pasbel (à préciser)
+│   │   ├── nomad.py           # NomadManager : création et fusion des fichiers nomades .pasbel
 │   │   ├── order_form.py      # Bons de commande
 │   │   ├── governance.py      # Gouvernance (assemblées, résolutions)
 │   │   ├── member.py          # Membres
@@ -77,19 +77,19 @@ asbel/
 │       ├── structured_reference.py # normalize_reference : communication structurée
 │       ├── supporting_docs.py # Noms et renommage des pièces justificatives
 │       ├── pdf_fonts.py       # Polices des rapports PDF
-│       ├── formatters.py      # Formatage (à préciser)
-│       └── mailto.py          # Liens mailto (à préciser)
+│       ├── formatters.py      # Conversion de données et aides à l'import
+│       └── mailto.py          # Construction des liens mailto:
 ├── ui/                        # Interface utilisateur (PySide6 / PyQt6)
 │   ├── qt_compat.py           # Point d'entrée unique des imports Qt, avec repli gracieux si Qt est absent
 │   ├── components/            # Composants graphiques réutilisables
 │   │   ├── material_table.py  # MaterialTable (avec dépôt de fichiers)
 │   │   ├── responsive_grid.py # ResponsiveGrid
-│   │   ├── responsive_scroll.py # Zone de défilement adaptative (à préciser)
+│   │   ├── responsive_scroll.py # BaseResponsiveView : classe de base des vues, défilement vertical sans défilement horizontal
 │   │   ├── stat_card.py       # StatCard
 │   │   ├── status_badge.py    # StatusBadge
-│   │   ├── dialog_manager.py  # À vérifier : même nom que ui/managers/dialog.py
-│   │   ├── sidebar.py         # À vérifier : même nom que ui/managers/sidebar.py
-│   │   └── table_manager.py   # À vérifier : même nom que ui/managers/table.py
+│   │   ├── dialog_manager.py  # Façade de DialogManager : doublon à supprimer (CONVENTIONS §8)
+│   │   ├── sidebar.py         # Façade de SidebarManager : doublon à supprimer (CONVENTIONS §8)
+│   │   └── table_manager.py   # Façade de TableManager : doublon à supprimer (CONVENTIONS §8)
 │   ├── dialogs/               # Dialogues d'encodage et fenêtres modales
 │   │   ├── messages.py        # show_message, ask_confirmation
 │   │   ├── fiscal_year_wizard.py # Assistant d'exercice
@@ -119,19 +119,19 @@ asbel/
 │   │   ├── sidebar.py         # SidebarManager : barre latérale repliable
 │   │   ├── translator.py      # TranslatorManager : traductions Qt (assets/i18n/*.qm)
 │   │   ├── form.py            # FormManager : validation visuelle des formulaires
-│   │   ├── export.py          # Export (à préciser)
-│   │   ├── print.py           # Impression (à préciser)
-│   │   ├── filter.py          # Filtres (à préciser)
-│   │   ├── help.py            # Aide
-│   │   ├── responsive.py      # Adaptation de la mise en page (à préciser)
+│   │   ├── export.py          # ExportManager : exports CSV, Excel, PDF, texte et presse-papier
+│   │   ├── print.py           # PrintManager : aperçu et impression de documents
+│   │   ├── filter.py          # SearchFilterManager : recherche et filtres multicritères
+│   │   ├── help.py            # HelpManager : aide contextuelle, guides réglementaires, raccourcis
+│   │   ├── responsive.py      # ResponsiveManager : points de rupture et comportement adaptatif
 │   │   └── shortcut.py        # Raccourcis clavier
 │   ├── styles/                # Feuille de style QSS centralisée (thèmes clair, sombre, haute lisibilité)
-│   │   └── theme.py           # À vérifier : même nom que ui/managers/theme.py
+│   │   └── theme.py           # Façade de ThemeManager : doublon à supprimer (CONVENTIONS §8)
 │   ├── utils/                 # Utilitaires qui utilisent Qt
 │   │   ├── assets.py          # Chemins, polices, icône de fenêtre
 │   │   ├── background.py      # Tâches en arrière-plan
-│   │   ├── factory.py         # À vérifier : même nom que ui/managers/factory.py
-│   │   └── system.py          # Système (à préciser)
+│   │   ├── factory.py         # Façade de UIFactory : doublon à supprimer (CONVENTIONS §8)
+│   │   └── system.py          # Ouverture de fichiers et de dossiers avec l'application par défaut
 │   └── views/                 # Les 10 vues principales et main_window.py (fenêtre principale)
 │       ├── main_window.py     # Fenêtre principale
 │       ├── dashboard_view.py  # Tableau de bord
@@ -187,9 +187,14 @@ La liste des fichiers du conteneur et leurs constantes figure dans `CONVENTIONS.
 | `.asbel` | Conteneur complet d'un exercice comptable | Tous les fichiers de données listés dans `CONVENTIONS.md` (chapitre 6) : journal, membres, échéances, gouvernance, budget, campagnes, comptoir, documents... |
 | `.pasbel` | Fichier nomade, version « light » du `.asbel` | Uniquement les données nécessaires aux campagnes et au comptoir. Il sert à transporter ces données hors de l'exercice complet, sans y embarquer le reste (journal, membres, gouvernance...). |
 
-Les `.pasbel` sont gérés par `core/managers/nomad.py` et `ui/dialogs/nomad_dialogs.py` (tests : `tests/unit/test_nomad.py`). Les constantes des fichiers de campagne et de comptoir sont dans `core/utils/filenames.py` (`CAMPAIGNS_FILE`, `CAMPAIGN_EXPORT_FILE`, `COUNTER_TICKETS_FILE`, `COUNTER_SESSION_FILE`, `COUNTER_EXPORT_FILE`).
+Les `.pasbel` sont gérés par `NomadManager` (`core/managers/nomad.py`) et par `ui/dialogs/nomad_dialogs.py` (tests : `tests/unit/test_nomad.py`). L'extension est la constante `NOMAD_EXTENSION` de `core/utils/filenames.py`.
 
-> **À compléter** : la liste exacte des fichiers contenus dans un `.pasbel`, son éventuel chiffrement et son numéro de version.
+- `NomadManager.create_package(target_path)` crée le fichier `.pasbel`. Il réserve pour cela un bloc de 1000 références structurées (`NOMAD_VCS_BLOCK`).
+- `NomadManager.merge_package(package_path)` fusionne un `.pasbel` dans la session active et renvoie des compteurs.
+- `NomadManager.is_partial()` indique si la session est un conteneur partiel.
+- Les données concernées sont celles des constantes `CAMPAIGNS_FILE`, `COUNTER_TICKETS_FILE` et `COUNTER_SESSION_FILE` de `core/utils/filenames.py`. Les anciens fichiers `campaign_export.json` et `counter_export.json` n'existent plus.
+
+> **À compléter** : la liste exacte des fichiers contenus dans un `.pasbel`, son éventuel chiffrement et son numéro de version (à relever dans `core/managers/nomad.py`).
 
 ---
 

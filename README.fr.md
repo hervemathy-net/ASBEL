@@ -118,16 +118,21 @@ La couche métier (`core/`) est strictement séparée de l'interface utilisateur
 | `journal.json` | Écritures du livre-journal. |
 | `members.json` | Membres et cotisations. |
 | `deadlines.json` | Échéances légales. |
-| `campaigns.json`, `campaign_export.json` | Campagnes et commandes. |
-| `counter_tickets.json`, `counter_session.json`, `counter_export.json` | Tickets, session et export du comptoir. |
+| `campaigns.json` | Campagnes et commandes. |
+| `counter_tickets.json`, `counter_session.json` | Tickets et session du comptoir. |
 | `governance.json` | Actes d'assemblée générale. |
 | `budget.json` | Budget prévisionnel. |
+| `fixed_assets.json` | Registre des immobilisations. |
 | `import_presets.json` | Modèles d'importation bancaire. |
 | `reasons.json` | Motifs et catégories. |
 | `documents_meta.json`, `documents/` | Pièces justificatives et leurs métadonnées. |
 | `asbel_session.log` | Journal de session. |
 
 Les préférences de l'utilisateur (langue, thème...) sont conservées à part, dans `config.json`.
+
+### Fichier nomade (`.pasbel`)
+
+Un fichier `.pasbel` est un conteneur partiel qui ne contient que les campagnes et le comptoir. Il se transporte sur un autre appareil, puis se fusionne dans l'exercice.
 
 ---
 

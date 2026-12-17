@@ -120,16 +120,21 @@ Beide Dokumente sind auf Französisch verfasst.
 | `journal.json` | Buchungen des Journals. |
 | `members.json` | Mitglieder und Beiträge. |
 | `deadlines.json` | Gesetzliche Fristen. |
-| `campaigns.json`, `campaign_export.json` | Kampagnen und Bestellungen. |
-| `counter_tickets.json`, `counter_session.json`, `counter_export.json` | Kassentickets, Sitzung und Export. |
+| `campaigns.json` | Kampagnen und Bestellungen. |
+| `counter_tickets.json`, `counter_session.json` | Kassentickets und Sitzung. |
 | `governance.json` | Beschlüsse der Generalversammlung. |
 | `budget.json` | Haushaltsplan. |
+| `fixed_assets.json` | Verzeichnis des Anlagevermögens. |
 | `import_presets.json` | Vorlagen für den Bankimport. |
 | `reasons.json` | Gründe und Kategorien. |
 | `documents_meta.json`, `documents/` | Belege und ihre Metadaten. |
 | `asbel_session.log` | Sitzungsprotokoll. |
 
 Die Benutzereinstellungen (Sprache, Design...) werden getrennt in `config.json` gespeichert.
+
+### Nomadendatei (`.pasbel`)
+
+Eine `.pasbel`-Datei ist ein Teilcontainer, der nur die Kampagnen und die Kasse enthält. Sie wird auf ein anderes Gerät mitgenommen und danach in das Geschäftsjahr zusammengeführt.
 
 ---
 
