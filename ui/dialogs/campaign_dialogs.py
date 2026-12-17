@@ -623,10 +623,30 @@ def launch_campaign(parent_widget, on_updated=None):
     lbl_m2_desc.setObjectName("subText")
     lbl_m2_desc.setWordWrap(True)
 
+    # Layout 3
+    lay_m3_hdr = QHBoxLayout()
+    lay_m3_hdr.setContentsMargins(0, 2, 0, 2)
+    radio_m3 = QRadioButton(I18nManager.tr("cp_wizard_model3"))
+    btn_view_m3 = create_button(
+        I18nManager.tr("preview"),
+        role="secondary",
+        icon="view",
+        tooltip=I18nManager.tr("cp_wizard_model3_tooltip"),
+        on_click=lambda: show_layout_preview_dialog(3, dlg),
+    )
+    lay_m3_hdr.addWidget(radio_m3, 1)
+    lay_m3_hdr.addWidget(btn_view_m3)
+
+    lbl_m3_desc = QLabel(I18nManager.tr("cp_wizard_model3_desc"))
+    lbl_m3_desc.setObjectName("subText")
+    lbl_m3_desc.setWordWrap(True)
+
     lay_grp_mode.addLayout(lay_m1_hdr)
     lay_grp_mode.addWidget(lbl_m1_desc)
     lay_grp_mode.addLayout(lay_m2_hdr)
     lay_grp_mode.addWidget(lbl_m2_desc)
+    lay_grp_mode.addLayout(lay_m3_hdr)
+    lay_grp_mode.addWidget(lbl_m3_desc)
     form_vbox.addWidget(grp_mode)
 
     # 5. Background PDF template
@@ -777,7 +797,7 @@ def launch_campaign(parent_widget, on_updated=None):
             QApplication.processEvents()
 
         organization = get_organization_metadata()
-        layout_mode = 1 if radio_m1.isChecked() else 2
+        layout_mode = 1 if radio_m1.isChecked() else (2 if radio_m2.isChecked() else 3)
 
         ok, message = OrderFormPdfExporter.export_order_forms(
             csv_path=csv_file,

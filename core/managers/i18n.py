@@ -2730,6 +2730,28 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "• <b>Front (Recto):</b> Description on the left, form to cut out on the right.<br/>"
         "• <b>Back (Verso):</b> SEPA QR code and instructions placed at the back right.",
     },
+    "cp_wizard_model3": {
+        "fr": "Modèle 3 : 1 bon par feuille A4 (recto : votre fichier / verso : partie générée)",
+        "nl": "Model 3: 1 bon per A4-blad (voorzijde: uw bestand / achterzijde: gegenereerd deel)",
+        "de": "Modell 3: 1 Schein pro A4-Blatt (Vorderseite: Ihre Datei / Rückseite: erzeugter Teil)",
+        "en": "Model 3: 1 form per A4 sheet (front: your file / back: generated part)",
+    },
+    "cp_wizard_model3_tooltip": {
+        "fr": "Visualiser le Modèle 3",
+        "nl": "Model 3 bekijken",
+        "de": "Modell 3 anzeigen",
+        "en": "View Model 3",
+    },
+    "cp_wizard_model3_desc": {
+        "fr": "• <b>Face Avant (Recto) :</b> votre fichier tel quel, sur toute la page A4.<br/>"
+        "• <b>Face Arrière (Verso) :</b> code QR SEPA et instructions centrés dans la moitié supérieure de la page.",
+        "nl": "• <b>Voorzijde:</b> uw bestand zoals het is, over de volledige A4-pagina.<br/>"
+        "• <b>Achterzijde:</b> SEPA-QR-code en instructies gecentreerd in de bovenste helft van de pagina.",
+        "de": "• <b>Vorderseite:</b> Ihre Datei unverändert auf der gesamten A4-Seite.<br/>"
+        "• <b>Rückseite:</b> SEPA-QR-Code und Anweisungen zentriert in der oberen Hälfte der Seite.",
+        "en": "• <b>Front (Recto):</b> your file as it is, on the whole A4 page.<br/>"
+        "• <b>Back (Verso):</b> SEPA QR code and instructions centred in the upper half of the page.",
+    },
     "cp_wizard_pdf": {
         "fr": "5. Modèle PDF de fond (Créé par vos soins) :",
         "nl": "5. PDF-achtergrondsjabloon (door uzelf gemaakt):",
@@ -5890,6 +5912,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "Model 2 (1 coupon per A4-pagina Liggend)",
         "de": "Modell 2 (1 Abschnitt pro A4-Seite Querformat)",
         "en": "Model 2 (1 coupon per A4 Landscape page)",
+    },
+    "ms_layout_model_3": {
+        "fr": "Modèle 3 (1 bon par page A4, recto : votre fichier, verso : partie générée)",
+        "nl": "Model 3 (1 bon per A4-pagina, voorzijde: uw bestand, achterzijde: gegenereerd deel)",
+        "de": "Modell 3 (1 Schein pro A4-Seite, Vorderseite: Ihre Datei, Rückseite: erzeugter Teil)",
+        "en": "Model 3 (1 form per A4 page, front: your file, back: generated part)",
     },
     "ms_layout_window": {
         "fr": "ASB€L — Schéma Explicatif : {title}",

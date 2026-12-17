@@ -214,6 +214,52 @@ class OrderFormPdfExporter:
             draw_wrapped_centred_text(pdf, reference_text, cx, 83 * mm, 135, font_mono, 8.5, HexColor("#0f172a"), 3.5)
 
     @staticmethod
+    def _draw_centred_block(pdf, participant: dict, page_width: float, page_height: float, org_name: str, org_iban: str):
+        """
+        Draw the payment instructions and the QR code centred in the upper half of a page (layout 3).
+
+        All the positions are relative to the top of the page, so that the block fits in the upper half
+        whatever the orientation of the page.
+        """
+        cx = page_width / 2.0
+        label = participant["label"]
+        reference = participant["reference"]
+        qr_path = participant["qr_path"]
+        max_width_mm = min(130.0, page_width / mm - 20.0)
+
+        fonts = get_pdf_fonts()
+        font_bold = fonts["bold"]
+        font_regular = fonts["main"]
+        font_mono = fonts["mono_bold"]
+
+        def top(offset_mm: float) -> float:
+            return page_height - offset_mm * mm
+
+        draw_wrapped_centred_text(pdf, label, cx, top(14), max_width_mm, font_bold, 10.5, HexColor("#1e3a8a"), 3.4)
+
+        pdf.setFont(font_bold, 9.5)
+        pdf.setFillColor(HexColor("#1a5276"))
+        pdf.drawCentredString(cx, top(22), I18nManager.tr("of_pay_title"))
+
+        pdf.setFont(font_regular, 9)
+        pdf.setFillColor(HexColor("#475569"))
+        pdf.drawCentredString(cx, top(27.5), I18nManager.tr("of_pay_scan"))
+
+        qr_size = 38 * mm
+        if os.path.exists(qr_path):
+            pdf.drawImage(qr_path, cx - qr_size / 2.0, top(32) - qr_size, width=qr_size, height=qr_size)
+
+        pdf.setFont(font_bold, 9)
+        pdf.setFillColor(HexColor("#dc2626"))
+        pdf.drawCentredString(cx, top(76), I18nManager.tr("of_pay_warning"))
+
+        account_text = I18nManager.tr("of_pay_account").format(name=org_name, iban=org_iban)
+        draw_wrapped_centred_text(pdf, account_text, cx, top(83), max_width_mm, font_mono, 7.5, HexColor("#1e3a8a"), 3.2)
+
+        reference_text = I18nManager.tr("of_pay_reference").format(reference=reference)
+        draw_wrapped_centred_text(pdf, reference_text, cx, top(92), max_width_mm, font_mono, 8, HexColor("#0f172a"), 3.2)
+
+    @staticmethod
     def _write_qr_image(matrix: list[list[bool]], qr_path: str):
         """Save a QR Code matrix as a PNG image (4-module quiet zone, 8 pixels per module)."""
         from PIL import Image
@@ -323,12 +369,14 @@ class OrderFormPdfExporter:
 
         Args:
             csv_path: CSV list of the participants (encoding and separator are detected).
-            template_pdf_path: PDF background template (page 1 = front, page 2 = back).
+            template_pdf_path: PDF background template (page 1 = front, page 2 = back). With layout 3, only
+                page 1 is used (front of each form); the back is blank apart from the generated part.
             output_pdf_path: Path of the PDF to create.
             operation_name: Name of the operation (campaign, event). Currently unused.
             org_name: Name of the beneficiary. The organization of the active fiscal year is used when empty or generic.
             org_iban: IBAN of the beneficiary. The one of the active fiscal year is used when empty or generic.
-            layout_mode: 1 = two forms per page, 2 = one form per page.
+            layout_mode: 1 = two forms per page, 2 = one form per page (landscape, side by side),
+                3 = one form per page, user file on the front and generated part centred in the upper half of the back.
             references: Structured references to print, one per participant in the order of ``read_recipients``.
                 A new reference is generated for each participant when omitted.
             progress_callback: Optional function called as ``callback(done, total)`` after each participant.
@@ -390,7 +438,12 @@ class OrderFormPdfExporter:
             if PYPDF_AVAILABLE and template_pdf_path.lower().endswith(".pdf"):
                 try:
                     overlay_pdf_path = os.path.join(temp_dir, "sepa_overlay.pdf")
-                    overlay = canvas.Canvas(overlay_pdf_path, pagesize=landscape(A4))
+                    page_size = landscape(A4)
+                    if layout_mode == 3:
+                        # The generated pages follow the size of the page supplied by the user
+                        first_page = PdfReader(template_pdf_path).pages[0]
+                        page_size = (float(first_page.mediabox.width), float(first_page.mediabox.height))
+                    overlay = canvas.Canvas(overlay_pdf_path, pagesize=page_size)
 
                     if layout_mode == 1:
                         index = 0
@@ -406,10 +459,15 @@ class OrderFormPdfExporter:
                                 OrderFormPdfExporter._draw_sepa_block(overlay, right, 222.75, 1, org_name, org_iban)
                             overlay.showPage()
                             index += 2
-                    else:
+                    elif layout_mode == 2:
                         for participant in participants:
                             overlay.showPage()
                             OrderFormPdfExporter._draw_sepa_block(overlay, participant, 222.75, 2, org_name, org_iban)
+                            overlay.showPage()
+                    else:
+                        for participant in participants:
+                            overlay.showPage()
+                            OrderFormPdfExporter._draw_centred_block(overlay, participant, page_size[0], page_size[1], org_name, org_iban)
                             overlay.showPage()
 
                     overlay.save()
@@ -425,7 +483,7 @@ class OrderFormPdfExporter:
                     for page_idx in range(overlay_pages):
                         overlay_page = overlay_reader.pages[page_idx]
                         is_back = page_idx % 2 == 1
-                        if is_back and background_pages < 2:
+                        if is_back and (background_pages < 2 or layout_mode == 3):
                             writer.add_page(overlay_page)
                             continue
 
