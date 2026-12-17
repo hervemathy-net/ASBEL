@@ -10,6 +10,7 @@ terms of the GNU General Public License as published by the Free Software Founda
 either version 3 of the License, or (at your option) any later version.
 """
 
+import html
 import os
 import sys
 import traceback
@@ -32,27 +33,60 @@ def _secure_console_output():
             pass
 
 
-def run_headless_tests():
-    """Run the automated test suite without any GUI. Returns True when all the tests pass."""
-    import unittest
+_is_reporting_error = False
 
-    print("=" * 70)
-    print(f"ASB€L v{APP_VERSION} — Lancement de la suite de tests automatisés")
-    print("=" * 70)
-    loader = unittest.TestLoader()
-    suite = loader.discover(start_dir=os.path.join(os.path.dirname(__file__), "tests"), top_level_dir=os.path.dirname(__file__))
-    runner = unittest.TextTestRunner(verbosity=2)
-    result = runner.run(suite)
-    return result.wasSuccessful()
+
+def _log_exception(exc_type, exc_value, exc_tb):
+    """Write an exception, with its traceback, in the session log file."""
+    try:
+        from core.managers.session import SessionManager
+
+        SessionManager.get_logger().error("Uncaught exception", exc_info=(exc_type, exc_value, exc_tb))
+    except Exception:
+        pass
+
+
+def _show_error_dialog(exc_value):
+    """Show the translated error message, when a Qt application is running."""
+    try:
+        from core.managers.i18n import I18nManager
+        from ui.dialogs.messages import show_message
+        from ui.qt_compat import QApplication
+
+        if QApplication.instance() is None:
+            return
+        detail = html.escape(str(exc_value) or type(exc_value).__name__)
+        show_message(None, I18nManager.tr("err_unexpected_title"), I18nManager.tr("err_unexpected").format(error=detail), "error")
+    except Exception:
+        pass
+
+
+def _handle_uncaught(exc_type, exc_value, exc_tb):
+    """
+    ``sys.excepthook`` of the application: log the exception and tell the user instead of closing silently.
+    """
+    global _is_reporting_error
+    sys.__excepthook__(exc_type, exc_value, exc_tb)
+    if issubclass(exc_type, KeyboardInterrupt):
+        return
+    _log_exception(exc_type, exc_value, exc_tb)
+    if _is_reporting_error:
+        return
+    _is_reporting_error = True
+    try:
+        _show_error_dialog(exc_value)
+    finally:
+        _is_reporting_error = False
+
+
+def _install_excepthook():
+    """Route every uncaught exception (including those of Qt slots) to ``_handle_uncaught``."""
+    sys.excepthook = _handle_uncaught
 
 
 def main():
-    """Start the application (or the test suite with ``--test`` or when Qt is missing)."""
+    """Start the application."""
     _secure_console_output()
-    print(f"Lancement de ASB€L v{APP_VERSION}...")
-    if "--test" in sys.argv:
-        success = run_headless_tests()
-        sys.exit(0 if success else 1)
 
     if sys.platform == "win32":
         try:
@@ -70,12 +104,10 @@ def main():
     try:
         from ui.qt_compat import QT_AVAILABLE
     except Exception as err:
-        print(f"Interface graphique indisponible ({err}). Exécution des tests automatisés...")
-        sys.exit(0 if run_headless_tests() else 1)
+        sys.exit(f"Graphical interface unavailable: {err}")
 
     if not QT_AVAILABLE:
-        print("PySide6 / PyQt6 est introuvable. Exécution des tests automatisés en mode console...")
-        sys.exit(0 if run_headless_tests() else 1)
+        sys.exit("PySide6 or PyQt6 is required to run ASB€L. Install one of them and try again.")
 
     try:
         from core.managers.config import ConfigManager
@@ -101,6 +133,7 @@ def main():
         app.setApplicationName("ASB€L")
         app.setOrganizationName("HerveMathy")
         app.setApplicationVersion(f"v{APP_VERSION}")
+        _install_excepthook()
 
         cfg = ConfigManager.load()
         font_scale = cfg.get("font_scale", "normal")
@@ -134,15 +167,16 @@ def main():
             diagnose_widget_font(getattr(window, "file_button", None), "bouton Fichier")
             diagnose_widget_font(getattr(window, "fiscal_year_label", None), "information d'exercice")
         except Exception as err:
-            print(f"Diagnostic des polices impossible : {err}", file=sys.stderr)
+            SessionManager.get_logger().warning(f"Font diagnostic failed: {err}")
 
-        print(f"ASB€L v{APP_VERSION} est en cours d'exécution.")
+        SessionManager.get_logger().info(f"ASB€L v{APP_VERSION} started")
         sys.exit(app.exec())
 
     except Exception:
-        # Do not hide the real error by running the tests in its place.
-        print("Erreur fatale au démarrage de ASB€L :", file=sys.stderr)
+        exc_type, exc_value, exc_tb = sys.exc_info()
+        _log_exception(exc_type, exc_value, exc_tb)
         traceback.print_exc()
+        _show_error_dialog(exc_value)
         sys.exit(1)
 
 

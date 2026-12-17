@@ -8678,6 +8678,23 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Diese Datei verwendet eine Formatversion ({version}), die diese Version von ASB€L nicht lesen kann (erwartete Version: {expected}).",
         "en": "This file uses a format version ({version}) that this version of ASB€L cannot read (expected version: {expected}).",
     },
+    # Unexpected errors caught by the global exception hook
+    "err_unexpected_title": {
+        "fr": "Erreur inattendue",
+        "nl": "Onverwachte fout",
+        "de": "Unerwarteter Fehler",
+        "en": "Unexpected error",
+    },
+    "err_unexpected": {
+        "fr": "<b>Une erreur inattendue s'est produite.</b><br><br>"
+        "Si possible, enregistrez votre exercice (Ctrl+S) puis redémarrez l'application.<br><br>Détail : {error}",
+        "nl": "<b>Er is een onverwachte fout opgetreden.</b><br><br>"
+        "Sla indien mogelijk uw boekjaar op (Ctrl+S) en start de applicatie opnieuw.<br><br>Details: {error}",
+        "de": "<b>Es ist ein unerwarteter Fehler aufgetreten.</b><br><br>"
+        "Speichern Sie nach Möglichkeit Ihr Geschäftsjahr (Strg+S) und starten Sie die Anwendung neu.<br><br>Details: {error}",
+        "en": "<b>An unexpected error occurred.</b><br><br>"
+        "If possible, save your fiscal year (Ctrl+S) and restart the application.<br><br>Details: {error}",
+    },
     # Order forms added afterwards
     "cp_add_order": {"fr": "Ajouter un bon", "nl": "Bon toevoegen", "de": "Schein hinzufügen", "en": "Add an order form"},
     "cp_add_order_tooltip": {

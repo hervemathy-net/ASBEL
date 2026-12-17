@@ -14,14 +14,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ---
 
-## 🔴 Priorité 1 : ROBUSTESSE ET INTÉGRITÉ DES DONNÉES (AVANT PRODUCTION)
-
-### 1.4 Gestion globale des erreurs
-- **Symptôme** : `main.py` n'intercepte que l'erreur fatale au démarrage (message en dur en français sur `stderr`). Une exception dans un slot Qt peut fermer l'application sans trace utile.
-- **Piste de correction** : installer un `sys.excepthook` qui écrit dans `SESSION_LOG_FILE` (en anglais) et affiche un message traduit via `I18nManager.tr()`.
-
----
-
 ## 🟠 Priorité 2 : OUTILLAGE DE CONTRÔLE
 
 ### 2.2 Importer uniquement les classes Qt utilisées dans `ui/qt_compat.py`
@@ -48,10 +40,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Symptôme** : `self.active_year = 2026` dans `ui/views/main_window.py`.
 - **Piste de correction** : initialiser avec `None` (aucun exercice ouvert) ou l'année courante, et vérifier que les vues gèrent ce cas.
 
-### 3.5 Mode test intégré à `main.py`
-- **Symptôme** : `main.py` lance la suite de tests quand l'interface est indisponible (messages en dur en français), alors que les tests se lancent par `QT_QPA_PLATFORM=offscreen uv run pytest`.
-- **Piste de correction** : supprimer ce repli et afficher une erreur claire si Qt est introuvable. Retirer aussi `print` de l'affichage fatal si le journal suffit.
-
 ---
 
 ## 🟢 Priorité 4 : CONFORMITÉ AUX CONVENTIONS
@@ -61,7 +49,7 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Piste de correction** : les traduire en anglais (résumé, puis `Args` et `Returns` si utile) et chercher les autres cas (`grep -rn "Gestionnaire" core ui`).
 
 ### 4.2 `print` résiduels
-- **Symptôme** : `print` dans `ui/dialogs/messages.py:90` et dans `ui/utils/assets.py` (lignes 41 et 49, diagnostic des polices). Ceux de `main.py` sont traités en 1.4 et 3.5.
+- **Symptôme** : `print` dans `ui/dialogs/messages.py:90` et dans `ui/utils/assets.py` (lignes 41 et 49, diagnostic des polices).
 - **Piste de correction** : les remplacer par `SessionManager.get_logger()` (message en anglais), sauf si la sortie console est voulue (repli sans fenêtre).
 
 ### 4.3 Style de tests homogène
