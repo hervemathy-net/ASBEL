@@ -24,7 +24,6 @@ from core.models.member import (
     ROLE_TREASURER,
     Member,
 )
-from core.utils.organization import get_organization_metadata
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
@@ -260,7 +259,7 @@ def offer_departure_deadline(parent_widget, member_name, member_role):
     )
     if answer == QMessageBox.Yes:
         # The title contains the member name: it is written in the active language, the other fields are codes
-        deadlines = LegalCalendarManager.load_deadlines(get_organization_metadata()["year"])
+        deadlines = LegalCalendarManager.load_deadlines()
 
         due_date = datetime.date.today() + datetime.timedelta(days=30)
 

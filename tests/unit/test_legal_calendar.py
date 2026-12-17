@@ -46,42 +46,42 @@ class TestLegalCalendarManager(unittest.TestCase):
         SessionManager.cleanup()
 
     def test_default_deadlines_loading(self):
-        deadlines = LegalCalendarManager.load_deadlines(2026)
+        deadlines = LegalCalendarManager.load_deadlines()
         self.assertGreaterEqual(len(deadlines), 5)
         titles = [d.title for d in deadlines]
         self.assertIn("general_assembly", titles)
         self.assertIn("ubo_confirmation", titles)
 
     def test_add_and_toggle_deadline(self):
-        deadlines = LegalCalendarManager.add_deadline("Frais de publication Moniteur", "05-15", "Moniteur Belge", 2026)
+        deadlines = LegalCalendarManager.add_deadline("Frais de publication Moniteur", "05-15", "Moniteur Belge")
         titles = [d.title for d in deadlines]
         self.assertIn("Frais de publication Moniteur", titles)
         self.assertEqual(deadlines[-1].status, DEADLINE_TODO)
 
         # Toggle status of newly added item
         idx = len(deadlines) - 1
-        updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
+        updated = LegalCalendarManager.toggle_deadline_status(idx)
         self.assertEqual(updated[idx].status, DEADLINE_DONE)
-        updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
+        updated = LegalCalendarManager.toggle_deadline_status(idx)
         self.assertEqual(updated[idx].status, DEADLINE_EXEMPT)
-        updated = LegalCalendarManager.toggle_deadline_status(idx, 2026)
+        updated = LegalCalendarManager.toggle_deadline_status(idx)
         self.assertEqual(updated[idx].status, DEADLINE_TODO)
 
     def test_delete_custom_deadline(self):
-        deadlines = LegalCalendarManager.add_deadline("Réunion", "05-15", "Commune", 2026)
+        deadlines = LegalCalendarManager.add_deadline("Réunion", "05-15", "Commune")
         count = len(deadlines)
         self.assertTrue(LegalCalendarManager.is_custom(deadlines[-1]))
 
-        updated = LegalCalendarManager.delete_deadline(count - 1, 2026)
+        updated = LegalCalendarManager.delete_deadline(count - 1)
         self.assertEqual(len(updated), count - 1)
         self.assertNotIn("Réunion", [d.title for d in updated])
-        self.assertEqual(len(LegalCalendarManager.load_deadlines(2026)), count - 1)
+        self.assertEqual(len(LegalCalendarManager.load_deadlines()), count - 1)
 
     def test_standard_deadline_is_not_deleted(self):
-        before = LegalCalendarManager.load_deadlines(2026)
+        before = LegalCalendarManager.load_deadlines()
         self.assertFalse(LegalCalendarManager.is_custom(before[0]))
 
-        after = LegalCalendarManager.delete_deadline(0, 2026)
+        after = LegalCalendarManager.delete_deadline(0)
         self.assertEqual([d.title for d in after], [d.title for d in before])
 
     def test_exempt_deadline_is_settled(self):
@@ -92,14 +92,14 @@ class TestLegalCalendarManager(unittest.TestCase):
         with in_language("nl"):
             self.assertEqual(LegalCalendarManager.get_status_label(exempt), I18nManager.tr("ld_status_exempt", "nl"))
 
-        deadlines = LegalCalendarManager.load_deadlines(2026)
+        deadlines = LegalCalendarManager.load_deadlines()
         for deadline in deadlines:
             deadline.status = DEADLINE_EXEMPT
         LegalCalendarManager.save_deadlines(deadlines)
         self.assertIsNone(LegalCalendarManager.get_next_upcoming_deadline(2026))
 
     def test_blank_recipient_is_internal(self):
-        deadlines = LegalCalendarManager.add_deadline("Réunion", "05-15", "  ", 2026)
+        deadlines = LegalCalendarManager.add_deadline("Réunion", "05-15", "  ")
         self.assertEqual(deadlines[-1].recipient, "internal")
 
     def test_overdue_and_summary(self):
@@ -156,7 +156,7 @@ class TestLegalCalendarManager(unittest.TestCase):
         self.assertFalse(LegalCalendarManager.is_overdue(unreadable, today.year))
 
     def test_summary_when_everything_is_done(self):
-        deadlines = LegalCalendarManager.load_deadlines(2026)
+        deadlines = LegalCalendarManager.load_deadlines()
         for deadline in deadlines:
             deadline.status = DEADLINE_DONE
         LegalCalendarManager.save_deadlines(deadlines)
@@ -175,7 +175,7 @@ class TestLegalCalendarManager(unittest.TestCase):
 
     def test_next_deadline_ignores_list_order(self):
         with on_december_15():
-            LegalCalendarManager.add_deadline("custom", "12-20", "administration", 2026)
+            LegalCalendarManager.add_deadline("custom", "12-20", "administration")
             self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2026).title, "custom")
 
     def test_next_deadline_falls_back_to_earliest_overdue(self):
@@ -185,7 +185,7 @@ class TestLegalCalendarManager(unittest.TestCase):
             self.assertEqual(LegalCalendarManager.get_next_upcoming_deadline(2025).title, "ipm_return")
 
     def test_next_deadline_is_none_when_all_done(self):
-        deadlines = LegalCalendarManager.load_deadlines(2026)
+        deadlines = LegalCalendarManager.load_deadlines()
         for deadline in deadlines:
             deadline.status = DEADLINE_DONE
         LegalCalendarManager.save_deadlines(deadlines)

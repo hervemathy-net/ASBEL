@@ -190,8 +190,7 @@ def show_deadlines_calendar(parent_widget):
     if not require_fiscal_year(parent_widget, I18nManager.tr("ld_action_calendar")):
         return
 
-    active_year = _active_year()
-    deadlines = LegalCalendarManager.load_deadlines(active_year)
+    deadlines = LegalCalendarManager.load_deadlines()
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("ld_cal_dialog"))
 
@@ -221,7 +220,7 @@ def show_deadlines_calendar(parent_widget):
 
     def refresh_table():
         nonlocal deadlines
-        deadlines = LegalCalendarManager.load_deadlines(active_year)
+        deadlines = LegalCalendarManager.load_deadlines()
         if deadlines:
             rows = []
             for item in deadlines:
@@ -242,7 +241,7 @@ def show_deadlines_calendar(parent_widget):
 
     def toggle_status(row, _col):
         if 0 <= row < len(deadlines):
-            LegalCalendarManager.toggle_deadline_status(row, active_year)
+            LegalCalendarManager.toggle_deadline_status(row)
             refresh_table()
             tbl.clear_cell_focus()
 
@@ -272,7 +271,7 @@ def show_deadlines_calendar(parent_widget):
         if not ok_recipient:
             recipient = DEFAULT_RECIPIENT
 
-        LegalCalendarManager.add_deadline(title, due_date, recipient, active_year)
+        LegalCalendarManager.add_deadline(title, due_date, recipient)
         refresh_table()
 
     btn_add.clicked.connect(add_deadline)
@@ -290,7 +289,7 @@ def show_deadlines_calendar(parent_widget):
             return
         message = I18nManager.tr("ld_delete_confirm").format(title=LegalCalendarManager.get_title_label(item))
         if ask_confirmation(dlg, delete_title, message):
-            LegalCalendarManager.delete_deadline(row, active_year)
+            LegalCalendarManager.delete_deadline(row)
             refresh_table()
             tbl.clear_cell_focus()
 

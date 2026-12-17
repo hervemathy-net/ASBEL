@@ -58,7 +58,7 @@ class LegalCalendarManager:
         return [LegalDeadline.from_dict(d) for d in DEFAULT_LEGAL_DEADLINES]
 
     @classmethod
-    def load_deadlines(cls, year: int = 2026) -> list[LegalDeadline]:
+    def load_deadlines(cls) -> list[LegalDeadline]:
         """
         Load the deadlines of the active container.
 
@@ -80,7 +80,7 @@ class LegalCalendarManager:
         return write_session_json(DEADLINES_FILE, [deadline.to_dict() for deadline in deadlines])
 
     @classmethod
-    def add_deadline(cls, title: str, due_date: str, recipient: str = DEFAULT_RECIPIENT, year: int = 2026) -> list[LegalDeadline]:
+    def add_deadline(cls, title: str, due_date: str, recipient: str = DEFAULT_RECIPIENT) -> list[LegalDeadline]:
         """
         Add a custom deadline (status "to do") and return the updated list.
 
@@ -96,9 +96,9 @@ class LegalCalendarManager:
         return deadlines
 
     @classmethod
-    def toggle_deadline_status(cls, index: int, year: int = 2026) -> list[LegalDeadline]:
+    def toggle_deadline_status(cls, index: int) -> list[LegalDeadline]:
         """Move a deadline to its next status ("to do", "done", "exempt", then "to do" again) and return the updated list."""
-        deadlines = cls.load_deadlines(year)
+        deadlines = cls.load_deadlines()
         if 0 <= index < len(deadlines):
             item = deadlines[index]
             item.status = NEXT_STATUS.get(item.status, DEADLINE_DONE)
@@ -111,9 +111,9 @@ class LegalCalendarManager:
         return deadline.title not in STANDARD_TITLES
 
     @classmethod
-    def delete_deadline(cls, index: int, year: int = 2026) -> list[LegalDeadline]:
+    def delete_deadline(cls, index: int) -> list[LegalDeadline]:
         """Delete a custom deadline and return the updated list. A standard deadline is never deleted."""
-        deadlines = cls.load_deadlines(year)
+        deadlines = cls.load_deadlines()
         if 0 <= index < len(deadlines) and cls.is_custom(deadlines[index]):
             del deadlines[index]
             cls.save_deadlines(deadlines)
@@ -136,7 +136,7 @@ class LegalCalendarManager:
     @classmethod
     def get_overdue_deadlines(cls, active_year: int) -> list[LegalDeadline]:
         """Return the deadlines that are past and not fulfilled."""
-        return [d for d in cls.load_deadlines(active_year) if cls.is_overdue(d, active_year)]
+        return [d for d in cls.load_deadlines() if cls.is_overdue(d, active_year)]
 
     @classmethod
     def get_next_upcoming_deadline(cls, active_year: int) -> LegalDeadline | None:
@@ -147,7 +147,7 @@ class LegalCalendarManager:
         when all of them are overdue (past fiscal year), the earliest one is returned instead.
         Returns None when every deadline is done.
         """
-        pending = [d for d in cls.load_deadlines(active_year) if d.status not in SETTLED_STATUSES]
+        pending = [d for d in cls.load_deadlines() if d.status not in SETTLED_STATUSES]
         if not pending:
             return None
 
@@ -165,7 +165,7 @@ class LegalCalendarManager:
             A dictionary with ``total_count``, ``completed_count``, ``overdue_count``, ``next_title``,
             ``next_date`` and ``has_overdue``.
         """
-        deadlines = cls.load_deadlines(active_year)
+        deadlines = cls.load_deadlines()
         overdue = cls.get_overdue_deadlines(active_year)
         completed = [d for d in deadlines if d.status in SETTLED_STATUSES]
         next_deadline = cls.get_next_upcoming_deadline(active_year)

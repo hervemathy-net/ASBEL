@@ -14,14 +14,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ---
 
-## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
-
-### 3.4 Année codée en dur dans `MainWindow`
-- **Symptôme** : les lectures de l'année dans les vues et les dialogues sont corrigées, ainsi que `is_overdue`, `get_overdue_deadlines`, `get_next_upcoming_deadline` et `get_summary` (année obligatoire). Il reste `year: int = 2026` dans `LegalCalendarManager.load_deadlines`, `add_deadline`, `toggle_deadline_status` et `delete_deadline` (`core/managers/legal_calendar.py`). Ce paramètre est devenu inutile : `load_deadlines` ne s'en sert plus.
-- **Piste de correction** : retirer `year` de ces quatre méthodes et de leurs appelants : `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py:263`, les appels internes de `get_overdue_deadlines`, `get_next_upcoming_deadline` et `get_summary`, et `tests/unit/test_legal_calendar.py`.
-
----
-
 ## 🟢 Priorité 4 : CONFORMITÉ AUX CONVENTIONS
 
 ### 4.1 Docstrings en anglais (§5.9)
