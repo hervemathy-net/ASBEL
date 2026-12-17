@@ -334,6 +334,9 @@ class TestStaticStructure(unittest.TestCase):
         callbacks = {
             "on_updated_cb",
             "on_updated",
+            "on_confirm",
+            "on_save_pdf",
+            "callback",
             "generate",
             "on_delete",
             "progress_callback",
