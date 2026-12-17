@@ -49,6 +49,7 @@ asbel/
 │   │   ├── journal_numbering.py # Numérotation du livre-journal
 │   │   ├── budget.py          # Budget
 │   │   ├── campaign.py        # Campagnes
+│   │   ├── counter.py         # CounterManager : rapprochement de la session de comptoir clôturée avec le journal
 │   │   ├── nomad.py           # NomadManager : création et fusion des fichiers nomades .pasbel
 │   │   ├── order_form.py      # Bons de commande
 │   │   ├── governance.py      # Gouvernance (assemblées, résolutions)
@@ -235,7 +236,7 @@ Règles de fonctionnement :
 | Rapprochement des cotisations | `core/managers/dues_reconciliation.py`, `ui/views/members_dues_view.py` |
 | Membres | `core/models/member.py`, `core/managers/member.py`, `ui/dialogs/member_dialogs.py` |
 | Campagnes | `core/models/campaign.py`, `core/managers/campaign.py`, `ui/views/campaigns_view.py`, `ui/dialogs/campaign_dialogs.py` |
-| Comptoir | `core/models/counter.py`, `ui/views/counter_view.py`, `ui/dialogs/counter_dialogs.py` |
+| Comptoir (vente, clôture, rapprochement). La clôture est refusée dans un `.pasbel` | `core/models/counter.py`, `core/managers/counter.py`, `ui/views/counter_view.py`, `ui/dialogs/counter_dialogs.py` |
 | Fichiers nomades `.pasbel` | `core/managers/nomad.py`, `ui/dialogs/nomad_dialogs.py` |
 | Bons de commande | `core/managers/order_form.py` |
 | Budget | `core/managers/budget.py`, `ui/dialogs/budget_dialogs.py` |

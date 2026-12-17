@@ -148,6 +148,10 @@ class CounterView(BaseResponsiveView):
         self.merge_button.setEnabled(is_main)
         # The journal only exists in the fiscal year
         self.reconcile_button.setEnabled(is_main)
+        # The closing belongs to the fiscal year: a nomad file only registers sales
+        self.close_button.setEnabled(is_main)
+        if not is_main:
+            self.close_button.setToolTip(I18nManager.tr("cd_close_nomad"))
 
         session = read_session_json(COUNTER_SESSION_FILE, None)
         if isinstance(session, dict):

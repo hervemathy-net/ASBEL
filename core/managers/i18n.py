@@ -3795,6 +3795,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "Um sie wieder zu öffnen, verwenden Sie „Kasse Öffnen“ und danach „Sitzung ändern“.",
         "en": 'No counter session is open (it is closed or has not been opened). To reopen it, use "Open Counter" then "Edit session".',
     },
+    "cd_close_nomad": {
+        "fr": "La clôture de la caisse ne se fait pas dans un fichier nomade : fusionnez-le d'abord dans l'exercice principal avec « Import Nomade », puis clôturez-y le comptoir.",
+        "nl": "De kassa wordt niet in een mobiel bestand afgesloten: voeg het eerst samen met het hoofdboekjaar via «Mobiele Import» en sluit de kassa daarna daar af.",
+        "de": "Der Kassenabschluss erfolgt nicht in einer mobilen Datei: Führen Sie sie zuerst mit „Mobiler Import“ im Haupt-Geschäftsjahr zusammen und schließen Sie die Kasse dann dort ab.",
+        "en": 'The counter is not closed in a nomad file: first merge it into the main fiscal year with "Nomad Import", then close the counter there.',
+    },
     "cd_unreconciled_warning": {
         "fr": "<b>La session clôturée n'est pas entièrement rapprochée avec le journal.</b><br><br>"
         "Démarrer une nouvelle session efface ses tickets. Voulez-vous continuer ?",

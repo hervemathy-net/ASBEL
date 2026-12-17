@@ -11,6 +11,7 @@ from pathlib import Path
 
 from core.managers.counter import CounterManager
 from core.managers.i18n import I18nManager
+from core.managers.nomad import NomadManager
 from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
 from core.utils.entry_ids import assign_entry_ids
@@ -632,6 +633,11 @@ def close_counter(parent_widget):
     Args:
         parent_widget: The counter view (exposing ``session_config`` and ``counter_data``).
     """
+    # The closing and its reconciliation belong to the fiscal year, not to a nomad file
+    if NomadManager.is_partial():
+        show_message(parent_widget, I18nManager.tr("counter_close"), I18nManager.tr("cd_close_nomad"), "info")
+        return
+
     if not parent_widget.counter_data:
         show_message(parent_widget, I18nManager.tr("counter_close"), I18nManager.tr("cd_no_sales"), "info")
         return
