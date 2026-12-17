@@ -34,6 +34,7 @@ asbel/
 │   └── models/                # Schémas explicatifs des modèles de bons de commande
 ├── core/                      # Moteur métier (aucune dépendance Qt)
 │   ├── calculators/           # Calculateurs réglementaires belges (TVA, IPM, volontaires, amortissements), importés directement
+│   │   └── regulatory.py      # Calculs réglementaires
 │   ├── managers/              # Managers métier
 │   │   ├── session.py         # SessionManager : dossier de travail temporaire, sauvegardes .bak, journal de session
 │   │   ├── container.py       # AsbelContainerManager : création, extraction et contrôle d'intégrité des .asbel
@@ -43,8 +44,26 @@ asbel/
 │   │   ├── pcmn.py            # PCMNManager : chargement des comptes, libellés traduits, suggestion de compte
 │   │   ├── pdf_report.py      # Rapports PDF (ReportLab) et pagination « Page X sur Y »
 │   │   ├── bank_parser.py     # Import des extraits bancaires et modèles d'importation (presets)
-│   │   └── ...                # Autres managers : bons de commande, gouvernance, budget, documents...
+│   │   ├── bank_statements.py # Extraits bancaires
+│   │   ├── dues_reconciliation.py # Rapprochement des cotisations
+│   │   ├── journal_numbering.py # Numérotation du livre-journal
+│   │   ├── budget.py          # Budget
+│   │   ├── campaign.py        # Campagnes
+│   │   ├── nomad.py           # Fichiers nomades .pasbel (à préciser)
+│   │   ├── order_form.py      # Bons de commande
+│   │   ├── governance.py      # Gouvernance (assemblées, résolutions)
+│   │   ├── member.py          # Membres
+│   │   ├── fixed_assets.py    # Immobilisations et amortissements
+│   │   └── legal_calendar.py  # LegalCalendarManager : échéances légales et tableau de bord
 │   ├── models/                # Modèles de données typés (dataclasses, Decimal), sans texte par défaut
+│   │   ├── campaign.py        # Campagnes
+│   │   ├── counter.py         # Comptoir
+│   │   ├── deadline.py        # Échéances légales
+│   │   ├── fixed_asset.py     # Immobilisations
+│   │   ├── governance.py      # Gouvernance et règles de vote
+│   │   ├── import_preset.py   # Modèles d'importation bancaire
+│   │   ├── journal_entry.py   # Écritures du livre-journal
+│   │   └── member.py          # Membres
 │   ├── regulatory/            # pcmn_asbel.json : classe de chaque compte du PCMN légal
 │   ├── sepa/                  # qr_generator.py : payload EPC-SEPA et QR Code en Python pur (ISO/IEC 18004)
 │   └── utils/                 # Utilitaires partagés entre couches
@@ -55,11 +74,41 @@ asbel/
 │       ├── entry_ids.py       # next_entry_id : numérotation des écritures du livre-journal
 │       ├── organization.py    # Métadonnées de l'association
 │       ├── validators.py      # Validateurs (BCE, IBAN, communication structurée, NRN)
-│       ├── structured_reference.py, formatters.py, pdf_fonts.py, supporting_docs.py
+│       ├── structured_reference.py # normalize_reference : communication structurée
+│       ├── supporting_docs.py # Noms et renommage des pièces justificatives
+│       ├── pdf_fonts.py       # Polices des rapports PDF
+│       ├── formatters.py      # Formatage (à préciser)
+│       └── mailto.py          # Liens mailto (à préciser)
 ├── ui/                        # Interface utilisateur (PySide6 / PyQt6)
 │   ├── qt_compat.py           # Point d'entrée unique des imports Qt, avec repli gracieux si Qt est absent
-│   ├── components/            # MaterialTable (avec dépôt de fichiers), ResponsiveGrid, StatCard, StatusBadge
-│   ├── dialogs/               # Dialogues d'encodage, assistant d'exercice (fiscal_year_wizard), messages, documents
+│   ├── components/            # Composants graphiques réutilisables
+│   │   ├── material_table.py  # MaterialTable (avec dépôt de fichiers)
+│   │   ├── responsive_grid.py # ResponsiveGrid
+│   │   ├── responsive_scroll.py # Zone de défilement adaptative (à préciser)
+│   │   ├── stat_card.py       # StatCard
+│   │   ├── status_badge.py    # StatusBadge
+│   │   ├── dialog_manager.py  # À vérifier : même nom que ui/managers/dialog.py
+│   │   ├── sidebar.py         # À vérifier : même nom que ui/managers/sidebar.py
+│   │   └── table_manager.py   # À vérifier : même nom que ui/managers/table.py
+│   ├── dialogs/               # Dialogues d'encodage et fenêtres modales
+│   │   ├── messages.py        # show_message, ask_confirmation
+│   │   ├── fiscal_year_wizard.py # Assistant d'exercice
+│   │   ├── journal_dialogs.py # Écritures du livre-journal
+│   │   ├── bank_statement_dialogs.py # Extraits bancaires
+│   │   ├── import_preset_dialogs.py # Modèles d'importation bancaire
+│   │   ├── payment_dialogs.py # Paiements
+│   │   ├── member_dialogs.py  # Membres
+│   │   ├── campaign_dialogs.py # Campagnes
+│   │   ├── counter_dialogs.py # Comptoir
+│   │   ├── nomad_dialogs.py   # Fichiers nomades .pasbel
+│   │   ├── governance_dialogs.py # Gouvernance
+│   │   ├── legal_dialogs.py   # Échéances légales
+│   │   ├── budget_dialogs.py  # Budget
+│   │   ├── document_dialogs.py # Pièces justificatives et documents
+│   │   ├── reasons_dialog.py  # Motifs
+│   │   ├── detail_dialogs.py  # Fenêtres de détail
+│   │   ├── search_dialogs.py  # Recherche
+│   │   └── password_dialogs.py # Mots de passe des conteneurs chiffrés
 │   ├── managers/              # Managers graphiques
 │   │   ├── theme.py           # ThemeManager : couleurs, polices, contrastes, palette (clair, sombre, haute lisibilité)
 │   │   ├── icons.py           # IconManager, get_icon, get_hd_action_icon : icônes Lucide adaptées au thème
@@ -69,10 +118,32 @@ asbel/
 │   │   ├── notification.py    # NotificationManager : messages, confirmations, toasts
 │   │   ├── sidebar.py         # SidebarManager : barre latérale repliable
 │   │   ├── translator.py      # TranslatorManager : traductions Qt (assets/i18n/*.qm)
-│   │   └── ...                # Formulaires, aide, raccourcis clavier...
+│   │   ├── form.py            # FormManager : validation visuelle des formulaires
+│   │   ├── export.py          # Export (à préciser)
+│   │   ├── print.py           # Impression (à préciser)
+│   │   ├── filter.py          # Filtres (à préciser)
+│   │   ├── help.py            # Aide
+│   │   ├── responsive.py      # Adaptation de la mise en page (à préciser)
+│   │   └── shortcut.py        # Raccourcis clavier
 │   ├── styles/                # Feuille de style QSS centralisée (thèmes clair, sombre, haute lisibilité)
-│   ├── utils/                 # assets.py (chemins, polices, icône de fenêtre), background.py (tâches en arrière-plan)
+│   │   └── theme.py           # À vérifier : même nom que ui/managers/theme.py
+│   ├── utils/                 # Utilitaires qui utilisent Qt
+│   │   ├── assets.py          # Chemins, polices, icône de fenêtre
+│   │   ├── background.py      # Tâches en arrière-plan
+│   │   ├── factory.py         # À vérifier : même nom que ui/managers/factory.py
+│   │   └── system.py          # Système (à préciser)
 │   └── views/                 # Les 10 vues principales et main_window.py (fenêtre principale)
+│       ├── main_window.py     # Fenêtre principale
+│       ├── dashboard_view.py  # Tableau de bord
+│       ├── journal_view.py    # Livre-journal
+│       ├── members_dues_view.py # Membres et cotisations
+│       ├── campaigns_view.py  # Campagnes
+│       ├── counter_view.py    # Comptoir
+│       ├── governance_view.py # Gouvernance
+│       ├── documents_archive_view.py # Archive des documents
+│       ├── regulatory_tools_view.py # Outils réglementaires
+│       ├── reports_view.py    # Rapports
+│       └── settings_view.py   # Paramètres
 └── tests/                     # Suite de tests automatisés
     ├── conftest.py            # QApplication unique pour la session, dialogues modaux bloquants neutralisés
     ├── unit/                  # Tests unitaires ciblés par composant
@@ -116,7 +187,9 @@ La liste des fichiers du conteneur et leurs constantes figure dans `CONVENTIONS.
 | `.asbel` | Conteneur complet d'un exercice comptable | Tous les fichiers de données listés dans `CONVENTIONS.md` (chapitre 6) : journal, membres, échéances, gouvernance, budget, campagnes, comptoir, documents... |
 | `.pasbel` | Fichier nomade, version « light » du `.asbel` | Uniquement les données nécessaires aux campagnes et au comptoir. Il sert à transporter ces données hors de l'exercice complet, sans y embarquer le reste (journal, membres, gouvernance...). |
 
-> **À compléter** : le module qui lit et écrit les `.pasbel`, la liste exacte des fichiers qu'ils contiennent, leur éventuel chiffrement et leur numéro de version. Les constantes des fichiers de campagne et de comptoir sont dans `core/utils/filenames.py` (`CAMPAIGNS_FILE`, `CAMPAIGN_EXPORT_FILE`, `COUNTER_TICKETS_FILE`, `COUNTER_SESSION_FILE`, `COUNTER_EXPORT_FILE`).
+Les `.pasbel` sont gérés par `core/managers/nomad.py` et `ui/dialogs/nomad_dialogs.py` (tests : `tests/unit/test_nomad.py`). Les constantes des fichiers de campagne et de comptoir sont dans `core/utils/filenames.py` (`CAMPAIGNS_FILE`, `CAMPAIGN_EXPORT_FILE`, `COUNTER_TICKETS_FILE`, `COUNTER_SESSION_FILE`, `COUNTER_EXPORT_FILE`).
+
+> **À compléter** : la liste exacte des fichiers contenus dans un `.pasbel`, son éventuel chiffrement et son numéro de version.
 
 ---
 
@@ -136,7 +209,7 @@ La liste des fichiers du conteneur et leurs constantes figure dans `CONVENTIONS.
 | Totaux, report à nouveau, gel d'un exercice | `core/managers/fiscal_year.py` (`FiscalYearManager`) |
 | Échéances légales et tableau de bord | `core/managers/legal_calendar.py` (`LegalCalendarManager`) |
 | Calculs TVA, IPM, volontaires, amortissements | `core/calculators/` |
-| Immobilisations | `core/models/fixed_asset.py` |
+| Immobilisations | `core/models/fixed_asset.py`, `core/managers/fixed_assets.py` |
 | Règles de vote et gouvernance | `core/models/governance.py` |
 | Import des extraits bancaires | `core/managers/bank_parser.py` |
 | QR Code de paiement SEPA | `core/sepa/qr_generator.py` |
@@ -144,7 +217,18 @@ La liste des fichiers du conteneur et leurs constantes figure dans `CONVENTIONS.
 | Pièces justificatives (noms, renommage) | `core/utils/supporting_docs.py` |
 | Validation (BCE, IBAN, communication structurée, NRN) | `core/utils/validators.py` |
 | Numéro d'une nouvelle écriture | `core/utils/entry_ids.py` |
-| Campagnes, comptoir, fichiers `.pasbel` | Voir la note « À compléter » de la section « Formats de fichiers » |
+| Numérotation du livre-journal | `core/managers/journal_numbering.py` |
+| Extraits bancaires (rapprochement) | `core/managers/bank_statements.py`, `ui/dialogs/bank_statement_dialogs.py` |
+| Rapprochement des cotisations | `core/managers/dues_reconciliation.py`, `ui/views/members_dues_view.py` |
+| Membres | `core/models/member.py`, `core/managers/member.py`, `ui/dialogs/member_dialogs.py` |
+| Campagnes | `core/models/campaign.py`, `core/managers/campaign.py`, `ui/views/campaigns_view.py`, `ui/dialogs/campaign_dialogs.py` |
+| Comptoir | `core/models/counter.py`, `ui/views/counter_view.py`, `ui/dialogs/counter_dialogs.py` |
+| Fichiers nomades `.pasbel` | `core/managers/nomad.py`, `ui/dialogs/nomad_dialogs.py` |
+| Bons de commande | `core/managers/order_form.py` |
+| Budget | `core/managers/budget.py`, `ui/dialogs/budget_dialogs.py` |
+| Assemblées, résolutions, convocations | `core/managers/governance.py`, `ui/views/governance_view.py`, `ui/dialogs/governance_dialogs.py` |
+| Liens mailto | `core/utils/mailto.py` |
+| Aide, raccourcis clavier | `ui/managers/help.py`, `ui/managers/shortcut.py` |
 | Importer Qt | `ui/qt_compat.py` |
 | Couleurs, polices, contrastes, thèmes | `ui/managers/theme.py` (`ThemeManager`) |
 | Icônes | `ui/managers/icons.py` (`get_icon`, `get_hd_action_icon`) |
