@@ -108,13 +108,13 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ### Ce que nous testons : campagnes, bons de commande et rapprochement des paiements
 
-Dernier état : 363 tests verts (`QT_QPA_PLATFORM=offscreen uv run pytest`). Les tests prouvent la logique, pas le comportement dans l'interface, d'où la validation manuelle ci-dessous.
+Dernier état : 358 tests verts (`QT_QPA_PLATFORM=offscreen uv run pytest`). Les tests prouvent la logique, pas le comportement dans l'interface, d'où la validation manuelle ci-dessous.
 
 - **Retour du bon.** Double-clic sur « Bon rendu » : une quantité par produit du catalogue, total calculé en direct, statut du bon « Effectué ». Les anciennes commandes sans catalogue gardent la saisie libre du montant.
 - **Modification d'une commande.** Statut du bon et statut du paiement (en attente ou effectué), « Statut commande » supprimé, liste « Campagne rattachée » alimentée par les campagnes.
 - **Références.** Plus de référence `BC-...` : la communication structurée (VCS) est la seule référence d'une commande. Son compteur est plafonné à 999 999.
-- **Fusion nomade.** Plus de doublons : une commande est identifiée par sa communication structurée (à défaut référence, campagne et nom). Elle est mise à jour si elle existe, ajoutée sinon.
-- **Rapprochement des paiements.** Critères : communication structurée, référence du bon (`BC-2026-001`), ou nom complet avec montant exact. Montant différent : statut « Montant à vérifier », montant reçu conservé. L'identifiant de l'écriture est noté dans la commande (`journal_entry_id`).
+- **Fusion nomade.** Plus de doublons : une commande est identifiée par sa communication structurée (à défaut campagne et nom). Elle est mise à jour si elle existe, ajoutée sinon.
+- **Rapprochement des paiements.** Critères : communication structurée, ou nom complet avec montant exact. Montant différent : statut « Montant à vérifier », montant reçu conservé. L'identifiant de l'écriture est noté dans la commande (`journal_entry_id`).
 - **Clôture d'une campagne.** Bilan en vrai PDF (`core/utils/text_pdf.py`), copié dans `documents/` et rattaché aux écritures liées qui n'ont pas déjà de pièce. Il distingue encaissé, à vérifier et reste à encaisser, et une confirmation est demandée s'il reste des commandes impayées.
 
 ### À vérifier à la main demain
