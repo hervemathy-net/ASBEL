@@ -38,7 +38,6 @@ from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import (
     ask_confirmation,
     ask_file_path,
-    ask_text,
     show_layout_preview_dialog,
     show_message,
 )
@@ -172,6 +171,45 @@ def _campaign_names(campaigns_data: list, active_only: bool = False) -> list:
     """Return the sorted names of the campaigns found in the orders (the open ones only when ``active_only``)."""
     names = {str(order["campaign"]) for order in campaigns_data if order.get("campaign") and not (active_only and order.get("closed"))}
     return sorted(names)
+
+
+def _ask_campaign(parent_widget, title: str, prompt: str, names: list) -> str | None:
+    """
+    Ask the user to pick a campaign in a drop-down list.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
+        title: title of the dialog.
+        prompt: question shown above the list.
+        names: names of the campaigns to choose from.
+
+    Returns:
+        The chosen campaign name, or None when the dialog is cancelled.
+    """
+    dlg = DialogManager.create_dialog(parent_widget, title, min_width=420)
+
+    lay = QVBoxLayout(dlg)
+    lay.setContentsMargins(18, 18, 18, 18)
+    lay.setSpacing(12)
+
+    label = QLabel(prompt)
+    label.setWordWrap(True)
+    lay.addWidget(label)
+
+    combo = QComboBox()
+    combo.addItems(names)
+    lay.addWidget(combo)
+
+    btn_lay = QHBoxLayout()
+    btn_ok = create_button(I18nManager.tr("validate"), role="primary", icon="save", on_click=dlg.accept)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
+    btn_lay.addWidget(btn_ok, 2)
+    btn_lay.addWidget(btn_cancel, 1)
+    lay.addLayout(btn_lay)
+
+    if dlg.exec() != QDialog.Accepted:
+        return None
+    return combo.currentText() or None
 
 
 # ---------------------------------------------------------------------------
@@ -850,13 +888,8 @@ def show_supplier_summary(parent_widget):
 
     names = _campaign_names(campaigns_data) or [I18nManager.tr("cp_default_campaign")]
 
-    campaign_name, ok = ask_text(
-        parent_widget,
-        I18nManager.tr("supplier_summary"),
-        I18nManager.tr("cp_summary_prompt").format(names=", ".join(names)),
-        default_value=names[0],
-    )
-    if not ok or not campaign_name:
+    campaign_name = _ask_campaign(parent_widget, I18nManager.tr("supplier_summary"), I18nManager.tr("cp_summary_prompt"), names)
+    if not campaign_name:
         return
 
     # Only the orders actually placed (an amount of 0 means the form has not been handed back)
@@ -919,13 +952,8 @@ def close_campaign(parent_widget, on_updated=None):
         show_message(parent_widget, I18nManager.tr("cp_close_dialog_title"), I18nManager.tr("cp_close_none"), "info")
         return
 
-    campaign_name, ok = ask_text(
-        parent_widget,
-        I18nManager.tr("cp_close_dialog_title"),
-        I18nManager.tr("cp_close_prompt").format(names=", ".join(names)),
-        default_value=names[0],
-    )
-    if not ok or not campaign_name:
+    campaign_name = _ask_campaign(parent_widget, I18nManager.tr("cp_close_dialog_title"), I18nManager.tr("cp_close_prompt"), names)
+    if not campaign_name:
         return
 
     orders = [x for x in campaigns_data if str(x.get("campaign", "")).lower() == campaign_name.lower()]
@@ -1109,15 +1137,14 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
     elif choice[0] == "camp":
         names = _campaign_names(campaigns_data) or [I18nManager.tr("cp_default_campaign")]
 
-        campaign_name, ok = ask_text(
+        campaign_name = _ask_campaign(
             parent_widget,
             I18nManager.tr("cp_delete_campaign_title"),
-            I18nManager.tr("cp_delete_campaign_prompt").format(names=", ".join(names)),
-            default_value=names[0],
+            I18nManager.tr("cp_delete_campaign_prompt"),
+            names,
         )
         if (
-            ok
-            and campaign_name
+            campaign_name
             and ask_confirmation(
                 parent_widget,
                 I18nManager.tr("cp_delete_campaign_confirm_title"),

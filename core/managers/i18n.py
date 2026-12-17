@@ -2907,10 +2907,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "No order placed for the campaign '{name}': no order form handed back with an amount.",
     },
     "cp_summary_prompt": {
-        "fr": "Entrez la campagne à synthétiser ({names}) :",
-        "nl": "Voer de campagne in die moet worden samengevat ({names}):",
-        "de": "Geben Sie die zusammenzufassende Aktion ein ({names}):",
-        "en": "Enter the campaign to summarize ({names}):",
+        "fr": "Choisissez la campagne à synthétiser :",
+        "nl": "Kies de campagne die moet worden samengevat:",
+        "de": "Wählen Sie die zusammenzufassende Aktion:",
+        "en": "Choose the campaign to summarize:",
     },
     "cp_summary_save": {
         "fr": "Sélectionner l'emplacement de sauvegarde de la Synthèse Fournisseur PDF",
@@ -2992,10 +2992,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "No active campaign recorded to close.",
     },
     "cp_close_prompt": {
-        "fr": "Nom de la campagne à clôturer définitivement ({names}) :",
-        "nl": "Naam van de campagne die definitief moet worden afgesloten ({names}):",
-        "de": "Name der endgültig abzuschließenden Aktion ({names}):",
-        "en": "Name of the campaign to close permanently ({names}):",
+        "fr": "Choisissez la campagne à clôturer définitivement :",
+        "nl": "Kies de campagne die definitief moet worden afgesloten:",
+        "de": "Wählen Sie die endgültig abzuschließende Aktion:",
+        "en": "Choose the campaign to close permanently:",
     },
     "cp_close_unpaid": {
         "fr": "<b>Des commandes de cette campagne ne sont pas soldées :</b><br><br>• Non payées : {pending}<br>• Montant à vérifier : {check}<br><br>"
@@ -3102,10 +3102,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Delete an Entire Campaign",
     },
     "cp_delete_campaign_prompt": {
-        "fr": "Nom de la campagne à supprimer intégralement ({names}) :",
-        "nl": "Naam van de campagne die volledig moet worden verwijderd ({names}):",
-        "de": "Name der vollständig zu löschenden Aktion ({names}):",
-        "en": "Name of the campaign to delete entirely ({names}):",
+        "fr": "Choisissez la campagne à supprimer intégralement :",
+        "nl": "Kies de campagne die volledig moet worden verwijderd:",
+        "de": "Wählen Sie die vollständig zu löschende Aktion:",
+        "en": "Choose the campaign to delete entirely:",
     },
     "cp_delete_campaign_confirm_title": {
         "fr": "Confirmation de Suppression d'une Campagne",
