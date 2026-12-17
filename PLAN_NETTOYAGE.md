@@ -14,14 +14,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ---
 
-## 🟢 Priorité 4 : CONFORMITÉ AUX CONVENTIONS
-
-### 4.3 Style de tests homogène
-- **Symptôme** : `tests/unit/test_shortcut_manager.py` utilise `unittest` alors que le reste de la suite utilise `pytest`.
-- **Piste de correction** : le convertir en fonctions `pytest` (priorité faible).
-
----
-
 ## 📘 Priorité 6 : DOCUMENTATION (README MULTILINGUE)
 
 ### 6.1 Réécrire `README.md` et le traduire en 4 langues
