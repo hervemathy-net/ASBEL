@@ -8662,6 +8662,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Ungültiger ZIP-Container: {error}",
         "en": "Invalid ZIP container: {error}",
     },
+    "cn_corrupted": {
+        "fr": "Fichiers de données corrompus :<br>{error}<br><br>Le conteneur n'a pas été ouvert pour éviter toute perte de données. "
+        "S'il existe une copie « .bak » à côté du fichier, renommez-la en « .asbel » puis ouvrez-la.",
+        "nl": "Beschadigde gegevensbestanden:<br>{error}<br><br>De container is niet geopend om gegevensverlies te voorkomen. "
+        "Bestaat er een «.bak»-kopie naast het bestand, hernoem ze dan naar «.asbel» en open ze.",
+        "de": "Beschädigte Datendateien:<br>{error}<br><br>Der Container wurde nicht geöffnet, um Datenverlust zu vermeiden. "
+        "Falls neben der Datei eine „.bak“-Kopie existiert, benennen Sie sie in „.asbel“ um und öffnen Sie sie.",
+        "en": "Corrupted data files:<br>{error}<br><br>The container was not opened to avoid any data loss. "
+        'If a ".bak" copy exists next to the file, rename it to ".asbel" and open it.',
+    },
     # Order forms added afterwards
     "cp_add_order": {"fr": "Ajouter un bon", "nl": "Bon toevoegen", "de": "Schein hinzufügen", "en": "Add an order form"},
     "cp_add_order_tooltip": {
