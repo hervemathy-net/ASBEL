@@ -201,7 +201,7 @@ Règles de fonctionnement :
 
 - **Pas de chiffrement ni de version** : `create_package` n'appelle pas `pack_asbel` avec un mot de passe, et `meta.json` ne porte pas de `format_version` (voir la tâche 1.2 de `PLAN_NETTOYAGE.md`).
 - **Réservation** : chaque création réserve `NOMAD_VCS_BLOCK` (1000) références structurées dans l'exercice principal avec `reserve_references`, et incrémente `nomad_count` dans son `meta.json`. Les références générées sur l'appareil nomade ne peuvent donc pas entrer en conflit avec celles de l'exercice principal.
-- **Fusion** : `merge_package` refuse un fichier qui n'est pas nomade (clé `nm_not_nomad`) ou dont l'année diffère de l'exercice actif (clé `nm_wrong_year`). Les commandes sont fusionnées champ par champ avec `CampaignManager.merge_orders`. Les tickets sont ajoutés si leur `ticket_id` est inconnu. La session du comptoir du fichier n'est reprise que si l'exercice n'a pas de session ouverte (`status` égal à `open`).
+- **Fusion** : `merge_package` refuse un fichier qui n'est pas nomade (clé `nm_not_nomad`) ou dont l'année diffère de l'exercice actif (clé `nm_wrong_year`). Les commandes sont fusionnées champ par champ avec `CampaignManager.merge_orders`. Les tickets sont ajoutés si leur `ticket_id` est inconnu. La session du comptoir du fichier n'est reprise que si elle est ouverte (`status` égal à `open`) et si l'exercice n'a pas lui-même de session ouverte.
 - **Ouverture directe** : « Ouvrir » accepte aussi les `.pasbel` (clé `mw_open_filter`). La fenêtre principale affiche alors le statut `mw_status_partial` et signale que les autres modules sont indisponibles (clé `mw_partial_module`).
 
 ---
