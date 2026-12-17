@@ -132,7 +132,7 @@ Les préférences de l'utilisateur (langue, thème...) sont conservées à part,
 
 ### Fichier nomade (`.pasbel`)
 
-Un fichier `.pasbel` est un conteneur partiel qui ne contient que les campagnes et le comptoir. Il se transporte sur un autre appareil, puis se fusionne dans l'exercice.
+Un fichier `.pasbel` est un conteneur partiel qui ne contient que les campagnes et le comptoir. Il se transporte sur un autre appareil, puis se fusionne dans l'exercice. Il n'est pas chiffré, et il ne peut être fusionné que dans l'exercice dont il provient. Chaque fichier nomade réserve son propre bloc de 1000 communications structurées, pour que celles générées sur l'autre appareil n'entrent jamais en conflit avec celles de l'appareil principal.
 
 ---
 

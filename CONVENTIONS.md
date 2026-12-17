@@ -106,7 +106,7 @@ L'application respecte une séparation stricte des responsabilités :
 
 - Dans `convocations.json` et `governance.json`, `kind` vaut `ago`, `age`, `ca` ou `bureau`, et le type d'un point vaut un code `POINT_*` de `core/models/governance.py` (libellé : clé `gov_point_<code>`). Dans `voting_rules.json`, la clé d'une règle est ce code de point et `majority` vaut `unanimity`, `simple`, `two_thirds` ou `four_fifths`.
 
-Fichier nomade : `NOMAD_EXTENSION` (`.pasbel`) désigne un conteneur partiel (campagnes et comptoir) transporté sur un autre appareil, créé et fusionné par `NomadManager` (`core/managers/nomad.py`). Il n'y a plus de fichiers `campaign_export.json` ni `counter_export.json`.
+Fichier nomade : `NOMAD_EXTENSION` (`.pasbel`) désigne un conteneur partiel (campagnes et comptoir) transporté sur un autre appareil, créé et fusionné par `NomadManager` (`core/managers/nomad.py`). Il n'y a plus de fichiers `campaign_export.json` ni `counter_export.json`. Le `meta.json` d'un `.pasbel` porte en plus `partial`, `vcs_counter`, `vcs_limit` et `ticket_prefix`, et celui de l'exercice principal porte `nomad_count` (nombre de fichiers nomades créés). Le détail du contenu est dans `ARCHITECTURE.md`.
 
 Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée, qui ne contient que `account_class` par compte).
 

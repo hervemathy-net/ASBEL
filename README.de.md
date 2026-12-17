@@ -134,7 +134,7 @@ Die Benutzereinstellungen (Sprache, Design...) werden getrennt in `config.json` 
 
 ### Nomadendatei (`.pasbel`)
 
-Eine `.pasbel`-Datei ist ein Teilcontainer, der nur die Kampagnen und die Kasse enthält. Sie wird auf ein anderes Gerät mitgenommen und danach in das Geschäftsjahr zusammengeführt.
+Eine `.pasbel`-Datei ist ein Teilcontainer, der nur die Kampagnen und die Kasse enthält. Sie wird auf ein anderes Gerät mitgenommen und danach in das Geschäftsjahr zusammengeführt. Sie ist nicht verschlüsselt und kann nur in das Geschäftsjahr zusammengeführt werden, aus dem sie stammt. Jede Nomadendatei reserviert ihren eigenen Block von 1000 strukturierten Mitteilungen, damit die auf dem anderen Gerät erzeugten Mitteilungen nie mit denen des Hauptgeräts kollidieren.
 
 ---
 

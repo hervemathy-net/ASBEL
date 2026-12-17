@@ -134,7 +134,7 @@ De voorkeuren van de gebruiker (taal, thema...) worden apart bewaard in `config.
 
 ### Nomadisch bestand (`.pasbel`)
 
-Een `.pasbel`-bestand is een gedeeltelijke container met alleen de campagnes en de kassa. Het wordt naar een ander apparaat meegenomen en daarna in het boekjaar samengevoegd.
+Een `.pasbel`-bestand is een gedeeltelijke container met alleen de campagnes en de kassa. Het wordt naar een ander apparaat meegenomen en daarna in het boekjaar samengevoegd. Het is niet versleuteld en kan alleen worden samengevoegd met het boekjaar waaruit het afkomstig is. Elk mobiel bestand reserveert zijn eigen blok van 1 000 gestructureerde mededelingen, zodat de mededelingen die op het andere toestel worden aangemaakt nooit botsen met die van het hoofdtoestel.
 
 ---
 

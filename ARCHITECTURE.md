@@ -194,7 +194,21 @@ Les `.pasbel` sont gérés par `NomadManager` (`core/managers/nomad.py`) et par 
 - `NomadManager.is_partial()` indique si la session est un conteneur partiel.
 - Les données concernées sont celles des constantes `CAMPAIGNS_FILE`, `COUNTER_TICKETS_FILE` et `COUNTER_SESSION_FILE` de `core/utils/filenames.py`. Les anciens fichiers `campaign_export.json` et `counter_export.json` n'existent plus.
 
-> **À compléter** : la liste exacte des fichiers contenus dans un `.pasbel`, son éventuel chiffrement et son numéro de version (à relever dans `core/managers/nomad.py`).
+Contenu d'un `.pasbel` (archive ZIP produite par `AsbelContainerManager.pack_asbel`, comme un `.asbel`) :
+
+| Fichier | Contenu |
+| :--- | :--- |
+| `meta.json` | Identité de l'association (`org_name`, `cbe_number`, `iban`, `year`), drapeau `partial` à `true`, bloc de références structurées réservé à l'appareil (`vcs_counter` et `vcs_limit`) et préfixe des tickets (`ticket_prefix`, de la forme `N1`, `N2`...). |
+| `campaigns.json` | Uniquement les commandes non clôturées de l'exercice principal. |
+| `counter_tickets.json` | Vide à la création : les tickets sont encodés sur l'appareil nomade. |
+| `counter_session.json` | Session de comptoir de l'exercice principal, si elle existe. |
+
+Règles de fonctionnement :
+
+- **Pas de chiffrement ni de version** : `create_package` n'appelle pas `pack_asbel` avec un mot de passe, et `meta.json` ne porte pas de `format_version` (voir la tâche 1.2 de `PLAN_NETTOYAGE.md`).
+- **Réservation** : chaque création réserve `NOMAD_VCS_BLOCK` (1000) références structurées dans l'exercice principal avec `reserve_references`, et incrémente `nomad_count` dans son `meta.json`. Les références générées sur l'appareil nomade ne peuvent donc pas entrer en conflit avec celles de l'exercice principal.
+- **Fusion** : `merge_package` refuse un fichier qui n'est pas nomade (clé `nm_not_nomad`) ou dont l'année diffère de l'exercice actif (clé `nm_wrong_year`). Les commandes sont fusionnées champ par champ avec `CampaignManager.merge_orders`. Les tickets sont ajoutés si leur `ticket_id` est inconnu. La session du comptoir du fichier n'est reprise que si l'exercice n'a pas de session ouverte (`status` égal à `open`).
+- **Ouverture directe** : « Ouvrir » accepte aussi les `.pasbel` (clé `mw_open_filter`). La fenêtre principale affiche alors le statut `mw_status_partial` et signale que les autres modules sont indisponibles (clé `mw_partial_module`).
 
 ---
 

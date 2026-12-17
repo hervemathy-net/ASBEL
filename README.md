@@ -136,7 +136,7 @@ The user preferences (language, theme...) are stored apart, in `config.json`.
 
 ### Nomad file (`.pasbel`)
 
-A `.pasbel` file is a partial container holding only the campaigns and the counter. It is carried to another device, then merged back into the fiscal year.
+A `.pasbel` file is a partial container holding only the campaigns and the counter. It is carried to another device, then merged back into the fiscal year. It is not encrypted, and it can only be merged into the fiscal year it was created from. Each nomad file reserves its own block of 1,000 structured references, so that the references generated on the other device never clash with those of the main one.
 
 ---
 

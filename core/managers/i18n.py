@@ -6714,7 +6714,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Rapprocher les paiements :</b> les virements importés dans le Livre-Journal sont associés aux commandes grâce à leur VCS.</li>
   <li><b>Synthèse fournisseur :</b> totalise les commandes à transmettre au fournisseur.</li>
   <li><b>Clôturer la campagne :</b> génère un bilan PDF, rattaché comme pièce justificative aux écritures liées.</li>
-  <li><b>Export et fusion nomades :</b> encodez des commandes sur un autre appareil, puis fusionnez-les.</li>
+  <li><b>Export et import nomades :</b> « Export Nomade » crée un fichier <b>.pasbel</b> avec les campagnes en cours et la session du comptoir. Ouvrez-le avec « Ouvrir » sur un autre appareil pour encoder des commandes (seuls les campagnes et le comptoir y sont disponibles), puis ramenez-le et fusionnez-le avec « Import Nomade ». Il doit concerner le même exercice.</li>
 </ul>
 """,
         "nl": """
@@ -6725,7 +6725,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Betalingen afstemmen:</b> de in het Dagboek geïmporteerde overschrijvingen worden via hun OGM aan de bestellingen gekoppeld.</li>
   <li><b>Besteloverzicht:</b> telt de bestellingen op die aan de leverancier moeten worden bezorgd.</li>
   <li><b>De campagne afsluiten:</b> genereert een PDF-balans, als bewijsstuk gekoppeld aan de bijbehorende inschrijvingen.</li>
-  <li><b>Mobiele export en samenvoeging:</b> voer bestellingen in op een ander toestel en voeg ze daarna samen.</li>
+  <li><b>Mobiele export en import:</b> «Mobiele Export» maakt een <b>.pasbel</b>-bestand met de lopende campagnes en de kassasessie. Open het met «Openen» op een ander toestel om bestellingen in te voeren (alleen de campagnes en de kassa zijn daar beschikbaar), neem het daarna mee terug en voeg het samen met «Mobiele Import». Het moet hetzelfde boekjaar betreffen.</li>
 </ul>
 """,
         "de": """
@@ -6736,7 +6736,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Zahlungen abgleichen:</b> Die ins Journal importierten Überweisungen werden anhand ihrer strukturierten Mitteilung den Bestellungen zugeordnet.</li>
   <li><b>Lieferantenübersicht:</b> summiert die an den Lieferanten weiterzugebenden Bestellungen.</li>
   <li><b>Die Aktion abschließen:</b> erstellt eine PDF-Bilanz, die als Beleg den zugehörigen Einträgen zugeordnet wird.</li>
-  <li><b>Mobiler Export und Zusammenführung:</b> Erfassen Sie Bestellungen auf einem anderen Gerät und führen Sie sie anschließend zusammen.</li>
+  <li><b>Mobiler Export und Import:</b> „Mobiler Export“ erstellt eine <b>.pasbel</b>-Datei mit den laufenden Aktionen und der Kassensitzung. Öffnen Sie sie mit „Öffnen“ auf einem anderen Gerät, um Bestellungen zu erfassen (dort sind nur Aktionen und Kasse verfügbar), bringen Sie sie zurück und führen Sie sie mit „Mobiler Import“ zusammen. Sie muss dasselbe Geschäftsjahr betreffen.</li>
 </ul>
 """,
         "en": """
@@ -6747,7 +6747,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Reconcile payments:</b> the transfers imported into the Journal are matched to the orders through their VCS.</li>
   <li><b>Supplier summary:</b> totals the orders to send to the supplier.</li>
   <li><b>Close the campaign:</b> generates a PDF report, attached as a supporting document to the related entries.</li>
-  <li><b>Nomad export and merge:</b> enter orders on another device, then merge them.</li>
+  <li><b>Nomad export and import:</b> "Nomad Export" creates a <b>.pasbel</b> file with the running campaigns and the counter session. Open it with "Open" on another device to enter orders (only the campaigns and the counter are available there), then bring it back and merge it with "Nomad Import". It must belong to the same fiscal year.</li>
 </ul>
 """,
     },
@@ -6771,7 +6771,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   </li>
   <li><b>Clôture et comptage :</b> saisissez le décompte des billets et pièces. ASB€L génère une feuille de caisse PDF, qui sert de pièce justificative.</li>
   <li><b>Supprimer :</b> retire une ligne ou réinitialise toute la session.</li>
-  <li><b>Export et fusion nomades :</b> encodez des ventes sur un autre appareil, puis fusionnez-les.</li>
+  <li><b>Export et import nomades :</b> encodez des ventes sur un autre appareil avec un fichier <b>.pasbel</b> (créé par « Export Nomade » depuis l'exercice principal, ouvert avec « Ouvrir »), puis fusionnez-le avec « Import Nomade ». Les tickets encodés sur l'autre appareil sont ajoutés à l'exercice, et sa session n'est reprise que si aucune session n'est ouverte.</li>
 </ul>
 """,
         "nl": """
@@ -6786,7 +6786,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   </li>
   <li><b>Afsluiting en telling:</b> voer de telling van de biljetten en munten in. ASB€L genereert een kasblad als PDF, dat als bewijsstuk dient.</li>
   <li><b>Verwijderen:</b> wist één rij of herstelt de hele sessie.</li>
-  <li><b>Mobiele export en samenvoeging:</b> voer verkopen in op een ander toestel en voeg ze daarna samen.</li>
+  <li><b>Mobiele export en import:</b> voer verkopen in op een ander toestel met een <b>.pasbel</b>-bestand (aangemaakt met «Mobiele Export» vanuit het hoofdboekjaar, geopend met «Openen») en voeg het daarna samen met «Mobiele Import». De op het andere toestel ingevoerde tickets worden aan het boekjaar toegevoegd, en zijn sessie wordt alleen overgenomen als er geen sessie geopend is.</li>
 </ul>
 """,
         "de": """
@@ -6801,7 +6801,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   </li>
   <li><b>Abschluss und Zählung:</b> Erfassen Sie die Zählung der Scheine und Münzen. ASB€L erstellt ein Kassenblatt als PDF, das als Beleg dient.</li>
   <li><b>Löschen:</b> entfernt eine Zeile oder setzt die gesamte Sitzung zurück.</li>
-  <li><b>Mobiler Export und Zusammenführung:</b> Erfassen Sie Verkäufe auf einem anderen Gerät und führen Sie sie anschließend zusammen.</li>
+  <li><b>Mobiler Export und Import:</b> Erfassen Sie Verkäufe auf einem anderen Gerät mit einer <b>.pasbel</b>-Datei (mit „Mobiler Export“ im Haupt-Geschäftsjahr erstellt und mit „Öffnen“ geöffnet) und führen Sie sie danach mit „Mobiler Import“ zusammen. Die auf dem anderen Gerät erfassten Tickets werden dem Geschäftsjahr hinzugefügt, und seine Sitzung wird nur übernommen, wenn keine Sitzung geöffnet ist.</li>
 </ul>
 """,
         "en": """
@@ -6816,7 +6816,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   </li>
   <li><b>Closing and count:</b> enter the count of banknotes and coins. ASB€L generates a cash sheet PDF, which serves as a supporting document.</li>
   <li><b>Delete:</b> removes one row or resets the whole session.</li>
-  <li><b>Nomad export and merge:</b> enter sales on another device, then merge them.</li>
+  <li><b>Nomad export and import:</b> enter sales on another device with a <b>.pasbel</b> file (created with "Nomad Export" from the main fiscal year, opened with "Open"), then merge it with "Nomad Import". The tickets entered on the other device are added to the fiscal year, and its session is only adopted when no session is open.</li>
 </ul>
 """,
     },
@@ -7387,6 +7387,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Enregistrer et Exporter :</b> Le menu <b>Fichier</b> regroupe Nouveau, Ouvrir, <b>Enregistrer</b> (Ctrl+S, dans le conteneur actuel) et <b>Exporter</b> (sous un autre nom ou à un autre emplacement). L'exercice est aussi enregistré automatiquement à la fermeture de l'application.</li>
   <li><b>Gel d'Exercice (Lecture seule) :</b> Lorsque les comptes annuels sont approuvés en Assemblée Générale, geler l'exercice (menu <b>Fichier</b>) empêche toute modification accidentelle des écritures.</li>
   <li><b>Report à Nouveau Automatique :</b> Lors de la création de l'exercice N+1, l'assistant calcule automatiquement les soldes de clôture de banque et de caisse pour les reporter au 1er janvier.</li>
+  <li><b>Fichier nomade (.pasbel) :</b> version allégée du conteneur, limitée aux campagnes et au comptoir, à transporter sur un autre appareil puis à fusionner dans l'exercice (voir les modules Campagnes et Comptoir). Il n'est pas chiffré.</li>
 </ul>
 """,
         "nl": """
@@ -7399,6 +7400,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Opslaan en Exporteren:</b> Het menu <b>Bestand</b> bundelt Nieuw, Openen, <b>Opslaan</b> (Ctrl+S, in de huidige container) en <b>Exporteren</b> (onder een andere naam of op een andere locatie). Het boekjaar wordt ook automatisch opgeslagen wanneer de applicatie wordt gesloten.</li>
   <li><b>Boekjaar Bevriezen (Alleen-lezen):</b> Zodra de jaarrekening door de Algemene Vergadering is goedgekeurd, voorkomt het bevriezen van het boekjaar (menu <b>Bestand</b>) elke onbedoelde wijziging van de inschrijvingen.</li>
   <li><b>Automatische Overdracht:</b> Bij het aanmaken van boekjaar N+1 berekent de wizard automatisch de eindsaldi van bank en kas om ze over te dragen naar 1 januari.</li>
+  <li><b>Nomadisch bestand (.pasbel):</b> afgeslankte versie van de container, beperkt tot de campagnes en de kassa, om op een ander toestel mee te nemen en daarna in het boekjaar samen te voegen (zie de modules Campagnes en Kassa). Het is niet versleuteld.</li>
 </ul>
 """,
         "de": """
@@ -7411,6 +7413,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Speichern und Exportieren:</b> Das Menü <b>Datei</b> bündelt Neu, Öffnen, <b>Speichern</b> (Strg+S, im aktuellen Container) und <b>Exportieren</b> (unter anderem Namen oder an einem anderen Ort). Das Geschäftsjahr wird beim Schließen der Anwendung außerdem automatisch gespeichert.</li>
   <li><b>Geschäftsjahr Einfrieren (Nur Lesen):</b> Sobald der Jahresabschluss von der Hauptversammlung genehmigt wurde, verhindert das Einfrieren des Geschäftsjahres (Menü <b>Datei</b>) jede versehentliche Änderung der Einträge.</li>
   <li><b>Automatischer Saldovortrag:</b> Beim Anlegen des Geschäftsjahres N+1 berechnet der Assistent automatisch die Schlusssalden von Bank und Kasse und überträgt sie auf den 1. Januar.</li>
+  <li><b>Nomadendatei (.pasbel):</b> abgespeckte Version des Containers, beschränkt auf Aktionen und Kasse, die auf ein anderes Gerät mitgenommen und danach in das Geschäftsjahr zusammengeführt wird (siehe die Module Aktionen und Kasse). Sie ist nicht verschlüsselt.</li>
 </ul>
 """,
         "en": """
@@ -7423,6 +7426,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
   <li><b>Save and Export:</b> The <b>File</b> menu gathers New, Open, <b>Save</b> (Ctrl+S, in the current container) and <b>Export</b> (under another name or to another location). The fiscal year is also saved automatically when the application is closed.</li>
   <li><b>Fiscal Year Freeze (Read-only):</b> Once the annual accounts are approved by the General Assembly, freezing the fiscal year (<b>File</b> menu) prevents any accidental modification of the entries.</li>
   <li><b>Automatic Carry-over:</b> When creating fiscal year N+1, the wizard automatically calculates the closing balances of bank and cash and carries them over to 1 January.</li>
+  <li><b>Nomad file (.pasbel):</b> a lightweight version of the container, limited to the campaigns and the counter, to carry to another device and then merge into the fiscal year (see the Campaigns and Counter modules). It is not encrypted.</li>
 </ul>
 """,
     },
