@@ -12,6 +12,7 @@ Ce document décrit l'organisation technique d'ASB€L : couches, modules, cycle
 3. **Persistance Autonome (.asbel)** : L'ensemble des données d'un exercice comptable est stocké dans un conteneur `.asbel` (archive ZIP compressée), accompagné d'un contrôle d'intégrité SHA-256. Aucune donnée ne quitte l'ordinateur.
 4. **Un objet, un chemin d'import** : chaque objet s'importe depuis le module qui le définit, sans façade ni réexportation.
 5. **Règles transverses dans `CONVENTIONS.md`** : types monétaires (`Decimal`), interface sans émoji, internationalisation, nommage et JSON y sont détaillés et ne sont pas répétés ici.
+6. **Un document à jour** : tout module, manager ou format de fichier ajouté, renommé ou supprimé est répercuté dans l'arbre des dossiers, dans la section « Formats de fichiers » et dans la table « Où trouver quoi » ci-dessous. Ce document doit permettre de localiser n'importe quelle fonctionnalité sans parcourir le code.
 
 ---
 
@@ -50,6 +51,8 @@ asbel/
 │       ├── filenames.py       # Noms des fichiers de données du conteneur
 │       ├── session_files.py   # Lecture et écriture JSON (read_session_json, write_session_json, read_json_file)
 │       ├── money.py           # to_money, to_decimal, quantize_money
+│       ├── encryption.py      # Chiffrement par mot de passe des conteneurs (DecryptionError)
+│       ├── entry_ids.py       # next_entry_id : numérotation des écritures du livre-journal
 │       ├── organization.py    # Métadonnées de l'association
 │       ├── validators.py      # Validateurs (BCE, IBAN, communication structurée, NRN)
 │       ├── structured_reference.py, formatters.py, pdf_fonts.py, supporting_docs.py
