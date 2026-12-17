@@ -1,5 +1,5 @@
 """
-Tests unitaires pour le SidebarManager (Gestionnaire de navigation latérale).
+Unit tests of the SidebarManager (side navigation manager).
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -34,16 +34,16 @@ class TestSidebarManager(unittest.TestCase):
         self.assertEqual(len(sidebar.buttons), 2)
         self.assertFalse(sidebar.collapsed)
 
-        # Sélectionner le module 1
+        # Select the module 1
         sidebar.select_module(1)
         self.assertEqual(sidebar.current_index, 1)
         self.assertEqual(selected_idx[0], 1)
 
-        # Réduire la barre latérale
+        # Collapse the sidebar
         sidebar.toggle_collapse()
         self.assertTrue(sidebar.collapsed)
 
-        # Développer la barre latérale
+        # Expand the sidebar
         sidebar.toggle_collapse()
         self.assertFalse(sidebar.collapsed)
 

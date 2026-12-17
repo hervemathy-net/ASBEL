@@ -473,7 +473,7 @@ def launch_campaign(parent_widget, on_updated=None):
     form_lay = QFormLayout()
     form_lay.setVerticalSpacing(10)
 
-    # 1. Nom de l'événement et sous-catégorie
+    # 1. Event name and subcategory
     txt_op_name = QLineEdit()
     txt_op_name.setPlaceholderText(I18nManager.tr("cp_wizard_name_hint"))
     form_lay.addRow(I18nManager.tr("cp_wizard_name"), txt_op_name)
@@ -482,7 +482,7 @@ def launch_campaign(parent_widget, on_updated=None):
     txt_cat.setPlaceholderText(I18nManager.tr("cp_wizard_category_hint"))
     form_lay.addRow(I18nManager.tr("cp_wizard_category"), txt_cat)
 
-    # 2. Fichier CSV Destinataires
+    # 2. CSV file of the recipients
     lay_csv = QHBoxLayout()
     txt_csv_path = QLineEdit()
     txt_csv_path.setReadOnly(True)
@@ -501,7 +501,7 @@ def launch_campaign(parent_widget, on_updated=None):
 
     form_vbox.addLayout(form_lay)
 
-    # 3. Catalogue Structuré de Produits et Prix
+    # 3. Structured catalog of products and prices
     grp_cat = QGroupBox(I18nManager.tr("cp_wizard_catalog"))
     lay_grp_cat = QVBoxLayout(grp_cat)
     lay_grp_cat.setSpacing(8)
@@ -581,12 +581,12 @@ def launch_campaign(parent_widget, on_updated=None):
     lay_grp_cat.addWidget(tbl_catalog)
     form_vbox.addWidget(grp_cat)
 
-    # 4. Choix du modèle de mise en page
+    # 4. Choice of the page layout
     grp_mode = QGroupBox(I18nManager.tr("cp_wizard_layout"))
     lay_grp_mode = QVBoxLayout(grp_mode)
     lay_grp_mode.setSpacing(10)
 
-    # Modèle 1
+    # Layout 1
     lay_m1_hdr = QHBoxLayout()
     lay_m1_hdr.setContentsMargins(0, 2, 0, 2)
     radio_m1 = QRadioButton(I18nManager.tr("cp_wizard_model1"))
@@ -605,7 +605,7 @@ def launch_campaign(parent_widget, on_updated=None):
     lbl_m1_desc.setObjectName("subText")
     lbl_m1_desc.setWordWrap(True)
 
-    # Modèle 2
+    # Layout 2
     lay_m2_hdr = QHBoxLayout()
     lay_m2_hdr.setContentsMargins(0, 2, 0, 2)
     radio_m2 = QRadioButton(I18nManager.tr("cp_wizard_model2"))
@@ -629,7 +629,7 @@ def launch_campaign(parent_widget, on_updated=None):
     lay_grp_mode.addWidget(lbl_m2_desc)
     form_vbox.addWidget(grp_mode)
 
-    # 5. Modèle PDF de fond
+    # 5. Background PDF template
     form_pdf = QFormLayout()
     lay_pdf = QHBoxLayout()
     txt_pdf_path = QLineEdit()
@@ -668,7 +668,7 @@ def launch_campaign(parent_widget, on_updated=None):
     scroll.setWidget(scroll_content)
     main_layout.addWidget(scroll, 1)
 
-    # Boutons d'action
+    # Action buttons
     lay_action_btns = QHBoxLayout()
     btn_gen = create_button(I18nManager.tr("cp_wizard_generate"), role="primary", icon="save", tooltip=I18nManager.tr("cp_wizard_generate_tooltip"))
     btn_close = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)

@@ -17,8 +17,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ## 🟢 Priorité 4 : CONFORMITÉ AUX CONVENTIONS
 
 ### 4.1 Docstrings en anglais (§5.9)
-- **Symptôme** : `table.py`, `export.py` et `help.py` (`ui/managers/`) sont traduits. Il peut rester des docstrings et des commentaires en français dans d'autres fichiers (le `grep` sur « Gestionnaire », « Retourne » ou « Crée » ne les trouve pas tous).
-- **Piste de correction** : chercher les lignes de commentaire ou de docstring contenant des accents (`grep -rnE '^\s*(#|""").*[àâçéèêëîïôùûü]' --include=*.py core ui main.py tests`), hors `core/managers/i18n.py` où le français est un texte affiché, puis les traduire en anglais.
+- **Symptôme** : les docstrings et commentaires accentués sont traduits (`ui/managers/`, `campaign_dialogs.py`, `test_sidebar.py`). Il peut rester des commentaires français sans accent ou placés en fin de ligne.
+- **Piste de correction** : chercher quelques mots français courants (`grep -rnE '#.*\b(le|la|les|des|du|de|pour|avec|dans|sans|une?)\b' --include=*.py core ui main.py tests`), hors `core/managers/i18n.py` où le français est un texte affiché, traduire ce qui reste, puis supprimer cette tâche.
 
 ### 4.2 `print` résiduels
 - **Symptôme** : `print` dans `ui/dialogs/messages.py:90` et dans `ui/utils/assets.py` (lignes 41 et 49, diagnostic des polices).
