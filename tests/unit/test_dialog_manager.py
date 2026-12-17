@@ -1,5 +1,5 @@
 """
-Tests unitaires pour le sous-système DialogManager (ui/components/dialog_manager.py).
+Tests unitaires pour le sous-système DialogManager (ui/managers/dialog.py).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 

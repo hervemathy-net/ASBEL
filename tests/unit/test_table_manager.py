@@ -1,5 +1,5 @@
 """
-Tests unitaires pour le sous-système TableManager (ui/components/table_manager.py).
+Tests unitaires pour le sous-système TableManager (ui/managers/table.py).
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
