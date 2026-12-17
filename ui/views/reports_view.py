@@ -174,9 +174,7 @@ class ReportsView(BaseResponsiveView):
             return
 
         default_name = self._file_name(key)
-        target_path = ask_file_path(
-            self, I18nManager.tr(f"report_dialog_{key}"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name
-        )
+        target_path = ask_file_path(self, I18nManager.tr(f"report_dialog_{key}"), I18nManager.tr("pdf_files_filter"), mode="save", default_name=default_name)
         if not target_path:
             return
 
