@@ -16,10 +16,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ## 🔴 Priorité 1 : ROBUSTESSE ET INTÉGRITÉ DES DONNÉES (AVANT PRODUCTION)
 
-### 1.1 Écriture atomique et sauvegarde des JSON
-- **Symptôme** : à vérifier dans `write_session_json` (`core/utils/session_files.py`) : une coupure pendant l'écriture peut laisser un JSON tronqué.
-- **Piste de correction** : écrire dans un fichier temporaire du même dossier puis `os.replace`. Confirmer qu'une copie `.bak` est faite avant d'écraser le conteneur `.asbel`, et définir le comportement si le conteneur est corrompu (`validate_container_integrity` : message traduit, pas de plantage).
-
 ### 1.2 Version du format de données
 - **Symptôme** : les anciens conteneurs ne sont plus lus (CONVENTIONS §6), mais `meta.json` ne porte pas de numéro de version du format, donc un conteneur d'une autre version ne peut pas être refusé proprement.
 - **Piste de correction** : ajouter une clé `format_version` dans `meta.json` (constante dans `core/utils/filenames.py` ou `core/managers/container.py`) et refuser avec un message traduit un conteneur de version inconnue. Écrire aussi cette clé dans le `meta.json` des `.pasbel` (`NomadManager.create_package`) et la contrôler dans `NomadManager.merge_package`.

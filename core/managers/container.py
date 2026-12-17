@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from core.managers.i18n import I18nManager
+from core.managers.session import SessionManager
 from core.utils.encryption import DecryptionError, decrypt_data, encrypt_data, is_encrypted_file
 from core.utils.filenames import DEADLINES_FILE, JOURNAL_FILE, MEMBERS_FILE, META_FILE
 from core.utils.session_files import write_json_file
@@ -120,7 +121,8 @@ class AsbelContainerManager:
 
         ``meta.json`` is updated first (application name, format version, year).
         The archive is written to a temporary file and moved into place atomically, so an
-        existing container is never lost when the operation fails.
+        existing container is never lost when the operation fails. The container being replaced
+        is first copied to a ``.bak`` file next to it.
 
         Args:
             asbel_path: Path of the container to write.
@@ -172,6 +174,11 @@ class AsbelContainerManager:
             raise
 
         if tmp_file.exists():
+            if target.exists():
+                try:
+                    SessionManager.create_automatic_backup(str(target))
+                except Exception as err:
+                    logger.warning(f"Cannot back up '{target}' before overwriting it: {err}")
             os.replace(tmp_file, target)
         return target
 
@@ -186,7 +193,8 @@ class AsbelContainerManager:
             password: Password of an encrypted container (ignored for a plain one).
 
         Returns:
-            On failure, ``{"success": False, "error": <message>}``, with ``"wrong_password": True`` added when
+            On failure (including a container whose data files are corrupted, which is refused),
+            ``{"success": False, "error": <message>}``, with ``"wrong_password": True`` added when
             the container is encrypted and the password is missing or wrong. On success, a dictionary with
             ``success``, ``year``, ``meta`` (content of ``meta.json``), ``path`` (the container) and
             ``integrity`` (see ``validate_container_integrity``).
@@ -218,7 +226,12 @@ class AsbelContainerManager:
 
         integrity = AsbelContainerManager.validate_container_integrity(destination)
         if not integrity["valid"]:
-            logger.warning(f"Container integrity is partial: {integrity['errors']}")
+            logger.error(f"Container refused, corrupted data files: {integrity['errors']}")
+            return {
+                "success": False,
+                "error": I18nManager.tr("cn_corrupted").format(error="<br>".join(integrity["errors"])),
+                "integrity": integrity,
+            }
 
         meta_file = destination / META_FILE
         meta = {"year": 2026}
