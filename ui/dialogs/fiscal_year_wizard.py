@@ -4,6 +4,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
+import datetime
 import json
 import os
 import shutil
@@ -187,8 +188,8 @@ def new_fiscal_year_wizard(parent_widget):
     """
     main_win = _find_main_window(parent_widget)
     container_path = getattr(main_win, "container_path", None)
-    current_year = getattr(main_win, "active_year", 2026)
-    default_new_year = int(current_year or 2026) + 1
+    current_year = getattr(main_win, "active_year", None)
+    default_new_year = int(current_year) + 1 if current_year else datetime.date.today().year
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("fw_wizard_dialog"))
 

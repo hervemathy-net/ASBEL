@@ -4,13 +4,16 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
+import datetime
 import json
 
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import DEFAULT_RECIPIENT, LegalCalendarManager
 from core.managers.session import SessionManager
 from core.models.deadline import DEADLINE_DONE, DEADLINE_EXEMPT, LegalDeadline
+from core.utils.filenames import META_FILE
 from core.utils.organization import get_organization_metadata
+from core.utils.session_files import read_session_json
 from ui.components.material_table import MaterialTable
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import ask_confirmation, ask_text, show_message
@@ -42,8 +45,12 @@ def _log_ignored(err):
 
 
 def _active_year() -> int:
-    """Return the year of the active fiscal year (2026 when unavailable)."""
-    return int(get_organization_metadata().get("year", 2026))
+    """Return the year of the active fiscal year, or the current year when none is open."""
+    meta = read_session_json(META_FILE, {})
+    try:
+        return int(meta["year"])
+    except (KeyError, TypeError, ValueError):
+        return datetime.date.today().year
 
 
 def is_deadline_overdue(item, active_year: int = 2026) -> bool:

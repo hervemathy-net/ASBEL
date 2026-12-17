@@ -17,8 +17,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
 
 ### 3.4 Année codée en dur dans `MainWindow`
-- **Symptôme** : `MainWindow.active_year` vaut `None` sans exercice ouvert (corrigé dans `main_window.py` et `documents_archive_view.py`), mais d'autres lectures gardent un repli `2026` : `getattr(main_win, "active_year", 2026)` dans `ui/dialogs/fiscal_year_wizard.py:190`, `_active_year()` dans `ui/dialogs/legal_dialogs.py` et `ui/views/regulatory_tools_view.py`, et les paramètres `active_year: int = 2026` de `core/managers/legal_calendar.py` (`LegalCalendarManager`) et de `is_deadline_overdue` (`legal_dialogs.py`).
-- **Piste de correction** : vérifier que ces appelants gèrent `None` (garde `require_fiscal_year` ou année courante) et retirer les valeurs par défaut en dur, en rendant `active_year` obligatoire dans `LegalCalendarManager` (adapter `tests/unit/test_legal_calendar.py`).
+- **Symptôme** : les lectures de l'année dans les vues et les dialogues sont corrigées (`main_window.py`, `documents_archive_view.py`, `fiscal_year_wizard.py`, `legal_dialogs.py`). Il reste des valeurs par défaut `2026` dans `core/managers/legal_calendar.py` (`year` ou `active_year` de huit méthodes de `LegalCalendarManager`) et dans `is_deadline_overdue` (`ui/dialogs/legal_dialogs.py`). Le paramètre `year` de `get_default_deadlines` n'est pas utilisé.
+- **Piste de correction** : `grep` des appelants, rendre l'année obligatoire (ou supprimer `is_deadline_overdue` si elle n'a aucun appelant), supprimer le paramètre inutilisé de `get_default_deadlines` (appel dans `fiscal_year_wizard.py`) et adapter `tests/unit/test_legal_calendar.py`.
 
 ---
 
