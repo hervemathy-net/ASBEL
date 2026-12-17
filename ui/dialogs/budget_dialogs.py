@@ -37,9 +37,7 @@ def edit_budget(parent_widget, on_updated=None):
     if not require_fiscal_year(parent_widget, I18nManager.tr("budget_forecast_title")):
         return
 
-    dlg = DialogManager.create_dialog(
-        parent_widget, I18nManager.tr("budget_forecast_title"), min_width=720, min_height=560
-    )
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("budget_forecast_title"), min_width=720, min_height=560)
     dlg.setWindowTitle(I18nManager.tr("bd_window"))
     apply_window_icon(dlg)
 
