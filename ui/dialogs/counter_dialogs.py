@@ -15,7 +15,7 @@ from core.managers.nomad import NomadManager
 from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
 from core.utils.entry_ids import assign_entry_ids
-from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE
+from core.utils.filenames import CAMPAIGNS_FILE, DOCUMENTS_DIR, JOURNAL_FILE, MEMBERS_FILE
 from core.utils.money import to_money
 from core.utils.organization import get_organization_metadata, load_metadata
 from core.utils.session_files import read_session_json, write_session_json
@@ -799,7 +799,9 @@ def reconcile_counter(parent_widget, on_updated=None):
     journal_data = read_session_json(JOURNAL_FILE, [])
     # A ticket keeps the id of the entry that paid it, so every entry needs one
     ids_assigned = assign_entry_ids(journal_data)
-    result = CounterManager.match_payments(session, parent_widget.counter_data, journal_data)
+    # Entries already matched with a campaign order or carrying the reference of a member are not counter deposits
+    foreign_ids = CounterManager.get_foreign_ids(journal_data, read_session_json(CAMPAIGNS_FILE, []), read_session_json(MEMBERS_FILE, []))
+    result = CounterManager.match_payments(session, parent_widget.counter_data, journal_data, foreign_ids)
     matched = result["qr"] + result["cash"] + result["card"]
 
     if ids_assigned or matched:

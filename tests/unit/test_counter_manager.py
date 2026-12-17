@@ -88,6 +88,33 @@ def test_cash_and_card_with_the_same_amount_use_two_entries():
     assert result["ambiguous"] == 2
 
 
+def test_entry_matched_with_a_campaign_order_is_not_a_cash_deposit():
+    session = make_session()
+    entry = make_entry(1, 120.0)
+    foreign = CounterManager.get_foreign_ids([entry], [{"journal_entry_id": 1}], [])
+    assert foreign == {"1"}
+    result = CounterManager.match_payments(session, [], [entry], foreign)
+    assert result["cash"] == 0
+    assert session["closing"]["cash_entry_id"] is None
+    assert "supporting_doc" not in entry
+
+
+def test_entry_with_the_reference_of_a_member_is_not_a_cash_deposit():
+    session = make_session()
+    entry = make_entry(1, 120.0, note="Cotisation 090/9337/55493")
+    foreign = CounterManager.get_foreign_ids([entry], [], [{"structured_reference": "+++090/9337/55493+++"}])
+    assert foreign == {"1"}
+    assert CounterManager.match_payments(session, [], [entry], foreign)["cash"] == 0
+
+
+def test_unrelated_entry_stays_a_candidate():
+    session = make_session()
+    entry = make_entry(2, 120.0)
+    foreign = CounterManager.get_foreign_ids([entry], [{"structured_reference": "+++090/9337/55493+++"}], [])
+    assert foreign == set()
+    assert CounterManager.match_payments(session, [], [entry], foreign)["cash"] == 1
+
+
 def test_has_pending_until_everything_is_matched():
     session = make_session()
     ticket = {"total": 5.0, "structured_reference": "+++090/9337/55493+++"}

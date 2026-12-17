@@ -49,7 +49,43 @@ class CounterManager:
         return any(to_money(closing.get(amount_key)) > Decimal("0.00") and closing.get(entry_key) is None for amount_key, entry_key, _result in _GROUPS)
 
     @classmethod
-    def match_payments(cls, session: dict[str, Any], tickets: list[dict[str, Any]], journal: list[dict[str, Any]]) -> dict[str, int]:
+    def get_foreign_ids(cls, journal: list[dict[str, Any]], orders: list[dict[str, Any]], members: list[dict[str, Any]]) -> set[str]:
+        """
+        Find the journal entries that belong to a campaign order or to the dues of a member.
+
+        Such an entry is not a deposit of the counter, even when its amount is the same. It is foreign to the counter
+        when an order was matched with it (``journal_entry_id``), or when it carries the structured reference of an
+        order or of a member.
+
+        Args:
+            journal: Journal entries (dictionaries).
+            orders: Orders of the campaigns.
+            members: Members of the association.
+
+        Returns:
+            The ids (as text) of the entries to leave out of the counter reconciliation.
+        """
+        foreign = {str(order["journal_entry_id"]) for order in orders if order.get("journal_entry_id") is not None}
+        references = {normalize_reference(item.get("structured_reference", "")) for item in (*orders, *members)}
+        references.discard("")
+        if not references:
+            return foreign
+        for entry in journal:
+            if entry.get("entry_id") is None:
+                continue
+            texts = [normalize_reference(entry.get(key, "")) for key in ("reason", "note", "counterparty")]
+            if any(reference in text for reference in references for text in texts):
+                foreign.add(str(entry["entry_id"]))
+        return foreign
+
+    @classmethod
+    def match_payments(
+        cls,
+        session: dict[str, Any],
+        tickets: list[dict[str, Any]],
+        journal: list[dict[str, Any]],
+        excluded_ids: set[str] | None = None,
+    ) -> dict[str, int]:
         """
         Match the elements of a closed session with the income entries of the journal.
 
@@ -60,6 +96,8 @@ class CounterManager:
             session: Configuration of the counter session (with its ``closing``).
             tickets: Tickets of the session.
             journal: Journal entries (dictionaries).
+            excluded_ids: Ids (as text) of the entries that cannot be the cash deposit nor the card total
+                (see ``get_foreign_ids``).
 
         Returns:
             The numbers of newly matched elements: ``qr``, ``cash`` and ``card``, plus ``check`` (QR payments found
@@ -70,7 +108,8 @@ class CounterManager:
         if not isinstance(closing, dict):
             return result
 
-        claimed = {str(ticket["journal_entry_id"]) for ticket in tickets if ticket.get("journal_entry_id") is not None}
+        claimed = {str(entry_id) for entry_id in (excluded_ids or ())}
+        claimed.update(str(ticket["journal_entry_id"]) for ticket in tickets if ticket.get("journal_entry_id") is not None)
         claimed.update(str(closing[entry_key]) for _amount, entry_key, _result in _GROUPS if closing.get(entry_key) is not None)
         incomes = [(entry, to_money(entry.get("income"))) for entry in journal if entry.get("entry_id") is not None]
         incomes = [(entry, income) for entry, income in incomes if income > Decimal("0.00")]
