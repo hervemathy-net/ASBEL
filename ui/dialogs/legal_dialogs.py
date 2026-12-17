@@ -10,7 +10,7 @@ import json
 from core.managers.i18n import I18nManager
 from core.managers.legal_calendar import DEFAULT_RECIPIENT, LegalCalendarManager
 from core.managers.session import SessionManager
-from core.models.deadline import DEADLINE_DONE, DEADLINE_EXEMPT, LegalDeadline
+from core.models.deadline import DEADLINE_DONE, DEADLINE_EXEMPT
 from core.utils.filenames import META_FILE
 from core.utils.organization import get_organization_metadata
 from core.utils.session_files import read_session_json
@@ -51,21 +51,6 @@ def _active_year() -> int:
         return int(meta["year"])
     except (KeyError, TypeError, ValueError):
         return datetime.date.today().year
-
-
-def is_deadline_overdue(item, active_year: int = 2026) -> bool:
-    """
-    Check whether a legal deadline is overdue.
-
-    Args:
-        item: a ``LegalDeadline`` or its dictionary form.
-        active_year: year of the fiscal year in progress.
-
-    Returns:
-        True when the deadline has passed and is not marked as done.
-    """
-    deadline = LegalDeadline.from_dict(item) if isinstance(item, dict) else item
-    return LegalCalendarManager.is_overdue(deadline, active_year)
 
 
 def edit_organization_details(parent_widget):

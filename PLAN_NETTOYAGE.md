@@ -17,8 +17,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
 
 ### 3.4 Année codée en dur dans `MainWindow`
-- **Symptôme** : les lectures de l'année dans les vues et les dialogues sont corrigées (`main_window.py`, `documents_archive_view.py`, `fiscal_year_wizard.py`, `legal_dialogs.py`). Il reste des valeurs par défaut `2026` dans `core/managers/legal_calendar.py` (`year` ou `active_year` de huit méthodes de `LegalCalendarManager`) et dans `is_deadline_overdue` (`ui/dialogs/legal_dialogs.py`). Le paramètre `year` de `get_default_deadlines` n'est pas utilisé.
-- **Piste de correction** : `grep` des appelants, rendre l'année obligatoire (ou supprimer `is_deadline_overdue` si elle n'a aucun appelant), supprimer le paramètre inutilisé de `get_default_deadlines` (appel dans `fiscal_year_wizard.py`) et adapter `tests/unit/test_legal_calendar.py`.
+- **Symptôme** : les lectures de l'année dans les vues et les dialogues sont corrigées, ainsi que `is_overdue`, `get_overdue_deadlines`, `get_next_upcoming_deadline` et `get_summary` (année obligatoire). Il reste `year: int = 2026` dans `LegalCalendarManager.load_deadlines`, `add_deadline`, `toggle_deadline_status` et `delete_deadline` (`core/managers/legal_calendar.py`). Ce paramètre est devenu inutile : `load_deadlines` ne s'en sert plus.
+- **Piste de correction** : retirer `year` de ces quatre méthodes et de leurs appelants : `ui/dialogs/legal_dialogs.py`, `ui/dialogs/member_dialogs.py:263`, les appels internes de `get_overdue_deadlines`, `get_next_upcoming_deadline` et `get_summary`, et `tests/unit/test_legal_calendar.py`.
 
 ---
 

@@ -53,7 +53,7 @@ class LegalCalendarManager:
     """
 
     @classmethod
-    def get_default_deadlines(cls, year: int = 2026) -> list[LegalDeadline]:
+    def get_default_deadlines(cls) -> list[LegalDeadline]:
         """Return the standard deadlines of a fiscal year, as typed objects."""
         return [LegalDeadline.from_dict(d) for d in DEFAULT_LEGAL_DEADLINES]
 
@@ -70,7 +70,7 @@ class LegalCalendarManager:
             if deadlines:
                 return deadlines
 
-        defaults = cls.get_default_deadlines(year)
+        defaults = cls.get_default_deadlines()
         cls.save_deadlines(defaults)
         return defaults
 
@@ -120,7 +120,7 @@ class LegalCalendarManager:
         return deadlines
 
     @classmethod
-    def is_overdue(cls, deadline: LegalDeadline, active_year: int = 2026) -> bool:
+    def is_overdue(cls, deadline: LegalDeadline, active_year: int) -> bool:
         """
         Tell whether a deadline is past and not yet fulfilled.
 
@@ -134,12 +134,12 @@ class LegalCalendarManager:
         return due is not None and datetime.date.today() > due
 
     @classmethod
-    def get_overdue_deadlines(cls, active_year: int = 2026) -> list[LegalDeadline]:
+    def get_overdue_deadlines(cls, active_year: int) -> list[LegalDeadline]:
         """Return the deadlines that are past and not fulfilled."""
         return [d for d in cls.load_deadlines(active_year) if cls.is_overdue(d, active_year)]
 
     @classmethod
-    def get_next_upcoming_deadline(cls, active_year: int = 2026) -> LegalDeadline | None:
+    def get_next_upcoming_deadline(cls, active_year: int) -> LegalDeadline | None:
         """
         Return the next deadline to fulfil.
 
@@ -157,7 +157,7 @@ class LegalCalendarManager:
         return upcoming[0] if upcoming else pending[0]
 
     @classmethod
-    def get_summary(cls, active_year: int = 2026) -> dict[str, Any]:
+    def get_summary(cls, active_year: int) -> dict[str, Any]:
         """
         Return a summary for the dashboard.
 

@@ -578,7 +578,7 @@ def new_fiscal_year_wizard(parent_widget):
         with open(tmp_path / META_FILE, "w", encoding="utf-8") as f:
             json.dump(meta_data, f, indent=2, ensure_ascii=False)
 
-        default_deadlines = [deadline.to_dict() for deadline in LegalCalendarManager.get_default_deadlines(new_year)]
+        default_deadlines = [deadline.to_dict() for deadline in LegalCalendarManager.get_default_deadlines()]
         with open(tmp_path / DEADLINES_FILE, "w", encoding="utf-8") as f:
             json.dump(default_deadlines, f, indent=2, ensure_ascii=False)
 
