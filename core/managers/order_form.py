@@ -99,9 +99,7 @@ def read_recipients(csv_path: str) -> list[list[str]]:
     return rows
 
 
-def draw_wrapped_centred_text(
-    pdf, text: str, cx: float, y_top: float, max_w_mm: float, font_name: str, font_size: float, color, leading_mm: float = 3.5
-):
+def draw_wrapped_centred_text(pdf, text: str, cx: float, y_top: float, max_w_mm: float, font_name: str, font_size: float, color, leading_mm: float = 3.5):
     """
     Draw a text centred on ``cx``, wrapped on several lines so that none is wider than ``max_w_mm``.
 

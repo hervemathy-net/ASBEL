@@ -65,24 +65,12 @@ class CounterView(BaseResponsiveView):
         self.lbl_session_info.setWordWrap(True)
         act_lay.addWidget(self.lbl_session_info)
 
-        self.open_button = create_button(
-            I18nManager.tr("open_counter"), role="secondary", icon="counter", on_click=self._open_counter_action
-        )
-        self.sale_button = create_button(
-            I18nManager.tr("direct_sale"), role="secondary", icon="cash", on_click=self._collect_payment_action
-        )
-        self.close_button = create_button(
-            I18nManager.tr("counter_close"), role="secondary", icon="refresh", on_click=self._close_counter_action
-        )
-        self.delete_button = create_button(
-            I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_counter_action
-        )
-        self.export_button = create_button(
-            I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_counter_action
-        )
-        self.merge_button = create_button(
-            I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_counter_action
-        )
+        self.open_button = create_button(I18nManager.tr("open_counter"), role="secondary", icon="counter", on_click=self._open_counter_action)
+        self.sale_button = create_button(I18nManager.tr("direct_sale"), role="secondary", icon="cash", on_click=self._collect_payment_action)
+        self.close_button = create_button(I18nManager.tr("counter_close"), role="secondary", icon="refresh", on_click=self._close_counter_action)
+        self.delete_button = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_counter_action)
+        self.export_button = create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_counter_action)
+        self.merge_button = create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_counter_action)
         buttons = [
             self.open_button,
             self.sale_button,
@@ -159,10 +147,7 @@ class CounterView(BaseResponsiveView):
         if status == "closed" or not event_name:
             status_title = I18nManager.tr("ct_status_title")
             closed_hint = I18nManager.tr("ct_closed_hint").format(button=I18nManager.tr("open_counter"))
-            self.lbl_session_info.setText(
-                f"<b>{status_title}</b> <font color='{ThemeManager.get_color_hex('subtext')}'>"
-                f"<i>{closed_hint}</i></font>"
-            )
+            self.lbl_session_info.setText(f"<b>{status_title}</b> <font color='{ThemeManager.get_color_hex('subtext')}'><i>{closed_hint}</i></font>")
         else:
             if self.session_config.get("formula") == "tickets":
                 formula_text = I18nManager.tr("ct_formula_tickets")
@@ -184,13 +169,9 @@ class CounterView(BaseResponsiveView):
                 ticket_item = TableManager.format_cell_item(ticket.get("ticket_id", f"TK-{index + 1:03d}"), align="center")
                 time_item = TableManager.format_cell_item(ticket.get("timestamp", "—"), align="center")
                 detail_item = TableManager.format_cell_item(ticket.get("detail", I18nManager.tr("ct_default_detail")))
-                mode_item = TableManager.format_cell_item(
-                    get_payment_mode_label(str(ticket.get("mode", PAYMENT_CASH))), align="center"
-                )
+                mode_item = TableManager.format_cell_item(get_payment_mode_label(str(ticket.get("mode", PAYMENT_CASH))), align="center")
                 total_item = TableManager.format_amount_item(ticket.get("total", 0))
-                status_item = TableManager.format_status_item(
-                    get_ticket_status_label(str(ticket.get("status", TICKET_COLLECTED))), align="center"
-                )
+                status_item = TableManager.format_status_item(get_ticket_status_label(str(ticket.get("status", TICKET_COLLECTED))), align="center")
                 rows.append([ticket_item, time_item, detail_item, mode_item, total_item, status_item])
             TableManager.populate_table(self.material_table, rows)
         else:
