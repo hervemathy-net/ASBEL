@@ -7,16 +7,21 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 import datetime
 import html
 from decimal import Decimal
+from pathlib import Path
 
+from core.managers.counter import CounterManager
 from core.managers.i18n import I18nManager
 from core.managers.pdf_report import PdfReportManager
 from core.managers.session import SessionManager
-from core.utils.filenames import DOCUMENTS_DIR
+from core.utils.entry_ids import assign_entry_ids
+from core.utils.filenames import DOCUMENTS_DIR, JOURNAL_FILE
 from core.utils.money import to_money
 from core.utils.organization import get_organization_metadata, load_metadata
+from core.utils.session_files import read_session_json, write_session_json
 from core.utils.structured_reference import next_structured_reference
+from core.utils.supporting_docs import copy_document
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
-from ui.dialogs.messages import ask_file_path, show_message
+from ui.dialogs.messages import ask_confirmation, ask_file_path, show_message
 from ui.dialogs.payment_dialogs import show_payment_qr
 from ui.managers.dialog import DialogManager
 from ui.managers.factory import create_button
@@ -42,6 +47,7 @@ from ui.utils.assets import apply_window_icon
 # Id of the ticket line recording the initial cash float.
 _FLOAT_TICKET_ID = "FOND-INIT"
 _TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M"
+_DATE_FORMAT = "%Y-%m-%d"
 # Maximum number of different ticket values of formula A
 _MAX_TICKET_VALUES = 3
 
@@ -207,6 +213,14 @@ def open_counter(parent_widget, on_updated=None):
         if dlg_ask.exec() != QDialog.Accepted:
             return
 
+        # A new session erases the tickets: warn when the closed session has not been reconciled yet
+        if (
+            action_mode[0] == "new"
+            and CounterManager.has_pending(parent_widget.session_config, parent_widget.counter_data)
+            and not ask_confirmation(parent_widget, I18nManager.tr("cd_session_running"), I18nManager.tr("cd_unreconciled_warning"))
+        ):
+            return
+
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
     dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_config_window')}")
     dlg.resize(560, 560)
@@ -337,6 +351,10 @@ def collect_payment(parent_widget, on_updated=None):
         on_updated: Optional function called after the sale has been saved.
     """
     if not require_fiscal_year(parent_widget, I18nManager.tr("ct_sale_title")):
+        return
+
+    if parent_widget.session_config.get("status") != "open":
+        show_message(parent_widget, I18nManager.tr("ct_sale_title"), I18nManager.tr("cd_not_open"), "info")
         return
 
     if parent_widget.session_config.get("formula", "tickets") == "tickets":
@@ -618,8 +636,13 @@ def close_counter(parent_widget):
         show_message(parent_widget, I18nManager.tr("counter_close"), I18nManager.tr("cd_no_sales"), "info")
         return
 
+    if parent_widget.session_config.get("status") != "open":
+        show_message(parent_widget, I18nManager.tr("counter_close"), I18nManager.tr("cd_not_open"), "info")
+        return
+
     initial_float = float(parent_widget.session_config.get("initial_float", 100.0))
     electronic_total = sum(float(ticket.get("total", 0.0)) for ticket in parent_widget.counter_data if ticket.get("mode") in (PAYMENT_QR, PAYMENT_CARD))
+    card_total = sum(float(ticket.get("total", 0.0)) for ticket in parent_widget.counter_data if ticket.get("mode") == PAYMENT_CARD)
 
     dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cd_dialog"))
     dlg.setWindowTitle(f"ASB€L — {I18nManager.tr('cd_close_window')}")
@@ -710,27 +733,88 @@ def close_counter(parent_widget):
         if not target_path.lower().endswith(".pdf"):
             target_path += ".pdf"
 
-        SessionManager.get_path(DOCUMENTS_DIR).mkdir(parents=True, exist_ok=True)
+        documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
+        documents_dir.mkdir(parents=True, exist_ok=True)
 
         figures = {"initial": initial_float, "counted": counted, "net": net_cash, "electronic": electronic_total, "total": global_receipts}
         try:
             PdfReportManager.generate_cash_sheet_pdf(event_name, figures, get_organization_metadata(), target_path)
+            # The sheet is archived in the fiscal year, to be attached to the journal entries at the reconciliation
+            doc_name = copy_document(Path(target_path), "", event_name, documents_dir)
         except OSError as err:
             show_message(dlg, I18nManager.tr("error"), I18nManager.tr("report_failed").format(error=err), "error")
             return
 
-        show_message(
-            dlg,
-            I18nManager.tr("cd_closed_title"),
-            I18nManager.tr("cd_closed").format(net=_euro(net_cash), electronic=_euro(electronic_total), total=_euro(global_receipts), file=file_name),
-            "success",
-        )
+        # The session is closed; the bank operations are reconciled later, once they have been imported
+        parent_widget.session_config["status"] = "closed"
+        parent_widget.session_config["closing"] = {
+            "closed_on": datetime.date.today().strftime(_DATE_FORMAT),
+            "net_cash": float(to_money(net_cash)),
+            "card_total": float(to_money(card_total)),
+            "electronic_total": float(to_money(electronic_total)),
+            "total": float(to_money(global_receipts)),
+            "document": doc_name,
+            "cash_entry_id": None,
+            "card_entry_id": None,
+        }
+        parent_widget._save_counter()
+
+        closed_text = I18nManager.tr("cd_closed").format(net=_euro(net_cash), electronic=_euro(electronic_total), total=_euro(global_receipts), file=doc_name)
+        hint = I18nManager.tr("cd_close_reconcile_hint").format(button=I18nManager.tr("reconcile_payments"))
+        show_message(dlg, I18nManager.tr("cd_closed_title"), f"{closed_text}<br><br>{hint}", "success")
         dlg.accept()
 
     btn_pdf = create_button(I18nManager.tr("cd_close_button"), role="primary", icon="pdf", tooltip=I18nManager.tr("cd_close_tooltip"), on_click=generate_report)
 
     lay.addWidget(btn_pdf)
     dlg.exec()
+
+
+def reconcile_counter(parent_widget, on_updated=None):
+    """
+    Match the closed session with the operations imported in the journal and attach the cash sheet to them.
+
+    The QR payments are found by their structured reference, the cash deposit and the card total by their
+    exact amount. It can be run again later: only the elements still pending are examined.
+
+    Args:
+        parent_widget: The counter view (exposing ``session_config`` and ``counter_data``).
+        on_updated: Optional function called after the counter has been modified.
+    """
+    title = I18nManager.tr("ct_reconcile_title")
+    if not require_fiscal_year(parent_widget, title):
+        return
+
+    session = parent_widget.session_config
+    if not isinstance(session.get("closing"), dict):
+        show_message(parent_widget, title, I18nManager.tr("cd_reconcile_not_closed"), "info")
+        return
+
+    journal_data = read_session_json(JOURNAL_FILE, [])
+    # A ticket keeps the id of the entry that paid it, so every entry needs one
+    ids_assigned = assign_entry_ids(journal_data)
+    result = CounterManager.match_payments(session, parent_widget.counter_data, journal_data)
+    matched = result["qr"] + result["cash"] + result["card"]
+
+    if ids_assigned or matched:
+        write_session_json(JOURNAL_FILE, journal_data)
+    if matched:
+        parent_widget._save_counter()
+        if on_updated:
+            on_updated()
+
+    parts = []
+    if matched:
+        parts.append(I18nManager.tr("cd_reconcile_done").format(count=matched, qr=result["qr"], cash=result["cash"], card=result["card"]))
+    if result["check"]:
+        parts.append(I18nManager.tr("cd_reconcile_check").format(count=result["check"]))
+    if result["ambiguous"]:
+        parts.append(I18nManager.tr("cd_reconcile_ambiguous").format(count=result["ambiguous"]))
+    is_pending = CounterManager.has_pending(session, parent_widget.counter_data)
+    parts.append(I18nManager.tr("cd_reconcile_pending" if is_pending else "cd_reconcile_complete"))
+
+    is_clean = not (result["check"] or result["ambiguous"] or is_pending)
+    show_message(parent_widget, title, "<br><br>".join(parts), "success" if is_clean else "warning")
 
 
 def delete_counter(parent_widget, on_updated=None):

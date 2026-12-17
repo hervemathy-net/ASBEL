@@ -3761,6 +3761,96 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Die Kasse wurde vollständig zurückgesetzt und geschlossen.",
         "en": "The cash counter has been completely reset and closed.",
     },
+    # Counter — closing and reconciliation with the journal
+    "ct_reconcile_title": {
+        "fr": "Rapprochement du comptoir caisse",
+        "nl": "Afstemming van de kassa",
+        "de": "Abgleich der Kasse",
+        "en": "Reconciliation of the cash counter",
+    },
+    "ct_reconcile_tooltip": {
+        "fr": "Relier la clôture et les paiements QR du comptoir aux opérations importées dans le journal, et leur joindre la feuille de caisse",
+        "nl": "De afsluiting en de QR-betalingen van de kassa koppelen aan de in het dagboek geïmporteerde verrichtingen en er het kasblad aan toevoegen",
+        "de": "Den Kassenabschluss und die QR-Zahlungen der Kasse mit den ins Journal importierten Vorgängen verknüpfen und ihnen das Kassenblatt beifügen",
+        "en": "Link the counter closing and the QR payments to the operations imported into the journal, and attach the cash sheet to them",
+    },
+    "ct_closed_pending": {
+        "fr": "Session clôturée : {event} (le {date}). Rapprochement avec le journal en attente : importez les opérations bancaires, puis cliquez sur « {button} ».",
+        "nl": "Sessie afgesloten: {event} (op {date}). Afstemming met het dagboek in afwachting: importeer de bankverrichtingen en klik daarna op «{button}».",
+        "de": "Sitzung abgeschlossen: {event} (am {date}). Abgleich mit dem Journal ausstehend: Importieren Sie die Bankvorgänge und klicken Sie dann auf „{button}“.",
+        "en": 'Session closed: {event} (on {date}). Reconciliation with the journal pending: import the bank operations, then click "{button}".',
+    },
+    "ct_closed_done": {
+        "fr": "Session clôturée : {event} (le {date}). Tout est rapproché avec le journal.",
+        "nl": "Sessie afgesloten: {event} (op {date}). Alles is afgestemd met het dagboek.",
+        "de": "Sitzung abgeschlossen: {event} (am {date}). Alles ist mit dem Journal abgeglichen.",
+        "en": "Session closed: {event} (on {date}). Everything is reconciled with the journal.",
+    },
+    "cd_not_open": {
+        "fr": "Aucune session de comptoir n'est ouverte (elle est clôturée ou n'a pas été ouverte). "
+        "Pour la rouvrir, utilisez « Ouvrir Comptoir » puis « Modifier la session ».",
+        "nl": "Er is geen kassasessie geopend (ze is afgesloten of niet geopend). "
+        "Om ze te heropenen, gebruikt u «Kassa Openen» en daarna «Sessie wijzigen».",
+        "de": "Es ist keine Kassensitzung geöffnet (sie ist abgeschlossen oder wurde nicht geöffnet). "
+        "Um sie wieder zu öffnen, verwenden Sie „Kasse Öffnen“ und danach „Sitzung ändern“.",
+        "en": 'No counter session is open (it is closed or has not been opened). To reopen it, use "Open Counter" then "Edit session".',
+    },
+    "cd_unreconciled_warning": {
+        "fr": "<b>La session clôturée n'est pas entièrement rapprochée avec le journal.</b><br><br>"
+        "Démarrer une nouvelle session efface ses tickets. Voulez-vous continuer ?",
+        "nl": "<b>De afgesloten sessie is niet volledig afgestemd met het dagboek.</b><br><br>"
+        "Een nieuwe sessie starten wist haar tickets. Wilt u doorgaan?",
+        "de": "<b>Die abgeschlossene Sitzung ist nicht vollständig mit dem Journal abgeglichen.</b><br><br>"
+        "Eine neue Sitzung zu starten löscht ihre Tickets. Möchten Sie fortfahren?",
+        "en": "<b>The closed session is not fully reconciled with the journal.</b><br><br>"
+        "Starting a new session erases its tickets. Do you want to continue?",
+    },
+    "cd_close_reconcile_hint": {
+        "fr": "Une fois les opérations bancaires importées dans le journal, utilisez « {button} » pour les relier à cette clôture.",
+        "nl": "Zodra de bankverrichtingen in het dagboek zijn geïmporteerd, gebruikt u «{button}» om ze aan deze afsluiting te koppelen.",
+        "de": "Sobald die Bankvorgänge ins Journal importiert sind, verwenden Sie „{button}“, um sie mit diesem Abschluss zu verknüpfen.",
+        "en": 'Once the bank operations are imported into the journal, use "{button}" to link them to this closing.',
+    },
+    "cd_reconcile_not_closed": {
+        "fr": "Clôturez d'abord la caisse : le rapprochement se fait à partir de la session clôturée.",
+        "nl": "Sluit eerst de kassa af: de afstemming gebeurt vanuit de afgesloten sessie.",
+        "de": "Schließen Sie zuerst die Kasse ab: Der Abgleich erfolgt von der abgeschlossenen Sitzung aus.",
+        "en": "Close the counter first: the reconciliation is done from the closed session.",
+    },
+    "cd_reconcile_done": {
+        "fr": "<b>{count} élément(s) rapproché(s) avec le journal</b> (paiements QR : {qr}, versement d'espèces : {cash}, cartes : {card}). "
+        "La feuille de caisse a été jointe aux écritures qui n'avaient pas de pièce.",
+        "nl": "<b>{count} element(en) afgestemd met het dagboek</b> (QR-betalingen: {qr}, storting van cash: {cash}, kaarten: {card}). "
+        "Het kasblad is toegevoegd aan de inschrijvingen zonder bewijsstuk.",
+        "de": "<b>{count} Element(e) mit dem Journal abgeglichen</b> (QR-Zahlungen: {qr}, Bareinzahlung: {cash}, Karten: {card}). "
+        "Das Kassenblatt wurde den Einträgen ohne Beleg beigefügt.",
+        "en": "<b>{count} element(s) reconciled with the journal</b> (QR payments: {qr}, cash deposit: {cash}, cards: {card}). "
+        "The cash sheet has been attached to the entries that had no document.",
+    },
+    "cd_reconcile_check": {
+        "fr": "<b>{count} paiement(s) QR à vérifier :</b> le montant reçu diffère de celui du ticket (il est conservé sur le ticket).",
+        "nl": "<b>{count} QR-betaling(en) te controleren:</b> het ontvangen bedrag verschilt van dat van het ticket (het wordt op het ticket bewaard).",
+        "de": "<b>{count} QR-Zahlung(en) zu prüfen:</b> Der erhaltene Betrag weicht von dem des Tickets ab (er wird auf dem Ticket gespeichert).",
+        "en": "<b>{count} QR payment(s) to check:</b> the amount received differs from the one of the ticket (it is kept on the ticket).",
+    },
+    "cd_reconcile_ambiguous": {
+        "fr": "<b>{count} versement(s) non rapproché(s) :</b> plusieurs écritures ont le même montant. Joignez la feuille de caisse à la bonne écriture à la main.",
+        "nl": "<b>{count} storting(en) niet afgestemd:</b> meerdere inschrijvingen hebben hetzelfde bedrag. Voeg het kasblad handmatig toe aan de juiste inschrijving.",
+        "de": "<b>{count} Einzahlung(en) nicht abgeglichen:</b> Mehrere Einträge haben denselben Betrag. Fügen Sie das Kassenblatt von Hand dem richtigen Eintrag bei.",
+        "en": "<b>{count} deposit(s) not reconciled:</b> several entries have the same amount. Attach the cash sheet to the right entry by hand.",
+    },
+    "cd_reconcile_pending": {
+        "fr": "Il reste des éléments à rapprocher. Importez d'abord les opérations bancaires correspondantes, puis relancez le rapprochement.",
+        "nl": "Er blijven elementen af te stemmen. Importeer eerst de overeenkomstige bankverrichtingen en start de afstemming daarna opnieuw.",
+        "de": "Es bleiben abzugleichende Elemente. Importieren Sie zuerst die entsprechenden Bankvorgänge und starten Sie den Abgleich danach erneut.",
+        "en": "Some elements remain to be reconciled. First import the matching bank operations, then run the reconciliation again.",
+    },
+    "cd_reconcile_complete": {
+        "fr": "Tout est rapproché avec le journal.",
+        "nl": "Alles is afgestemd met het dagboek.",
+        "de": "Alles ist mit dem Journal abgeglichen.",
+        "en": "Everything is reconciled with the journal.",
+    },
     # Governance screen
     "gov_subtitle": {
         "fr": "<b>Actes de Gouvernance et Assemblées Générales :</b>",
@@ -6832,6 +6922,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     </ul>
   </li>
   <li><b>Clôture et comptage :</b> saisissez le décompte des billets et pièces. ASB€L génère une feuille de caisse PDF, qui sert de pièce justificative.</li>
+  <li><b>Rapprochement :</b> la clôture se fait le jour de l'événement. Plus tard, une fois les opérations bancaires importées dans le journal, « Rapprocher Paiements » relie les paiements QR (par leur communication structurée) et le versement des espèces ou des cartes (par leur montant exact) aux écritures, et leur joint la feuille de caisse.</li>
   <li><b>Supprimer :</b> retire une ligne ou réinitialise toute la session.</li>
   <li><b>Export et import nomades :</b> encodez des ventes sur un autre appareil avec un fichier <b>.pasbel</b> (créé par « Export Nomade » depuis l'exercice principal, ouvert avec « Ouvrir »), puis fusionnez-le avec « Import Nomade ». Les tickets encodés sur l'autre appareil sont ajoutés à l'exercice, et sa session n'est reprise que si aucune session n'est ouverte.</li>
 </ul>
@@ -6847,6 +6938,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     </ul>
   </li>
   <li><b>Afsluiting en telling:</b> voer de telling van de biljetten en munten in. ASB€L genereert een kasblad als PDF, dat als bewijsstuk dient.</li>
+  <li><b>Afstemming:</b> de afsluiting gebeurt op de dag van het evenement. Later, zodra de bankverrichtingen in het dagboek zijn geïmporteerd, koppelt «Betalingen Afstemmen» de QR-betalingen (via hun gestructureerde mededeling) en de storting van cash of kaarten (via hun exacte bedrag) aan de inschrijvingen en voegt het kasblad eraan toe.</li>
   <li><b>Verwijderen:</b> wist één rij of herstelt de hele sessie.</li>
   <li><b>Mobiele export en import:</b> voer verkopen in op een ander toestel met een <b>.pasbel</b>-bestand (aangemaakt met «Mobiele Export» vanuit het hoofdboekjaar, geopend met «Openen») en voeg het daarna samen met «Mobiele Import». De op het andere toestel ingevoerde tickets worden aan het boekjaar toegevoegd, en zijn sessie wordt alleen overgenomen als er geen sessie geopend is.</li>
 </ul>
@@ -6862,6 +6954,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     </ul>
   </li>
   <li><b>Abschluss und Zählung:</b> Erfassen Sie die Zählung der Scheine und Münzen. ASB€L erstellt ein Kassenblatt als PDF, das als Beleg dient.</li>
+  <li><b>Abgleich:</b> Der Abschluss erfolgt am Tag der Veranstaltung. Später, sobald die Bankvorgänge ins Journal importiert sind, verknüpft „Zahlungen Abgleichen“ die QR-Zahlungen (über ihre strukturierte Mitteilung) und die Einzahlung von Bargeld oder Karten (über ihren genauen Betrag) mit den Einträgen und fügt ihnen das Kassenblatt bei.</li>
   <li><b>Löschen:</b> entfernt eine Zeile oder setzt die gesamte Sitzung zurück.</li>
   <li><b>Mobiler Export und Import:</b> Erfassen Sie Verkäufe auf einem anderen Gerät mit einer <b>.pasbel</b>-Datei (mit „Mobiler Export“ im Haupt-Geschäftsjahr erstellt und mit „Öffnen“ geöffnet) und führen Sie sie danach mit „Mobiler Import“ zusammen. Die auf dem anderen Gerät erfassten Tickets werden dem Geschäftsjahr hinzugefügt, und seine Sitzung wird nur übernommen, wenn keine Sitzung geöffnet ist.</li>
 </ul>
@@ -6877,6 +6970,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     </ul>
   </li>
   <li><b>Closing and count:</b> enter the count of banknotes and coins. ASB€L generates a cash sheet PDF, which serves as a supporting document.</li>
+  <li><b>Reconciliation:</b> the closing is done on the day of the event. Later, once the bank operations are imported into the journal, "Reconcile Payments" links the QR payments (through their structured reference) and the deposit of cash or cards (through their exact amount) to the entries, and attaches the cash sheet to them.</li>
   <li><b>Delete:</b> removes one row or resets the whole session.</li>
   <li><b>Nomad export and import:</b> enter sales on another device with a <b>.pasbel</b> file (created with "Nomad Export" from the main fiscal year, opened with "Open"), then merge it with "Nomad Import". The tickets entered on the other device are added to the fiscal year, and its session is only adopted when no session is open.</li>
 </ul>

@@ -9,6 +9,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import html
 
+from core.managers.counter import CounterManager
 from core.managers.i18n import I18nManager
 from core.managers.nomad import NomadManager
 from core.utils.filenames import COUNTER_SESSION_FILE, COUNTER_TICKETS_FILE
@@ -26,6 +27,7 @@ from ui.dialogs.counter_dialogs import (
     get_payment_mode_label,
     get_ticket_status_label,
     open_counter,
+    reconcile_counter,
 )
 from ui.dialogs.detail_dialogs import show_entry_details
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
@@ -70,6 +72,7 @@ class CounterView(BaseResponsiveView):
         self.open_button = create_button(I18nManager.tr("open_counter"), role="secondary", icon="counter", on_click=self._open_counter_action)
         self.sale_button = create_button(I18nManager.tr("direct_sale"), role="secondary", icon="cash", on_click=self._collect_payment_action)
         self.close_button = create_button(I18nManager.tr("counter_close"), role="secondary", icon="refresh", on_click=self._close_counter_action)
+        self.reconcile_button = create_button(I18nManager.tr("reconcile_payments"), role="secondary", icon="search", on_click=self._reconcile_counter_action)
         self.delete_button = create_button(I18nManager.tr("delete"), role="secondary", icon="delete", on_click=self._delete_counter_action)
         self.export_button = create_button(I18nManager.tr("nomad_export"), role="secondary", icon="export", on_click=self._export_counter_action)
         self.merge_button = create_button(I18nManager.tr("nomad_merge"), role="secondary", icon="import", on_click=self._merge_counter_action)
@@ -77,6 +80,7 @@ class CounterView(BaseResponsiveView):
             self.open_button,
             self.sale_button,
             self.close_button,
+            self.reconcile_button,
             self.delete_button,
             self.export_button,
             self.merge_button,
@@ -104,6 +108,7 @@ class CounterView(BaseResponsiveView):
             (self.open_button, "open_counter", "ct_open_tooltip"),
             (self.sale_button, "direct_sale", "ct_sale_tooltip"),
             (self.close_button, "counter_close", "ct_close_tooltip"),
+            (self.reconcile_button, "reconcile_payments", "ct_reconcile_tooltip"),
             (self.delete_button, "delete", "ct_delete_tooltip"),
             (self.export_button, "nomad_export", "nm_export_tooltip"),
             (self.merge_button, "nomad_merge", "nm_merge_tooltip"),
@@ -141,6 +146,8 @@ class CounterView(BaseResponsiveView):
         is_main = not NomadManager.is_partial()
         self.export_button.setEnabled(is_main)
         self.merge_button.setEnabled(is_main)
+        # The journal only exists in the fiscal year
+        self.reconcile_button.setEnabled(is_main)
 
         session = read_session_json(COUNTER_SESSION_FILE, None)
         if isinstance(session, dict):
@@ -151,7 +158,14 @@ class CounterView(BaseResponsiveView):
         status = self.session_config.get("status", "closed")
         event_name = self.session_config.get("event_name", "")
 
-        if status == "closed" or not event_name:
+        closing = self.session_config.get("closing")
+        if status == "closed" and event_name and isinstance(closing, dict):
+            is_pending = CounterManager.has_pending(self.session_config, self.counter_data)
+            closed_text = I18nManager.tr("ct_closed_pending" if is_pending else "ct_closed_done").format(
+                event=html.escape(str(event_name)), date=closing.get("closed_on", ""), button=I18nManager.tr("reconcile_payments")
+            )
+            self.lbl_session_info.setText(f"<b>{I18nManager.tr('ct_status_title')}</b> {closed_text}")
+        elif status == "closed" or not event_name:
             status_title = I18nManager.tr("ct_status_title")
             closed_hint = I18nManager.tr("ct_closed_hint").format(button=I18nManager.tr("open_counter"))
             self.lbl_session_info.setText(f"<b>{status_title}</b> <font color='{ThemeManager.get_color_hex('subtext')}'><i>{closed_hint}</i></font>")
@@ -199,6 +213,9 @@ class CounterView(BaseResponsiveView):
             return
         close_counter(self)
         self.refresh_data()
+
+    def _reconcile_counter_action(self):
+        reconcile_counter(self, on_updated=self.refresh_data)
 
     def _delete_counter_action(self):
         delete_counter(self, on_updated=self.refresh_data)
