@@ -86,10 +86,7 @@ asbel/
 │   │   ├── responsive_grid.py # ResponsiveGrid
 │   │   ├── responsive_scroll.py # BaseResponsiveView : classe de base des vues, défilement vertical sans défilement horizontal
 │   │   ├── stat_card.py       # StatCard
-│   │   ├── status_badge.py    # StatusBadge
-│   │   ├── dialog_manager.py  # Façade de DialogManager : doublon à supprimer (CONVENTIONS §8)
-│   │   ├── sidebar.py         # Façade de SidebarManager : doublon à supprimer (CONVENTIONS §8)
-│   │   └── table_manager.py   # Façade de TableManager : doublon à supprimer (CONVENTIONS §8)
+│   │   └── status_badge.py    # StatusBadge
 │   ├── dialogs/               # Dialogues d'encodage et fenêtres modales
 │   │   ├── messages.py        # show_message, ask_confirmation
 │   │   ├── fiscal_year_wizard.py # Assistant d'exercice
@@ -125,12 +122,9 @@ asbel/
 │   │   ├── help.py            # HelpManager : aide contextuelle, guides réglementaires, raccourcis
 │   │   ├── responsive.py      # ResponsiveManager : points de rupture et comportement adaptatif
 │   │   └── shortcut.py        # Raccourcis clavier
-│   ├── styles/                # Feuille de style QSS centralisée (thèmes clair, sombre, haute lisibilité)
-│   │   └── theme.py           # Façade de ThemeManager : doublon à supprimer (CONVENTIONS §8)
 │   ├── utils/                 # Utilitaires qui utilisent Qt
 │   │   ├── assets.py          # Chemins, polices, icône de fenêtre
 │   │   ├── background.py      # Tâches en arrière-plan
-│   │   ├── factory.py         # Façade de UIFactory : doublon à supprimer (CONVENTIONS §8)
 │   │   └── system.py          # Ouverture de fichiers et de dossiers avec l'application par défaut
 │   └── views/                 # Les 10 vues principales et main_window.py (fenêtre principale)
 │       ├── main_window.py     # Fenêtre principale

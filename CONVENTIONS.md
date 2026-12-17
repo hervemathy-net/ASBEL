@@ -23,7 +23,6 @@ L'application respecte une séparation stricte des responsabilités :
 │   ├── components/        # Tableaux Material, Grilles réactives, Carte KPI
 │   ├── dialogs/           # Sub-dialogues d'encodage et fenêtres modales
 │   ├── managers/          # Managers Graphiques (Thème, Icones, Formulaires...)
-│   ├── styles/            # Moteur de thèmes QSS (Clair, Sombre, Haute Lisibilité)
 │   └── views/             # 10 Vues principales (Livre-Journal, Membres, AG...)
 └── assets/                # Ressources embarquées (Polices TTF, Icônes Lucide SVG, i18n .qm)
 ```

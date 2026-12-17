@@ -68,10 +68,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Symptôme** : `main.py` lance la suite de tests quand l'interface est indisponible (messages en dur en français), alors que les tests se lancent par `QT_QPA_PLATFORM=offscreen uv run pytest`.
 - **Piste de correction** : supprimer ce repli et afficher une erreur claire si Qt est introuvable. Retirer aussi `print` de l'affichage fatal si le journal suffit.
 
-### 3.6 Façades en doublon (CONVENTIONS §8)
-- **Symptôme** : 5 modules ne contiennent qu'une façade (« Facade pour ... ») qui double un autre chemin d'import : `ui/components/dialog_manager.py`, `ui/components/sidebar.py`, `ui/components/table_manager.py`, `ui/styles/theme.py` et `ui/utils/factory.py`.
-- **Piste de correction** : `grep -rnE "ui\.components\.(dialog_manager|sidebar|table_manager)|ui\.utils\.factory|ui\.styles\.theme" --include=*.py .`, rediriger chaque appelant vers `ui/managers/` (`dialog`, `sidebar`, `table`, `theme`, `factory`), supprimer les 5 fichiers (avec `git rm`), puis retirer les lignes correspondantes de `ARCHITECTURE.md`.
-
 ---
 
 ## 🟢 Priorité 4 : CONFORMITÉ AUX CONVENTIONS
