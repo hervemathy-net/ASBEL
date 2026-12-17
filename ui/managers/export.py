@@ -1,5 +1,5 @@
 """
-ExportManager — Gestionnaire Centralisé des Exportations (CSV, Excel, PDF, Texte, Presse-papier)
+ExportManager — Central manager of the exports (CSV, Excel, PDF, text, clipboard)
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -19,13 +19,13 @@ logger = logging.getLogger("ASBEL.ExportManager")
 
 class ExportManager:
     """
-    Gestionnaire unifié d'exportation de données pour tous les composants et vues UI.
+    Unified data export manager for all the components and views of the interface.
     """
 
     @classmethod
     def export_to_csv(cls, parent_widget, data: list[dict[str, Any]], target_path: str, headers: list[str] | None = None) -> bool:
         """
-        Exporte une liste de données au format CSV encodé en UTF-8 avec signature BOM (lisibilité Excel sans bogue d'accent).
+        Export the data as a CSV file encoded in UTF-8 with a BOM, so that Excel displays the accents correctly.
         """
         if not data:
             NotificationManager.show_warning(parent_widget, I18nManager.tr("ex_csv_title"), I18nManager.tr("ex_none"))
@@ -93,14 +93,14 @@ class ExportManager:
     @classmethod
     def export_to_pdf(cls, parent_widget, title: str, default_filename: str, text_content: str) -> str:
         """
-        Délègue l'exportation et la prévisualisation PDF au PrintManager.
+        Delegate the PDF export and preview to the PrintManager.
         """
         return PrintManager.export_and_preview_report(parent_widget, title, default_filename, text_content)
 
     @classmethod
     def copy_to_clipboard(cls, parent_widget, data: list[dict[str, Any]]) -> bool:
         """
-        Copie les données tabulées dans le presse-papier système.
+        Copy the data, tab-separated, to the system clipboard.
         """
         if not data:
             NotificationManager.show_warning(parent_widget, I18nManager.tr("ex_clip_title"), I18nManager.tr("ex_clip_none"))

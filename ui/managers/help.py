@@ -1,10 +1,10 @@
 """
-HelpManager — Gestionnaire Centralisé de l'Aide Contextuelle, des Guides Réglementaires et des Raccourcis Clavier
+HelpManager — Central manager of the contextual help, the regulatory guides and the keyboard shortcuts
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
-Les titres et contenus des fiches proviennent de I18nManager (clés help_title_* et help_content_*),
-sans aucun émoji texte (voir CONVENTIONS.md).
+The titles and contents of the topics come from I18nManager (keys help_title_* and help_content_*),
+without any text emoji (see CONVENTIONS.md).
 """
 
 from core.managers.i18n import I18nManager
@@ -21,8 +21,8 @@ from ui.qt_compat import (
     QVBoxLayout,
 )
 
-# Sujets d'aide (ordre d'affichage) et icône Lucide associée.
-# Les textes se trouvent dans I18nManager : help_title_<sujet> et help_content_<sujet>.
+# Help topics (display order) and their Lucide icon.
+# The texts are in I18nManager: help_title_<topic> and help_content_<topic>.
 HELP_TOPICS = {
     "guide_general": {"icon": "book-open"},
     "tableau_bord": {"icon": "layout-grid"},
@@ -46,13 +46,13 @@ HELP_TOPICS = {
 
 class HelpManager:
     """
-    Gestionnaire centralisé pour afficher les aides contextuelles,
-    les fiches réglementaires belges et les raccourcis clavier.
+    Central manager to show the contextual help,
+    the Belgian regulatory guides and the keyboard shortcuts.
     """
 
     @classmethod
     def get_topic_info(cls, topic_key: str) -> dict:
-        """Retourne les informations traduites d'un sujet : clé, icône, titre et contenu HTML."""
+        """Return the translated information of a topic: key, icon, title and HTML content."""
         key = topic_key if topic_key in HELP_TOPICS else "guide_general"
         return {
             "key": key,
@@ -64,8 +64,8 @@ class HelpManager:
     @classmethod
     def show_help_dialog(cls, parent_widget, initial_topic: str = "guide_general"):
         """
-        Affiche une fenêtre modale récapitulative et interactive de tous les guides
-        d'aide d'ASB€L avec navigation par sujets.
+        Show a modal window listing all the help guides of ASB€L,
+        with navigation by topic.
         """
         if not QT_AVAILABLE:
             return
@@ -88,7 +88,7 @@ class HelpManager:
         body_lay = QHBoxLayout()
         body_lay.setSpacing(20)
 
-        # Liste latérale des sujets
+        # Side list of the topics
         topic_list = QListWidget(dlg)
         topic_list.setFixedWidth(320)
         topic_list.setSpacing(6)
@@ -111,7 +111,7 @@ class HelpManager:
         topic_list.setCurrentRow(selected_row)
         body_lay.addWidget(topic_list)
 
-        # Zone d'affichage du texte d'aide HTML
+        # Display area of the HTML help text
         txt_display = QTextEdit(dlg)
         txt_display.setReadOnly(True)
         txt_display.document().setDocumentMargin(20)
@@ -150,8 +150,8 @@ class HelpManager:
     @classmethod
     def create_help_button(cls, parent_widget, topic_key: str = "guide_general", text: str | None = None, tooltip: str | None = None) -> QPushButton:
         """
-        Crée un bouton d'aide compact connecté directement au sujet d'aide spécifié.
-        Sans texte ni info-bulle fournis, les libellés traduits par défaut sont utilisés.
+        Create a compact help button wired to the given help topic.
+        Without a given text or tooltip, the default translated labels are used.
         """
         from ui.managers.factory import create_button
 
@@ -164,6 +164,6 @@ class HelpManager:
 
     @classmethod
     def attach_tooltip(cls, widget, help_text: str):
-        """Attache une bulle d'aide textuelle à un composant Qt."""
+        """Attach a text tooltip to a Qt widget."""
         if widget and hasattr(widget, "setToolTip"):
             widget.setToolTip(help_text)

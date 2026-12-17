@@ -1,5 +1,5 @@
 """
-TableManager — Gestionnaire Centralisé des Tableaux et Grilles de Données
+TableManager — Central manager of the data tables and grids
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -13,8 +13,8 @@ from ui.qt_compat import QColor, QPushButton, Qt, QTableWidgetItem
 
 class TableManager:
     """
-    Gestionnaire centralisé pour la création, la configuration et le peuplement
-    de tous les tableaux de données de l'application (MaterialTable).
+    Central manager to create, configure and populate
+    all the data tables of the application (MaterialTable).
     """
 
     @staticmethod
