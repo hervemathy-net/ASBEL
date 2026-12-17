@@ -309,7 +309,9 @@ class DocumentsArchiveView(BaseResponsiveView):
             main_window.save_fiscal_year()
 
     def _external_backup_action(self):
-        year = getattr(self.window(), "active_year", 2026)
+        if not require_fiscal_year(self, I18nManager.tr("da_backup_title"), allow_frozen=True):
+            return
+        year = self.window().active_year
         password = ask_password(
             self,
             I18nManager.tr("da_backup_title"),

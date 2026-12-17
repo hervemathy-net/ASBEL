@@ -17,8 +17,8 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
 
 ### 3.4 Année codée en dur dans `MainWindow`
-- **Symptôme** : `self.active_year = 2026` dans `ui/views/main_window.py`.
-- **Piste de correction** : initialiser avec `None` (aucun exercice ouvert) ou l'année courante, et vérifier que les vues gèrent ce cas.
+- **Symptôme** : `MainWindow.active_year` vaut `None` sans exercice ouvert (corrigé dans `main_window.py` et `documents_archive_view.py`), mais d'autres lectures gardent un repli `2026` : `getattr(main_win, "active_year", 2026)` dans `ui/dialogs/fiscal_year_wizard.py:190`, `_active_year()` dans `ui/dialogs/legal_dialogs.py` et `ui/views/regulatory_tools_view.py`, et les paramètres `active_year: int = 2026` de `core/managers/legal_calendar.py` (`LegalCalendarManager`) et de `is_deadline_overdue` (`legal_dialogs.py`).
+- **Piste de correction** : vérifier que ces appelants gèrent `None` (garde `require_fiscal_year` ou année courante) et retirer les valeurs par défaut en dur, en rendant `active_year` obligatoire dans `LegalCalendarManager` (adapter `tests/unit/test_legal_calendar.py`).
 
 ---
 

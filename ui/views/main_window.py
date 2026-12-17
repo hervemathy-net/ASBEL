@@ -5,6 +5,7 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
 
 import contextlib
+import datetime
 import os
 import shutil
 import tempfile
@@ -18,7 +19,7 @@ from core.utils.encryption import is_encrypted_file
 from core.utils.filenames import NOMAD_EXTENSION
 from ui.components.responsive_grid import ResponsiveGrid
 from ui.dialogs.bank_statement_dialogs import remind_statements
-from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard
+from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard, require_fiscal_year
 from ui.dialogs.legal_dialogs import (
     edit_organization_details,
     show_overdue_reminder,
@@ -433,7 +434,7 @@ class MainWindow(QMainWindow):
             self.container_passwords[path] = password
         else:
             self.container_passwords.pop(path, None)
-        self.active_year = result.get("year", 2026)
+        self.active_year = result.get("year") or datetime.date.today().year
         self.update_fiscal_year_display()
         self.refresh_all_views()
         show_message(
@@ -476,6 +477,8 @@ class MainWindow(QMainWindow):
 
     def export_fiscal_year(self):
         """Export the fiscal year as a .asbel container, at a new location or under a new name."""
+        if not require_fiscal_year(self, I18nManager.tr("mw_export_title"), allow_frozen=True):
+            return
         # A nomad file is never exported as a complete fiscal year
         if self.is_partial:
             default_name = os.path.basename(self.container_path)
