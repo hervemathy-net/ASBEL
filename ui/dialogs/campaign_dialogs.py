@@ -72,11 +72,6 @@ def _log_ignored(err):
         SessionManager.get_logger().debug(f"Ignored incident in campaign_dialogs.py: {err}")
 
 
-def _active_year(parent_widget) -> int:
-    """Return the year of the active fiscal year, read from the main window (2026 when unavailable)."""
-    return getattr(parent_widget.window(), "active_year", 2026) or 2026
-
-
 # ---------------------------------------------------------------------------
 # Access to the campaign data (shared with the calling view)
 # ---------------------------------------------------------------------------
@@ -276,7 +271,7 @@ def record_form_return(parent_widget, order: dict, on_updated=None):
 
     catalog = order.get("catalog") or {}
     prompt_key = "cp_form_prompt_items" if catalog else "cp_form_prompt"
-    prompt = QLabel(I18nManager.tr(prompt_key).format(name=order.get("name", "—"), ref=order.get("ref", "—")))
+    prompt = QLabel(I18nManager.tr(prompt_key).format(name=order.get("name", "—")))
     prompt.setWordWrap(True)
     lay.addWidget(prompt)
 
@@ -342,7 +337,6 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
     lay.addWidget(hdr)
 
     f_lay = QFormLayout()
-    txt_ref = QLineEdit(str(item.get("ref", "")))
     txt_name = QLineEdit(str(item.get("name", "")))
 
     combo_campaign = QComboBox()
@@ -372,7 +366,6 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
 
     txt_note = QLineEdit(str(item.get("note", "")))
 
-    f_lay.addRow(I18nManager.tr("cp_edit_ref"), txt_ref)
     f_lay.addRow(I18nManager.tr("cp_edit_name"), txt_name)
     if all_campaigns:
         f_lay.addRow(I18nManager.tr("cp_edit_campaign"), combo_campaign)
@@ -392,7 +385,6 @@ def edit_order(parent_widget, item: dict, all_campaigns: list | None = None, on_
         lay.addWidget(lbl_total)
 
     def save_order():
-        item["ref"] = txt_ref.text().strip()
         item["name"] = txt_name.text().strip()
         if all_campaigns:
             item["campaign"] = combo_campaign.currentText()
@@ -718,19 +710,16 @@ def launch_campaign(parent_widget, on_updated=None):
             output_path += ".pdf"
 
         today = datetime.date.today().strftime("%Y-%m-%d")
-        year = _active_year(parent_widget)
 
         # The same references are registered in the orders and printed on the order forms.
         references = [next_structured_reference() for _ in recipients]
 
         campaigns_data = _get_campaigns_data(parent_widget)
-        first_number = CampaignManager.next_order_number(campaigns_data, year)
 
         new_orders = []
-        for number, (name, reference) in enumerate(zip(recipients, references), first_number):
+        for name, reference in zip(recipients, references, strict=True):
             new_orders.append(
                 {
-                    "ref": f"BC-{year}-{number:03d}",
                     "date": today,
                     "name": name,
                     "campaign": operation_name,
@@ -1080,13 +1069,12 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
     btn_lay.setSpacing(8)
 
     if selected_item:
-        ref = selected_item.get("ref", "—")
         customer = selected_item.get("name", "—")
         btn_del_line = create_button(
             I18nManager.tr("cp_delete_order"),
             role="danger",
             icon="delete",
-            tooltip=I18nManager.tr("cp_delete_order_tooltip").format(ref=ref, name=customer),
+            tooltip=I18nManager.tr("cp_delete_order_tooltip").format(name=customer),
         )
     else:
         btn_del_line = create_button(
@@ -1126,7 +1114,7 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
         if ask_confirmation(
             parent_widget,
             I18nManager.tr("cp_delete_confirm_title"),
-            I18nManager.tr("cp_delete_order_confirm").format(ref=selected_item.get("ref"), name=selected_item.get("name")),
+            I18nManager.tr("cp_delete_order_confirm").format(name=selected_item.get("name")),
         ):
             campaigns_data.remove(selected_item)
             _save_campaigns(campaigns_data)

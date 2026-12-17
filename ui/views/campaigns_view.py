@@ -101,7 +101,7 @@ class CampaignsView(BaseResponsiveView):
 
     def _get_headers(self) -> list[str]:
         """Return the translated column headers of the orders table."""
-        keys = ("cp_col_ref", "col_date", "cp_col_client", "col_reason", "col_amount", "cp_col_form", "cp_col_payment")
+        keys = ("col_date", "cp_col_client", "col_reason", "col_amount", "cp_col_form", "cp_col_payment")
         return [I18nManager.tr(key) for key in keys]
 
     def _get_filter_labels(self) -> list[str]:
@@ -140,13 +140,13 @@ class CampaignsView(BaseResponsiveView):
             return
         order = source[row]
 
-        if col == 4:  # Double click on the amount opens the order editor
+        if col == 3:  # Double click on the amount opens the order editor
             edit_order(self, order, all_campaigns=self.campaigns_data, on_updated=self._on_order_updated)
             return
-        elif col == 5:  # Double click on the order form records its return, with the amount
+        elif col == 4:  # Double click on the order form records its return, with the amount
             record_form_return(self, order, on_updated=self._on_order_updated)
             return
-        elif col == 6:  # Toggle the payment status (an amount to check is accepted as paid)
+        elif col == 5:  # Toggle the payment status (an amount to check is accepted as paid)
             is_paid = order.get("status", ORDER_PENDING) in PAID_STATUSES
             order["status"] = ORDER_PENDING if is_paid else ORDER_PAID_TRANSFER
             order.pop("received_amount", None)
@@ -198,7 +198,6 @@ class CampaignsView(BaseResponsiveView):
                     status_text += f" ({I18nManager.tr('cp_closed')})"
                 rows.append(
                     [
-                        TableManager.format_cell_item(order.get("ref", "—"), align="center"),
                         TableManager.format_cell_item(order.get("date", "—"), align="center"),
                         TableManager.format_cell_item(str(order.get("name", "—"))),
                         TableManager.format_cell_item(order.get("campaign", "—")),

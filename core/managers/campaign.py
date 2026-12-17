@@ -31,19 +31,6 @@ def _words(text: Any) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", _plain(text)))
 
 
-def _contains_label(text: Any, label: Any) -> bool:
-    """
-    Tell whether a label (such as ``BC-2026-001``) appears as a whole in a text.
-
-    Case, accents and separators are ignored, but ``BC-2026-0010`` is not ``BC-2026-001``.
-    """
-    tokens = re.findall(r"[a-z0-9]+", _plain(label))
-    if not tokens:
-        return False
-    pattern = r"(?<![a-z0-9])" + r"[^a-z0-9]*".join(re.escape(token) for token in tokens) + r"(?![a-z0-9])"
-    return re.search(pattern, _plain(text)) is not None
-
-
 class CampaignManager:
     """
     Business logic of the sales campaigns: financial summary of the orders and automatic
@@ -89,9 +76,8 @@ class CampaignManager:
         """
         Match the unpaid orders with the income entries of the journal.
 
-        An order is matched on its structured reference, on the reference of its order form
-        (``BC-2026-001``), or else on the customer name together with the exact amount.
-        When a reference is found with the right amount the order is marked
+        An order is matched on its structured reference, or else on the customer name together
+        with the exact amount. When a reference is found with the right amount the order is marked
         "paid_transfer". When the amount differs, the order gets the status "amount_check" and the
         amount received is kept in ``received_amount``.
 
@@ -112,18 +98,15 @@ class CampaignManager:
 
             expected = to_money(order.get("amount"))
             reference = normalize_reference(order.get("structured_reference", ""))
-            order_ref = str(order.get("ref", ""))
             customer_words = _words(order.get("name", ""))
 
             for entry, income in income_entries:
                 fields = (entry.get("reason", ""), entry.get("note", ""), entry.get("counterparty", ""))
                 # The reference is compared digit by digit in each field, whatever the separators typed
                 by_reference = bool(reference) and any(reference in normalize_reference(field) for field in fields)
-                # The reference of the order form, when the customer typed it as communication
-                by_order_ref = bool(order_ref) and any(_contains_label(field, order_ref) for field in fields)
                 # The name matches when all its words are found, in any order, without accents or case
                 by_name = bool(customer_words) and customer_words <= _words(" ".join(str(field) for field in fields)) and expected > Decimal("0.00") and income == expected
-                if not (by_reference or by_order_ref or by_name):
+                if not (by_reference or by_name):
                     continue
 
                 status = ORDER_PAID_TRANSFER if income == expected else ORDER_AMOUNT_CHECK
@@ -141,7 +124,7 @@ class CampaignManager:
                 break
             else:
                 logger.debug(
-                    f"No payment found for order {order.get('ref')} "
+                    f"No payment found for order of {order.get('name')} "
                     f"(amount {expected}, reference {reference or '-'}, {len(income_entries)} income entries examined)"
                 )
 
@@ -211,36 +194,12 @@ class CampaignManager:
         ]
 
     @staticmethod
-    def next_order_number(orders_list: list[dict[str, Any]], year: int) -> int:
-        """
-        Return the number following the highest order form number of the fiscal year.
-
-        Order forms are referenced ``BC-<year>-<number>`` and the numbering is shared by all the
-        campaigns of the fiscal year.
-
-        Args:
-            orders_list: Orders of the fiscal year (all campaigns).
-            year: Year of the fiscal year.
-
-        Returns:
-            The next free number (1 when no order form exists yet).
-        """
-        prefix = f"BC-{int(year)}-"
-        numbers = []
-        for order in orders_list:
-            ref = str(order.get("ref", ""))
-            suffix = ref[len(prefix):]
-            if ref.startswith(prefix) and suffix.isdigit():
-                numbers.append(int(suffix))
-        return max(numbers, default=0) + 1
-
-    @staticmethod
     def _order_key(order: dict[str, Any]) -> tuple:
-        """Return the identity of an order: its structured reference, else its reference, campaign and name."""
+        """Return the identity of an order: its structured reference, else its campaign and name."""
         digits = normalize_reference(order.get("structured_reference", ""))
         if digits:
             return ("vcs", digits)
-        return ("ref", str(order.get("ref", "")), str(order.get("campaign", "")), str(order.get("name", "")))
+        return ("order", str(order.get("campaign", "")), str(order.get("name", "")))
 
     @classmethod
     def merge_orders(cls, existing: list[dict[str, Any]], imported: list[dict[str, Any]]) -> tuple[int, int]:
