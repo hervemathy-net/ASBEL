@@ -82,14 +82,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ---
 
-## 🔵 Priorité 5 : VALIDATION HORS CODE AVANT DIFFUSION
-
-### 5.1 Tests en situation réelle
-- **À faire** : valider TVA, IPM, amortissements et PCMN avec un comptable (les tests ne prouvent que la cohérence avec la lecture de la loi). Tester Windows et macOS (chemins, polices, icônes), puis le packaging (PyInstaller, AppImage ou Flatpak). Mesurer les performances avec un journal de plusieurs milliers d'écritures (`populate_table`, génération des PDF).
-- **Licence** : ajouter un fichier `LICENSE` (GPLv3), les en-têtes de licence et la liste des dépendances avec leur licence (PySide6 est LGPL, PyQt6 est GPL).
-
----
-
 ## 📘 Priorité 6 : DOCUMENTATION (README MULTILINGUE)
 
 ### 6.1 Réécrire `README.md` et le traduire en 4 langues
