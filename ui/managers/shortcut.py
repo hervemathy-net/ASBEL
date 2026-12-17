@@ -263,9 +263,7 @@ class ShortcutManager:
         else:
             TableManager.populate_table(table, [], empty_message=I18nManager.tr("sc_empty"))
 
-        table_widget = TableManager.get_widget(table, parent=dlg)
-        if table_widget:
-            layout.addWidget(table_widget, 1)
+        layout.addWidget(table, 1)
 
         layout.addWidget(create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept), 0, Qt.AlignCenter)
 

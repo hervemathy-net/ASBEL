@@ -16,10 +16,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
 
-### 3.3 Méthodes `get_widget` possiblement inutiles
-- **Symptôme** : `MaterialTable`, `StatCard`, `TableManager` et `SidebarManager` exposent `get_widget(self, parent=None)`.
-- **Piste de correction** : si elles retournent simplement `self` ou leur argument, supprimer la méthode et ses appels.
-
 ### 3.4 Année codée en dur dans `MainWindow`
 - **Symptôme** : `self.active_year = 2026` dans `ui/views/main_window.py`.
 - **Piste de correction** : initialiser avec `None` (aucun exercice ouvert) ou l'année courante, et vérifier que les vues gèrent ce cas.

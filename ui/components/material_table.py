@@ -288,6 +288,3 @@ class MaterialTable(QTableWidget):
             item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
         self.setItem(row, col, item)
         return item
-
-    def get_widget(self, parent=None):
-        return self

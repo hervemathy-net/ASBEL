@@ -104,7 +104,7 @@ def pick_existing_document(parent_widget) -> str | None:
     lay.addWidget(txt_filter)
 
     table = MaterialTable([I18nManager.tr("pd_col_number"), I18nManager.tr("da_col_file")])
-    lay.addWidget(table.get_widget(dlg), 1)
+    lay.addWidget(table, 1)
 
     shown = []
     chosen = {"name": None}
@@ -545,7 +545,7 @@ def attach_missing_docs(parent_widget, journal_data: list, on_updated=None):
 
     headers = [I18nManager.tr(key) for key in ("col_date", "col_counterparty", "col_reason", "col_amount")]
     table = MaterialTable(headers)
-    lay.addWidget(table.get_widget(dlg), 1)
+    lay.addWidget(table, 1)
 
     missing = []
 

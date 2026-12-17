@@ -73,9 +73,8 @@ class ReportsView(BaseResponsiveView):
         self.actions_frame = actions_frame
 
         self.material_table = MaterialTable(self._column_titles())
-        table_widget = self.material_table.get_widget(self.container)
-        table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        self.content_layout.addWidget(table_widget)
+        self.material_table.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.content_layout.addWidget(self.material_table)
         self.refresh_data()
 
     def _column_titles(self) -> list:

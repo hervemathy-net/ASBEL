@@ -150,11 +150,10 @@ class JournalView(BaseResponsiveView):
         # 4. Main table of the journal entries
         self.material_table = MaterialTable(self._get_headers())
         self.material_table.set_file_drop_callback(self._on_files_dropped)
-        tbl_w = self.material_table.get_widget(self.container)
-        tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        tbl_w.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        tbl_w.customContextMenuRequested.connect(self._show_context_menu)
-        self.content_layout.addWidget(tbl_w)
+        self.material_table.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.material_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.material_table.customContextMenuRequested.connect(self._show_context_menu)
+        self.content_layout.addWidget(self.material_table)
 
         # 5. Footer banner: fiscal year summary
         self.card_summary = QFrame()
@@ -244,8 +243,7 @@ class JournalView(BaseResponsiveView):
             show_message(self, I18nManager.tr("jr_edit_title"), I18nManager.tr("jr_none_to_edit"), "info")
             return
         if hasattr(self, "material_table") and self.material_table:
-            table = self.material_table.get_widget(self.container)
-            current_row = table.currentRow() if hasattr(table, "currentRow") else -1
+            current_row = self.material_table.currentRow()
             if 0 <= current_row < len(entries):
                 self._edit_entry_action(item_to_edit=entries[current_row])
                 return
@@ -257,8 +255,7 @@ class JournalView(BaseResponsiveView):
             show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("jr_none_to_delete"), "info")
             return
         if hasattr(self, "material_table") and self.material_table:
-            table = self.material_table.get_widget(self.container)
-            current_row = table.currentRow() if hasattr(table, "currentRow") else -1
+            current_row = self.material_table.currentRow()
             if 0 <= current_row < len(entries):
                 entry = entries[current_row]
                 confirmation = I18nManager.tr("jr_delete_confirm").format(

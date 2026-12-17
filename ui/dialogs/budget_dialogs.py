@@ -107,7 +107,7 @@ def edit_budget(parent_widget, on_updated=None):
         spin.ensurePolished()
         table.setRowHeight(row, max(table.rowHeight(row), spin.sizeHint().height() + 6))
 
-    lay.addWidget(table.get_widget(dlg), 1)
+    lay.addWidget(table, 1)
     lay.addWidget(lbl_totals)
     update_totals()
 

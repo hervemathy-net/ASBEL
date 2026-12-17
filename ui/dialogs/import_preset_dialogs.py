@@ -410,9 +410,8 @@ def edit_import_preset(parent_widget, file_to_import=None) -> tuple[list[dict], 
             I18nManager.tr("col_balance"),
         ]
     )
-    preview_widget = preview_table.get_widget(dlg)
-    preview_widget.setMinimumHeight(180)
-    main_lay.addWidget(preview_widget, 1)
+    preview_table.setMinimumHeight(180)
+    main_lay.addWidget(preview_table, 1)
 
     current_file = [file_to_import]
 

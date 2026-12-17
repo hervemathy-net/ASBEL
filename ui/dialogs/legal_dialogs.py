@@ -225,8 +225,7 @@ def show_deadlines_calendar(parent_widget):
         ]
     )
     tbl.set_column_ratios((90, 340, 220, 160))
-    tbl_w = tbl.get_widget(dlg)
-    lay.addWidget(tbl_w, 1)
+    lay.addWidget(tbl, 1)
 
     def refresh_table():
         nonlocal deadlines
@@ -255,7 +254,7 @@ def show_deadlines_calendar(parent_widget):
             refresh_table()
             tbl.clear_cell_focus()
 
-    tbl_w.cellDoubleClicked.connect(toggle_status)
+    tbl.cellDoubleClicked.connect(toggle_status)
 
     btn_lay = QHBoxLayout()
     btn_add = create_button(
@@ -288,7 +287,7 @@ def show_deadlines_calendar(parent_widget):
     btn_lay.addWidget(btn_add)
 
     def delete_deadline():
-        row = tbl_w.currentRow()
+        row = tbl.currentRow()
         delete_title = I18nManager.tr("ld_delete_title")
         if not 0 <= row < len(deadlines):
             show_message(dlg, delete_title, I18nManager.tr("ld_select_to_delete"), "warning")
@@ -365,10 +364,9 @@ def show_overdue_reminder(parent_widget) -> bool:
         ]
     )
     tbl.set_column_ratios((90, 340, 220, 110))
-    tbl_w = tbl.get_widget(dlg)
-    lay.addWidget(tbl_w, 1)
+    lay.addWidget(tbl, 1)
 
-    tbl_w.setRowCount(len(overdue))
+    tbl.setRowCount(len(overdue))
     for row, item in enumerate(overdue):
         tbl.set_cell_item(row, 0, LegalCalendarManager.format_due_date(item) or "—")
         tbl.set_cell_item(row, 1, LegalCalendarManager.get_title_label(item) or "—")

@@ -68,9 +68,8 @@ class GovernanceView(BaseResponsiveView):
         self.content_layout.addWidget(act_frame)
 
         self.material_table = MaterialTable(self._get_headers())
-        tbl_w = self.material_table.get_widget(self.container)
-        tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        self.content_layout.addWidget(tbl_w)
+        self.material_table.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.content_layout.addWidget(self.material_table)
         self.refresh_data()
 
     def _get_headers(self) -> list[str]:
@@ -202,8 +201,7 @@ class GovernanceView(BaseResponsiveView):
             show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("gov_none_to_delete"), "info")
             return
 
-        table = self.material_table.get_widget(self.container)
-        current_row = table.currentRow() if table else -1
+        current_row = self.material_table.currentRow()
 
         if 0 <= current_row < len(self.entries):
             kind, act = self.entries[current_row]

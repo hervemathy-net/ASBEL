@@ -88,9 +88,8 @@ class DashboardView(BaseResponsiveView):
         self.content_layout.addWidget(self.recent_label)
 
         self.material_table = MaterialTable(self._get_headers())
-        tbl_w = self.material_table.get_widget(self.container)
-        tbl_w.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        self.content_layout.addWidget(tbl_w)
+        self.material_table.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.content_layout.addWidget(self.material_table)
         self.refresh_data()
 
     def _get_headers(self) -> list[str]:

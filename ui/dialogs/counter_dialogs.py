@@ -834,8 +834,7 @@ def delete_counter(parent_widget, on_updated=None):
             and ``counter_data``).
         on_updated: Optional function called after the counter has been modified.
     """
-    table = parent_widget.material_table.get_widget(parent_widget.container)
-    row = table.currentRow() if table else -1
+    row = parent_widget.material_table.currentRow()
 
     if 0 <= row < len(parent_widget.counter_data):
         ticket = parent_widget.counter_data[row]

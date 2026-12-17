@@ -132,9 +132,8 @@ class DocumentsArchiveView(BaseResponsiveView):
 
         self.material_table = MaterialTable(self._get_headers())
         self.material_table.set_file_drop_callback(self._on_files_dropped)
-        table_widget = self.material_table.get_widget(self.container)
-        table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        self.content_layout.addWidget(table_widget)
+        self.material_table.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.content_layout.addWidget(self.material_table)
         self.refresh_data()
 
     def _get_headers(self) -> list[str]:
@@ -360,8 +359,7 @@ class DocumentsArchiveView(BaseResponsiveView):
             show_message(self, I18nManager.tr("jr_delete_title"), I18nManager.tr("da_none_to_delete"), "info")
             return
 
-        table_widget = self.material_table.get_widget(self.container)
-        current_row = table_widget.currentRow() if table_widget else -1
+        current_row = self.material_table.currentRow()
 
         if 0 <= current_row < len(self.shown_files):
             file_path = self.shown_files[current_row]
@@ -401,8 +399,7 @@ class DocumentsArchiveView(BaseResponsiveView):
         if not require_fiscal_year(self, I18nManager.tr("da_replace_action")):
             return
 
-        table_widget = self.material_table.get_widget(self.container)
-        current_row = table_widget.currentRow() if table_widget else -1
+        current_row = self.material_table.currentRow()
         if not 0 <= current_row < len(self.shown_files):
             show_message(self, I18nManager.tr("jr_select_title"), I18nManager.tr("da_select_to_replace"), "info")
             return

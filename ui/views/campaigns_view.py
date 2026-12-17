@@ -97,9 +97,8 @@ class CampaignsView(BaseResponsiveView):
         self.content_layout.addWidget(filter_frame)
 
         self.material_table = MaterialTable(self._get_headers())
-        table_widget = self.material_table.get_widget(self.container)
-        table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        self.content_layout.addWidget(table_widget)
+        self.material_table.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.content_layout.addWidget(self.material_table)
         self.refresh_data()
 
     def _get_headers(self) -> list[str]:

@@ -1024,10 +1024,8 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
 
     selected_item = None
     orders_table = getattr(parent_widget, "material_table", None)
-    container = getattr(parent_widget, "container", None)
     if orders_table is not None:
-        table_widget = orders_table.get_widget(container)
-        current_row = table_widget.currentRow() if table_widget else -1
+        current_row = orders_table.currentRow()
         if 0 <= current_row < len(displayed):
             selected_item = displayed[current_row]
 

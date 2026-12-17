@@ -189,8 +189,7 @@ def search_journal(parent_widget, on_updated=None):
             I18nManager.tr("col_doc_status"),
         ]
     )
-    table_widget = results_table.get_widget(dlg)
-    main_lay.addWidget(table_widget, 1)
+    main_lay.addWidget(results_table, 1)
 
     filtered = []
 
@@ -374,7 +373,7 @@ def search_journal(parent_widget, on_updated=None):
         journal_data.extend(reloaded if isinstance(reloaded, list) else [])
 
     def edit_selection():
-        row = table_widget.currentRow() if table_widget else -1
+        row = results_table.currentRow()
         if 0 <= row < len(filtered):
             entry = filtered[row]
             # Edit through the parent widget when it exposes the entry form
@@ -384,7 +383,7 @@ def search_journal(parent_widget, on_updated=None):
                 run_search()
 
     def delete_selection():
-        row = table_widget.currentRow() if table_widget else -1
+        row = results_table.currentRow()
         if 0 <= row < len(filtered):
             entry = filtered[row]
             confirmation = I18nManager.tr("sr_delete_confirm").format(number=entry.get("number", ""))

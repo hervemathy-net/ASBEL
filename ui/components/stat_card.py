@@ -68,6 +68,3 @@ class StatCard(QFrame):
 
     def sizeHint(self):
         return QSize(180, 96)
-
-    def get_widget(self, parent=None):
-        return self

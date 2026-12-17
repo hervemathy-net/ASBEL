@@ -71,9 +71,8 @@ class MembersDuesView(BaseResponsiveView):
         self.content_layout.addWidget(actions_frame)
 
         self.material_table = MaterialTable(self._get_headers())
-        table_widget = self.material_table.get_widget(self.container)
-        table_widget.cellDoubleClicked.connect(self._on_cell_double_clicked)
-        self.content_layout.addWidget(table_widget)
+        self.material_table.cellDoubleClicked.connect(self._on_cell_double_clicked)
+        self.content_layout.addWidget(self.material_table)
         self.refresh_data()
 
     def _get_headers(self) -> list[str]:
@@ -134,8 +133,7 @@ class MembersDuesView(BaseResponsiveView):
 
     def _selected_row(self) -> int:
         """Return the index of the selected table row, or -1 when nothing is selected."""
-        table_widget = self.material_table.get_widget(self.container)
-        return table_widget.currentRow() if table_widget else -1
+        return self.material_table.currentRow()
 
     def _edit_selected_action(self):
         if not self.members_data:
