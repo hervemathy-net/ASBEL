@@ -88,9 +88,8 @@ class LegalCalendarManager:
             title: Obligation to fulfil, as typed by the user.
             due_date: Day and month as ``MM-DD`` (see ``parse_due_date``).
             recipient: Organization the obligation is addressed to ("internal" when blank).
-            year: Fiscal year.
         """
-        deadlines = cls.load_deadlines(year)
+        deadlines = cls.load_deadlines()
         deadlines.append(LegalDeadline(due_date=due_date.strip(), title=title.strip(), recipient=recipient.strip() or "internal", status=DEADLINE_TODO))
         cls.save_deadlines(deadlines)
         return deadlines
