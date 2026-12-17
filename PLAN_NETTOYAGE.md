@@ -36,10 +36,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ## 🟠 Priorité 2 : OUTILLAGE DE CONTRÔLE
 
-### 2.1 Installer `ruff` et `pytest-cov` comme dépendances de développement
-- **Symptôme** : `uv run ruff check` échoue (`ruff` absent) et `pytest --cov` est refusé (`pytest-cov` absent), donc ni lint ni couverture ne sont mesurés.
-- **Piste de correction** : `uv add --dev ruff pytest-cov`, puis lancer `uv run ruff check . --select F,E9,B,SIM,PLR0912,PLR0915` et `QT_QPA_PLATFORM=offscreen uv run pytest --cov=core --cov=ui --cov-report=term-missing`. Corriger les alertes, puis décider quelles règles `ruff` garder dans `pyproject.toml`.
-
 ### 2.2 Importer uniquement les classes Qt utilisées dans `ui/qt_compat.py`
 - **Symptôme** : `vulture` signale `QButtonGroup` et `QMenu` comme inutilisés aux lignes 32 et 112.
 - **Piste de correction** : `grep` des importeurs. Si aucun module ne les importe depuis `ui.qt_compat`, retirer les deux imports (PySide6 et PyQt6).
