@@ -207,9 +207,7 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
         show_message(dlg, I18nManager.tr("mb_form_saved_title"), I18nManager.tr("mb_form_saved").format(name=name), "success")
         dlg.accept()
 
-    btn_save = create_button(
-        I18nManager.tr("save"), role="primary", icon="save", tooltip=I18nManager.tr("mb_form_save_tooltip"), on_click=save_member
-    )
+    btn_save = create_button(I18nManager.tr("save"), role="primary", icon="save", tooltip=I18nManager.tr("mb_form_save_tooltip"), on_click=save_member)
     btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
 
     btn_lay = QHBoxLayout()
