@@ -115,9 +115,7 @@ class HelpManager:
         txt_display = QTextEdit(dlg)
         txt_display.setReadOnly(True)
         txt_display.document().setDocumentMargin(20)
-        txt_display.document().setDefaultStyleSheet(
-            "p, li { line-height: 150%; } li { margin-bottom: 4px; } h3 { margin-top: 16px; margin-bottom: 6px; }"
-        )
+        txt_display.document().setDefaultStyleSheet("p, li { line-height: 150%; } li { margin-bottom: 4px; } h3 { margin-top: 16px; margin-bottom: 6px; }")
 
         def update_content():
             cur_item = topic_list.currentItem()
