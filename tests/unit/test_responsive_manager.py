@@ -1,5 +1,5 @@
 """
-Tests unitaires pour ResponsiveManager (ui/managers/responsive.py).
+Unit tests of ResponsiveManager (ui/managers/responsive.py).
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -23,7 +23,7 @@ class TestResponsiveManager(unittest.TestCase):
         self.assertFalse(ResponsiveManager.is_wide(1000))
 
     def test_handle_window_resize_safe(self):
-        # Ne doit pas lever d'exception sur un objet None ou Dummy
+        # Must not raise on a None or dummy object
         try:
             ResponsiveManager.handle_window_resize(None)
         except Exception as e:

@@ -16,14 +16,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ## 🟢 Priorité 4 : CONFORMITÉ AUX CONVENTIONS
 
-### 4.1 Docstrings en anglais (§5.9)
-- **Symptôme** : les docstrings et commentaires accentués sont traduits (`ui/managers/`, `campaign_dialogs.py`, `test_sidebar.py`). Il peut rester des commentaires français sans accent ou placés en fin de ligne.
-- **Piste de correction** : chercher quelques mots français courants (`grep -rnE '#.*\b(le|la|les|des|du|de|pour|avec|dans|sans|une?)\b' --include=*.py core ui main.py tests`), hors `core/managers/i18n.py` où le français est un texte affiché, traduire ce qui reste, puis supprimer cette tâche.
-
-### 4.2 `print` résiduels
-- **Symptôme** : `print` dans `ui/dialogs/messages.py:90` et dans `ui/utils/assets.py` (lignes 41 et 49, diagnostic des polices).
-- **Piste de correction** : les remplacer par `SessionManager.get_logger()` (message en anglais), sauf si la sortie console est voulue (repli sans fenêtre).
-
 ### 4.3 Style de tests homogène
 - **Symptôme** : `tests/unit/test_shortcut_manager.py` utilise `unittest` alors que le reste de la suite utilise `pytest`.
 - **Piste de correction** : le convertir en fonctions `pytest` (priorité faible).

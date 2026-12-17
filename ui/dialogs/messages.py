@@ -84,7 +84,7 @@ def show_message(parent, title: str, message: str, type_msg: str = "info"):
         type_msg: ``info``, ``success``, ``warning`` or ``error`` (selects the icon).
     """
     if not QT_AVAILABLE:
-        print(f"[{title}] {message}")
+        SessionManager.get_logger().warning(f"Message not shown, Qt is not available: [{title}] {message}")
         return
 
     dlg = DialogManager.create_dialog(parent, title, min_width=380)

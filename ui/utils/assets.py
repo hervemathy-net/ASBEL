@@ -36,17 +36,15 @@ def _log_ignored(err):
 
 
 def _log_font_problem(message: str):
-    """Report a font loading problem (stderr and log), in a visible way."""
+    """Report a font loading problem in the session log."""
     with contextlib.suppress(Exception):
-        print(f"[ASBEL fonts] {message}", file=sys.stderr, flush=True)
-    with contextlib.suppress(Exception):
-        SessionManager.get_logger().warning(message)
+        SessionManager.get_logger().warning(f"Fonts: {message}")
 
 
 def _log_font_info(message: str):
-    """Print a diagnostic information about the fonts (standard output)."""
+    """Record a diagnostic information about the fonts in the session log."""
     with contextlib.suppress(Exception):
-        print(f"[ASBEL fonts] {message}", flush=True)
+        SessionManager.get_logger().info(f"Fonts: {message}")
 
 
 def _normalize_family(name: str) -> str:
