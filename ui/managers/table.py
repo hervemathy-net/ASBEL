@@ -18,14 +18,6 @@ class TableManager:
     """
 
     @staticmethod
-    def get_widget(table, parent=None):
-        if table is None:
-            return None
-        if hasattr(table, "get_widget"):
-            return table.get_widget(parent)
-        return table
-
-    @staticmethod
     def create_table(headers: list[str], parent=None) -> MaterialTable:
         tbl = MaterialTable(headers=headers, parent=parent)
         return tbl
