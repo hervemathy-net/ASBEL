@@ -51,6 +51,7 @@ try:
         QListWidget,
         QListWidgetItem,
         QMainWindow,
+        QMenu,
         QMessageBox,
         QProgressBar,
         QPushButton,
@@ -130,6 +131,7 @@ except ImportError:
             QListWidget,
             QListWidgetItem,
             QMainWindow,
+            QMenu,
             QMessageBox,
             QProgressBar,
             QPushButton,
@@ -176,7 +178,7 @@ except ImportError:
         QApplication = QMainWindow = QWidget = QVBoxLayout = QHBoxLayout = QGridLayout = DummyQt
         QLabel = QPushButton = QFrame = QGroupBox = QLineEdit = QComboBox = QCheckBox = DummyQt
         QTableWidget = QTableWidgetItem = QHeaderView = QStackedWidget = QScrollArea = QFormLayout = QSizePolicy = DummyQt
-        QFileDialog = QInputDialog = QMessageBox = QDialog = QTextEdit = DummyQt
+        QFileDialog = QInputDialog = QMessageBox = QMenu = QDialog = QTextEdit = DummyQt
         QRadioButton = QSpinBox = QDoubleSpinBox = QToolButton = QListWidget = QListWidgetItem = DummyQt
         QFileIconProvider = QSizeGrip = QDialogButtonBox = QProgressBar = QObject = DummyQt
         Qt = QSize = QEvent = QIcon = QFont = QPixmap = QFontDatabase = QLocale = QTranslator = QLibraryInfo = QPalette = QColor = QImage = QPainter = (
