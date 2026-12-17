@@ -19,12 +19,6 @@ def _log_ignored(err):
 
 class ResponsiveGrid(QWidget):
     def __init__(self, items=None, min_item_width=None, parent=None):
-        # Compatibility: the views call ResponsiveGrid(items, container).
-        # A QWidget given in 2nd position is therefore the parent, not a minimum width.
-        if isinstance(min_item_width, QWidget):
-            if parent is None:
-                parent = min_item_width
-            min_item_width = None
         super().__init__(parent)
         self.grid_layout = QGridLayout(self)
         self.grid_layout.setContentsMargins(0, 0, 0, 0)

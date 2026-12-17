@@ -67,7 +67,7 @@ class MembersDuesView(BaseResponsiveView):
             self.export_button,
             self.delete_button,
         ]
-        actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
+        actions_layout.addWidget(ResponsiveGrid(buttons, parent=actions_frame))
         self.content_layout.addWidget(actions_frame)
 
         self.material_table = MaterialTable(self._get_headers())

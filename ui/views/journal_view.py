@@ -116,7 +116,7 @@ class JournalView(BaseResponsiveView):
             self.checks_button,
             self.tools_button,
         ]
-        act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
+        act_layout.addWidget(ResponsiveGrid(buttons, parent=act_frame))
         self.content_layout.addWidget(act_frame)
 
         # 2. Quick filter bar above the table

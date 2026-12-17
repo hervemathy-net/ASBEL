@@ -78,7 +78,7 @@ class CampaignsView(BaseResponsiveView):
             self.export_button,
             self.merge_button,
         ]
-        actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
+        actions_layout.addWidget(ResponsiveGrid(buttons, parent=actions_frame))
         self.content_layout.addWidget(actions_frame)
 
         # Filter bar on the campaign status

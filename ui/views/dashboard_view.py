@@ -64,7 +64,7 @@ class DashboardView(BaseResponsiveView):
             ThemeManager.get_color_hex("warning"),
         )
 
-        self.kpi_grid = ResponsiveGrid([self.card_bank, self.card_cash, self.card_total, self.card_deadline], self.container)
+        self.kpi_grid = ResponsiveGrid([self.card_bank, self.card_cash, self.card_total, self.card_deadline], parent=self.container)
         self.content_layout.addWidget(self.kpi_grid)
 
         # Quick actions row
@@ -80,7 +80,7 @@ class DashboardView(BaseResponsiveView):
         self.campaigns_button = create_button(I18nManager.tr("nav_campaigns"), role="secondary", icon="campaign", on_click=self._on_campaigns)
         self.calendar_button = create_button(I18nManager.tr("calendar"), role="secondary", icon="calendar", on_click=lambda: show_deadlines_calendar(self))
         buttons = [self.import_button, self.counter_button, self.campaigns_button, self.calendar_button]
-        act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
+        act_layout.addWidget(ResponsiveGrid(buttons, parent=act_frame))
         self.content_layout.addWidget(act_frame)
 
         # Recent entries table

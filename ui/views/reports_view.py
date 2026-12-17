@@ -67,7 +67,7 @@ class ReportsView(BaseResponsiveView):
         self.btn_budget_edit = create_button(I18nManager.tr("budget_enter"), role="secondary", icon="cash", on_click=self._budget_edit_action)
         self.btn_budget = create_button(I18nManager.tr("budget_pdf"), role="secondary", icon="pdf", on_click=self._budget_pdf_action)
 
-        grid = ResponsiveGrid([self.btn_journal, self.btn_annex_8, self.btn_annex_7, self.btn_budget_edit, self.btn_budget], actions_frame)
+        grid = ResponsiveGrid([self.btn_journal, self.btn_annex_8, self.btn_annex_7, self.btn_budget_edit, self.btn_budget], parent=actions_frame)
         actions_layout.addWidget(grid)
         self.content_layout.addWidget(actions_frame)
         self.actions_frame = actions_frame

@@ -64,7 +64,7 @@ class GovernanceView(BaseResponsiveView):
             self.calendar_button,
             self.delete_button,
         ]
-        act_layout.addWidget(ResponsiveGrid(buttons, act_frame))
+        act_layout.addWidget(ResponsiveGrid(buttons, parent=act_frame))
         self.content_layout.addWidget(act_frame)
 
         self.material_table = MaterialTable(self._get_headers())

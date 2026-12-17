@@ -16,10 +16,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 
 ## 🟡 Priorité 3 : DOUBLONS ET VESTIGES (CONVENTIONS §6 ET §8)
 
-### 3.2 Compatibilité résiduelle dans `ResponsiveGrid`
-- **Symptôme** : `ResponsiveGrid.__init__` accepte un `QWidget` en 2e position comme parent (« Compatibility: the views call ResponsiveGrid(items, container) »), ce qui contredit le §6 (aucun alias de compatibilité).
-- **Piste de correction** : corriger les appels dans les vues (`parent=` nommé) et simplifier la signature.
-
 ### 3.3 Méthodes `get_widget` possiblement inutiles
 - **Symptôme** : `MaterialTable`, `StatCard`, `TableManager` et `SidebarManager` exposent `get_widget(self, parent=None)`.
 - **Piste de correction** : si elles retournent simplement `self` ou leur argument, supprimer la méthode et ses appels.

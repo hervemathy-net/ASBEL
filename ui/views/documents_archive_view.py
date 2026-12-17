@@ -99,7 +99,7 @@ class DocumentsArchiveView(BaseResponsiveView):
             self.backup_button,
             self.delete_button,
         ]
-        actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
+        actions_layout.addWidget(ResponsiveGrid(buttons, parent=actions_frame))
         self.content_layout.addWidget(actions_frame)
         self.actions_frame = actions_frame
 

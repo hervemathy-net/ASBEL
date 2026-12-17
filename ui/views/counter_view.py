@@ -85,7 +85,7 @@ class CounterView(BaseResponsiveView):
             self.export_button,
             self.merge_button,
         ]
-        act_lay.addWidget(ResponsiveGrid(buttons, act_frame))
+        act_lay.addWidget(ResponsiveGrid(buttons, parent=act_frame))
         self.content_layout.addWidget(act_frame)
 
         self.material_table = MaterialTable(self._get_headers())

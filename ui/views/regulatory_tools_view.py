@@ -67,7 +67,7 @@ class RegulatoryToolsView(BaseResponsiveView):
         self.assets_button = create_button(I18nManager.tr("rt_assets_button"), role="secondary", icon="reports", on_click=self._assets_dialog)
 
         buttons = [self.vat_button, self.heritage_button, self.assets_button]
-        actions_layout.addWidget(ResponsiveGrid(buttons, actions_frame))
+        actions_layout.addWidget(ResponsiveGrid(buttons, parent=actions_frame))
         self.content_layout.addWidget(actions_frame)
 
         self.material_table = MaterialTable(self._get_headers())
