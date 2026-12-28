@@ -3660,10 +3660,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "Coins {value} €",
     },
     "cd_denom_change": {
-        "fr": "Petite monnaie (rouleaux)",
-        "nl": "Kleingeld (rollen)",
-        "de": "Kleingeld (Rollen)",
-        "en": "Small change (rolls)",
+        "fr": "Autres petites pièces (en centimes)",
+        "nl": "Overige kleine munten (in cent)",
+        "de": "Übrige Kleinmünzen (in Cent)",
+        "en": "Other small coins (in cents)",
     },
     "cd_count_summary": {
         "fr": "<b>Espèces Comptées : {counted}</b>&nbsp;|&nbsp; "

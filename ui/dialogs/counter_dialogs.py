@@ -677,12 +677,14 @@ def close_counter(parent_widget):
         (coin_label.format(value="2"), 2.0),
         (coin_label.format(value="1"), 1.0),
         (coin_label.format(value="0.50"), 0.50),
-        (I18nManager.tr("cd_denom_change"), 1.0),
+        (coin_label.format(value="0.20"), 0.20),
+        (coin_label.format(value="0.10"), 0.10),
+        (I18nManager.tr("cd_denom_change"), 0.01),
     ]
 
     scroll = QScrollArea(dlg)
     scroll.setWidgetResizable(True)
-    scroll.setMaximumHeight(160)
+    scroll.setMaximumHeight(200)
 
     count_widget = QWidget()
     f_count = QFormLayout(count_widget)
