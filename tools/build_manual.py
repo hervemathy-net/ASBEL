@@ -1,7 +1,7 @@
 """
-Build the self-contained HTML user manuals shipped in assets/manual/.
+Build the user manuals shipped in assets/manual/: a self-contained HTML file and a PDF file per language.
 
-Usage: uv run python tools/build_manual.py   (requires pandoc)
+Usage: uv run python tools/build_manual.py   (requires pandoc; the PDF files also require weasyprint)
 ASB€L
 Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 """
@@ -32,22 +32,16 @@ def read_version() -> str:
     return match.group(1)
 
 
-def build_manual(lang: str, version: str) -> bool:
+def run_pandoc(source: Path, target: Path, version: str, extra_options: tuple[str, ...] = ()) -> None:
     """
-    Build the HTML manual of one language.
+    Convert a Markdown source with the options shared by the HTML and PDF manuals.
 
     Args:
-        lang: Language code (fr, nl, de or en).
+        source: Markdown file.
+        target: Output file (its extension tells pandoc the format).
         version: Application version, shown under the title.
-
-    Returns:
-        True when the manual was built, False when its source does not exist yet.
+        extra_options: Additional pandoc options (for instance the PDF engine).
     """
-    source = SOURCE_DIR / f"user_manual.{lang}.md"
-    if not source.exists():
-        print(f"[skipped] {source.relative_to(ROOT)} not found")
-        return False
-    target = OUTPUT_DIR / f"user_manual.{lang}.html"
     command = [
         "pandoc",
         str(source),
@@ -66,9 +60,31 @@ def build_manual(lang: str, version: str) -> bool:
         "document-css=false",
         "--metadata",
         f"date=v{version}",
+        *extra_options,
     ]
     subprocess.run(command, check=True)
     print(f"[built] {target.relative_to(ROOT)}")
+
+
+def build_manual(lang: str, version: str, with_pdf: bool) -> bool:
+    """
+    Build the HTML manual, and the PDF manual, of one language.
+
+    Args:
+        lang: Language code (fr, nl, de or en).
+        version: Application version, shown under the title.
+        with_pdf: Also build the PDF file (requires weasyprint).
+
+    Returns:
+        True when the manual was built, False when its source does not exist yet.
+    """
+    source = SOURCE_DIR / f"user_manual.{lang}.md"
+    if not source.exists():
+        print(f"[skipped] {source.relative_to(ROOT)} not found")
+        return False
+    run_pandoc(source, OUTPUT_DIR / f"user_manual.{lang}.html", version)
+    if with_pdf:
+        run_pandoc(source, OUTPUT_DIR / f"user_manual.{lang}.pdf", version, ("--pdf-engine=weasyprint",))
     return True
 
 
@@ -79,8 +95,11 @@ def main() -> int:
         return 1
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     version = read_version()
+    with_pdf = shutil.which("weasyprint") is not None
+    if not with_pdf:
+        print("[skipped] PDF files: weasyprint not found (for instance: sudo dnf install weasyprint).")
     try:
-        built = [lang for lang in SUPPORTED_LANGUAGES if build_manual(lang, version)]
+        built = [lang for lang in SUPPORTED_LANGUAGES if build_manual(lang, version, with_pdf)]
     except subprocess.CalledProcessError as error:
         print(f"pandoc failed: {error}", file=sys.stderr)
         return 1

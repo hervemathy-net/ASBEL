@@ -31,7 +31,7 @@ asbel/
 │   ├── fonts/                 # TTF/OTF fonts: Andika (interface) and Hack (monospace), with their licences (OFL.txt, LICENSE.md)
 │   ├── icons/                 # Control icons (checkboxes, arrows) and Lucide SVG library (licence in lucide/LICENSE)
 │   ├── i18n/                  # Qt translations (.qm) FR / NL / DE / EN
-│   ├── manual/                # User manual: one self-contained HTML file per language (generated, see "User manual")
+│   ├── manual/                # User manual: one self-contained HTML file and one PDF file per language (generated, see "User manual")
 │   └── models/                # Explanatory diagrams of the order form layouts
 ├── core/                      # Business engine (no Qt dependency)
 │   ├── calculators/           # Belgian regulatory calculators (VAT, IPM, volunteers, depreciation), imported directly
@@ -145,7 +145,7 @@ asbel/
 │       ├── style.css          # Style sheet embedded in every HTML manual
 │       └── src/               # user_manual.<lang>.md (French is the reference, the others are translated from it)
 ├── tools/                     # Developer scripts (not shipped)
-│   └── build_manual.py        # Builds assets/manual/user_manual.<lang>.html with pandoc
+│   └── build_manual.py        # Builds assets/manual/user_manual.<lang>.html and .pdf with pandoc (and weasyprint for the PDF)
 └── tests/                     # Automated test suite
     ├── conftest.py            # Single QApplication for the session, blocking modal dialogs neutralised
     ├── unit/                  # Unit tests targeted by component
@@ -286,8 +286,8 @@ The tests are split into `tests/unit`, `tests/integration` and `tests/static`. T
 The user manual is written for the end users of an association, in the four languages of the interface. It is documentation for users, not for developers: the technical documentation is this file and `CONVENTIONS.md`.
 
 - **Sources**: `docs/manual/src/user_manual.<lang>.md` (Markdown with a Pandoc YAML header) and `docs/manual/style.css`. French is the reference; the other languages are translated from it with the same chapters in the same order.
-- **Build**: `uv run python tools/build_manual.py` (requires pandoc) writes `assets/manual/user_manual.<lang>.html`. Each file is self-contained (style sheet and images embedded) and shows the application version read from `main.py`.
-- **Shipping**: the generated HTML files are committed, because the application ships them and the users do not have pandoc. They are never edited by hand.
+- **Build**: `uv run python tools/build_manual.py` (requires pandoc) writes `assets/manual/user_manual.<lang>.html`. Each file is self-contained (style sheet and images embedded) and shows the application version read from `main.py`. When `weasyprint` is installed, the same command also writes `assets/manual/user_manual.<lang>.pdf` from the same source and style sheet; without it, the PDF files are skipped.
+- **Shipping**: the generated HTML and PDF files are committed, because the application ships them and the users do not have pandoc. They are never edited by hand. The PDF files are meant for printing and distribution; the application itself opens the HTML file.
 - **Opening**: the "User manual" button of the help dialog (`help_user_manual` key) opens the manual of the language of the interface in the default web browser, through `open_with_system`. When that language has no manual, the English one is used, then the French one.
 - **Rules**: see `CONVENTIONS.md` (chapter 10).
 

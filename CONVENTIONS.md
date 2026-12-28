@@ -177,6 +177,6 @@ The word "model" designates only the data classes of `core/models`. A bank impor
 - **Audience**: the end users of an association, with no knowledge of the code. No technical jargon, no module or class names, and no file names other than `.asbel` and `.pasbel`.
 - **Exact labels**: every button, menu entry or window quoted in the manual is written in **bold**, exactly as `I18nManager.tr()` returns it in that language. Copy it from `TRANSLATIONS`, never retype it from memory.
 - **No hard-coded version or date**: the build script adds the version under the title.
-- **Generated HTML**: `assets/manual/user_manual.<lang>.html` is produced with `uv run python tools/build_manual.py` (requires pandoc), committed, and never edited by hand.
+- **Generated HTML and PDF**: `assets/manual/user_manual.<lang>.html` and `assets/manual/user_manual.<lang>.pdf` are produced with `uv run python tools/build_manual.py` (requires pandoc, and weasyprint for the PDF), committed, and never edited by hand. Both come from the same source and the same style sheet.
 - **Opened from the help dialog**: the manual is reached through `HelpManager.open_user_manual` only. No other code builds the path of a manual file.
 - **Kept up to date**: any user-visible change (button, view, dialog, workflow or label) updates the four sources and regenerates the HTML in the same commit, like `ARCHITECTURE.md`.
