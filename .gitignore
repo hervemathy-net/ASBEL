@@ -12,3 +12,6 @@ build/
 dist/
 .ruff_cache/
 .gitconfig
+flatpak/ASBEL/
+flatpak/icon.png
+flatpak/.flatpak-builder/

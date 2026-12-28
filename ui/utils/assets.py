@@ -438,7 +438,8 @@ def get_asbel_file_icon_provider():
 
 def install_desktop_entry():
     """Create the ``asbel.desktop`` launcher in ``~/.local/share/applications`` (Linux only)."""
-    if not sys.platform.startswith("linux"):
+    if not sys.platform.startswith("linux") or os.environ.get("FLATPAK_ID"):
+        # Not Linux, or inside a Flatpak sandbox (the launcher is provided by the Flatpak itself).
         return
     try:
         icon_path = get_icon_path()

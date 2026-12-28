@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ASB€L
+Comment=Comptabilité et gestion simplifiée pour nano-ASBL belges
+Exec=asbel
+Icon=io.github.hervemathy_net.ASBEL
+Terminal=false
+Categories=Office;Finance;

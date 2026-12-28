@@ -178,3 +178,11 @@ The word "model" designates only the data classes of `core/models`. A bank impor
 - **Opened from the help dialog**: the manual is reached through `HelpManager.open_user_manual` only. No other code builds the path of a manual file.
 - **Screenshots**: images are produced by `tools/generate_screenshots.py` with fictitious data, never by hand and never from a real fiscal year. The script must not read or write the real user configuration. In the sources, an image is written `![caption](images/<lang>/<name>.png)` with the same names and the same number of images in the four languages.
 - **Kept up to date**: any user-visible change (button, view, dialog, workflow or label) updates the four sources, regenerates the screenshots and the HTML and PDF files in the same commit, like `ARCHITECTURE.md`.
+
+---
+
+## 11. Executables and Publication
+- **Build**: `asbel.spec` (PyInstaller, one-folder). Locally: `uv run --with pyinstaller pyinstaller asbel.spec --noconfirm`. macOS also produces `dist/ASBEL.app`.
+- **Run-time resources**: every folder read at run time (`assets/`, `core/regulatory/`) is declared in `datas` of `asbel.spec`, and resolved with `get_base_dir()`. A new resource folder is added there.
+- **Release**: `.github/workflows/release.yml` tests, builds Linux, Windows and macOS, then a Flatpak (`flatpak/`, built from the Linux build). A `v*` tag publishes them in a GitHub Release. The tag must match `APP_VERSION` of `main.py`. Without a tag, `gh workflow run release.yml` is a dry run that publishes nothing.
+- **Flatpak**: identifier `io.github.hervemathy_net.ASBEL`. The application reads `FLATPAK_ID` (desktop file name, no launcher written in the sandbox).

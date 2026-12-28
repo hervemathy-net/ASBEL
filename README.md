@@ -116,7 +116,9 @@ Executables built automatically by GitHub (GitHub Actions) need no Python instal
 
 On Linux, the executable needs a distribution with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or newer, for example) and the XCB cursor library (`libxcb-cursor0` on Debian and Ubuntu, `xcb-util-cursor` on Fedora). The macOS build is made for Intel processors and also runs on Apple Silicon through Rosetta 2.
 
-The executables are not signed. Windows (SmartScreen) and macOS (Gatekeeper) may therefore show a warning at the first launch: on Windows choose "More info", then "Run anyway"; on macOS run `xattr -dr com.apple.quarantine ASBEL` in the extracted folder.
+On Linux you can also install the Flatpak bundle of the same Release, with `flatpak install --user ASBEL-<version>-linux.flatpak`, then run it with `flatpak run io.github.hervemathy_net.ASBEL`. It works on any distribution with Flatpak and needs no extra library.
+
+The macOS archive contains the application `ASBEL.app`. The executables are not signed. Windows (SmartScreen) and macOS (Gatekeeper) may therefore show a warning at the first launch: on Windows choose "More info", then "Run anyway"; on macOS run `xattr -dr com.apple.quarantine ASBEL.app` in the extracted folder.
 
 ---
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.hervemathy_net.ASBEL</id>
+  <name>ASB€L</name>
+  <summary>Accounting and simplified management for Belgian nano non-profit associations</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer_name>Hervé Mathy</developer_name>
+  <url type="homepage">https://github.com/hervemathy-net/ASBEL</url>
+  <description>
+    <p>ASB€L is a 100% local, offline desktop application for the accounting, members, campaigns, governance and legal deadlines of small Belgian non-profit associations (ASBL, VZW, WBO).</p>
+  </description>
+  <launchable type="desktop-id">io.github.hervemathy_net.ASBEL.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.1" date="2026-12-29"/>
+  </releases>
+</component>

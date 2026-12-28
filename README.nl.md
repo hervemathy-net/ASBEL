@@ -114,7 +114,9 @@ Uitvoerbare bestanden die automatisch door GitHub (GitHub Actions) worden gebouw
 
 Op Linux vereist het uitvoerbare bestand een distributie met glibc 2.35 of nieuwer (bijvoorbeeld Ubuntu 22.04, Debian 12 of Fedora 36 of nieuwer) en de XCB-cursorbibliotheek (`libxcb-cursor0` op Debian en Ubuntu, `xcb-util-cursor` op Fedora). De macOS-versie is gebouwd voor Intel-processors en werkt ook op Apple Silicon dankzij Rosetta 2.
 
-De uitvoerbare bestanden zijn niet ondertekend. Windows (SmartScreen) en macOS (Gatekeeper) kunnen daarom bij de eerste start een waarschuwing tonen: kies op Windows « Meer info » en daarna « Toch uitvoeren »; voer op macOS `xattr -dr com.apple.quarantine ASBEL` uit in de uitgepakte map.
+Op Linux kunt u ook het Flatpak-pakket van dezelfde Release installeren, met `flatpak install --user ASBEL-<versie>-linux.flatpak`, en het starten met `flatpak run io.github.hervemathy_net.ASBEL`. Het werkt op elke distributie met Flatpak en vereist geen extra bibliotheek.
+
+Het macOS-archief bevat de toepassing `ASBEL.app`. De uitvoerbare bestanden zijn niet ondertekend. Windows (SmartScreen) en macOS (Gatekeeper) kunnen daarom bij de eerste start een waarschuwing tonen: kies op Windows « Meer info » en daarna « Toch uitvoeren »; voer op macOS `xattr -dr com.apple.quarantine ASBEL.app` uit in de uitgepakte map.
 
 ---
 

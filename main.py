@@ -145,7 +145,8 @@ def main():
         TranslatorManager.apply_language(app, lang_code)
 
         if hasattr(QApplication, "setDesktopFileName"):
-            QApplication.setDesktopFileName("asbel")
+            # In a Flatpak, the desktop file is named after the application identifier.
+            QApplication.setDesktopFileName(os.environ.get("FLATPAK_ID", "asbel"))
 
         icon = get_qicon()
         if icon:

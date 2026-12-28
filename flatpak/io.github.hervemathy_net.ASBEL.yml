@@ -1,0 +1,34 @@
+# Flatpak manifest of ASB€L: it repackages the PyInstaller build (dist/ASBEL), extracted by the CI in ./ASBEL.
+# Qt is bundled in the executable, so the plain freedesktop runtime is enough.
+app-id: io.github.hervemathy_net.ASBEL
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: asbel
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  # The containers (.asbel) and the documents are stored anywhere in the home folder of the user.
+  - --filesystem=home
+modules:
+  - name: asbel
+    buildsystem: simple
+    build-commands:
+      - cp -r ASBEL /app/asbel
+      - install -d /app/bin
+      - ln -s /app/asbel/ASBEL /app/bin/asbel
+      - install -Dm644 io.github.hervemathy_net.ASBEL.desktop /app/share/applications/io.github.hervemathy_net.ASBEL.desktop
+      - install -Dm644 io.github.hervemathy_net.ASBEL.metainfo.xml /app/share/metainfo/io.github.hervemathy_net.ASBEL.metainfo.xml
+      - install -Dm644 icon.png /app/share/icons/hicolor/256x256/apps/io.github.hervemathy_net.ASBEL.png
+    sources:
+      - type: dir
+        path: ASBEL
+        dest: ASBEL
+      - type: file
+        path: io.github.hervemathy_net.ASBEL.desktop
+      - type: file
+        path: io.github.hervemathy_net.ASBEL.metainfo.xml
+      - type: file
+        path: icon.png

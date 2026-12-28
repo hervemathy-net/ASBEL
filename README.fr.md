@@ -114,7 +114,9 @@ Des exécutables compilés automatiquement par GitHub (GitHub Actions) ne demand
 
 Sous Linux, l'exécutable demande une distribution avec glibc 2.35 ou plus récent (par exemple Ubuntu 22.04, Debian 12, Fedora 36 ou plus récents) et la bibliothèque XCB cursor (`libxcb-cursor0` sous Debian et Ubuntu, `xcb-util-cursor` sous Fedora). La version macOS est conçue pour les processeurs Intel et fonctionne aussi sur Apple Silicon grâce à Rosetta 2.
 
-Les exécutables ne sont pas signés. Windows (SmartScreen) et macOS (Gatekeeper) peuvent donc afficher un avertissement au premier lancement : sous Windows, choisissez « Informations complémentaires », puis « Exécuter quand même » ; sous macOS, lancez `xattr -dr com.apple.quarantine ASBEL` dans le dossier extrait.
+Sous Linux, vous pouvez aussi installer le paquet Flatpak de la même Release, avec `flatpak install --user ASBEL-<version>-linux.flatpak`, puis le lancer avec `flatpak run io.github.hervemathy_net.ASBEL`. Il fonctionne sur toute distribution disposant de Flatpak et ne demande aucune bibliothèque supplémentaire.
+
+L'archive macOS contient l'application `ASBEL.app`. Les exécutables ne sont pas signés. Windows (SmartScreen) et macOS (Gatekeeper) peuvent donc afficher un avertissement au premier lancement : sous Windows, choisissez « Informations complémentaires », puis « Exécuter quand même » ; sous macOS, lancez `xattr -dr com.apple.quarantine ASBEL.app` dans le dossier extrait.
 
 ---
 
