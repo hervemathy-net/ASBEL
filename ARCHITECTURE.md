@@ -297,6 +297,7 @@ The user manual is written for the end users of an association, in the four lang
 - **Image size**: the HTML and the PDF manuals both use reduced copies of the screenshots (256 colours, made by `tools/build_manual.py` in a temporary folder with Pillow), and the files of `docs/manual/images/` are never modified by the build. When the installed WeasyPrint supports it, the script also asks it to optimise the size of the PDF files.
 - **Cover and layout**: the logo of the application (found with `get_icon_path`) is copied in a temporary folder and placed above the title by a generated style sheet. On a wide screen, the HTML manuals show the table of contents as a fixed sidebar on the left (rules in `docs/manual/style.css`); the PDF files keep it above the text.
 - **Screenshots**: `uv run python tools/generate_screenshots.py --lang <fr|nl|de|en|all>` writes `docs/manual/images/<lang>/*.png` (the ten modules and a few dialogs). The script starts the real `MainWindow` with fictitious data. `config.json` and the session directory are redirected to a temporary folder, so the configuration of the user is never read nor written. The images are committed, and the manuals refer to them as `images/<lang>/<name>.png`.
+- **Consistency test**: `tests/unit/test_user_manual.py` checks that the four sources have the same chapters, images and table rows, that the images exist, that an HTML file is built for each language, and that the labels quoted in bold are the exact ones of `TRANSLATIONS`.
 - **Rules**: see `CONVENTIONS.md` (chapter 10).
 
 ---
