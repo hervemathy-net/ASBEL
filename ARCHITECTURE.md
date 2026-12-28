@@ -31,6 +31,7 @@ asbel/
 │   ├── fonts/                 # TTF/OTF fonts: Andika (interface) and Hack (monospace), with their licences (OFL.txt, LICENSE.md)
 │   ├── icons/                 # Control icons (checkboxes, arrows) and Lucide SVG library (licence in lucide/LICENSE)
 │   ├── i18n/                  # Qt translations (.qm) FR / NL / DE / EN
+│   ├── manual/                # User manual: one self-contained HTML file per language (generated, see "User manual")
 │   └── models/                # Explanatory diagrams of the order form layouts
 ├── core/                      # Business engine (no Qt dependency)
 │   ├── calculators/           # Belgian regulatory calculators (VAT, IPM, volunteers, depreciation), imported directly
@@ -139,6 +140,12 @@ asbel/
 │       ├── regulatory_tools_view.py # Regulatory tools
 │       ├── reports_view.py    # Reports
 │       └── settings_view.py   # Settings
+├── docs/                      # Documentation sources that do not live at the root
+│   └── manual/                # User manual sources
+│       ├── style.css          # Style sheet embedded in every HTML manual
+│       └── src/               # user_manual.<lang>.md (French is the reference, the others are translated from it)
+├── tools/                     # Developer scripts (not shipped)
+│   └── build_manual.py        # Builds assets/manual/user_manual.<lang>.html with pandoc
 └── tests/                     # Automated test suite
     ├── conftest.py            # Single QApplication for the session, blocking modal dialogs neutralised
     ├── unit/                  # Unit tests targeted by component
@@ -255,6 +262,8 @@ Operating rules:
 | Sidebar and navigation | `ui/managers/sidebar.py` (`SidebarManager`), `ui/views/main_window.py` |
 | Resource paths, font loading | `ui/utils/assets.py` |
 | Long-running task without blocking the interface | `ui/utils/background.py` (`run_in_background`) |
+| User manual (text) | `docs/manual/src/user_manual.<lang>.md` |
+| Build the HTML user manuals | `tools/build_manual.py` (output in `assets/manual/`) |
 | Run the tests | "Automated tests" section of the README; files in `tests/` |
 
 ---
@@ -268,6 +277,17 @@ Every displayed text goes through `I18nManager.tr()`, which reads the `TRANSLATI
 ## Tests
 
 The tests are split into `tests/unit`, `tests/integration` and `tests/static`. The command to run them is given in the "Automated tests" section of the README.
+
+---
+
+## User manual
+
+The user manual is written for the end users of an association, in the four languages of the interface. It is documentation for users, not for developers: the technical documentation is this file and `CONVENTIONS.md`.
+
+- **Sources**: `docs/manual/src/user_manual.<lang>.md` (Markdown with a Pandoc YAML header) and `docs/manual/style.css`. French is the reference; the other languages are translated from it with the same chapters in the same order.
+- **Build**: `uv run python tools/build_manual.py` (requires pandoc) writes `assets/manual/user_manual.<lang>.html`. Each file is self-contained (style sheet and images embedded) and shows the application version read from `main.py`.
+- **Shipping**: the generated HTML files are committed, because the application ships them and the users do not have pandoc. They are never edited by hand.
+- **Rules**: see `CONVENTIONS.md` (chapter 10).
 
 ---
 

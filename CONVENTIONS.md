@@ -24,7 +24,9 @@ The application enforces a strict separation of responsibilities:
 │   ├── dialogs/           # Entry sub-dialogs and modal windows
 │   ├── managers/          # Graphical managers (Theme, Icons, Forms...)
 │   └── views/             # 10 main views (Journal, Members, AG...)
-└── assets/                # Embedded resources (TTF fonts, Lucide SVG icons, i18n .qm)
+├── assets/                # Embedded resources (TTF fonts, Lucide SVG icons, i18n .qm, HTML user manuals)
+├── docs/manual/           # Sources of the user manual (one Markdown file per language, style sheet)
+└── tools/                 # Developer scripts (user manual build)
 ```
 
 ---
@@ -167,3 +169,13 @@ The word "model" designates only the data classes of `core/models`. A bank impor
   - `/drop <files>` to remove the files that have become useless.
   - `/add <files>` to load the files of the next step.
   - `/clear` when it is preferable to reset the conversation history.
+
+---
+
+## 10. User Manual
+- **Sources**: `docs/manual/src/user_manual.<lang>.md` for `fr`, `nl`, `de` and `en`. French is the reference: the other three are translations with the same chapters in the same order.
+- **Audience**: the end users of an association, with no knowledge of the code. No technical jargon, no module or class names, and no file names other than `.asbel` and `.pasbel`.
+- **Exact labels**: every button, menu entry or window quoted in the manual is written in **bold**, exactly as `I18nManager.tr()` returns it in that language. Copy it from `TRANSLATIONS`, never retype it from memory.
+- **No hard-coded version or date**: the build script adds the version under the title.
+- **Generated HTML**: `assets/manual/user_manual.<lang>.html` is produced with `uv run python tools/build_manual.py` (requires pandoc), committed, and never edited by hand.
+- **Kept up to date**: any user-visible change (button, view, dialog, workflow or label) updates the four sources and regenerates the HTML in the same commit, like `ARCHITECTURE.md`.

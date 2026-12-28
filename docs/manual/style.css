@@ -1,0 +1,113 @@
+:root {
+    color-scheme: light dark;
+}
+
+body {
+    font-family: "Andika", system-ui, sans-serif;
+    line-height: 1.6;
+    max-width: 52rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+header#title-block-header {
+    text-align: center;
+    border-bottom: 2px solid #1a5fb4;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+}
+
+h1.title {
+    color: #1a5fb4;
+    margin-bottom: 0.2em;
+}
+
+p.subtitle {
+    font-size: 1.2em;
+    opacity: 0.8;
+}
+
+p.author,
+p.date {
+    margin: 0.2em 0;
+}
+
+h1,
+h2,
+h3 {
+    color: #1a5fb4;
+}
+
+nav#TOC {
+    margin-bottom: 2rem;
+}
+
+nav#TOC ul {
+    list-style: none;
+    padding-left: 1.2rem;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #c0c0c0;
+    border-radius: 6px;
+    padding: 4px;
+    margin: 0.8rem 0;
+}
+
+figure {
+    margin: 1rem 0;
+}
+
+figcaption {
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+
+code {
+    background: rgba(127, 127, 127, 0.15);
+    padding: 0 0.3em;
+    border-radius: 4px;
+    font-family: "Hack", monospace;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+}
+
+th,
+td {
+    border: 1px solid #c0c0c0;
+    padding: 0.4em 0.6em;
+    text-align: left;
+    vertical-align: top;
+}
+
+@media (prefers-color-scheme: dark) {
+    h1,
+    h2,
+    h3,
+    h1.title {
+        color: #78aeed;
+    }
+}
+
+@media print {
+    nav#TOC {
+        page-break-after: always;
+    }
+
+    h1,
+    h2,
+    h3 {
+        page-break-after: avoid;
+    }
+
+    img,
+    table {
+        page-break-inside: avoid;
+    }
+}
