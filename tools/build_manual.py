@@ -62,7 +62,8 @@ def run_pandoc(source: Path, target: Path, version: str, extra_options: tuple[st
         f"date=v{version}",
         *extra_options,
     ]
-    subprocess.run(command, check=True)
+    # Run from the manual folder: the PDF engine resolves the relative image paths (images/<lang>/...) from the working directory
+    subprocess.run(command, check=True, cwd=RESOURCE_DIR)
     print(f"[built] {target.relative_to(ROOT)}")
 
 

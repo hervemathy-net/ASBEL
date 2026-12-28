@@ -30,7 +30,7 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **État** : chaîne de build (`tools/build_manual.py`), manuel français sans images et bouton « Manuel utilisateur » de l'aide sont en place (règles : chapitre 10 de `CONVENTIONS.md`).
 - **Reste à faire** :
   1. Script `tools/generate_screenshots.py` écrit (isolation de `config.json` et de la session, données factices pour le journal, les membres, les campagnes, le comptoir, les immobilisations et la gouvernance, 10 modules et les fenêtres de tous les modules sauf les fichiers nomades). Reste à contrôler les captures (colonnes vides, fenêtres manquantes), puis à committer les images des 4 langues.
-  2. Images insérées dans `user_manual.fr.md` (42 images, chemins `images/fr/<nom>.png`). Reste à lancer `tools/generate_screenshots.py --lang all`, contrôler que chaque image correspond à sa légende, régénérer le HTML et le PDF, puis committer les images des 4 langues.
+  2. Images insérées dans `user_manual.fr.md` (42 images, chemins `images/fr/<nom>.png`) et captures des 4 langues générées. Reste à contrôler que chaque image correspond à sa légende (HTML et PDF), puis à committer les images des 4 langues.
   3. Traduire le manuel en `nl`, `de` et `en` à partir du français, en recopiant les libellés depuis `TRANSLATIONS`.
   4. Test de cohérence : mêmes chapitres, même nombre d'images et mêmes libellés en gras dans les 4 sources ; un HTML pour chaque langue de `SUPPORTED_LANGUAGES`.
   5. Générer aussi les PDF (`sudo dnf install weasyprint`, puis `tools/build_manual.py`), les committer, et contrôler leur rendu (images, tableaux, polices). Les polices Andika et Hack sont embarquées par `@font-face` dans `docs/manual/style.css` : vérifier leur rendu dans le PDF.
