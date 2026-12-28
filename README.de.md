@@ -104,7 +104,15 @@ uv run python main.py
 
 ### Fertige ausführbare Dateien
 
-Ausführbare Dateien, die automatisch von GitHub (GitHub Actions) erstellt werden, sind geplant, damit Python nicht mehr installiert werden muss. Sie sind noch nicht verfügbar.
+Ausführbare Dateien, die automatisch von GitHub (GitHub Actions) erstellt werden, benötigen keine Python-Installation. Laden Sie das Archiv für Ihr System von der Seite **Releases** des GitHub-Repositorys herunter, entpacken Sie es und starten Sie dann `ASBEL` (`ASBEL.exe` unter Windows):
+
+| System | Archiv |
+| :--- | :--- |
+| Windows | `ASBEL-<Version>-windows.zip` |
+| macOS | `ASBEL-<Version>-macos.tar.gz` |
+| Linux | `ASBEL-<Version>-linux.tar.gz` |
+
+Die ausführbaren Dateien sind nicht signiert. Windows (SmartScreen) und macOS (Gatekeeper) können daher beim ersten Start eine Warnung anzeigen: Wählen Sie unter Windows « Weitere Informationen » und dann « Trotzdem ausführen »; führen Sie unter macOS `xattr -dr com.apple.quarantine ASBEL` im entpackten Ordner aus.
 
 ---
 

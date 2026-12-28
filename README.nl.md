@@ -104,7 +104,15 @@ uv run python main.py
 
 ### Kant-en-klare uitvoerbare bestanden
 
-Uitvoerbare bestanden die automatisch door GitHub (GitHub Actions) worden gebouwd, zijn gepland, zodat Python niet meer geïnstalleerd hoeft te worden. Ze zijn nog niet beschikbaar.
+Uitvoerbare bestanden die automatisch door GitHub (GitHub Actions) worden gebouwd, vereisen geen installatie van Python. Download het archief voor uw systeem op de pagina **Releases** van de GitHub-repository, pak het uit en start daarna `ASBEL` (`ASBEL.exe` op Windows):
+
+| Systeem | Archief |
+| :--- | :--- |
+| Windows | `ASBEL-<versie>-windows.zip` |
+| macOS | `ASBEL-<versie>-macos.tar.gz` |
+| Linux | `ASBEL-<versie>-linux.tar.gz` |
+
+De uitvoerbare bestanden zijn niet ondertekend. Windows (SmartScreen) en macOS (Gatekeeper) kunnen daarom bij de eerste start een waarschuwing tonen: kies op Windows « Meer info » en daarna « Toch uitvoeren »; voer op macOS `xattr -dr com.apple.quarantine ASBEL` uit in de uitgepakte map.
 
 ---
 

@@ -104,7 +104,15 @@ uv run python main.py
 
 ### Exécutables prêts à l'emploi
 
-Des exécutables compilés automatiquement par GitHub (GitHub Actions) sont prévus, afin de ne plus avoir besoin d'installer Python. Ils ne sont pas encore disponibles.
+Des exécutables compilés automatiquement par GitHub (GitHub Actions) ne demandent aucune installation de Python. Téléchargez l'archive de votre système depuis la page **Releases** du dépôt GitHub, extrayez-la, puis lancez `ASBEL` (`ASBEL.exe` sous Windows) :
+
+| Système | Archive |
+| :--- | :--- |
+| Windows | `ASBEL-<version>-windows.zip` |
+| macOS | `ASBEL-<version>-macos.tar.gz` |
+| Linux | `ASBEL-<version>-linux.tar.gz` |
+
+Les exécutables ne sont pas signés. Windows (SmartScreen) et macOS (Gatekeeper) peuvent donc afficher un avertissement au premier lancement : sous Windows, choisissez « Informations complémentaires », puis « Exécuter quand même » ; sous macOS, lancez `xattr -dr com.apple.quarantine ASBEL` dans le dossier extrait.
 
 ---
 

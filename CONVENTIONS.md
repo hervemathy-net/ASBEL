@@ -161,10 +161,7 @@ The word "model" designates only the data classes of `core/models`. A bank impor
 - The utilities shared between layers (`filenames`, `money`, `session_files`, `organization`, `structured_reference`, `validators`, `formatters`) are in `core/utils/`. A utility that uses Qt goes in `ui/utils/`.
 - On the interface side, `get_base_dir` is found only in `ui/utils/assets.py`, and the icons (`get_icon`, `get_hd_action_icon`, `get_lucide_icon`) only in `ui/managers/icons.py`. None of these functions is defined in both modules.
 
-## 9. Workflow and Roadmap Management (PLAN_NETTOYAGE.md)
-
-* **Roadmap synchronisation:** when the task tracking file is loaded in the context, keep it up to date according to the rules written in its Point 0.
-* **Limiting Git noise:** do not edit the task file at every micro-step. Wait until a feature or a fix is complete and working before updating it, in order to keep a clean Git history.
+## 9. Workflow
 * **Aider context management:** at the end of each reply that marks the end of a step, explicitly suggest the exact commands to copy and paste if necessary:
   - `/drop <files>` to remove the files that have become useless.
   - `/add <files>` to load the files of the next step.
