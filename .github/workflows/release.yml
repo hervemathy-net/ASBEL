@@ -73,6 +73,29 @@ jobs:
             ASBEL-*.tar.gz
             ASBEL-*.zip
           if-no-files-found: error
+      - name: Prepare the Flatpak icon (256x256, the Flatpak limit is 512x512)
+        if: matrix.name == 'linux'
+        run: |
+          mkdir flatpak-icon
+          uv run --python ${{ env.PYTHON_VERSION }} python - <<'PY'
+          from pathlib import Path
+
+          from PIL import Image
+
+          candidates = [Path("assets/icon.png"), Path("icon.png"), Path("assets/asbel_icon.png"), Path("asbel_icon.png")]
+          source = next((path for path in candidates if path.exists()), None)
+          if source is None:
+              raise SystemExit("No application icon found")
+          image = Image.open(source).convert("RGBA")
+          image.thumbnail((256, 256), Image.LANCZOS)
+          image.save("flatpak-icon/icon.png")
+          PY
+      - uses: actions/upload-artifact@v6
+        if: matrix.name == 'linux'
+        with:
+          name: flatpak-icon
+          path: flatpak-icon/icon.png
+          if-no-files-found: error
 
   flatpak:
     needs: build
@@ -86,15 +109,14 @@ jobs:
         with:
           name: ASBEL-linux
           path: artifacts
+      - uses: actions/download-artifact@v7
+        with:
+          name: flatpak-icon
+          path: flatpak-icon
       - name: Prepare the Flatpak sources
         run: |
           tar -xzf artifacts/ASBEL-*-linux.tar.gz -C flatpak
-          icon=$(find . -maxdepth 3 \( -name icon.png -o -name asbel_icon.png \) -not -path "./artifacts/*" -not -path "./flatpak/*" | head -n 1)
-          if [ -z "$icon" ]; then
-            echo "No application icon found" >&2
-            exit 1
-          fi
-          cp "$icon" flatpak/icon.png
+          cp flatpak-icon/icon.png flatpak/icon.png
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: ASBEL-${{ github.ref_name }}-linux.flatpak
@@ -114,6 +136,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           path: artifacts
+          pattern: ASBEL-*
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
