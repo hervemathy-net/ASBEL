@@ -22,3 +22,16 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 - **Crédits à ajouter** : polices Hack et Andika, icônes Lucide, avec un lien vers leur fichier de licence déjà présent dans le dépôt.
 - **Avancement** : les 4 README sont rédigés (`README.md` en anglais, `README.fr.md`, `README.nl.md`, `README.de.md`) et `pyproject.toml` déclare `requires-python = ">=3.10"` (les README l'indiquent, avec Python 3.15 comme version de développement). La relecture NL et DE est jugée acceptée. Reste à faire : retirer ou compléter la mention des exécutables GitHub Actions une fois la compilation en place. Supprimer ensuite cette tâche.
 
+---
+
+## 📗 Priorité 7 : MANUEL UTILISATEUR
+
+### 7.1 Terminer le manuel utilisateur multilingue
+- **État** : chaîne de build (`tools/build_manual.py`), manuel français sans images et bouton « Manuel utilisateur » de l'aide sont en place (règles : chapitre 10 de `CONVENTIONS.md`).
+- **Reste à faire** :
+  1. Script `tools/generate_screenshots.py` (`--lang fr|nl|de|en`, `QT_QPA_PLATFORM=offscreen`) : isoler `config.json` avec `ConfigManager.set_config_path` et la session avec un dossier temporaire, données factices, captures dans `docs/manual/images/<lang>/`. Le script affirme la langue demandée via `I18nManager.set_language`, sans jamais écrire dans la vraie configuration de l'utilisateur.
+  2. Insérer les images dans `user_manual.fr.md`, puis régénérer le HTML.
+  3. Traduire le manuel en `nl`, `de` et `en` à partir du français, en recopiant les libellés depuis `TRANSLATIONS`.
+  4. Test de cohérence : mêmes chapitres, même nombre d'images et mêmes libellés en gras dans les 4 sources ; un HTML pour chaque langue de `SUPPORTED_LANGUAGES`.
+  5. Mentionner le manuel dans les 4 README, puis supprimer cette tâche.
+
