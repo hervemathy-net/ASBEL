@@ -354,7 +354,7 @@ class OrderFormPdfExporter:
 
     @staticmethod
     def export_order_forms(
-        csv_path: str,
+        csv_path: str | None,
         template_pdf_path: str,
         output_pdf_path: str,
         operation_name: str,
@@ -363,12 +363,14 @@ class OrderFormPdfExporter:
         layout_mode: int = 1,
         references: list[str] | None = None,
         progress_callback=None,
+        recipients: list[list[str]] | None = None,
     ) -> tuple[bool, str]:
         """
         Generate a ready-to-print PDF (front and back) with one order form per participant of the CSV.
 
         Args:
-            csv_path: CSV list of the participants (encoding and separator are detected).
+            csv_path: CSV list of the participants (encoding and separator are detected). Ignored, and may be
+                None, when ``recipients`` is given.
             template_pdf_path: PDF background template (page 1 = front, page 2 = back). With layout 3, only
                 page 1 is used (front of each form); the back is blank apart from the generated part.
             output_pdf_path: Path of the PDF to create.
@@ -380,6 +382,8 @@ class OrderFormPdfExporter:
             references: Structured references to print, one per participant in the order of ``read_recipients``.
                 A new reference is generated for each participant when omitted.
             progress_callback: Optional function called as ``callback(done, total)`` after each participant.
+            recipients: Participants given directly (one list of cells per participant, as returned by
+                ``read_recipients``) instead of being read from the CSV file.
 
         Returns:
             A tuple ``(success, message)``; the message is displayed to the user.
@@ -392,13 +396,14 @@ class OrderFormPdfExporter:
         if not org_iban or org_iban in ["BE68 0000 0000 0000", "BE00 0000 0000 0000"]:
             org_iban = organization["iban"] or "BE00 0000 0000 0000"
 
-        if not os.path.exists(csv_path):
+        if recipients is None and not (csv_path and os.path.exists(csv_path)):
             return False, I18nManager.tr("of_csv_missing").format(path=csv_path)
 
         if not os.path.exists(template_pdf_path):
             return False, I18nManager.tr("of_template_missing").format(path=template_pdf_path)
 
-        recipients = read_recipients(csv_path)
+        if recipients is None:
+            recipients = read_recipients(csv_path)
         if not recipients:
             return False, I18nManager.tr("of_csv_empty")
 

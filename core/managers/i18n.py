@@ -8762,17 +8762,55 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "de": "Der Name des Teilnehmers ist erforderlich.",
         "en": "The name of the participant is required.",
     },
-    "cp_add_empty": {
-        "fr": "Indiquez au moins une quantité (ou un montant supérieur à 0 €).",
-        "nl": "Geef minstens één hoeveelheid op (of een bedrag groter dan 0 €).",
-        "de": "Geben Sie mindestens eine Menge an (oder einen Betrag über 0 €).",
-        "en": "Enter at least one quantity (or an amount greater than 0 €).",
+    "cp_add_hint": {
+        "fr": "<i>Laissez les quantités à 0 pour créer un bon vierge, à imprimer avec la même mise en page que la campagne. "
+        "Si vous saisissez une commande, le code QR de versement s'affiche.</i>",
+        "nl": "<i>Laat de hoeveelheden op 0 om een lege bon aan te maken, af te drukken met dezelfde opmaak als de campagne. "
+        "Als u een bestelling invoert, wordt de QR-code voor de betaling getoond.</i>",
+        "de": "<i>Lassen Sie die Mengen auf 0, um einen leeren Schein zu erstellen, der im selben Layout wie die Aktion gedruckt wird. "
+        "Wenn Sie eine Bestellung erfassen, wird der QR-Code für die Zahlung angezeigt.</i>",
+        "en": "<i>Leave the quantities at 0 to create a blank form, to print with the same layout as the campaign. "
+        "If you enter an order, the payment QR code is shown.</i>",
     },
     "cp_add_save_tooltip": {
-        "fr": "Enregistrer le bon et afficher le code QR de versement",
-        "nl": "De bon opslaan en de QR-code voor de betaling tonen",
-        "de": "Den Schein speichern und den QR-Code für die Zahlung anzeigen",
-        "en": "Save the form and show the payment QR code",
+        "fr": "Enregistrer le bon : code QR de versement si une commande est saisie, sinon bon vierge à imprimer",
+        "nl": "De bon opslaan: QR-code voor de betaling als een bestelling is ingevoerd, anders een lege bon om af te drukken",
+        "de": "Den Schein speichern: QR-Code für die Zahlung bei erfasster Bestellung, sonst leerer Schein zum Drucken",
+        "en": "Save the form: payment QR code if an order is entered, otherwise a blank form to print",
+    },
+    "cp_add_form_save": {
+        "fr": "Sélectionner l'emplacement du bon de commande PDF",
+        "nl": "Kies waar de bestelbon PDF wordt opgeslagen",
+        "de": "Speicherort für den Bestellschein-PDF wählen",
+        "en": "Choose where to save the order form PDF",
+    },
+    "cp_add_form_filename": {
+        "fr": "Bon_commande_{slug}.pdf",
+        "nl": "Bestelbon_{slug}.pdf",
+        "de": "Bestellschein_{slug}.pdf",
+        "en": "Order_form_{slug}.pdf",
+    },
+    "cp_template_missing": {
+        "fr": "Le PDF de fond de cette campagne n'est pas enregistré dans l'exercice (campagne antérieure à cette fonction, "
+        "ou fichier nomade). Sélectionnez-le de nouveau : il sera conservé dans l'exercice.",
+        "nl": "De PDF-achtergrond van deze campagne is niet in het boekjaar opgeslagen (campagne van vóór deze functie, "
+        "of mobiel bestand). Selecteer hem opnieuw: hij wordt in het boekjaar bewaard.",
+        "de": "Der PDF-Hintergrund dieser Aktion ist nicht im Geschäftsjahr gespeichert (Aktion vor dieser Funktion "
+        "oder mobile Datei). Wählen Sie ihn erneut aus: Er wird im Geschäftsjahr aufbewahrt.",
+        "en": "The background PDF of this campaign is not stored in the fiscal year (campaign created before this feature, "
+        "or nomad file). Select it again: it will be kept in the fiscal year.",
+    },
+    "cp_layout_title": {
+        "fr": "Mise en page du bon de commande",
+        "nl": "Opmaak van de bestelbon",
+        "de": "Layout des Bestellscheins",
+        "en": "Order form layout",
+    },
+    "cp_layout_prompt": {
+        "fr": "Choisissez la mise en page utilisée lors du lancement de la campagne :",
+        "nl": "Kies de opmaak die bij de start van de campagne werd gebruikt:",
+        "de": "Wählen Sie das beim Start der Aktion verwendete Layout:",
+        "en": "Choose the layout used when the campaign was launched:",
     },
     # Payment sheet of a single participant
     "pq_save_pdf": {"fr": "Enregistrer le PDF", "nl": "PDF opslaan", "de": "PDF speichern", "en": "Save the PDF"},

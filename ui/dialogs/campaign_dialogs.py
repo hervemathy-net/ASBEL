@@ -737,6 +737,14 @@ def launch_campaign(parent_widget, on_updated=None):
             output_path += ".pdf"
 
         today = datetime.date.today().strftime("%Y-%m-%d")
+        layout_mode = 1 if radio_m1.isChecked() else (2 if radio_m2.isChecked() else 3)
+
+        # The background PDF is kept in the fiscal year, so that order forms can be printed again later.
+        try:
+            template_name = _store_template(pdf_file, operation_name)
+        except OSError as err:
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("da_archive_failed").format(error=err), "error")
+            return
 
         # The same references are registered in the orders and printed on the order forms.
         references = [next_structured_reference() for _ in recipients]
@@ -757,6 +765,8 @@ def launch_campaign(parent_widget, on_updated=None):
                     "status": ORDER_PENDING,
                     "items": {},
                     "catalog": catalog,
+                    "template_file": template_name,
+                    "layout_mode": layout_mode,
                 }
             )
 
@@ -797,7 +807,6 @@ def launch_campaign(parent_widget, on_updated=None):
             QApplication.processEvents()
 
         organization = get_organization_metadata()
-        layout_mode = 1 if radio_m1.isChecked() else (2 if radio_m2.isChecked() else 3)
 
         ok, message = OrderFormPdfExporter.export_order_forms(
             csv_path=csv_file,
@@ -1158,6 +1167,177 @@ def delete_campaign_or_order(parent_widget, on_updated=None):
 # ---------------------------------------------------------------------------
 # Order forms added afterwards
 # ---------------------------------------------------------------------------
+def _slug(text) -> str:
+    """Return a text reduced to letters, digits and underscores, usable in a file name."""
+    return "".join(c if c.isalnum() else "_" for c in str(text)).strip("_") or I18nManager.tr("cp_default_campaign")
+
+
+def _store_template(source_path: str, campaign_name: str) -> str:
+    """
+    Copy the background PDF of a campaign into the documents of the fiscal year.
+
+    Args:
+        source_path: path of the background PDF chosen by the user.
+        campaign_name: name of the campaign the PDF belongs to.
+
+    Returns:
+        The name of the stored file, in the documents directory.
+
+    Raises:
+        OSError: when the file cannot be copied.
+    """
+    documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
+    documents_dir.mkdir(parents=True, exist_ok=True)
+    name = f"order_template_{_slug(campaign_name)}{Path(source_path).suffix.lower()}"
+    target = documents_dir / name
+    if not (target.exists() and Path(source_path).resolve() == target.resolve()):
+        shutil.copy(source_path, target)
+    return name
+
+
+def _template_fields(campaigns_data: list, campaign_name: str) -> dict:
+    """Return the stored background PDF and layout of a campaign (empty when none of its orders has them)."""
+    for order in campaigns_data:
+        if str(order.get("campaign", "")).lower() == campaign_name.lower() and order.get("template_file") and order.get("layout_mode"):
+            return {"template_file": order["template_file"], "layout_mode": order["layout_mode"]}
+    return {}
+
+
+def _ask_layout(parent_widget) -> int | None:
+    """
+    Ask the user to pick the page layout of the order forms.
+
+    Args:
+        parent_widget: widget the dialog is attached to.
+
+    Returns:
+        The layout mode (1, 2 or 3), or None when the dialog is cancelled.
+    """
+    dlg = DialogManager.create_dialog(parent_widget, I18nManager.tr("cp_layout_title"), min_width=520)
+
+    lay = QVBoxLayout(dlg)
+    lay.setContentsMargins(18, 18, 18, 18)
+    lay.setSpacing(12)
+
+    label = QLabel(I18nManager.tr("cp_layout_prompt"))
+    label.setWordWrap(True)
+    lay.addWidget(label)
+
+    combo = QComboBox()
+    for mode, key in ((1, "ms_layout_model_1"), (2, "ms_layout_model_2"), (3, "ms_layout_model_3")):
+        combo.addItem(I18nManager.tr(key), mode)
+    lay.addWidget(combo)
+
+    btn_lay = QHBoxLayout()
+    btn_ok = create_button(I18nManager.tr("validate"), role="primary", icon="save", on_click=dlg.accept)
+    btn_cancel = create_button(I18nManager.tr("cancel"), role="cancel", icon="close", on_click=dlg.reject)
+    btn_lay.addWidget(btn_ok, 2)
+    btn_lay.addWidget(btn_cancel, 1)
+    lay.addLayout(btn_lay)
+
+    if dlg.exec() != QDialog.Accepted:
+        return None
+    return int(combo.currentData())
+
+
+def _resolve_template(parent_widget, campaigns_data: list, campaign_name: str) -> tuple[Path, int] | None:
+    """
+    Return the background PDF and the layout of a campaign, asking the user when they are not stored.
+
+    A background PDF chosen by the user is kept in the fiscal year and registered in the orders of the campaign.
+
+    Args:
+        parent_widget: widget the dialogs are attached to.
+        campaigns_data: orders of the fiscal year (modified in place when the template is asked).
+        campaign_name: name of the campaign.
+
+    Returns:
+        A tuple ``(pdf_path, layout_mode)``, or None when the user cancels or the PDF cannot be kept.
+    """
+    documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
+    fields = _template_fields(campaigns_data, campaign_name)
+    if fields and (documents_dir / fields["template_file"]).exists():
+        return documents_dir / fields["template_file"], int(fields["layout_mode"])
+
+    show_message(parent_widget, I18nManager.tr("cp_add_title"), I18nManager.tr("cp_template_missing"), "info")
+    selected = ask_file_path(
+        parent_widget,
+        I18nManager.tr("cp_wizard_pick_pdf"),
+        I18nManager.tr("cp_wizard_pdf_filter"),
+        mode="open",
+    )
+    if not selected:
+        return None
+    layout_mode = _ask_layout(parent_widget)
+    if layout_mode is None:
+        return None
+
+    try:
+        name = _store_template(selected, campaign_name)
+    except OSError as err:
+        show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("da_archive_failed").format(error=err), "error")
+        return None
+
+    for order in campaigns_data:
+        if str(order.get("campaign", "")).lower() == campaign_name.lower():
+            order["template_file"] = name
+            order["layout_mode"] = layout_mode
+    _save_campaigns(campaigns_data)
+    return documents_dir / name, layout_mode
+
+
+def _save_blank_form(parent_widget, order: dict):
+    """Generate the order form of an order without quantities, with the layout and the background of its campaign."""
+    campaigns_data = _get_campaigns_data(parent_widget)
+    resolved = _resolve_template(parent_widget, campaigns_data, str(order.get("campaign", "")))
+    if resolved is None:
+        return
+    template_path, layout_mode = resolved
+
+    target_path = ask_file_path(
+        parent_widget,
+        I18nManager.tr("cp_add_form_save"),
+        I18nManager.tr("pdf_files_filter"),
+        mode="save",
+        default_name=I18nManager.tr("cp_add_form_filename").format(slug=_slug(order.get("name", ""))),
+    )
+    if not target_path:
+        return
+
+    if not target_path.lower().endswith(".pdf"):
+        target_path += ".pdf"
+
+    organization = get_organization_metadata()
+    ok, message = OrderFormPdfExporter.export_order_forms(
+        csv_path=None,
+        template_pdf_path=str(template_path),
+        output_pdf_path=target_path,
+        operation_name=str(order.get("campaign", "")),
+        org_name=organization["name"],
+        org_iban=organization["iban"],
+        layout_mode=layout_mode,
+        references=[order["structured_reference"]],
+        recipients=[[str(order.get("name", ""))]],
+    )
+    if not ok:
+        show_message(parent_widget, I18nManager.tr("error"), message, "error")
+        return
+
+    try:
+        documents_dir = SessionManager.get_path(DOCUMENTS_DIR)
+        documents_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy(target_path, documents_dir / Path(target_path).name)
+    except Exception as err:
+        _log_ignored(err)
+
+    show_message(
+        parent_widget,
+        I18nManager.tr("cp_done_title"),
+        I18nManager.tr("cp_done").format(message=message, name=Path(target_path).name),
+        "success",
+    )
+
+
 def _save_payment_page(parent_widget, order: dict):
     """Ask where to save the one-page payment sheet of an order, then write it."""
     slug = "".join(c if c.isalnum() else "_" for c in str(order.get("name", ""))).strip("_") or I18nManager.tr("cp_default_campaign")
@@ -1194,8 +1374,10 @@ def add_order(parent_widget, on_updated=None):
     """
     Add an order form afterwards to a running campaign (a forgotten participant, a leftover sold on delivery day).
 
-    The order gets its own structured reference and the SEPA QR code of the payment is shown. On a complete
-    fiscal year, a one-page payment sheet can also be saved as a PDF; a nomad file only shows the QR code.
+    The order gets its own structured reference. When quantities are entered, the SEPA QR code of the payment is
+    shown; on a complete fiscal year, a one-page payment sheet can also be saved as a PDF, while a nomad file only
+    shows the QR code. When no quantity is entered, the order is created at 0 and a blank order form is generated
+    with the background PDF and the layout of the campaign.
 
     Args:
         parent_widget: widget the dialogs are attached to.
@@ -1227,6 +1409,11 @@ def add_order(parent_widget, on_updated=None):
     hdr.setObjectName("viewTitle")
     lay.addWidget(hdr)
 
+    hint = QLabel(I18nManager.tr("cp_add_hint"))
+    hint.setObjectName("subText")
+    hint.setWordWrap(True)
+    lay.addWidget(hint)
+
     form = QFormLayout()
     txt_name = QLineEdit()
     form.addRow(I18nManager.tr("cp_edit_name"), txt_name)
@@ -1252,8 +1439,9 @@ def add_order(parent_widget, on_updated=None):
             return
         quantities = _read_quantities(spins) if spins else {}
         amount = float(CampaignManager.compute_total(catalog, quantities)) if spins else float(spn_amount.value())
-        if amount <= 0:
-            show_message(dlg, I18nManager.tr("cp_wizard_info_required"), I18nManager.tr("cp_add_empty"), "warning")
+        is_blank = amount <= 0
+        # A blank form needs the background PDF of the campaign: make sure it is available before creating the order
+        if is_blank and _resolve_template(dlg, campaigns_data, campaign_name) is None:
             return
         try:
             reference = next_structured_reference()
@@ -1268,11 +1456,12 @@ def add_order(parent_widget, on_updated=None):
             "category": template.get("category", ""),
             "amount": amount,
             "structured_reference": reference,
-            "form_status": FORM_DONE,
+            "form_status": ORDER_PENDING if is_blank else FORM_DONE,
             "status": ORDER_PENDING,
             "items": quantities,
             "catalog": catalog,
         }
+        order.update(_template_fields(campaigns_data, campaign_name))
         campaigns_data.append(order)
         _save_campaigns(campaigns_data)
         created.append(order)
@@ -1292,6 +1481,10 @@ def add_order(parent_widget, on_updated=None):
     order = created[0]
     if on_updated:
         on_updated()
+    # Without quantities there is nothing to pay yet: the participant gets a blank order form to fill in
+    if float(order["amount"]) <= 0:
+        _save_blank_form(parent_widget, order)
+        return
     # A nomad file only shows the QR code: the payment sheet PDF is made from the complete fiscal year
     on_save_pdf = None if NomadManager.is_partial() else (lambda payment_dlg: _save_payment_page(payment_dlg, order))
     show_payment_qr(parent_widget, order["amount"], order["structured_reference"], label=order["name"], on_save_pdf=on_save_pdf)
