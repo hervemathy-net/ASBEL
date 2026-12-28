@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "asbel"
 dynamic = ["version"]
-description = "Comptabilité et Gestion simplifiée pour Nano-ASBL Belges"
+description = "Accounting and simplified management for Belgian nano-NPOs (ASBL)"
 readme = "README.md"
 authors = [
     { name = "Hervé Mathy" }
@@ -63,36 +63,36 @@ line-length = 160
 [tool.ruff.lint]
 select = ["F", "I", "UP", "C4", "SIM", "RUF", "PERF", "PLW", "EXE"]
 ignore = [
-    # Le code applique volontairement un filet de sécurité "journaliser puis continuer" (Qt, E/S).
-    # Ces règles produisaient des centaines d'alertes sans bug réel.
+    # The code deliberately applies a "log then continue" safety net (Qt, I/O).
+    # These rules produced hundreds of alerts without any real bug.
     "BLE001",
     "S110",
     "S112",
-    # Style : conditions imbriquées ou if/else explicites parfois plus lisibles qu'un ternaire.
+    # Style: nested conditions or explicit if/else are sometimes more readable than a ternary.
     "SIM102",
     "SIM108",
-    # Gestion d'erreur par élément de boucle voulue (le surcoût n'existe que sous Python < 3.11).
+    # Per-item error handling in a loop is intended (the overhead only exists on Python < 3.11).
     "PERF203",
-    # Lambda volontaire : elle empêche l'argument "checked" de clicked() d'être transmis au slot.
+    # Deliberate lambda: it prevents the "checked" argument of clicked() from being passed to the slot.
     "PLW0108",
-    # Singleton de module (filtre d'icônes installé une seule fois).
+    # Module singleton (icon filter installed only once).
     "PLW0603",
-    # Boucles de construction des lignes de tableau plus lisibles qu'une compréhension.
+    # Loops building the table rows are more readable than a comprehension.
     "PERF401",
-    # Accents et tirets typographiques français volontaires.
+    # Deliberate French accents and typographic dashes.
     "RUF001",
     "RUF002",
     "RUF003",
-    # Shebang dans main.py (point d'entrée).
+    # Shebang in main.py (entry point).
     "EXE001",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Les __init__.py ré-exportent des symboles volontairement.
+# The __init__.py files deliberately re-export symbols.
 "**/__init__.py" = ["F401"]
-# Fichier de traductions de plus de 1000 lignes : annotation `str = None` conservée.
+# Translations file of more than 1000 lines: `str = None` annotation kept.
 "core/managers/i18n.py" = ["RUF013"]
-# Idiomes de test (instance QApplication conservée, collecte d'erreurs en boucle, etc.).
+# Test idioms (QApplication instance kept alive, errors collected in a loop, etc.).
 "tests/**" = ["F841", "SIM101", "SIM102", "PERF401"]
 
 [tool.pytest.ini_options]

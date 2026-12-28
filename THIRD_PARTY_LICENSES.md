@@ -1,36 +1,36 @@
-# Licences des composants tiers
+# Third-Party Component Licences
 
-ASB€L est distribué sous licence **GNU GPL version 3 ou ultérieure** (voir `LICENSE`).
-Il utilise les composants libres ci-dessous, tous compatibles avec cette licence.
-Les textes complets des licences se trouvent dans `assets/licenses/`.
+ASB€L is distributed under the **GNU GPL version 3 or later** licence (see `LICENSE`).
+It uses the free components below, all compatible with this licence.
+The full texts of the licences are in `assets/licenses/`.
 
-## Bibliothèques Python
+## Python libraries
 
-| Composant | Version | Licence | Usage |
+| Component | Version | Licence | Usage |
 |---|---|---|---|
-| PySide6 (Qt for Python) | 6.12 | LGPL-3.0 | Interface graphique |
-| PyQt6 (optionnel) | 6.12 | GPL-3.0 | Alternative à PySide6 |
-| ReportLab | 5.1 | BSD 3-Clause | Génération des PDF |
-| pypdf | 7.3 | BSD 3-Clause | Lecture et assemblage de PDF |
-| openpyxl | 3.1 | MIT | Export Excel |
-| Pillow | 13.0 | MIT-CMU (HPND) | Traitement des images |
-| cryptography | 42+ | Apache-2.0 ou BSD 3-Clause | Chiffrement des sauvegardes (AES-256-GCM) |
+| PySide6 (Qt for Python) | 6.12 | LGPL-3.0 | Graphical interface |
+| PyQt6 (optional) | 6.12 | GPL-3.0 | Alternative to PySide6 |
+| ReportLab | 5.1 | BSD 3-Clause | PDF generation |
+| pypdf | 7.3 | BSD 3-Clause | PDF reading and assembly |
+| openpyxl | 3.1 | MIT | Excel export |
+| Pillow | 13.0 | MIT-CMU (HPND) | Image processing |
+| cryptography | 42+ | Apache-2.0 or BSD 3-Clause | Backup encryption (AES-256-GCM) |
 
-Qt est utilisé en liaison dynamique, comme le prévoit la LGPL v3 : l'utilisateur peut remplacer la bibliothèque par une autre version.
+Qt is used through dynamic linking, as provided for by the LGPL v3: the user can replace the library with another version.
 
-## Polices embarquées (`assets/fonts/`)
+## Embedded fonts (`assets/fonts/`)
 
-| Composant | Licence | Fichier |
+| Component | Licence | File |
 |---|---|---|
 | Andika | SIL Open Font License 1.1 | `assets/fonts/OFL.txt` |
-| Hack | MIT (basée sur Bitstream Vera et DejaVu) | `assets/fonts/LICENSE.md` |
+| Hack | MIT (based on Bitstream Vera and DejaVu) | `assets/fonts/LICENSE.md` |
 
-## Icônes embarquées (`assets/icons/lucide/`)
+## Embedded icons (`assets/icons/lucide/`)
 
-| Composant | Licence |
+| Component | Licence |
 |---|---|
 | Lucide | ISC |
 
-## Outils de développement
+## Development tools
 
-pytest, pytest-qt, pytest-cov, pytest-timeout et ruff ne sont pas distribués avec l'application.
+pytest, pytest-qt, pytest-cov, pytest-timeout and ruff are not distributed with the application.

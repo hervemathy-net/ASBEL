@@ -1,154 +1,154 @@
-# Architecture du Projet ASB€L
+# ASB€L Project Architecture
 
-Ce document décrit l'organisation technique d'ASB€L : couches, modules, cycle de vie d'un exercice et polices. Il ne répète pas les autres documents :
+This document describes the technical organisation of ASB€L: layers, modules, fiscal year life cycle and fonts. It does not repeat the other documents:
 
-- [`README.md`](README.md) (et ses traductions) : présentation, installation, fonctionnalités, crédits.
-- [`CONVENTIONS.md`](CONVENTIONS.md) : règles de code, de nommage, d'internationalisation, données persistées et règles métier.
+- [`README.md`](README.md) (and its translations): presentation, installation, features, credits.
+- [`CONVENTIONS.md`](CONVENTIONS.md): coding, naming and internationalisation rules, persisted data and business rules.
 
-## Principes fondamentaux
+## Core principles
 
-1. **Séparation des couches (Core vs UI)** : Le module `core` ne contient aucune dépendance vers des composants graphiques (PySide6/PyQt6). Toute l'interface utilisateur réside exclusivement dans `ui/`.
-2. **Single Responsibility Principle (SRP)** : Chaque fichier a une responsabilité unique et clairement identifiée.
-3. **Persistance Autonome (.asbel)** : L'ensemble des données d'un exercice comptable est stocké dans un conteneur `.asbel` (archive ZIP compressée), accompagné d'un contrôle d'intégrité SHA-256. Aucune donnée ne quitte l'ordinateur.
-4. **Un objet, un chemin d'import** : chaque objet s'importe depuis le module qui le définit, sans façade ni réexportation.
-5. **Règles transverses dans `CONVENTIONS.md`** : types monétaires (`Decimal`), interface sans émoji, internationalisation, nommage et JSON y sont détaillés et ne sont pas répétés ici.
-6. **Un document à jour** : tout module, manager ou format de fichier ajouté, renommé ou supprimé est répercuté dans l'arbre des dossiers, dans la section « Formats de fichiers » et dans la table « Où trouver quoi » ci-dessous. Ce document doit permettre de localiser n'importe quelle fonctionnalité sans parcourir le code.
+1. **Layer separation (Core vs UI)**: the `core` module has no dependency on graphical components (PySide6/PyQt6). The whole user interface lives exclusively in `ui/`.
+2. **Single Responsibility Principle (SRP)**: each file has a single, clearly identified responsibility.
+3. **Standalone persistence (.asbel)**: all the data of a fiscal year is stored in an `.asbel` container (compressed ZIP archive), together with a SHA-256 integrity check. No data ever leaves the computer.
+4. **One object, one import path**: each object is imported from the module that defines it, without facade or re-export.
+5. **Cross-cutting rules in `CONVENTIONS.md`**: monetary types (`Decimal`), emoji-free interface, internationalisation, naming and JSON are detailed there and not repeated here.
+6. **An up-to-date document**: every module, manager or file format that is added, renamed or removed is reflected in the folder tree, in the "File formats" section and in the "Where to find what" table below. This document must make it possible to locate any feature without browsing the code.
 
 ---
 
-## Organisation des dossiers
+## Folder organisation
 
 ```text
 asbel/
-├── main.py                    # Point d'entrée de l'application
-├── README.md                  # Documentation utilisateur et guide de démarrage (anglais)
-├── README.fr.md               # Idem en français
-├── README.nl.md               # Idem en néerlandais
-├── README.de.md               # Idem en allemand
-├── ARCHITECTURE.md            # Manuel d'architecture technique
-├── CONVENTIONS.md             # Conventions de code, i18n et règles métier
-├── assets/                    # Ressources embarquées
-│   ├── fonts/                 # Polices TTF/OTF : Andika (interface) et Hack (chasse fixe), avec leurs licences (OFL.txt, LICENSE.md)
-│   ├── icons/                 # Icônes de contrôles (cases, flèches) et bibliothèque Lucide SVG (licence dans lucide/LICENSE)
-│   ├── i18n/                  # Traductions Qt (.qm) FR / NL / DE / EN
-│   └── models/                # Schémas explicatifs des modèles de bons de commande
-├── core/                      # Moteur métier (aucune dépendance Qt)
-│   ├── calculators/           # Calculateurs réglementaires belges (TVA, IPM, volontaires, amortissements), importés directement
-│   │   └── regulatory.py      # VATCalculator (franchise TVA) et HeritageTaxCalculator (IPM)
-│   ├── managers/              # Managers métier
-│   │   ├── session.py         # SessionManager : dossier de travail temporaire (accès propriétaire seul), nettoyage des sessions abandonnées, sauvegardes .bak, journal de session
-│   │   ├── container.py       # AsbelContainerManager : création, extraction et contrôle d'intégrité des .asbel
-│   │   ├── config.py          # ConfigManager : préférences de l'utilisateur (config.json), mises en cache
-│   │   ├── fiscal_year.py     # FiscalYearManager : totaux, report à nouveau, gel et dégel d'un exercice
-│   │   ├── i18n.py            # I18nManager et dictionnaire TRANSLATIONS (FR / NL / DE / EN)
-│   │   ├── pcmn.py            # PCMNManager : chargement des comptes, libellés traduits, suggestion de compte
-│   │   ├── pdf_report.py      # Rapports PDF (ReportLab) et pagination « Page X sur Y »
-│   │   ├── bank_parser.py     # Import des extraits bancaires et modèles d'importation (presets)
-│   │   ├── bank_statements.py # Extraits bancaires
-│   │   ├── dues_reconciliation.py # Rapprochement des cotisations
-│   │   ├── journal_numbering.py # Numérotation du livre-journal
+├── main.py                    # Application entry point
+├── README.md                  # User documentation and getting started guide (English)
+├── README.fr.md               # Same in French
+├── README.nl.md               # Same in Dutch
+├── README.de.md               # Same in German
+├── ARCHITECTURE.md            # Technical architecture manual
+├── CONVENTIONS.md             # Code conventions, i18n and business rules
+├── assets/                    # Embedded resources
+│   ├── fonts/                 # TTF/OTF fonts: Andika (interface) and Hack (monospace), with their licences (OFL.txt, LICENSE.md)
+│   ├── icons/                 # Control icons (checkboxes, arrows) and Lucide SVG library (licence in lucide/LICENSE)
+│   ├── i18n/                  # Qt translations (.qm) FR / NL / DE / EN
+│   └── models/                # Explanatory diagrams of the order form layouts
+├── core/                      # Business engine (no Qt dependency)
+│   ├── calculators/           # Belgian regulatory calculators (VAT, IPM, volunteers, depreciation), imported directly
+│   │   └── regulatory.py      # VATCalculator (VAT franchise) and HeritageTaxCalculator (IPM)
+│   ├── managers/              # Business managers
+│   │   ├── session.py         # SessionManager: temporary working folder (owner-only access), cleanup of abandoned sessions, .bak backups, session log
+│   │   ├── container.py       # AsbelContainerManager: creation, extraction and integrity check of the .asbel files
+│   │   ├── config.py          # ConfigManager: user preferences (config.json), cached in memory
+│   │   ├── fiscal_year.py     # FiscalYearManager: totals, carryover, freezing and unfreezing of a fiscal year
+│   │   ├── i18n.py            # I18nManager and TRANSLATIONS dictionary (FR / NL / DE / EN)
+│   │   ├── pcmn.py            # PCMNManager: loading of the accounts, translated labels, account suggestion
+│   │   ├── pdf_report.py      # PDF reports (ReportLab) and "Page X of Y" numbering
+│   │   ├── bank_parser.py     # Import of bank statements and import presets
+│   │   ├── bank_statements.py # Bank statements
+│   │   ├── dues_reconciliation.py # Reconciliation of the dues
+│   │   ├── journal_numbering.py # Numbering of the journal
 │   │   ├── budget.py          # Budget
-│   │   ├── campaign.py        # Campagnes
-│   │   ├── counter.py         # CounterManager : rapprochement de la session de comptoir clôturée avec le journal
-│   │   ├── nomad.py           # NomadManager : création et fusion des fichiers nomades .pasbel
-│   │   ├── order_form.py      # Bons de commande
-│   │   ├── governance.py      # Gouvernance (assemblées, résolutions)
-│   │   ├── member.py          # Membres
-│   │   ├── fixed_assets.py    # Immobilisations et amortissements
-│   │   └── legal_calendar.py  # LegalCalendarManager : échéances légales et tableau de bord
-│   ├── models/                # Modèles de données typés (dataclasses, Decimal), sans texte par défaut
-│   │   ├── campaign.py        # Campagnes
-│   │   ├── counter.py         # Comptoir
-│   │   ├── deadline.py        # Échéances légales
-│   │   ├── fixed_asset.py     # Immobilisations
-│   │   ├── governance.py      # Gouvernance et règles de vote
-│   │   ├── import_preset.py   # Modèles d'importation bancaire
-│   │   ├── journal_entry.py   # Écritures du livre-journal
-│   │   └── member.py          # Membres
-│   ├── regulatory/            # pcmn_asbel.json : classe de chaque compte du PCMN légal
-│   ├── sepa/                  # qr_generator.py : payload EPC-SEPA et QR Code en Python pur (ISO/IEC 18004)
-│   └── utils/                 # Utilitaires partagés entre couches
-│       ├── filenames.py       # Noms des fichiers de données du conteneur
-│       ├── session_files.py   # Lecture et écriture JSON (read_session_json, write_session_json, read_json_file)
+│   │   ├── campaign.py        # Campaigns
+│   │   ├── counter.py         # CounterManager: reconciliation of the closed counter session with the journal
+│   │   ├── nomad.py           # NomadManager: creation and merge of the .pasbel nomad files
+│   │   ├── order_form.py      # Order forms
+│   │   ├── governance.py      # Governance (assemblies, resolutions)
+│   │   ├── member.py          # Members
+│   │   ├── fixed_assets.py    # Fixed assets and depreciation
+│   │   └── legal_calendar.py  # LegalCalendarManager: legal deadlines and dashboard
+│   ├── models/                # Typed data models (dataclasses, Decimal), without default text
+│   │   ├── campaign.py        # Campaigns
+│   │   ├── counter.py         # Counter
+│   │   ├── deadline.py        # Legal deadlines
+│   │   ├── fixed_asset.py     # Fixed assets
+│   │   ├── governance.py      # Governance and voting rules
+│   │   ├── import_preset.py   # Bank import presets
+│   │   ├── journal_entry.py   # Journal entries
+│   │   └── member.py          # Members
+│   ├── regulatory/            # pcmn_asbel.json: class of each account of the legal PCMN
+│   ├── sepa/                  # qr_generator.py: EPC-SEPA payload and QR Code in pure Python (ISO/IEC 18004)
+│   └── utils/                 # Utilities shared between layers
+│       ├── filenames.py       # Names of the data files of the container
+│       ├── session_files.py   # JSON reading and writing (read_session_json, write_session_json, read_json_file)
 │       ├── money.py           # to_money, to_decimal, quantize_money
-│       ├── encryption.py      # Chiffrement par mot de passe des conteneurs (DecryptionError)
-│       ├── entry_ids.py       # next_entry_id : numérotation des écritures du livre-journal
-│       ├── organization.py    # Métadonnées de l'association
-│       ├── validators.py      # Validateurs (BCE, IBAN, communication structurée, NRN)
-│       ├── structured_reference.py # normalize_reference : communication structurée
-│       ├── supporting_docs.py # Noms et renommage des pièces justificatives
-│       ├── pdf_fonts.py       # Polices des rapports PDF
-│       ├── formatters.py      # Conversion de données et aides à l'import
-│       └── mailto.py          # Construction des liens mailto:
-├── ui/                        # Interface utilisateur (PySide6 / PyQt6)
-│   ├── qt_compat.py           # Point d'entrée unique des imports Qt, avec repli gracieux si Qt est absent
-│   ├── components/            # Composants graphiques réutilisables
-│   │   ├── material_table.py  # MaterialTable (avec dépôt de fichiers)
+│       ├── encryption.py      # Password-based encryption of the containers (DecryptionError)
+│       ├── entry_ids.py       # next_entry_id: numbering of the journal entries
+│       ├── organization.py    # Metadata of the association
+│       ├── validators.py      # Validators (CBE, IBAN, structured reference, NRN)
+│       ├── structured_reference.py # normalize_reference: structured reference
+│       ├── supporting_docs.py # Names and renaming of the supporting documents
+│       ├── pdf_fonts.py       # Fonts of the PDF reports
+│       ├── formatters.py      # Data conversion and import helpers
+│       └── mailto.py          # Building of mailto: links
+├── ui/                        # User interface (PySide6 / PyQt6)
+│   ├── qt_compat.py           # Single entry point of the Qt imports, with graceful fallback if Qt is missing
+│   ├── components/            # Reusable graphical components
+│   │   ├── material_table.py  # MaterialTable (with file drop)
 │   │   ├── responsive_grid.py # ResponsiveGrid
-│   │   ├── responsive_scroll.py # BaseResponsiveView : classe de base des vues, défilement vertical sans défilement horizontal
+│   │   ├── responsive_scroll.py # BaseResponsiveView: base class of the views, vertical scrolling without horizontal scrolling
 │   │   ├── stat_card.py       # StatCard
 │   │   └── status_badge.py    # StatusBadge
-│   ├── dialogs/               # Dialogues d'encodage et fenêtres modales
+│   ├── dialogs/               # Entry dialogs and modal windows
 │   │   ├── messages.py        # show_message, ask_confirmation
-│   │   ├── fiscal_year_wizard.py # Assistant d'exercice
-│   │   ├── journal_dialogs.py # Écritures du livre-journal
-│   │   ├── bank_statement_dialogs.py # Extraits bancaires
-│   │   ├── import_preset_dialogs.py # Modèles d'importation bancaire
-│   │   ├── payment_dialogs.py # Paiements
-│   │   ├── member_dialogs.py  # Membres
-│   │   ├── campaign_dialogs.py # Campagnes
-│   │   ├── counter_dialogs.py # Comptoir
-│   │   ├── nomad_dialogs.py   # Fichiers nomades .pasbel
-│   │   ├── governance_dialogs.py # Gouvernance
-│   │   ├── legal_dialogs.py   # Échéances légales
+│   │   ├── fiscal_year_wizard.py # Fiscal year wizard
+│   │   ├── journal_dialogs.py # Journal entries
+│   │   ├── bank_statement_dialogs.py # Bank statements
+│   │   ├── import_preset_dialogs.py # Bank import presets
+│   │   ├── payment_dialogs.py # Payments
+│   │   ├── member_dialogs.py  # Members
+│   │   ├── campaign_dialogs.py # Campaigns
+│   │   ├── counter_dialogs.py # Counter
+│   │   ├── nomad_dialogs.py   # .pasbel nomad files
+│   │   ├── governance_dialogs.py # Governance
+│   │   ├── legal_dialogs.py   # Legal deadlines
 │   │   ├── budget_dialogs.py  # Budget
-│   │   ├── document_dialogs.py # Pièces justificatives et documents
-│   │   ├── reasons_dialog.py  # Motifs
-│   │   ├── detail_dialogs.py  # Fenêtres de détail
-│   │   ├── search_dialogs.py  # Recherche
-│   │   └── password_dialogs.py # Mots de passe des conteneurs chiffrés
-│   ├── managers/              # Managers graphiques
-│   │   ├── theme.py           # ThemeManager : couleurs, polices, contrastes, palette (clair, sombre, haute lisibilité)
-│   │   ├── icons.py           # IconManager, get_icon, get_hd_action_icon : icônes Lucide adaptées au thème
-│   │   ├── factory.py         # create_button et autres fabriques de widgets
-│   │   ├── table.py           # TableManager : création et remplissage des tableaux
-│   │   ├── dialog.py          # DialogManager : fenêtres modales thématisées
-│   │   ├── notification.py    # NotificationManager : messages, confirmations, toasts
-│   │   ├── sidebar.py         # SidebarManager : barre latérale repliable
-│   │   ├── translator.py      # TranslatorManager : traductions Qt (assets/i18n/*.qm)
-│   │   ├── form.py            # FormManager : validation visuelle des formulaires
-│   │   ├── export.py          # ExportManager : exports CSV, Excel, PDF, texte et presse-papier
-│   │   ├── print.py           # PrintManager : aperçu et impression de documents
-│   │   ├── filter.py          # SearchFilterManager : recherche et filtres multicritères
-│   │   ├── help.py            # HelpManager : aide contextuelle, guides réglementaires, raccourcis
-│   │   ├── responsive.py      # ResponsiveManager : points de rupture et comportement adaptatif
-│   │   └── shortcut.py        # Raccourcis clavier
-│   ├── utils/                 # Utilitaires qui utilisent Qt
-│   │   ├── assets.py          # Chemins, polices, icône de fenêtre
-│   │   ├── background.py      # Tâches en arrière-plan
-│   │   └── system.py          # Ouverture de fichiers et de dossiers avec l'application par défaut
-│   └── views/                 # Les 10 vues principales et main_window.py (fenêtre principale)
-│       ├── main_window.py     # Fenêtre principale
-│       ├── dashboard_view.py  # Tableau de bord
-│       ├── journal_view.py    # Livre-journal
-│       ├── members_dues_view.py # Membres et cotisations
-│       ├── campaigns_view.py  # Campagnes
-│       ├── counter_view.py    # Comptoir
-│       ├── governance_view.py # Gouvernance
-│       ├── documents_archive_view.py # Archive des documents
-│       ├── regulatory_tools_view.py # Outils réglementaires
-│       ├── reports_view.py    # Rapports
-│       └── settings_view.py   # Paramètres
-└── tests/                     # Suite de tests automatisés
-    ├── conftest.py            # QApplication unique pour la session, dialogues modaux bloquants neutralisés
-    ├── unit/                  # Tests unitaires ciblés par composant
-    ├── integration/           # Tests d'intégration (conteneurs, interface)
-    └── static/                # Contrôle de syntaxe AST et présence des ressources
+│   │   ├── document_dialogs.py # Supporting documents and documents
+│   │   ├── reasons_dialog.py  # Reasons
+│   │   ├── detail_dialogs.py  # Detail windows
+│   │   ├── search_dialogs.py  # Search
+│   │   └── password_dialogs.py # Passwords of the encrypted containers
+│   ├── managers/              # Graphical managers
+│   │   ├── theme.py           # ThemeManager: colours, fonts, contrasts, palette (light, dark, high legibility)
+│   │   ├── icons.py           # IconManager, get_icon, get_hd_action_icon: Lucide icons adapted to the theme
+│   │   ├── factory.py         # create_button and other widget factories
+│   │   ├── table.py           # TableManager: creation and filling of the tables
+│   │   ├── dialog.py          # DialogManager: themed modal windows
+│   │   ├── notification.py    # NotificationManager: messages, confirmations, toasts
+│   │   ├── sidebar.py         # SidebarManager: collapsible sidebar
+│   │   ├── translator.py      # TranslatorManager: Qt translations (assets/i18n/*.qm)
+│   │   ├── form.py            # FormManager: visual validation of the forms
+│   │   ├── export.py          # ExportManager: CSV, Excel, PDF, text and clipboard exports
+│   │   ├── print.py           # PrintManager: preview and printing of documents
+│   │   ├── filter.py          # SearchFilterManager: search and multi-criteria filters
+│   │   ├── help.py            # HelpManager: contextual help, regulatory guides, shortcuts
+│   │   ├── responsive.py      # ResponsiveManager: breakpoints and adaptive behaviour
+│   │   └── shortcut.py        # Keyboard shortcuts
+│   ├── utils/                 # Utilities that use Qt
+│   │   ├── assets.py          # Paths, fonts, window icon
+│   │   ├── background.py      # Background tasks
+│   │   └── system.py          # Opening of files and folders with the default application
+│   └── views/                 # The 10 main views and main_window.py (main window)
+│       ├── main_window.py     # Main window
+│       ├── dashboard_view.py  # Dashboard
+│       ├── journal_view.py    # Journal
+│       ├── members_dues_view.py # Members and dues
+│       ├── campaigns_view.py  # Campaigns
+│       ├── counter_view.py    # Counter
+│       ├── governance_view.py # Governance
+│       ├── documents_archive_view.py # Document archive
+│       ├── regulatory_tools_view.py # Regulatory tools
+│       ├── reports_view.py    # Reports
+│       └── settings_view.py   # Settings
+└── tests/                     # Automated test suite
+    ├── conftest.py            # Single QApplication for the session, blocking modal dialogs neutralised
+    ├── unit/                  # Unit tests targeted by component
+    ├── integration/           # Integration tests (containers, interface)
+    └── static/                # AST syntax check and presence of the resources
 ```
 
 ---
 
-## Dépendances entre couches
+## Dependencies between layers
 
 ```text
 ui/views ──► ui/dialogs ──► ui/managers, ui/components, ui/utils
@@ -156,164 +156,164 @@ ui/views ──► ui/dialogs ──► ui/managers, ui/components, ui/utils
     └──────────────┴──────────────────┴──►  core/ (managers, calculators, models, utils)
 ```
 
-- `ui/` appelle `core/` ; `core/` n'appelle jamais `ui/`. Une fonction du `core` qui ouvre une boîte de dialogue est une erreur d'architecture.
-- Les imports Qt de `ui/` passent par `ui/qt_compat.py`, qui choisit PySide6 ou PyQt6.
-- Les utilitaires partagés entre couches sont dans `core/utils/` ; ceux qui utilisent Qt vont dans `ui/utils/`.
-- Un traitement long s'exécute avec `run_in_background` (`ui/utils/background.py`) pour ne pas bloquer l'interface.
+- `ui/` calls `core/`; `core/` never calls `ui/`. A `core` function that opens a dialog box is an architecture error.
+- The Qt imports of `ui/` go through `ui/qt_compat.py`, which chooses PySide6 or PyQt6.
+- Utilities shared between layers live in `core/utils/`; those that use Qt go in `ui/utils/`.
+- A long-running task runs with `run_in_background` (`ui/utils/background.py`) so that it does not block the interface.
 
 ---
 
-## Cycle de vie d'un exercice
+## Fiscal year life cycle
 
-1. **Ouverture** : `AsbelContainerManager` extrait le conteneur `.asbel` (archive ZIP) dans le dossier de travail temporaire géré par `SessionManager`.
-2. **Travail** : les vues lisent et écrivent les fichiers JSON de la session avec `read_session_json` et `write_session_json`, sous les noms définis dans `core/utils/filenames.py`. `SessionManager` crée des sauvegardes de sécurité (`.bak`) et fournit le journal de session.
-3. **Enregistrement** : le dossier de travail est empaqueté dans un conteneur `.asbel`. Son intégrité (SHA-256) se vérifie avec `AsbelContainerManager.validate_container_integrity`.
-4. **Calculs et gel** : `FiscalYearManager` calcule les totaux et le report à nouveau, et gèle l'exercice (lecture seule).
-5. **Fermeture** : `SessionManager.cleanup()` nettoie le dossier temporaire.
+1. **Opening**: `AsbelContainerManager` extracts the `.asbel` container (ZIP archive) into the temporary working folder managed by `SessionManager`.
+2. **Work**: the views read and write the JSON files of the session with `read_session_json` and `write_session_json`, under the names defined in `core/utils/filenames.py`. `SessionManager` creates safety backups (`.bak`) and provides the session log.
+3. **Saving**: the working folder is packed into an `.asbel` container. Its integrity (SHA-256) is checked with `AsbelContainerManager.validate_container_integrity`.
+4. **Calculations and freezing**: `FiscalYearManager` computes the totals and the carryover, and freezes the fiscal year (read-only).
+5. **Closing**: `SessionManager.cleanup()` cleans the temporary folder.
 
-La liste des fichiers du conteneur et leurs constantes figure dans `CONVENTIONS.md` (chapitre 6). Les préférences de l'utilisateur (langue, thème...) restent hors conteneur, dans `config.json`, via `ConfigManager`.
+The list of the files of the container and their constants is given in `CONVENTIONS.md` (chapter 6). The user preferences (language, theme...) stay outside the container, in `config.json`, through `ConfigManager`.
 
 ---
 
-## Formats de fichiers
+## File formats
 
-| Extension | Rôle | Contenu |
+| Extension | Role | Content |
 | :--- | :--- | :--- |
-| `.asbel` | Conteneur complet d'un exercice comptable | Tous les fichiers de données listés dans `CONVENTIONS.md` (chapitre 6) : journal, membres, échéances, gouvernance, budget, campagnes, comptoir, documents... |
-| `.pasbel` | Fichier nomade, version « light » du `.asbel` | Uniquement les données nécessaires aux campagnes et au comptoir. Il sert à transporter ces données hors de l'exercice complet, sans y embarquer le reste (journal, membres, gouvernance...). |
+| `.asbel` | Complete container of a fiscal year | All the data files listed in `CONVENTIONS.md` (chapter 6): journal, members, deadlines, governance, budget, campaigns, counter, documents... |
+| `.pasbel` | Nomad file, "light" version of the `.asbel` | Only the data needed by the campaigns and the counter. It carries this data outside the full fiscal year, without embedding the rest (journal, members, governance...). |
 
-Les `.pasbel` sont gérés par `NomadManager` (`core/managers/nomad.py`) et par `ui/dialogs/nomad_dialogs.py` (tests : `tests/unit/test_nomad.py`). L'extension est la constante `NOMAD_EXTENSION` de `core/utils/filenames.py`.
+The `.pasbel` files are handled by `NomadManager` (`core/managers/nomad.py`) and by `ui/dialogs/nomad_dialogs.py` (tests: `tests/unit/test_nomad.py`). The extension is the `NOMAD_EXTENSION` constant of `core/utils/filenames.py`.
 
-- `NomadManager.create_package(target_path)` crée le fichier `.pasbel`. Il réserve pour cela un bloc de 1000 références structurées (`NOMAD_VCS_BLOCK`).
-- `NomadManager.merge_package(package_path)` fusionne un `.pasbel` dans la session active et renvoie des compteurs.
-- `NomadManager.is_partial()` indique si la session est un conteneur partiel.
-- Les données concernées sont celles des constantes `CAMPAIGNS_FILE`, `COUNTER_TICKETS_FILE` et `COUNTER_SESSION_FILE` de `core/utils/filenames.py`. Les anciens fichiers `campaign_export.json` et `counter_export.json` n'existent plus.
+- `NomadManager.create_package(target_path)` creates the `.pasbel` file. To do so, it reserves a block of 1000 structured references (`NOMAD_VCS_BLOCK`).
+- `NomadManager.merge_package(package_path)` merges a `.pasbel` into the active session and returns counters.
+- `NomadManager.is_partial()` tells whether the session is a partial container.
+- The data concerned is that of the `CAMPAIGNS_FILE`, `COUNTER_TICKETS_FILE` and `COUNTER_SESSION_FILE` constants of `core/utils/filenames.py`. The former `campaign_export.json` and `counter_export.json` files no longer exist.
 
-Contenu d'un `.pasbel` (archive ZIP produite par `AsbelContainerManager.pack_asbel`, comme un `.asbel`) :
+Content of a `.pasbel` (ZIP archive produced by `AsbelContainerManager.pack_asbel`, like an `.asbel`):
 
-| Fichier | Contenu |
+| File | Content |
 | :--- | :--- |
-| `meta.json` | Identité de l'association (`org_name`, `cbe_number`, `iban`, `year`), version du format (`format_version`), drapeau `partial` à `true`, bloc de références structurées réservé à l'appareil (`vcs_counter` et `vcs_limit`) et préfixe des tickets (`ticket_prefix`, de la forme `N1`, `N2`...). |
-| `campaigns.json` | Uniquement les commandes non clôturées de l'exercice principal. |
-| `counter_tickets.json` | Vide à la création : les tickets sont encodés sur l'appareil nomade. |
-| `counter_session.json` | Session de comptoir de l'exercice principal, si elle existe. |
+| `meta.json` | Identity of the association (`org_name`, `cbe_number`, `iban`, `year`), format version (`format_version`), `partial` flag set to `true`, block of structured references reserved for the device (`vcs_counter` and `vcs_limit`) and ticket prefix (`ticket_prefix`, of the form `N1`, `N2`...). |
+| `campaigns.json` | Only the orders of the main fiscal year that are not closed. |
+| `counter_tickets.json` | Empty at creation: the tickets are entered on the nomad device. |
+| `counter_session.json` | Counter session of the main fiscal year, if any. |
 
-Règles de fonctionnement :
+Operating rules:
 
-- **Pas de chiffrement, mais une version** : `create_package` n'appelle pas `pack_asbel` avec un mot de passe. En revanche `pack_asbel` écrit `format_version` (constante `FORMAT_VERSION` de `core/managers/container.py`) dans le `meta.json` de tout conteneur, `.pasbel` compris. `unpack_asbel`, utilisé aussi par `merge_package`, refuse un fichier dont la version est absente ou différente (clé `cn_unknown_version`).
-- **Réservation** : chaque création réserve `NOMAD_VCS_BLOCK` (1000) références structurées dans l'exercice principal avec `reserve_references`, et incrémente `nomad_count` dans son `meta.json`. Les références générées sur l'appareil nomade ne peuvent donc pas entrer en conflit avec celles de l'exercice principal.
-- **Fusion** : `merge_package` refuse un fichier qui n'est pas nomade (clé `nm_not_nomad`) ou dont l'année diffère de l'exercice actif (clé `nm_wrong_year`). Les commandes sont fusionnées champ par champ avec `CampaignManager.merge_orders`. Les tickets sont ajoutés si leur `ticket_id` est inconnu. La session du comptoir du fichier n'est reprise que si elle est ouverte (`status` égal à `open`) et si l'exercice n'a pas lui-même de session ouverte.
-- **Ouverture directe** : « Ouvrir » accepte aussi les `.pasbel` (clé `mw_open_filter`). La fenêtre principale affiche alors le statut `mw_status_partial` et signale que les autres modules sont indisponibles (clé `mw_partial_module`).
+- **No encryption, but a version**: `create_package` does not call `pack_asbel` with a password. However `pack_asbel` writes `format_version` (the `FORMAT_VERSION` constant of `core/managers/container.py`) in the `meta.json` of every container, `.pasbel` included. `unpack_asbel`, also used by `merge_package`, refuses a file whose version is missing or different (key `cn_unknown_version`).
+- **Reservation**: each creation reserves `NOMAD_VCS_BLOCK` (1000) structured references in the main fiscal year with `reserve_references`, and increments `nomad_count` in its `meta.json`. The references generated on the nomad device therefore cannot conflict with those of the main fiscal year.
+- **Merge**: `merge_package` refuses a file that is not a nomad file (key `nm_not_nomad`) or whose year differs from the active fiscal year (key `nm_wrong_year`). The orders are merged field by field with `CampaignManager.merge_orders`. The tickets are added if their `ticket_id` is unknown. The counter session of the file is adopted only if it is open (`status` equal to `open`) and if the fiscal year does not have an open session itself.
+- **Direct opening**: "Open" also accepts `.pasbel` files (key `mw_open_filter`). The main window then shows the `mw_status_partial` status and reports that the other modules are unavailable (key `mw_partial_module`).
 
 ---
 
-## Où trouver quoi
+## Where to find what
 
-| Besoin | Emplacement |
+| Need | Location |
 | :--- | :--- |
-| Ajouter ou modifier un texte affiché | `TRANSLATIONS` dans `core/managers/i18n.py` (4 langues), lu avec `I18nManager.tr()` |
-| Libellé d'un compte du PCMN | Clé `pcmn_<code>` de `TRANSLATIONS`, lue par `PCMNManager.get_account_name()` |
-| Nom d'un fichier de données | `core/utils/filenames.py` |
-| Lire ou écrire un JSON de la session | `core/utils/session_files.py` (`read_session_json`, `write_session_json`, `read_json_file`) |
-| Convertir ou arrondir un montant | `core/utils/money.py` (`to_money`, `to_decimal`, `quantize_money`) |
-| Préférences de l'utilisateur (langue, thème, échelle des polices) | `core/managers/config.py` (`ConfigManager`, fichier `config.json`) |
-| Dossier de travail, sauvegardes `.bak`, journal de session | `core/managers/session.py` (`SessionManager`) |
-| Ouvrir, enregistrer, contrôler un `.asbel` | `core/managers/container.py` (`AsbelContainerManager`) |
-| Chiffrer ou déchiffrer un conteneur | `core/utils/encryption.py` |
-| Totaux, report à nouveau, gel d'un exercice | `core/managers/fiscal_year.py` (`FiscalYearManager`) |
-| Échéances légales et tableau de bord | `core/managers/legal_calendar.py` (`LegalCalendarManager`) |
-| Calculs TVA, IPM, volontaires, amortissements | `core/calculators/` |
-| Immobilisations | `core/models/fixed_asset.py`, `core/managers/fixed_assets.py` |
-| Règles de vote et gouvernance | `core/models/governance.py` |
-| Import des extraits bancaires | `core/managers/bank_parser.py` |
-| QR Code de paiement SEPA | `core/sepa/qr_generator.py` |
-| Rapports PDF | `core/managers/pdf_report.py`, polices dans `core/utils/pdf_fonts.py` |
-| Pièces justificatives (noms, renommage) | `core/utils/supporting_docs.py` |
-| Validation (BCE, IBAN, communication structurée, NRN) | `core/utils/validators.py` |
-| Numéro d'une nouvelle écriture | `core/utils/entry_ids.py` |
-| Numérotation du livre-journal | `core/managers/journal_numbering.py` |
-| Extraits bancaires (rapprochement) | `core/managers/bank_statements.py`, `ui/dialogs/bank_statement_dialogs.py` |
-| Rapprochement des cotisations | `core/managers/dues_reconciliation.py`, `ui/views/members_dues_view.py` |
-| Membres | `core/models/member.py`, `core/managers/member.py`, `ui/dialogs/member_dialogs.py` |
-| Campagnes | `core/models/campaign.py`, `core/managers/campaign.py`, `ui/views/campaigns_view.py`, `ui/dialogs/campaign_dialogs.py` |
-| Comptoir (vente, clôture, rapprochement). La clôture est refusée dans un `.pasbel` | `core/models/counter.py`, `core/managers/counter.py`, `ui/views/counter_view.py`, `ui/dialogs/counter_dialogs.py` |
-| Fichiers nomades `.pasbel` | `core/managers/nomad.py`, `ui/dialogs/nomad_dialogs.py` |
-| Bons de commande | `core/managers/order_form.py` |
+| Add or edit a displayed text | `TRANSLATIONS` in `core/managers/i18n.py` (4 languages), read with `I18nManager.tr()` |
+| Label of a PCMN account | `pcmn_<code>` key of `TRANSLATIONS`, read by `PCMNManager.get_account_name()` |
+| Name of a data file | `core/utils/filenames.py` |
+| Read or write a JSON of the session | `core/utils/session_files.py` (`read_session_json`, `write_session_json`, `read_json_file`) |
+| Convert or round an amount | `core/utils/money.py` (`to_money`, `to_decimal`, `quantize_money`) |
+| User preferences (language, theme, font scale) | `core/managers/config.py` (`ConfigManager`, `config.json` file) |
+| Working folder, `.bak` backups, session log | `core/managers/session.py` (`SessionManager`) |
+| Open, save, check an `.asbel` | `core/managers/container.py` (`AsbelContainerManager`) |
+| Encrypt or decrypt a container | `core/utils/encryption.py` |
+| Totals, carryover, freezing of a fiscal year | `core/managers/fiscal_year.py` (`FiscalYearManager`) |
+| Legal deadlines and dashboard | `core/managers/legal_calendar.py` (`LegalCalendarManager`) |
+| VAT, IPM, volunteers, depreciation calculations | `core/calculators/` |
+| Fixed assets | `core/models/fixed_asset.py`, `core/managers/fixed_assets.py` |
+| Voting rules and governance | `core/models/governance.py` |
+| Import of bank statements | `core/managers/bank_parser.py` |
+| SEPA payment QR Code | `core/sepa/qr_generator.py` |
+| PDF reports | `core/managers/pdf_report.py`, fonts in `core/utils/pdf_fonts.py` |
+| Supporting documents (names, renaming) | `core/utils/supporting_docs.py` |
+| Validation (CBE, IBAN, structured reference, NRN) | `core/utils/validators.py` |
+| Number of a new entry | `core/utils/entry_ids.py` |
+| Numbering of the journal | `core/managers/journal_numbering.py` |
+| Bank statements (reconciliation) | `core/managers/bank_statements.py`, `ui/dialogs/bank_statement_dialogs.py` |
+| Reconciliation of the dues | `core/managers/dues_reconciliation.py`, `ui/views/members_dues_view.py` |
+| Members | `core/models/member.py`, `core/managers/member.py`, `ui/dialogs/member_dialogs.py` |
+| Campaigns | `core/models/campaign.py`, `core/managers/campaign.py`, `ui/views/campaigns_view.py`, `ui/dialogs/campaign_dialogs.py` |
+| Counter (sale, closing, reconciliation). Closing is refused in a `.pasbel` | `core/models/counter.py`, `core/managers/counter.py`, `ui/views/counter_view.py`, `ui/dialogs/counter_dialogs.py` |
+| `.pasbel` nomad files | `core/managers/nomad.py`, `ui/dialogs/nomad_dialogs.py` |
+| Order forms | `core/managers/order_form.py` |
 | Budget | `core/managers/budget.py`, `ui/dialogs/budget_dialogs.py` |
-| Assemblées, résolutions, convocations | `core/managers/governance.py`, `ui/views/governance_view.py`, `ui/dialogs/governance_dialogs.py` |
-| Liens mailto | `core/utils/mailto.py` |
-| Aide, raccourcis clavier | `ui/managers/help.py`, `ui/managers/shortcut.py` |
-| Importer Qt | `ui/qt_compat.py` |
-| Couleurs, polices, contrastes, thèmes | `ui/managers/theme.py` (`ThemeManager`) |
-| Icônes | `ui/managers/icons.py` (`get_icon`, `get_hd_action_icon`) |
-| Créer un bouton | `ui/managers/factory.py` (`create_button`) |
-| Créer ou remplir un tableau | `ui/managers/table.py` (`TableManager`), composant dans `ui/components/material_table.py` |
-| Carte de statistique | `ui/components/stat_card.py` |
-| Dialogue modal thématisé | `ui/managers/dialog.py` (`DialogManager`) |
+| Assemblies, resolutions, notices | `core/managers/governance.py`, `ui/views/governance_view.py`, `ui/dialogs/governance_dialogs.py` |
+| mailto links | `core/utils/mailto.py` |
+| Help, keyboard shortcuts | `ui/managers/help.py`, `ui/managers/shortcut.py` |
+| Import Qt | `ui/qt_compat.py` |
+| Colours, fonts, contrasts, themes | `ui/managers/theme.py` (`ThemeManager`) |
+| Icons | `ui/managers/icons.py` (`get_icon`, `get_hd_action_icon`) |
+| Create a button | `ui/managers/factory.py` (`create_button`) |
+| Create or fill a table | `ui/managers/table.py` (`TableManager`), component in `ui/components/material_table.py` |
+| Statistic card | `ui/components/stat_card.py` |
+| Themed modal dialog | `ui/managers/dialog.py` (`DialogManager`) |
 | Message, confirmation, toast | `ui/managers/notification.py` (`NotificationManager`) |
-| Validation visuelle d'un formulaire | `ui/managers/form.py` (`FormManager`) |
-| Barre latérale et navigation | `ui/managers/sidebar.py` (`SidebarManager`), `ui/views/main_window.py` |
-| Chemins des ressources, chargement des polices | `ui/utils/assets.py` |
-| Traitement long sans bloquer l'interface | `ui/utils/background.py` (`run_in_background`) |
-| Lancer les tests | Section « Tests automatisés » du README ; fichiers dans `tests/` |
+| Visual validation of a form | `ui/managers/form.py` (`FormManager`) |
+| Sidebar and navigation | `ui/managers/sidebar.py` (`SidebarManager`), `ui/views/main_window.py` |
+| Resource paths, font loading | `ui/utils/assets.py` |
+| Long-running task without blocking the interface | `ui/utils/background.py` (`run_in_background`) |
+| Run the tests | "Automated tests" section of the README; files in `tests/` |
 
 ---
 
 ## Internationalisation
 
-Tout texte affiché passe par `I18nManager.tr()`, qui lit le dictionnaire `TRANSLATIONS` (`core/managers/i18n.py`). `TranslatorManager` installe en plus les traductions Qt (`assets/i18n/*.qm`) pour les boîtes standard de Qt. Les règles détaillées sont dans `CONVENTIONS.md` (chapitre 4).
+Every displayed text goes through `I18nManager.tr()`, which reads the `TRANSLATIONS` dictionary (`core/managers/i18n.py`). `TranslatorManager` also installs the Qt translations (`assets/i18n/*.qm`) for the standard Qt dialog boxes. The detailed rules are in `CONVENTIONS.md` (chapter 4).
 
 ---
 
 ## Tests
 
-Les tests sont répartis en `tests/unit`, `tests/integration` et `tests/static`. La commande de lancement est donnée dans la section « Tests automatisés » du README.
+The tests are split into `tests/unit`, `tests/integration` and `tests/static`. The command to run them is given in the "Automated tests" section of the README.
 
 ---
 
-## Guide de relecture
+## Review guide
 
-| Profil | Où regarder |
+| Profile | Where to look |
 | :--- | :--- |
-| Développeurs | `core/managers/`, `ui/`, `tests/`, avec les règles de `CONVENTIONS.md`. |
-| Comptables | `core/calculators/`, `core/managers/pcmn.py`, `core/regulatory/pcmn_asbel.json` et les clés `pcmn_<code>` de `TRANSLATIONS`, `core/managers/fiscal_year.py`, rapports PDF (`core/managers/pdf_report.py`). |
-| Locuteurs natifs | `TRANSLATIONS` dans `core/managers/i18n.py` (chaque clé porte `fr`, `nl`, `de` et `en`) et les README traduits. |
+| Developers | `core/managers/`, `ui/`, `tests/`, with the rules of `CONVENTIONS.md`. |
+| Accountants | `core/calculators/`, `core/managers/pcmn.py`, `core/regulatory/pcmn_asbel.json` and the `pcmn_<code>` keys of `TRANSLATIONS`, `core/managers/fiscal_year.py`, PDF reports (`core/managers/pdf_report.py`). |
+| Native speakers | `TRANSLATIONS` in `core/managers/i18n.py` (each key carries `fr`, `nl`, `de` and `en`) and the translated READMEs. |
 
 ---
 
-## Polices de caractères
+## Fonts
 
-Deux polices sont embarquées dans `assets/fonts/` :
+Two fonts are embedded in `assets/fonts/`:
 
-| Rôle | Famille | Usage |
+| Role | Family | Usage |
 | :--- | :--- | :--- |
-| `main` | **Andika** | Police de toute l'interface |
-| `monospace` | **Hack** | Texte à chasse fixe : empreintes SHA-256, contenu brut des pièces (.txt, .json, .csv) |
+| `main` | **Andika** | Font of the whole interface |
+| `monospace` | **Hack** | Monospace text: SHA-256 fingerprints, raw content of the documents (.txt, .json, .csv) |
 
-Les licences sont détaillées dans la section « Crédits » du README. Les fichiers de licence (`assets/fonts/OFL.txt`, `assets/fonts/LICENSE.md`, `assets/icons/lucide/LICENSE`) doivent rester présents à côté des ressources, car les licences imposent de les redistribuer avec elles.
+The licences are detailed in the "Credits" section of the README. The licence files (`assets/fonts/OFL.txt`, `assets/fonts/LICENSE.md`, `assets/icons/lucide/LICENSE`) must remain next to the resources, because the licences require them to be redistributed with them.
 
-Aucune police emoji n'est utilisée. Si un fichier de ce type subsiste dans `assets/fonts/`, il doit être supprimé.
+No emoji font is used. If such a file remains in `assets/fonts/`, it must be deleted.
 
-### Ordre d'initialisation (voir `main.py`)
+### Initialisation order (see `main.py`)
 
-1. `load_custom_fonts(app, font_scale)` (`ui/utils/assets.py`) enregistre les fichiers auprès de Qt via `QFontDatabase`. Elle résout ensuite le **nom réel** de chaque famille, car celui déclaré dans le fichier peut différer du nom attendu. Elle affiche enfin un diagnostic dans le terminal, avec des lignes `[ASBEL fonts]`.
-2. `ThemeManager.get_theme_qss(...)` génère la feuille de style avec `font-family: "<famille résolue>"`. Il faut un nom de famille unique entre guillemets : une liste du type `'Andika', sans-serif` est lue par Qt comme un nom inexistant. Cette méthode appelle aussi `reapply_app_font()` pour réaffirmer la famille sur `QApplication`.
-3. `app.setStyleSheet(...)` applique la feuille de style.
+1. `load_custom_fonts(app, font_scale)` (`ui/utils/assets.py`) registers the files with Qt through `QFontDatabase`. It then resolves the **real name** of each family, because the one declared in the file may differ from the expected name. Finally it prints a diagnostic in the terminal, with `[ASBEL fonts]` lines.
+2. `ThemeManager.get_theme_qss(...)` generates the style sheet with `font-family: "<resolved family>"`. A single family name between quotes is required: a list such as `'Andika', sans-serif` is read by Qt as a non-existent name. This method also calls `reapply_app_font()` to reassert the family on `QApplication`.
+3. `app.setStyleSheet(...)` applies the style sheet.
 
-Les polices doivent toujours être chargées **avant** la génération de la feuille de style.
+The fonts must always be loaded **before** the style sheet is generated.
 
-### Utiliser la police à chasse fixe
+### Using the monospace font
 
-Dans un widget, il suffit de lui donner l'un des noms d'objet suivants. La règle QSS correspondante applique Hack :
+In a widget, simply give it one of the following object names. The matching QSS rule applies Hack:
 
 - `QLabel#monoLabel`
 - `QLineEdit#monoField`
-- `QTextEdit#monoText` et `QPlainTextEdit#monoText`
+- `QTextEdit#monoText` and `QPlainTextEdit#monoText`
 
-Dans du HTML affiché par un `QLabel`, utiliser `ThemeManager.get_mono_font_family()`.
+In HTML displayed by a `QLabel`, use `ThemeManager.get_mono_font_family()`.
 
-### Résolution de problèmes
+### Troubleshooting
 
-- Une ligne `[ASBEL fonts] main: Andika (OK, Qt really uses this family)` signifie que le chargement est correct.
-- Le diagnostic `diagnose_widget_font(widget, label)` affiche la famille demandée et la famille réellement utilisée par Qt pour un widget affiché.
-- Si l'interface garde malgré tout une autre police, chercher un `setStyleSheet(...)` ou un `setFont(...)` appelé plus tard sur la fenêtre principale ou sur des widgets (vue des paramètres, changement de thème ou d'échelle de police).
+- A line `[ASBEL fonts] main: Andika (OK, Qt really uses this family)` means that the loading is correct.
+- The `diagnose_widget_font(widget, label)` diagnostic prints the requested family and the family actually used by Qt for a displayed widget.
+- If the interface still keeps another font, look for a `setStyleSheet(...)` or a `setFont(...)` called later on the main window or on widgets (settings view, theme or font scale change).

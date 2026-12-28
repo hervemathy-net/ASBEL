@@ -1,119 +1,119 @@
-# CONVENTIONS.md — Directives d'Architecture, Style et Règles Métier ASB€L
+# CONVENTIONS.md — ASB€L Architecture, Style and Business Rules Guidelines
 
-## 1. Vision & Principes Fondateurs
-- **Nom du logiciel** : ASB€L (Comptabilité et Gestion simplifiée pour Nano-ASBL Belges).
-- **Auteur & Concepteur** : Hervé Mathy.
-- **Licence** : GNU General Public License v3.0 (GPLv3).
-- **Philosophie** : Application 100 % locale, hors-ligne, garantissant la confidentialité absolue des données associatives sans aucun serveur externe.
+## 1. Vision and Founding Principles
+- **Software name**: ASB€L (Accounting and simplified management for Belgian nano-NPOs).
+- **Author and designer**: Hervé Mathy.
+- **Licence**: GNU General Public License v3.0 (GPLv3).
+- **Philosophy**: 100% local, offline application, guaranteeing the absolute confidentiality of the association's data without any external server.
 
 ---
 
-## 2. Architecture des Couches
-L'application respecte une séparation stricte des responsabilités :
+## 2. Layer Architecture
+The application enforces a strict separation of responsibilities:
 
 ```
 /workspace/
-├── core/                  # Moteur Métier pur Python (AUCUNE dépendance GUI Qt)
-│   ├── calculators/       # Calculs réglementaires (TVA, IPM, Amortissements)
-│   ├── managers/          # Managers Métier (Session, Conteneur, PCMN, PDF, Nomade...)
-│   ├── models/            # Modèles de données typés (Decimal, Dataclasses)
-│   ├── regulatory/        # Nomenclature PCMN légale JSON (AR/CSA)
-│   └── utils/             # Validateurs, noms des fichiers de données, montants (money), lecture et écriture JSON (session_files)
-├── ui/                    # Interface Graphique (PySide6 / PyQt6)
-│   ├── components/        # Tableaux Material, Grilles réactives, Carte KPI
-│   ├── dialogs/           # Sub-dialogues d'encodage et fenêtres modales
-│   ├── managers/          # Managers Graphiques (Thème, Icones, Formulaires...)
-│   └── views/             # 10 Vues principales (Livre-Journal, Membres, AG...)
-└── assets/                # Ressources embarquées (Polices TTF, Icônes Lucide SVG, i18n .qm)
+├── core/                  # Pure Python business engine (NO Qt GUI dependency)
+│   ├── calculators/       # Regulatory calculations (VAT, IPM, depreciation)
+│   ├── managers/          # Business managers (Session, Container, PCMN, PDF, Nomad...)
+│   ├── models/            # Typed data models (Decimal, dataclasses)
+│   ├── regulatory/        # Legal PCMN nomenclature in JSON (Royal Decree / CSA)
+│   └── utils/             # Validators, data file names, amounts (money), JSON reading and writing (session_files)
+├── ui/                    # Graphical interface (PySide6 / PyQt6)
+│   ├── components/        # Material tables, responsive grids, KPI card
+│   ├── dialogs/           # Entry sub-dialogs and modal windows
+│   ├── managers/          # Graphical managers (Theme, Icons, Forms...)
+│   └── views/             # 10 main views (Journal, Members, AG...)
+└── assets/                # Embedded resources (TTF fonts, Lucide SVG icons, i18n .qm)
 ```
 
 ---
 
-## 3. Conventions de Code Python
-1. **Types Monétaires** : Tout calcul financier, solde, recette ou dépense DOIT utiliser le type `decimal.Decimal` quantizé à 2 décimales (`ROUND_HALF_UP`). Aucun calcul flottant direct. Pour convertir une valeur (nombre, texte ou `None`) en montant, utiliser `to_money` (`core/utils/money.py`) : ne jamais réécrire de copie locale. Pour une conversion exacte sans arrondi (taux, plafonds), utiliser `to_decimal`, et `quantize_money` pour arrondir un `Decimal` : tous deux sont dans le même module.
-2. **Propriétés & Setters** : Chaque `@property` sur un modèle de données DOIT être accompagnée de son setter `@<property_name>.setter` sécurisé contre les erreurs de conversion.
-3. **Interdiction du caractère `&`** : Ne JAMAIS utiliser le caractère `&` dans les libellés de l'interface GUI (remplacé par "et" en FR, "en" en NL, "und" en DE, "and" en EN) pour éviter les bogues de mnémoniques Qt.
-4. **Absence d'Émojis Texte** : Aucun émoji texte brut (ex. `➕`, `💾`, `✏️`) ne doit figurer dans les boutons ou dialogues. Utiliser exclusivement la bibliothèque vectorielle Lucide SVG HD via `get_hd_action_icon()`.
-5. **Gestion de la Compatibilité Qt** : Les imports Qt doivent passer par `ui/qt_compat.py` avec repli gracieux si PySide6/PyQt6 est absent.
-6. **Lecture et écriture JSON** : les fichiers de la session passent par `read_session_json` et `write_session_json`, et un fichier situé à un chemin quelconque par `read_json_file(path, default)` (tous dans `core/utils/session_files.py`). Les noms de fichiers viennent de `core/utils/filenames.py`. Aucune fonction `_read_json` locale.
-7. **Tableaux avec widgets de cellule** : un tableau dont les cellules contiennent des widgets (`setCellWidget` : boutons, champs de saisie) ne fixe jamais de hauteur de ligne en dur. Il appelle `resizeRowsToContents()` après avoir rempli les cellules, pour que la hauteur suive le thème et l'échelle des polices, avec `verticalHeader().setMinimumSectionSize()` comme plancher.
+## 3. Python Code Conventions
+1. **Monetary types**: every financial calculation, balance, income or expense MUST use the `decimal.Decimal` type quantized to 2 decimals (`ROUND_HALF_UP`). No direct floating-point calculation. To convert a value (number, text or `None`) into an amount, use `to_money` (`core/utils/money.py`): never write a local copy. For an exact conversion without rounding (rates, ceilings), use `to_decimal`, and `quantize_money` to round a `Decimal`: both are in the same module.
+2. **Properties and setters**: every `@property` on a data model MUST come with its `@<property_name>.setter`, safe against conversion errors.
+3. **Ban on the `&` character**: NEVER use the `&` character in GUI labels (replaced by "et" in FR, "en" in NL, "und" in DE, "and" in EN) to avoid Qt mnemonic bugs.
+4. **No text emojis**: no raw text emoji (e.g. `➕`, `💾`, `✏️`) may appear in buttons or dialogs. Use exclusively the Lucide SVG HD vector library through `get_hd_action_icon()`.
+5. **Qt compatibility handling**: Qt imports must go through `ui/qt_compat.py` with graceful fallback if PySide6/PyQt6 is missing.
+6. **JSON reading and writing**: the session files go through `read_session_json` and `write_session_json`, and a file at any path through `read_json_file(path, default)` (all in `core/utils/session_files.py`). File names come from `core/utils/filenames.py`. No local `_read_json` function.
+7. **Tables with cell widgets**: a table whose cells contain widgets (`setCellWidget`: buttons, input fields) never sets a hard-coded row height. It calls `resizeRowsToContents()` after filling the cells, so that the height follows the theme and the font scale, with `verticalHeader().setMinimumSectionSize()` as a floor.
 
 ---
 
-## 4. Règle d'Internationalisation (I18n)
-- Toutes les chaînes de l'interface doivent faire appel au gestionnaire `I18nManager.tr("cle")`.
-- L'acronyme officiel de l'association doit s'adapter automatiquement à la langue :
+## 4. Internationalisation (I18n) Rule
+- All the strings of the interface must use the `I18nManager.tr("key")` manager.
+- The official acronym of the association must adapt automatically to the language:
   - **FR** : ASBL (*Association sans but lucratif*)
   - **NL** : VZW (*Vereniging zonder winstoogmerk*)
   - **DE** : WBO (*Vereinigung ohne Gewinnzweck*)
   - **EN** : NPO (*Non-profit Organization*)
-- Aucun texte affiché à l'utilisateur n'est écrit en dur dans `ui/` : titres, libellés, infobulles, messages, filtres de fichiers et textes d'action passent par `I18nManager.tr()`. Il n'y a pas de repli français (`tr("cle") or "texte"`).
-- Chaque clé est déclarée dans `TRANSLATIONS` (`core/managers/i18n.py`) avec ses 4 langues (`fr`, `nl`, `de`, `en`) et les mêmes marqueurs de remplacement (`{year}`, `{error}`...) dans chacune. `tests/unit/test_i18n.py` le contrôle.
-- **Longueur des boutons** : un libellé de bouton fait 20 caractères au maximum dans chacune des 4 langues (NL et DE sont les plus longues), pour ne pas gêner l'affichage responsive. Le détail va dans l'infobulle (`tooltip` de `create_button`). Les titres, messages et en-têtes de tableau ne sont pas concernés. Le contrôle de `tests/unit/test_factory.py` ne voit que les clés passées directement à `create_button`, pas celles passées par variable.
-- **Textes par défaut** : une valeur par défaut qui est du texte (nom de l'association, participant, article, catégorie, description de l'exercice, nom de fichier proposé, titre d'une résolution) est écrite dans la langue active au moment de la création, avec `I18nManager.tr()`, puis stockée telle quelle. Les classes de `core/models` ne portent pas de texte par défaut. Le contenu de tous les PDF (journal, annexes, budget, procès-verbal, bons de commande) et des pièces générées (bilan de clôture, feuille de caisse) suit aussi la langue active, de même que les messages de `GovernanceManager`. Le préfixe `PJ_` des noms de pièces justificatives reste identique dans les 4 langues.
-- **Codes stockés** : une valeur stockée qui décrit un état (statut d'une commande, d'une campagne, d'un ticket...) est un code indépendant de la langue, traduit uniquement à l'affichage.
-- **Mots-clés de détection** : `check_publication_requirements` cherche des mots-clés dans les 4 langues dans le texte saisi des résolutions. Ajouter une langue implique d'ajouter ses mots-clés.
-- **Journal** : les messages de journalisation sont écrits en anglais et ne sont pas traduits.
-- **Libellés du PCMN** : `core/regulatory/pcmn_asbel.json` ne porte pas de libellé. Chaque compte a une clé `pcmn_<code>` dans `TRANSLATIONS` (4 langues), lue par `PCMNManager.get_account_name()`.
-- **Exceptions** : les textes saisis par l'utilisateur (catégories de documents, motifs, échéances personnalisées) sont stockés tels que saisis.
+- No text displayed to the user is hard-coded in `ui/`: titles, labels, tooltips, messages, file filters and action texts all go through `I18nManager.tr()`. There is no French fallback (`tr("key") or "text"`).
+- Each key is declared in `TRANSLATIONS` (`core/managers/i18n.py`) with its 4 languages (`fr`, `nl`, `de`, `en`) and the same replacement markers (`{year}`, `{error}`...) in each. `tests/unit/test_i18n.py` checks it.
+- **Button length**: a button label is 20 characters at most in each of the 4 languages (NL and DE are the longest), so as not to hinder the responsive display. The detail goes in the tooltip (`tooltip` of `create_button`). Titles, messages and table headers are not concerned. The check of `tests/unit/test_factory.py` only sees the keys passed directly to `create_button`, not those passed through a variable.
+- **Default texts**: a default value that is text (association name, participant, item, category, fiscal year description, proposed file name, resolution title) is written in the active language at creation time, with `I18nManager.tr()`, then stored as is. The classes of `core/models` carry no default text. The content of all the PDFs (journal, annexes, budget, minutes, order forms) and of the generated documents (closing report, cash sheet) also follows the active language, as do the messages of `GovernanceManager`. The `PJ_` prefix of the supporting document names stays identical in the 4 languages.
+- **Stored codes**: a stored value that describes a state (status of an order, a campaign, a ticket...) is a language-independent code, translated only for display.
+- **Detection keywords**: `check_publication_requirements` looks for keywords in the 4 languages in the text entered for the resolutions. Adding a language implies adding its keywords.
+- **Log**: log messages are written in English and are not translated.
+- **PCMN labels**: `core/regulatory/pcmn_asbel.json` carries no label. Each account has a `pcmn_<code>` key in `TRANSLATIONS` (4 languages), read by `PCMNManager.get_account_name()`.
+- **Exceptions**: the texts entered by the user (document categories, reasons, custom deadlines) are stored as entered.
 
 ---
 
-## 5. Règles de Nommage
-1. **Identifiants** : anglais, en `snake_case`. Les classes sont en `PascalCase` et les constantes en `UPPER_CASE`.
-2. **Longueur** : 1 à 3 mots, 25 caractères au maximum pour une fonction ou une méthode.
-3. **Pas de redondance avec le contexte** : `_vat_dialog` plutôt que `_vat_calculator_dialog`.
-4. **Forme** : une fonction se nomme verbe + complément (`load_members`). Un booléen commence par `is_` ou `has_`.
-5. **Pas d'abréviation obscure** ni de jargon interne, et pas de nom d'une lettre. Seuls les sigles standard sont conservés (VAT, IBAN, PCMN, UBO, CBE, VCS). Les notations d'un algorithme normalisé (QR Code) sont tolérées.
-6. **Un seul mot anglais par concept** dans tout le code, selon le glossaire du chapitre 7.
-7. **Un seul nom par fonction et une seule clé par information** : pas de second nom en alias, pas de clé de dictionnaire dupliquée.
-8. **Fichiers et dossiers** :
-   - Modules en `snake_case`, nommés d'après leur contenu.
-   - Managers et modèles : `<domaine>.py`. Dialogues : `<domaine>_dialogs.py`. Vues : `<domaine>_view.py`. Tests : `test_<module testé>.py`.
-   - Pas de nom vague (`helpers`, `final`, `new`) et pas de dossier ambigu.
-   - Un renommage de fichier se fait avec `git mv`, puis tous les imports sont mis à jour.
-9. **Docstrings et commentaires** en anglais : une ligne de résumé, puis `Args` et `Returns` quand c'est utile.
+## 5. Naming Rules
+1. **Identifiers**: English, in `snake_case`. Classes are in `PascalCase` and constants in `UPPER_CASE`.
+2. **Length**: 1 to 3 words, 25 characters at most for a function or a method.
+3. **No redundancy with the context**: `_vat_dialog` rather than `_vat_calculator_dialog`.
+4. **Form**: a function is named verb + complement (`load_members`). A boolean starts with `is_` or `has_`.
+5. **No obscure abbreviation** nor internal jargon, and no one-letter name. Only standard acronyms are kept (VAT, IBAN, PCMN, UBO, CBE, VCS). The notations of a standardised algorithm (QR Code) are tolerated.
+6. **A single English word per concept** throughout the code, according to the glossary of chapter 7.
+7. **A single name per function and a single key per piece of information**: no second name as an alias, no duplicated dictionary key.
+8. **Files and folders**:
+   - Modules in `snake_case`, named after their content.
+   - Managers and models: `<domain>.py`. Dialogs: `<domain>_dialogs.py`. Views: `<domain>_view.py`. Tests: `test_<tested module>.py`.
+   - No vague name (`helpers`, `final`, `new`) and no ambiguous folder.
+   - A file is renamed with `git mv`, then all the imports are updated.
+9. **Docstrings and comments** in English: a one-line summary, then `Args` and `Returns` when useful.
 
 ---
 
-## 6. Données Persistées
-- Clés JSON et noms de fichiers de données en anglais, centralisés dans `core/utils/filenames.py`. Aucun nom de fichier de données n'est écrit en dur ailleurs.
-- Aucun alias de compatibilité et aucune lecture de repli : les anciens conteneurs `.asbel` ne sont plus pris en charge.
-- Les clés des dictionnaires suivent les attributs des modèles de `core/models` (`name`, `amount`, `status`, `structured_reference`...).
-- Dans `deadlines.json`, `due_date` s'écrit `MM-JJ` et `status` vaut `todo`, `todo_priority` ou `done` (constantes de `core/models/deadline.py`). `title` et `recipient` valent un code des échéances standard (clés `ld_title_*` et `ld_recipient_*` de `TRANSLATIONS`), sinon le texte saisi.
-- Dans `import_presets.json`, la clé d'un modèle est un code (`beobank`, `belfius`, `bnp_paribas_fortis`, `kbc_cbc`, `ing_belgium`, `argenta`, `custom`) et `date_format` vaut `dmy_slash`, `ymd_dash` ou `dmy_dash` (constantes de `core/managers/bank_parser.py`). Le libellé affiché vient de la clé `ip_preset_<code>` de `TRANSLATIONS`.
+## 6. Persisted Data
+- JSON keys and data file names in English, centralised in `core/utils/filenames.py`. No data file name is hard-coded elsewhere.
+- No compatibility alias and no fallback reading: the old `.asbel` containers are no longer supported.
+- The dictionary keys follow the attributes of the `core/models` models (`name`, `amount`, `status`, `structured_reference`...).
+- In `deadlines.json`, `due_date` is written `MM-DD` and `status` is `todo`, `todo_priority` or `done` (constants of `core/models/deadline.py`). `title` and `recipient` hold a code of the standard deadlines (`ld_title_*` and `ld_recipient_*` keys of `TRANSLATIONS`), otherwise the entered text.
+- In `import_presets.json`, the key of a preset is a code (`beobank`, `belfius`, `bnp_paribas_fortis`, `kbc_cbc`, `ing_belgium`, `argenta`, `custom`) and `date_format` is `dmy_slash`, `ymd_dash` or `dmy_dash` (constants of `core/managers/bank_parser.py`). The displayed label comes from the `ip_preset_<code>` key of `TRANSLATIONS`.
 
-| Constante | Fichier du conteneur |
+| Constant | Container file |
 |---|---|
 | `META_FILE` | `meta.json` |
 | `JOURNAL_FILE` | `journal.json` |
 | `MEMBERS_FILE` | `members.json` |
 | `DEADLINES_FILE` | `deadlines.json` |
 | `CAMPAIGNS_FILE` | `campaigns.json` |
-| `COUNTER_TICKETS_FILE` | `counter_tickets.json` (liste des tickets) |
-| `COUNTER_SESSION_FILE` | `counter_session.json` (configuration et état de la session) |
+| `COUNTER_TICKETS_FILE` | `counter_tickets.json` (list of the tickets) |
+| `COUNTER_SESSION_FILE` | `counter_session.json` (configuration and state of the session) |
 | `GOVERNANCE_FILE` | `governance.json` |
-| `CONVOCATIONS_FILE` | `convocations.json` (convocations envoyées aux membres) |
-| `VOTING_RULES_FILE` | `voting_rules.json` (majorité et quorum par type de point) |
+| `CONVOCATIONS_FILE` | `convocations.json` (notices sent to the members) |
+| `VOTING_RULES_FILE` | `voting_rules.json` (majority and quorum per kind of point) |
 | `IMPORT_PRESETS_FILE` | `import_presets.json` |
 | `REASONS_CATEGORIES_FILE` | `reasons.json` |
 | `DOCUMENTS_META_FILE` | `documents_meta.json` |
 | `DOCUMENTS_DIR` | `documents/` |
 | `SESSION_LOG_FILE` | `asbel_session.log` |
 | `BUDGET_FILE` | `budget.json` |
-| `FIXED_ASSETS_FILE` | `fixed_assets.json` (registre des immobilisations) |
+| `FIXED_ASSETS_FILE` | `fixed_assets.json` (register of the fixed assets) |
 
-- Dans `convocations.json` et `governance.json`, `kind` vaut `ago`, `age`, `ca` ou `bureau`, et le type d'un point vaut un code `POINT_*` de `core/models/governance.py` (libellé : clé `gov_point_<code>`). Dans `voting_rules.json`, la clé d'une règle est ce code de point et `majority` vaut `unanimity`, `simple`, `two_thirds` ou `four_fifths`.
+- In `convocations.json` and `governance.json`, `kind` is `ago`, `age`, `ca` or `bureau`, and the type of a point is a `POINT_*` code of `core/models/governance.py` (label: `gov_point_<code>` key). In `voting_rules.json`, the key of a rule is this point code and `majority` is `unanimity`, `simple`, `two_thirds` or `four_fifths`.
 
-Fichier nomade : `NOMAD_EXTENSION` (`.pasbel`) désigne un conteneur partiel (campagnes et comptoir) transporté sur un autre appareil, créé et fusionné par `NomadManager` (`core/managers/nomad.py`). Il n'y a plus de fichiers `campaign_export.json` ni `counter_export.json`. Le `meta.json` d'un `.pasbel` porte en plus `partial`, `vcs_counter`, `vcs_limit` et `ticket_prefix`, et celui de l'exercice principal porte `nomad_count` (nombre de fichiers nomades créés). Le détail du contenu est dans `ARCHITECTURE.md`.
+Nomad file: `NOMAD_EXTENSION` (`.pasbel`) designates a partial container (campaigns and counter) carried to another device, created and merged by `NomadManager` (`core/managers/nomad.py`). There are no longer any `campaign_export.json` or `counter_export.json` files. The `meta.json` of a `.pasbel` additionally carries `partial`, `vcs_counter`, `vcs_limit` and `ticket_prefix`, and that of the main fiscal year carries `nomad_count` (number of nomad files created). The detail of the content is in `ARCHITECTURE.md`.
 
-Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `ConfigManager`) et `core/regulatory/pcmn_asbel.json` (ressource embarquée, qui ne contient que `account_class` par compte).
+Files outside the container: `config.json` (user preferences, `ConfigManager`) and `core/regulatory/pcmn_asbel.json` (embedded resource, which only contains `account_class` per account).
 
 ---
 
-## 7. Glossaire (un concept, un mot)
+## 7. Glossary (one concept, one word)
 
-| Français | Anglais |
+| French | English |
 |---|---|
 | exercice comptable | `fiscal_year` |
 | écriture comptable | `journal_entry` |
@@ -148,22 +148,22 @@ Fichiers hors conteneur : `config.json` (préférences de l'utilisateur, `Config
 | numéro d'entreprise (BCE) | `cbe_number` |
 | bénéficiaire / nom de l'association | `beneficiary_name` / `org_name` |
 
-Le mot « model » désigne uniquement les classes de données de `core/models`. Un modèle d'importation bancaire est un `preset`.
+The word "model" designates only the data classes of `core/models`. A bank import model is a `preset`.
 
 ---
 
-## 8. Règles de Couche et d'Import
-- `core/` ne dépend jamais de `ui/` ni de Qt. Une fonction du `core` qui appelle l'interface est une erreur d'architecture.
-- **Un objet, un chemin d'import** : pas de façade ni de réexportation qui double un autre chemin. Chaque objet s'importe depuis le module qui le définit.
-- Les managers du `core` se trouvent dans `core/managers/`, les calculateurs réglementaires dans `core/calculators/` (chaque calculateur est importé directement), les managers graphiques dans `ui/managers/`.
-- Les utilitaires partagés entre couches (`filenames`, `money`, `session_files`, `organization`, `structured_reference`, `validators`, `formatters`) se trouvent dans `core/utils/`. Un utilitaire qui utilise Qt va dans `ui/utils/`.
-- Côté interface, `get_base_dir` se trouve uniquement dans `ui/utils/assets.py`, et les icônes (`get_icon`, `get_hd_action_icon`, `get_lucide_icon`) uniquement dans `ui/managers/icons.py`. Aucune de ces fonctions n'est définie dans les deux modules.
+## 8. Layer and Import Rules
+- `core/` never depends on `ui/` nor on Qt. A `core` function that calls the interface is an architecture error.
+- **One object, one import path**: no facade nor re-export that duplicates another path. Each object is imported from the module that defines it.
+- The `core` managers are in `core/managers/`, the regulatory calculators in `core/calculators/` (each calculator is imported directly), the graphical managers in `ui/managers/`.
+- The utilities shared between layers (`filenames`, `money`, `session_files`, `organization`, `structured_reference`, `validators`, `formatters`) are in `core/utils/`. A utility that uses Qt goes in `ui/utils/`.
+- On the interface side, `get_base_dir` is found only in `ui/utils/assets.py`, and the icons (`get_icon`, `get_hd_action_icon`, `get_lucide_icon`) only in `ui/managers/icons.py`. None of these functions is defined in both modules.
 
-## 9. Gestion du workflow et de la feuille de route (PLAN_NETTOYAGE.md)
+## 9. Workflow and Roadmap Management (PLAN_NETTOYAGE.md)
 
-* **Synchronisation de la feuille de route :** Lorsque le fichier de suivi des tâches est chargé dans le contexte, maintiens-le à jour selon les règles inscrites en son Point 0.
-* **Limitation du bruit Git :** Ne modifie pas le fichier de tâches à chaque micro-étape. Attends qu'une fonctionnalité ou un correctif soit complet et fonctionnel avant de le mettre à jour, afin de garder un historique Git propre.
-* **Gestion du contexte Aider :** À la fin de chaque réponse marquant la fin d'une étape, suggère-moi explicitement les commandes exactes à copier-coller si nécessaire :
-  - `/drop <fichiers>` pour retirer les fichiers devenus inutiles.
-  - `/add <fichiers>` pour charger les fichiers de la prochaine étape.
-  - `/clear` lorsqu'il est préférable de réinitialiser l'historique de conversation.
+* **Roadmap synchronisation:** when the task tracking file is loaded in the context, keep it up to date according to the rules written in its Point 0.
+* **Limiting Git noise:** do not edit the task file at every micro-step. Wait until a feature or a fix is complete and working before updating it, in order to keep a clean Git history.
+* **Aider context management:** at the end of each reply that marks the end of a step, explicitly suggest the exact commands to copy and paste if necessary:
+  - `/drop <files>` to remove the files that have become useless.
+  - `/add <files>` to load the files of the next step.
+  - `/clear` when it is preferable to reset the conversation history.
