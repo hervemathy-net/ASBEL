@@ -95,6 +95,59 @@ td {
     }
 }
 
+/* On a wide screen, the table of contents is a fixed sidebar on the left (the PDF keeps it above the text) */
+@media screen and (min-width: 62rem) {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        max-width: 52rem;
+        margin: 0 auto 0 21rem;
+        padding: 2rem 2rem 4rem;
+    }
+
+    nav#TOC {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 18rem;
+        margin: 0;
+        padding: 1.5rem 1rem;
+        overflow-y: auto;
+        background: Canvas;
+        border-right: 1px solid #c0c0c0;
+        font-size: 0.9em;
+        line-height: 1.4;
+    }
+
+    nav#TOC h2 {
+        margin-top: 0;
+        font-size: 1.1em;
+    }
+
+    nav#TOC ul {
+        padding-left: 0;
+    }
+
+    nav#TOC ul ul {
+        padding-left: 1rem;
+    }
+
+    nav#TOC li {
+        margin: 0.25em 0;
+    }
+
+    nav#TOC a {
+        text-decoration: none;
+    }
+
+    nav#TOC a:hover {
+        text-decoration: underline;
+    }
+}
+
 @page {
     size: A4;
     margin: 2cm 2cm 2.2cm;
