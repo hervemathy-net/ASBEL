@@ -29,7 +29,7 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
 ### 7.1 Terminer le manuel utilisateur multilingue
 - **État** : chaîne de build (`tools/build_manual.py`), manuel français sans images et bouton « Manuel utilisateur » de l'aide sont en place (règles : chapitre 10 de `CONVENTIONS.md`).
 - **Reste à faire** :
-  1. Script `tools/generate_screenshots.py` écrit (isolation de `config.json` et de la session, données factices, 10 modules et 5 fenêtres). Reste à le lancer, contrôler les captures (colonnes vides, fenêtres manquantes), compléter les données factices (campagnes, comptoir, gouvernance) puis committer les images des 4 langues.
+  1. Script `tools/generate_screenshots.py` écrit (isolation de `config.json` et de la session, données factices, 10 modules et les fenêtres du journal, de l'aide, des membres et des schémas de bons). Reste à ajouter les fenêtres des autres modules (campagnes, comptoir, gouvernance, membres, budget, documents, outils réglementaires, solde d'ouverture), à contrôler les captures (colonnes vides), à compléter les données factices (campagnes, comptoir, gouvernance) puis à committer les images des 4 langues.
   2. Insérer les images dans `user_manual.fr.md`, puis régénérer le HTML.
   3. Traduire le manuel en `nl`, `de` et `en` à partir du français, en recopiant les libellés depuis `TRANSLATIONS`.
   4. Test de cohérence : mêmes chapitres, même nombre d'images et mêmes libellés en gras dans les 4 sources ; un HTML pour chaque langue de `SUPPORTED_LANGUAGES`.

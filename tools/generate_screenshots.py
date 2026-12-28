@@ -66,9 +66,11 @@ def grab_dialog(app, opener, target: Path) -> bool:
     """
     from ui.qt_compat import QTimer
 
-    state = {"attempts": 0, "done": False}
+    state = {"attempts": 0, "done": False, "finished": False}
 
     def capture():
+        if state["finished"]:
+            return
         dialog = app.activeModalWidget()
         if dialog is None:
             state["attempts"] += 1
@@ -80,9 +82,23 @@ def grab_dialog(app, opener, target: Path) -> bool:
         state["done"] = True
         dialog.close()
 
+    def sweep():
+        # A dialog chained after the captured one must not keep the script blocked: close it
+        if state["done"]:
+            chained = app.activeModalWidget()
+            if chained is not None:
+                chained.close()
+
+    sweeper = QTimer()
+    sweeper.timeout.connect(sweep)
+    sweeper.start(300)
     QTimer.singleShot(400, capture)
-    opener()
-    state["attempts"] = 99  # a pending retry must not look for a dialog any more
+    try:
+        opener()
+    finally:
+        # A pending capture must never photograph the next dialog
+        state["finished"] = True
+        sweeper.stop()
     return state["done"]
 
 
@@ -148,6 +164,60 @@ def build_data(year: int):
     return meta, entries, members
 
 
+def list_dialogs(window, journal: list, members: list) -> list:
+    """
+    Return the dialogs to capture, as ``(image name, function opening it)`` tuples.
+
+    Args:
+        window: The main window, parent of the dialogs.
+        journal: Fictitious journal entries.
+        members: Fictitious members.
+    """
+    from core.managers.i18n import I18nManager
+    from ui.dialogs.detail_dialogs import show_entry_details
+    from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard
+    from ui.dialogs.import_preset_dialogs import edit_import_preset
+    from ui.dialogs.journal_dialogs import attach_missing_docs, edit_journal_entry
+    from ui.dialogs.legal_dialogs import edit_organization_details, show_deadlines_calendar
+    from ui.dialogs.messages import show_layout_preview_dialog
+    from ui.dialogs.password_dialogs import ask_password
+    from ui.dialogs.reasons_dialog import edit_reasons_categories_dialog
+    from ui.dialogs.search_dialogs import search_journal
+    from ui.managers.help import HelpManager
+    from ui.managers.shortcut import ShortcutManager
+
+    def ask_open_password():
+        ask_password(
+            window,
+            I18nManager.tr("pw_open_title"),
+            I18nManager.tr("pw_open_prompt").format(name=f"{I18nManager.tr('fw_default_filename').format(year=window.active_year)}"),
+        )
+
+    return [
+        # Help, shortcuts and general dialogs
+        ("help", lambda: HelpManager.show_help_dialog(window)),
+        ("help_vat", lambda: HelpManager.show_help_dialog(window, "tva")),
+        ("shortcuts", lambda: ShortcutManager.show_shortcuts_dialog(window)),
+        ("identity", lambda: edit_organization_details(window)),
+        ("deadlines", lambda: show_deadlines_calendar(window)),
+        ("new_fiscal_year", lambda: new_fiscal_year_wizard(window)),
+        ("password_open", ask_open_password),
+        # Journal
+        ("journal_entry", lambda: edit_journal_entry(window, [])),
+        ("journal_search", lambda: search_journal(window, on_updated=lambda: None)),
+        ("missing_documents", lambda: attach_missing_docs(window, journal, on_updated=lambda: None)),
+        ("import_presets", lambda: edit_import_preset(window)),
+        ("reasons_categories", lambda: edit_reasons_categories_dialog(window)),
+        ("entry_details", lambda: show_entry_details(window, journal[0], sheet_type="entry")),
+        # Members
+        ("member_details", lambda: show_entry_details(window, members[0], sheet_type="member")),
+        # Campaigns: layouts of the order forms
+        ("layout_model_1", lambda: show_layout_preview_dialog(1, window)),
+        ("layout_model_2", lambda: show_layout_preview_dialog(2, window)),
+        ("layout_model_3", lambda: show_layout_preview_dialog(3, window)),
+    ]
+
+
 def run_capture(lang: str) -> int:
     """Take all the screenshots of one language."""
     from core.managers.config import ConfigManager
@@ -156,10 +226,6 @@ def run_capture(lang: str) -> int:
     from core.utils.filenames import JOURNAL_FILE, MEMBERS_FILE, META_FILE
     from core.utils.session_files import write_session_json
     from main import APP_VERSION
-    from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard
-    from ui.dialogs.journal_dialogs import edit_journal_entry
-    from ui.dialogs.legal_dialogs import edit_organization_details, show_deadlines_calendar
-    from ui.managers.help import HelpManager
     from ui.managers.theme import ThemeManager
     from ui.managers.translator import TranslatorManager
     from ui.qt_compat import QApplication
@@ -213,14 +279,7 @@ def run_capture(lang: str) -> int:
 
         window.display_module("dashboard")
         settle(app)
-        dialogs = (
-            ("help", lambda: HelpManager.show_help_dialog(window)),
-            ("identity", lambda: edit_organization_details(window)),
-            ("journal_entry", lambda: edit_journal_entry(window, [])),
-            ("deadlines", lambda: show_deadlines_calendar(window)),
-            ("new_fiscal_year", lambda: new_fiscal_year_wizard(window)),
-        )
-        for image_name, opener in dialogs:
+        for image_name, opener in list_dialogs(window, journal, members):
             try:
                 if not grab_dialog(app, opener, output_dir / f"{image_name}.png"):
                     failures += 1
