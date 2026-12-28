@@ -33,6 +33,6 @@ Ce fichier recense l'état d'avancement du projet. Mets-le à jour uniquement lo
   2. Insérer les images dans `user_manual.fr.md`, puis régénérer le HTML.
   3. Traduire le manuel en `nl`, `de` et `en` à partir du français, en recopiant les libellés depuis `TRANSLATIONS`.
   4. Test de cohérence : mêmes chapitres, même nombre d'images et mêmes libellés en gras dans les 4 sources ; un HTML pour chaque langue de `SUPPORTED_LANGUAGES`.
-  5. Générer aussi les PDF (`sudo dnf install weasyprint`, puis `tools/build_manual.py`), les committer, et contrôler leur rendu (images, tableaux, polices). Si la police Andika est voulue dans les PDF, ajouter un `@font-face` vers `assets/fonts/` dans `docs/manual/style.css`.
+  5. Générer aussi les PDF (`sudo dnf install weasyprint`, puis `tools/build_manual.py`), les committer, et contrôler leur rendu (images, tableaux, polices). Les polices Andika et Hack sont embarquées par `@font-face` dans `docs/manual/style.css` : vérifier leur rendu dans le PDF.
   6. Mentionner le manuel (HTML et PDF) dans les 4 README, puis supprimer cette tâche.
 
