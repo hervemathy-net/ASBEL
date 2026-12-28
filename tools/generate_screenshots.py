@@ -50,6 +50,14 @@ def settle(app, rounds: int = 8) -> None:
         time.sleep(0.03)
 
 
+def get_view(window, module_key: str):
+    """Return the view of a module of the main window, from its key."""
+    for index, (key, *_rest) in enumerate(window.modules):
+        if key == module_key:
+            return window.stacked_widget.widget(index)
+    raise KeyError(module_key)
+
+
 def grab_dialog(app, opener, target: Path) -> bool:
     """
     Open a modal dialog, capture it, then close it.
@@ -164,7 +172,103 @@ def build_data(year: int):
     return meta, entries, members
 
 
-def list_dialogs(window, journal: list, members: list) -> list:
+def build_campaigns() -> list:
+    """Build the fictitious orders of a campaign: one paid, one waiting for its payment and one blank form."""
+    from core.models.campaign import FORM_DONE, ORDER_PAID, ORDER_PENDING
+    from core.utils.structured_reference import next_structured_reference
+
+    catalog = {"Boulets-frites": 16.0, "Dessert": 4.5}
+    rows = (
+        ("Famille Martin", {"Boulets-frites": 2, "Dessert": 2}, FORM_DONE, ORDER_PAID),
+        ("Famille Dupont", {"Boulets-frites": 3}, FORM_DONE, ORDER_PENDING),
+        ("Sophie Leroy", {}, ORDER_PENDING, ORDER_PENDING),
+    )
+    today = datetime.date.today().isoformat()
+    orders = []
+    for name, items, form_status, status in rows:
+        orders.append(
+            {
+                "date": today,
+                "name": name,
+                "campaign": "Souper de printemps",
+                "category": "Ventes",
+                "amount": sum(catalog[product] * quantity for product, quantity in items.items()),
+                "structured_reference": next_structured_reference(),
+                "form_status": form_status,
+                "status": status,
+                "items": items,
+                "catalog": catalog,
+            }
+        )
+    return orders
+
+
+def build_counter() -> tuple[dict, list]:
+    """Build a fictitious open counter session and its tickets."""
+    from core.managers.i18n import I18nManager
+    from core.utils.structured_reference import next_structured_reference
+
+    event = "Fête du quartier"
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    session = {
+        "event_name": event,
+        "formula": "tickets",
+        "initial_float": 100.0,
+        "ticket_values": [1.0, 2.0, 5.0],
+        "products": [],
+        "status": "open",
+    }
+    tickets = [
+        {
+            "ticket_id": "FOND-INIT",
+            "timestamp": stamp,
+            "detail": I18nManager.tr("cd_float_detail").format(event=event),
+            "mode": "cash",
+            "total": 100.0,
+            "status": "initial_float",
+        },
+        {"ticket_id": "TK-002", "timestamp": stamp, "detail": "10x 1,00 €, 4x 2,00 €", "mode": "cash", "total": 18.0, "status": "collected_cash"},
+        {
+            "ticket_id": "TK-003",
+            "timestamp": stamp,
+            "detail": "3x 5,00 €",
+            "mode": "qr",
+            "total": 15.0,
+            "status": "paid_qr",
+            "structured_reference": next_structured_reference(),
+        },
+    ]
+    return session, tickets
+
+
+def build_assets(year: int) -> list:
+    """Build two fictitious fixed assets."""
+    from core.models.fixed_asset import FixedAsset
+
+    return [
+        FixedAsset(name="Barnum de réception", acquisition_date=f"{year - 1}-06-15", acquisition_value=Decimal("1800.00"), depreciation_years=5, pcmn_code="240000"),
+        FixedAsset(name="Sono portable", acquisition_date=f"{year}-02-10", acquisition_value=Decimal("650.00"), depreciation_years=3, pcmn_code="240000"),
+    ]
+
+
+def build_convocation():
+    """Build a fictitious convocation of an ordinary general assembly, needed to draft minutes."""
+    from core.managers.governance import GovernanceManager
+    from core.managers.i18n import I18nManager
+    from core.models.governance import KIND_AGO, Convocation
+
+    today = datetime.date.today()
+    return Convocation(
+        kind=KIND_AGO,
+        meeting_date=(today - datetime.timedelta(days=7)).isoformat(),
+        meeting_time="18:30",
+        location=I18nManager.tr("gov_default_location"),
+        agenda=GovernanceManager.get_default_agenda(KIND_AGO),
+        sent_on=(today - datetime.timedelta(days=35)).isoformat(),
+    )
+
+
+def list_dialogs(window, journal: list, members: list, orders: list) -> list:
     """
     Return the dialogs to capture, as ``(image name, function opening it)`` tuples.
 
@@ -172,15 +276,25 @@ def list_dialogs(window, journal: list, members: list) -> list:
         window: The main window, parent of the dialogs.
         journal: Fictitious journal entries.
         members: Fictitious members.
+        orders: Fictitious campaign orders.
     """
     from core.managers.i18n import I18nManager
+    from core.utils.structured_reference import next_structured_reference
+    from ui.dialogs.bank_statement_dialogs import remind_statements
+    from ui.dialogs.budget_dialogs import edit_budget
+    from ui.dialogs.campaign_dialogs import close_campaign, delete_campaign_or_order, edit_order, launch_campaign, record_form_return
+    from ui.dialogs.counter_dialogs import close_counter, collect_payment, open_counter
     from ui.dialogs.detail_dialogs import show_entry_details
+    from ui.dialogs.document_dialogs import DEFAULT_CATEGORIES, assign_category, manage_categories
     from ui.dialogs.fiscal_year_wizard import new_fiscal_year_wizard
+    from ui.dialogs.governance_dialogs import draft_minutes, edit_convocation, edit_voting_rules
     from ui.dialogs.import_preset_dialogs import edit_import_preset
-    from ui.dialogs.journal_dialogs import attach_missing_docs, edit_journal_entry
-    from ui.dialogs.legal_dialogs import edit_organization_details, show_deadlines_calendar
+    from ui.dialogs.journal_dialogs import attach_missing_docs, edit_journal_entry, edit_opening_balances
+    from ui.dialogs.legal_dialogs import edit_organization_details, show_deadlines_calendar, show_overdue_reminder
+    from ui.dialogs.member_dialogs import edit_member
     from ui.dialogs.messages import show_layout_preview_dialog
     from ui.dialogs.password_dialogs import ask_password
+    from ui.dialogs.payment_dialogs import show_payment_qr
     from ui.dialogs.reasons_dialog import edit_reasons_categories_dialog
     from ui.dialogs.search_dialogs import search_journal
     from ui.managers.help import HelpManager
@@ -192,6 +306,37 @@ def list_dialogs(window, journal: list, members: list) -> list:
             I18nManager.tr("pw_open_title"),
             I18nManager.tr("pw_open_prompt").format(name=f"{I18nManager.tr('fw_default_filename').format(year=window.active_year)}"),
         )
+
+    counter = get_view(window, "counter")
+    tools = get_view(window, "satellites")
+    campaign = orders[0]
+
+    def open_counter_config():
+        # With an open session, open_counter first asks what to do: hide it to reach the configuration
+        saved = counter.session_config, counter.counter_data
+        counter.session_config, counter.counter_data = {}, []
+        try:
+            open_counter(counter)
+        finally:
+            counter.session_config, counter.counter_data = saved
+
+    def sell_products():
+        saved = counter.session_config
+        products = [{"name": "Confiture", "price": 4.5}, {"name": "Miel", "price": 7.0}, {"name": "Tarte", "price": 9.0}]
+        counter.session_config = {**saved, "formula": "products", "products": products}
+        try:
+            collect_payment(counter)
+        finally:
+            counter.session_config = saved
+
+    governance_act = {
+        "kind": "ago",
+        "date": datetime.date.today().isoformat(),
+        "body": "AG",
+        "file_name": "PV_AGO.pdf",
+        "status": "signed",
+        "resolutions": "1. Approbation des comptes — approved",
+    }
 
     return [
         # Help, shortcuts and general dialogs
@@ -215,15 +360,50 @@ def list_dialogs(window, journal: list, members: list) -> list:
         ("layout_model_1", lambda: show_layout_preview_dialog(1, window)),
         ("layout_model_2", lambda: show_layout_preview_dialog(2, window)),
         ("layout_model_3", lambda: show_layout_preview_dialog(3, window)),
+        ("opening_balance_warning", lambda: edit_opening_balances(window, on_updated=lambda: None)),
+        ("statements_reminder", lambda: remind_statements(window)),
+        ("overdue_reminder", lambda: show_overdue_reminder(window)),
+        # Members
+        ("member_form", lambda: edit_member(window, list(members))),
+        # Campaigns
+        ("campaign_wizard", lambda: launch_campaign(window)),
+        ("order_edit", lambda: edit_order(window, campaign, orders)),
+        ("order_form_return", lambda: record_form_return(window, orders[1])),
+        ("order_details", lambda: show_entry_details(window, campaign, sheet_type="sale")),
+        ("campaign_close", lambda: close_campaign(window)),
+        ("campaign_delete", lambda: delete_campaign_or_order(window)),
+        ("payment_qr", lambda: show_payment_qr(window, 12.5, next_structured_reference())),
+        # Counter
+        ("counter_session_choice", lambda: open_counter(counter)),
+        ("counter_config", open_counter_config),
+        ("counter_sale_tickets", lambda: collect_payment(counter)),
+        ("counter_sale_products", sell_products),
+        ("counter_close", lambda: close_counter(counter)),
+        # Governance
+        ("convocation", lambda: edit_convocation(window)),
+        ("voting_rules", lambda: edit_voting_rules(window)),
+        ("minutes", lambda: draft_minutes(window)),
+        ("governance_details", lambda: show_entry_details(window, governance_act, sheet_type="governance")),
+        # Regulatory tools
+        ("vat_calculator", tools._vat_dialog),
+        ("heritage_calculator", tools._heritage_tax_dialog),
+        ("fixed_assets", tools._assets_dialog),
+        ("fixed_asset_form", lambda: tools._asset_form(window.active_year)),
+        # Documents and reports
+        ("document_classify", lambda: assign_category(window, "Facture_traiteur.pdf", list(DEFAULT_CATEGORIES), is_new=True)),
+        ("document_categories", lambda: manage_categories(window, list(DEFAULT_CATEGORIES))),
+        ("budget", lambda: edit_budget(window)),
     ]
 
 
 def run_capture(lang: str) -> int:
     """Take all the screenshots of one language."""
     from core.managers.config import ConfigManager
+    from core.managers.fixed_assets import FixedAssetManager
+    from core.managers.governance import GovernanceManager
     from core.managers.journal_numbering import renumber_entries
     from core.managers.session import SessionManager
-    from core.utils.filenames import JOURNAL_FILE, MEMBERS_FILE, META_FILE
+    from core.utils.filenames import CAMPAIGNS_FILE, COUNTER_SESSION_FILE, COUNTER_TICKETS_FILE, JOURNAL_FILE, MEMBERS_FILE, META_FILE
     from core.utils.session_files import write_session_json
     from main import APP_VERSION
     from ui.managers.theme import ThemeManager
@@ -258,6 +438,13 @@ def run_capture(lang: str) -> int:
         write_session_json(META_FILE, meta)
         write_session_json(JOURNAL_FILE, journal)
         write_session_json(MEMBERS_FILE, members)
+        orders = build_campaigns()
+        counter_session, counter_tickets = build_counter()
+        write_session_json(CAMPAIGNS_FILE, orders)
+        write_session_json(COUNTER_SESSION_FILE, counter_session)
+        write_session_json(COUNTER_TICKETS_FILE, counter_tickets)
+        FixedAssetManager.save_assets(build_assets(year))
+        GovernanceManager.save_convocations([build_convocation()])
 
         window = MainWindow()
         window.active_year = year
@@ -279,7 +466,7 @@ def run_capture(lang: str) -> int:
 
         window.display_module("dashboard")
         settle(app)
-        for image_name, opener in list_dialogs(window, journal, members):
+        for image_name, opener in list_dialogs(window, journal, members, orders):
             try:
                 if not grab_dialog(app, opener, output_dir / f"{image_name}.png"):
                     failures += 1
