@@ -11,3 +11,4 @@ asbel.egg-info/
 build/
 dist/
 .ruff_cache/
+.gitconfig
