@@ -40,7 +40,7 @@ class TestCategoryLabel(unittest.TestCase):
 
 class TestCategoryManagement(unittest.TestCase):
     def setUp(self):
-        self.categories = list(DEFAULT_CATEGORIES) + ["Subsides"]
+        self.categories = [*DEFAULT_CATEGORIES, "Subsides"]
         self.meta = {
             "categories": self.categories,
             "files": {
