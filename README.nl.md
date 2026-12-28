@@ -71,6 +71,21 @@ Bij de overgang naar een nieuw jaar kunt u met de begeleide wizard:
 
 ---
 
+## Handleiding
+
+Een volledige handleiding is beschikbaar in de vier talen van de interface, als zelfstandig HTML-bestand en als PDF-bestand:
+
+| Taal | HTML | PDF |
+| :--- | :--- | :--- |
+| Nederlands | [`user_manual.nl.html`](assets/manual/user_manual.nl.html) | [`user_manual.nl.pdf`](assets/manual/user_manual.nl.pdf) |
+| Français | [`user_manual.fr.html`](assets/manual/user_manual.fr.html) | [`user_manual.fr.pdf`](assets/manual/user_manual.fr.pdf) |
+| Deutsch | [`user_manual.de.html`](assets/manual/user_manual.de.html) | [`user_manual.de.pdf`](assets/manual/user_manual.de.pdf) |
+| English | [`user_manual.en.html`](assets/manual/user_manual.en.html) | [`user_manual.en.pdf`](assets/manual/user_manual.en.pdf) |
+
+Open in de toepassing de hulp (`F1`) en klik op **Handleiding**: de handleiding in de taal van de interface opent in uw browser. De bronnen staan in `docs/manual/src` en de bestanden worden gegenereerd met `uv run python tools/build_manual.py` (zie [`ARCHITECTURE.md`](ARCHITECTURE.md)).
+
+---
+
 ## Installatie en opstarten
 
 ### Vereisten

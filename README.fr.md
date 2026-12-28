@@ -71,6 +71,21 @@ Lors du passage à une nouvelle année, l'assistant guidé permet de :
 
 ---
 
+## Manuel utilisateur
+
+Un manuel utilisateur complet existe dans les quatre langues de l'interface, sous la forme d'un fichier HTML autonome et d'un fichier PDF :
+
+| Langue | HTML | PDF |
+| :--- | :--- | :--- |
+| Français | [`user_manual.fr.html`](assets/manual/user_manual.fr.html) | [`user_manual.fr.pdf`](assets/manual/user_manual.fr.pdf) |
+| Nederlands | [`user_manual.nl.html`](assets/manual/user_manual.nl.html) | [`user_manual.nl.pdf`](assets/manual/user_manual.nl.pdf) |
+| Deutsch | [`user_manual.de.html`](assets/manual/user_manual.de.html) | [`user_manual.de.pdf`](assets/manual/user_manual.de.pdf) |
+| English | [`user_manual.en.html`](assets/manual/user_manual.en.html) | [`user_manual.en.pdf`](assets/manual/user_manual.en.pdf) |
+
+Depuis l'application, ouvrez l'aide (`F1`), puis cliquez sur **Manuel utilisateur** : le manuel de la langue de l'interface s'ouvre dans votre navigateur. Les sources se trouvent dans `docs/manual/src` et les fichiers sont générés avec `uv run python tools/build_manual.py` (voir [`ARCHITECTURE.md`](ARCHITECTURE.md)).
+
+---
+
 ## Installation et lancement
 
 ### Prérequis

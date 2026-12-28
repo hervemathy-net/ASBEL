@@ -71,6 +71,21 @@ Beim Wechsel zu einem neuen Jahr können Sie mit dem geführten Assistenten:
 
 ---
 
+## Benutzerhandbuch
+
+Ein vollständiges Benutzerhandbuch gibt es in den vier Sprachen der Oberfläche, als eigenständige HTML-Datei und als PDF-Datei:
+
+| Sprache | HTML | PDF |
+| :--- | :--- | :--- |
+| Deutsch | [`user_manual.de.html`](assets/manual/user_manual.de.html) | [`user_manual.de.pdf`](assets/manual/user_manual.de.pdf) |
+| Français | [`user_manual.fr.html`](assets/manual/user_manual.fr.html) | [`user_manual.fr.pdf`](assets/manual/user_manual.fr.pdf) |
+| Nederlands | [`user_manual.nl.html`](assets/manual/user_manual.nl.html) | [`user_manual.nl.pdf`](assets/manual/user_manual.nl.pdf) |
+| English | [`user_manual.en.html`](assets/manual/user_manual.en.html) | [`user_manual.en.pdf`](assets/manual/user_manual.en.pdf) |
+
+Öffnen Sie in der Anwendung die Hilfe (`F1`) und klicken Sie auf **Benutzerhandbuch**: Das Handbuch in der Sprache der Oberfläche öffnet sich in Ihrem Browser. Die Quellen liegen in `docs/manual/src`, die Dateien werden mit `uv run python tools/build_manual.py` erzeugt (siehe [`ARCHITECTURE.md`](ARCHITECTURE.md)).
+
+---
+
 ## Installation und Start
 
 ### Voraussetzungen

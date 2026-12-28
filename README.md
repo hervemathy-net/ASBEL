@@ -73,6 +73,21 @@ When you start a new year, the guided wizard lets you:
 
 ---
 
+## User manual
+
+A complete user manual is available in the four languages of the interface, as a self-contained HTML file and as a PDF file:
+
+| Language | HTML | PDF |
+| :--- | :--- | :--- |
+| English | [`user_manual.en.html`](assets/manual/user_manual.en.html) | [`user_manual.en.pdf`](assets/manual/user_manual.en.pdf) |
+| Français | [`user_manual.fr.html`](assets/manual/user_manual.fr.html) | [`user_manual.fr.pdf`](assets/manual/user_manual.fr.pdf) |
+| Nederlands | [`user_manual.nl.html`](assets/manual/user_manual.nl.html) | [`user_manual.nl.pdf`](assets/manual/user_manual.nl.pdf) |
+| Deutsch | [`user_manual.de.html`](assets/manual/user_manual.de.html) | [`user_manual.de.pdf`](assets/manual/user_manual.de.pdf) |
+
+From the application, open the help (`F1`), then click **User manual**: the manual of the interface language opens in your web browser. The sources are in `docs/manual/src` and the files are generated with `uv run python tools/build_manual.py` (see [`ARCHITECTURE.md`](ARCHITECTURE.md)).
+
+---
+
 ## Installation and launch
 
 ### Requirements
