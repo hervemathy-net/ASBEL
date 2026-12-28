@@ -44,7 +44,7 @@ jobs:
             name: linux
           - os: windows-latest
             name: windows
-          - os: macos-15
+          - os: macos-26-intel
             name: macos
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
