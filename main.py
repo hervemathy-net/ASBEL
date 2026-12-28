@@ -17,7 +17,7 @@ import traceback
 
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
-APP_VERSION = "0.7.73"
+APP_VERSION = "1.0.1"
 
 
 def _secure_console_output():
