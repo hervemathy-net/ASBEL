@@ -446,9 +446,13 @@ def install_desktop_entry():
             return
 
         icon_path = os.path.abspath(icon_path)
-        base_dir = get_base_dir()
-        main_py = str((base_dir / "main.py").resolve())
-        exec_cmd = f"{sys.executable} {main_py}"
+        if getattr(sys, "frozen", False):
+            # Executable built with PyInstaller: it is the program itself, there is no main.py to launch.
+            exec_cmd = f'"{sys.executable}"'
+        else:
+            base_dir = get_base_dir()
+            main_py = str((base_dir / "main.py").resolve())
+            exec_cmd = f"{sys.executable} {main_py}"
 
         desktop_dir = Path.home() / ".local" / "share" / "applications"
         desktop_dir.mkdir(parents=True, exist_ok=True)

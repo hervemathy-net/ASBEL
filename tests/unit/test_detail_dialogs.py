@@ -7,8 +7,10 @@ import unittest
 
 from core.managers.i18n import I18nManager
 from ui.dialogs.detail_dialogs import (
+    _VALUE_LABELS,
     GOVERNANCE_KIND_KEYS,
     GOVERNANCE_STATUS_KEYS,
+    get_account_label,
     get_governance_kind_label,
     get_governance_status_label,
     get_status_label,
@@ -48,19 +50,6 @@ class TestGovernanceLabels(unittest.TestCase):
 
     def test_status_codes_do_not_clash_with_other_domains(self):
         self.assertEqual(get_status_label("pending"), I18nManager.tr("mb_status_pending"))
-
-
-if __name__ == "__main__":
-    unittest.main()
-"""
-Unit tests for the label helpers of the detail dialogs
-ASB€L
-Copyright (C) 2026 Hervé Mathy - GNU GPLv3
-"""
-
-import unittest
-
-from ui.dialogs.detail_dialogs import _VALUE_LABELS, get_account_label
 
 
 class TestAccountLabel(unittest.TestCase):

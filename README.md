@@ -106,7 +106,15 @@ uv run python main.py
 
 ### Ready-to-run executables
 
-Executables built automatically by GitHub (GitHub Actions) are planned, so that no Python installation is needed. They are not available yet.
+Executables built automatically by GitHub (GitHub Actions) need no Python installation. Download the archive of your system from the **Releases** page of the GitHub repository, extract it, then run `ASBEL` (`ASBEL.exe` on Windows):
+
+| System | Archive |
+| :--- | :--- |
+| Windows | `ASBEL-<version>-windows.zip` |
+| macOS | `ASBEL-<version>-macos.tar.gz` |
+| Linux | `ASBEL-<version>-linux.tar.gz` |
+
+The executables are not signed. Windows (SmartScreen) and macOS (Gatekeeper) may therefore show a warning at the first launch: on Windows choose "More info", then "Run anyway"; on macOS run `xattr -dr com.apple.quarantine ASBEL` in the extracted folder.
 
 ---
 
