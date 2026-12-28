@@ -264,6 +264,7 @@ Operating rules:
 | Long-running task without blocking the interface | `ui/utils/background.py` (`run_in_background`) |
 | User manual (text) | `docs/manual/src/user_manual.<lang>.md` |
 | Build the HTML user manuals | `tools/build_manual.py` (output in `assets/manual/`) |
+| Open the user manual from the application | `ui/managers/help.py` (`HelpManager.get_manual_path`, `HelpManager.open_user_manual`), button of the help dialog |
 | Run the tests | "Automated tests" section of the README; files in `tests/` |
 
 ---
@@ -287,6 +288,7 @@ The user manual is written for the end users of an association, in the four lang
 - **Sources**: `docs/manual/src/user_manual.<lang>.md` (Markdown with a Pandoc YAML header) and `docs/manual/style.css`. French is the reference; the other languages are translated from it with the same chapters in the same order.
 - **Build**: `uv run python tools/build_manual.py` (requires pandoc) writes `assets/manual/user_manual.<lang>.html`. Each file is self-contained (style sheet and images embedded) and shows the application version read from `main.py`.
 - **Shipping**: the generated HTML files are committed, because the application ships them and the users do not have pandoc. They are never edited by hand.
+- **Opening**: the "User manual" button of the help dialog (`help_user_manual` key) opens the manual of the language of the interface in the default web browser, through `open_with_system`. When that language has no manual, the English one is used, then the French one.
 - **Rules**: see `CONVENTIONS.md` (chapter 10).
 
 ---

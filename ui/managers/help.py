@@ -7,6 +7,8 @@ The titles and contents of the topics come from I18nManager (keys help_title_* a
 without any text emoji (see CONVENTIONS.md).
 """
 
+from pathlib import Path
+
 from core.managers.i18n import I18nManager
 from ui.qt_compat import (
     QT_AVAILABLE,
@@ -42,6 +44,10 @@ HELP_TOPICS = {
     "exercices": {"icon": "archive"},
     "licences": {"icon": "shield-check"},
 }
+
+
+# Languages tried, in this order, when the manual does not exist in the language of the interface
+MANUAL_FALLBACK_LANGUAGES = ("en", "fr")
 
 
 class HelpManager:
@@ -138,14 +144,66 @@ class HelpManager:
             tooltip=I18nManager.tr("shortcuts_tooltip"),
             on_click=lambda: (dlg.accept(), ShortcutManager.show_shortcuts_dialog(parent_widget)),
         )
+        btn_manual = create_button(
+            I18nManager.tr("help_user_manual"),
+            role="secondary",
+            icon="book-open",
+            tooltip=I18nManager.tr("help_user_manual_tooltip"),
+            on_click=lambda: cls.open_user_manual(dlg),
+        )
         btn_close = create_button(I18nManager.tr("close"), role="cancel", icon="close", on_click=dlg.accept)
 
         btn_bar.addWidget(btn_sc)
+        btn_bar.addWidget(btn_manual)
         btn_bar.addStretch()
         btn_bar.addWidget(btn_close)
         main_lay.addLayout(btn_bar)
 
         dlg.exec()
+
+    @classmethod
+    def get_manual_path(cls, lang: str | None = None) -> Path | None:
+        """
+        Return the HTML user manual to open.
+
+        Args:
+            lang: Language code; the language of the interface when omitted.
+
+        Returns:
+            The manual of that language, else the English then the French one, else None.
+        """
+        from ui.utils.assets import get_base_dir
+
+        manual_dir = get_base_dir() / "assets" / "manual"
+        wanted = lang or I18nManager.get_current_language()
+        for code in dict.fromkeys((wanted, *MANUAL_FALLBACK_LANGUAGES)):
+            candidate = manual_dir / f"user_manual.{code}.html"
+            if candidate.is_file():
+                return candidate
+        return None
+
+    @classmethod
+    def open_user_manual(cls, parent_widget) -> bool:
+        """
+        Open the user manual with the default application of the system (the web browser).
+
+        Args:
+            parent_widget: Parent of the error message.
+
+        Returns:
+            True when the manual was opened, False otherwise (the user is told why).
+        """
+        from ui.dialogs.messages import show_message
+        from ui.utils.system import open_with_system
+
+        path = cls.get_manual_path()
+        if path is None:
+            show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("help_manual_missing"), "error")
+            return False
+        if not open_with_system(path):
+            show_message(parent_widget, I18nManager.tr("error"), I18nManager.tr("help_manual_open_failed"), "error")
+            return False
+        return True
 
     @classmethod
     def create_help_button(cls, parent_widget, topic_key: str = "guide_general", text: str | None = None, tooltip: str | None = None) -> QPushButton:

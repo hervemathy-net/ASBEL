@@ -6642,6 +6642,25 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "All shortcuts",
     },
     "help_button_default": {"fr": "Aide ?", "nl": "Hulp ?", "de": "Hilfe ?", "en": "Help ?"},
+    "help_user_manual": {"fr": "Manuel utilisateur", "nl": "Handleiding", "de": "Benutzerhandbuch", "en": "User manual"},
+    "help_user_manual_tooltip": {
+        "fr": "Ouvrir le manuel utilisateur complet dans votre navigateur",
+        "nl": "De volledige handleiding openen in uw browser",
+        "de": "Das vollständige Benutzerhandbuch in Ihrem Browser öffnen",
+        "en": "Open the complete user manual in your web browser",
+    },
+    "help_manual_missing": {
+        "fr": "Le fichier du manuel utilisateur est introuvable. Réinstallez ASB€L.",
+        "nl": "Het bestand van de handleiding is niet gevonden. Installeer ASB€L opnieuw.",
+        "de": "Die Datei des Benutzerhandbuchs wurde nicht gefunden. Installieren Sie ASB€L erneut.",
+        "en": "The user manual file was not found. Reinstall ASB€L.",
+    },
+    "help_manual_open_failed": {
+        "fr": "Impossible d'ouvrir le manuel utilisateur avec l'application par défaut du système.",
+        "nl": "De handleiding kon niet worden geopend met de standaardtoepassing van het systeem.",
+        "de": "Das Benutzerhandbuch konnte nicht mit der Standardanwendung des Systems geöffnet werden.",
+        "en": "Unable to open the user manual with the default application of the system.",
+    },
     "help_button_tooltip": {
         "fr": "Consulter l'aide contextuelle",
         "nl": "Contextuele hulp raadplegen",

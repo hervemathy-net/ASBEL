@@ -178,4 +178,5 @@ The word "model" designates only the data classes of `core/models`. A bank impor
 - **Exact labels**: every button, menu entry or window quoted in the manual is written in **bold**, exactly as `I18nManager.tr()` returns it in that language. Copy it from `TRANSLATIONS`, never retype it from memory.
 - **No hard-coded version or date**: the build script adds the version under the title.
 - **Generated HTML**: `assets/manual/user_manual.<lang>.html` is produced with `uv run python tools/build_manual.py` (requires pandoc), committed, and never edited by hand.
+- **Opened from the help dialog**: the manual is reached through `HelpManager.open_user_manual` only. No other code builds the path of a manual file.
 - **Kept up to date**: any user-visible change (button, view, dialog, workflow or label) updates the four sources and regenerates the HTML in the same commit, like `ARCHITECTURE.md`.

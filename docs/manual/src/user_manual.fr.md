@@ -60,17 +60,19 @@ Le bouton **Identité** permet de saisir le nom, le numéro d'entreprise (BCE), 
 
 ## L'écran principal
 
-- **En haut** : le menu **Fichier** (créer, ouvrir, enregistrer, exporter, geler ou dégeler l'exercice), les boutons **Identité**, **Échéancier** et **Aide**, ainsi que l'état de l'exercice (année, fichier, statut).
+- **En haut** : le menu **Fichier** (créer, ouvrir, enregistrer, exporter, geler ou dégeler l'exercice), les boutons **Identité** et **Aide**, ainsi que l'état de l'exercice (année, fichier, statut).
 - **À gauche** : la barre latérale, avec les dix modules. Vous pouvez la réduire à ses icônes avec le bouton prévu à cet effet.
 - **Au centre** : le module sélectionné.
 
 Les modules s'ouvrent aussi au clavier : Ctrl+1 à Ctrl+0 (voir la liste des raccourcis en fin de manuel).
 
+Le bouton **Aide** (F1) ouvre les guides intégrés au logiciel. Son bouton **Manuel utilisateur** ouvre le présent manuel dans votre navigateur, dans la langue de l'interface.
+
 ## Enregistrer, exporter, geler
 
 - **Enregistrer** (Ctrl+S) écrit l'exercice dans son fichier `.asbel`. L'exercice est aussi enregistré automatiquement à la fermeture de l'application. Avant d'écraser un fichier, ASB€L en conserve la version précédente dans une copie `.bak`.
 - **Exporter** enregistre l'exercice sous un autre nom ou à un autre emplacement.
-- **Geler** : une fois les comptes approuvés par l'assemblée générale, le bouton **Exercice actif** devient **Exercice gelé**. L'exercice est alors en lecture seule : aucune modification accidentelle n'est possible. Pour le modifier à nouveau, dégelez-le avec le même bouton.
+- **Geler** : une fois les comptes approuvés par l'assemblée générale, choisissez l'entrée **Exercice actif** du menu **Fichier** : elle devient **Exercice gelé**. L'exercice est alors en lecture seule : aucune modification accidentelle n'est possible. Pour le modifier à nouveau, dégelez-le avec la même entrée.
 
 # Tableau de Bord
 
@@ -262,7 +264,7 @@ Ces préférences sont propres à votre ordinateur.
 L'action demande un exercice ouvert. Cliquez sur **Ouvrir** ou **Nouveau**.
 
 **Un message indique que l'exercice est gelé.**
-L'exercice est en lecture seule. Dégelez-le avec le bouton **Exercice gelé**, faites votre modification, puis gelez-le à nouveau.
+L'exercice est en lecture seule. Dégelez-le avec l'entrée **Exercice gelé** du menu **Fichier**, faites votre modification, puis gelez-le à nouveau.
 
 **Un fichier ne s'ouvre pas, ou ASB€L parle de fichiers corrompus.**
 ASB€L n'ouvre pas un conteneur douteux, pour ne rien perdre. S'il existe un fichier `.bak` à côté, renommez-le en `.asbel` et ouvrez-le.
