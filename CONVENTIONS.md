@@ -26,7 +26,7 @@ The application enforces a strict separation of responsibilities:
 │   └── views/             # 10 main views (Journal, Members, AG...)
 ├── assets/                # Embedded resources (TTF fonts, Lucide SVG icons, i18n .qm, HTML user manuals)
 ├── docs/manual/           # Sources of the user manual (one Markdown file per language, style sheet)
-└── tools/                 # Developer scripts (user manual build)
+└── tools/                 # Developer scripts (user manual build and screenshots)
 ```
 
 ---
@@ -179,4 +179,5 @@ The word "model" designates only the data classes of `core/models`. A bank impor
 - **No hard-coded version or date**: the build script adds the version under the title.
 - **Generated HTML and PDF**: `assets/manual/user_manual.<lang>.html` and `assets/manual/user_manual.<lang>.pdf` are produced with `uv run python tools/build_manual.py` (requires pandoc, and weasyprint for the PDF), committed, and never edited by hand. Both come from the same source and the same style sheet.
 - **Opened from the help dialog**: the manual is reached through `HelpManager.open_user_manual` only. No other code builds the path of a manual file.
-- **Kept up to date**: any user-visible change (button, view, dialog, workflow or label) updates the four sources and regenerates the HTML in the same commit, like `ARCHITECTURE.md`.
+- **Screenshots**: images are produced by `tools/generate_screenshots.py` with fictitious data, never by hand and never from a real fiscal year. The script must not read or write the real user configuration. In the sources, an image is written `![caption](images/<lang>/<name>.png)` with the same names and the same number of images in the four languages.
+- **Kept up to date**: any user-visible change (button, view, dialog, workflow or label) updates the four sources, regenerates the screenshots and the HTML and PDF files in the same commit, like `ARCHITECTURE.md`.
