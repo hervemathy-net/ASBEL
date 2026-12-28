@@ -44,9 +44,10 @@ jobs:
             name: linux
           - os: windows-latest
             name: windows
-          - os: macos-latest
+          - os: macos-14
             name: macos
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: System libraries for Qt
