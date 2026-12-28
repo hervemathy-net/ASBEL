@@ -112,6 +112,8 @@ Uitvoerbare bestanden die automatisch door GitHub (GitHub Actions) worden gebouw
 | macOS | `ASBEL-<versie>-macos.tar.gz` |
 | Linux | `ASBEL-<versie>-linux.tar.gz` |
 
+Op Linux vereist het uitvoerbare bestand een distributie met glibc 2.35 of nieuwer (bijvoorbeeld Ubuntu 22.04, Debian 12 of Fedora 36 of nieuwer) en de XCB-cursorbibliotheek (`libxcb-cursor0` op Debian en Ubuntu, `xcb-util-cursor` op Fedora). De macOS-versie is gebouwd voor Intel-processors en werkt ook op Apple Silicon dankzij Rosetta 2.
+
 De uitvoerbare bestanden zijn niet ondertekend. Windows (SmartScreen) en macOS (Gatekeeper) kunnen daarom bij de eerste start een waarschuwing tonen: kies op Windows « Meer info » en daarna « Toch uitvoeren »; voer op macOS `xattr -dr com.apple.quarantine ASBEL` uit in de uitgepakte map.
 
 ---

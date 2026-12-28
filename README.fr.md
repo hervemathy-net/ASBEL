@@ -112,6 +112,8 @@ Des exécutables compilés automatiquement par GitHub (GitHub Actions) ne demand
 | macOS | `ASBEL-<version>-macos.tar.gz` |
 | Linux | `ASBEL-<version>-linux.tar.gz` |
 
+Sous Linux, l'exécutable demande une distribution avec glibc 2.35 ou plus récent (par exemple Ubuntu 22.04, Debian 12, Fedora 36 ou plus récents) et la bibliothèque XCB cursor (`libxcb-cursor0` sous Debian et Ubuntu, `xcb-util-cursor` sous Fedora). La version macOS est conçue pour les processeurs Intel et fonctionne aussi sur Apple Silicon grâce à Rosetta 2.
+
 Les exécutables ne sont pas signés. Windows (SmartScreen) et macOS (Gatekeeper) peuvent donc afficher un avertissement au premier lancement : sous Windows, choisissez « Informations complémentaires », puis « Exécuter quand même » ; sous macOS, lancez `xattr -dr com.apple.quarantine ASBEL` dans le dossier extrait.
 
 ---
