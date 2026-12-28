@@ -10,7 +10,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -20,6 +23,9 @@ from core.managers.i18n import SUPPORTED_LANGUAGES
 RESOURCE_DIR = ROOT / "docs" / "manual"
 SOURCE_DIR = RESOURCE_DIR / "src"
 STYLE_FILE = RESOURCE_DIR / "style.css"
+FONTS_FILE = RESOURCE_DIR / "fonts.css"  # embedded in the PDF manuals only
+IMAGES_DIR = RESOURCE_DIR / "images"
+HTML_IMAGE_COLORS = 256  # the screenshots of the HTML manuals are reduced to this number of colours
 OUTPUT_DIR = ROOT / "assets" / "manual"
 
 
@@ -32,7 +38,28 @@ def read_version() -> str:
     return match.group(1)
 
 
-def run_pandoc(source: Path, target: Path, version: str, extra_options: tuple[str, ...] = ()) -> None:
+def optimize_images(target_dir: Path) -> None:
+    """
+    Write reduced copies of the screenshots, which keep the ``images/<lang>/<name>.png`` layout.
+
+    Args:
+        target_dir: Folder receiving the copies (the originals are never modified).
+    """
+    for source in IMAGES_DIR.rglob("*.png"):
+        destination = target_dir / source.relative_to(RESOURCE_DIR)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(source) as image:
+            image.convert("RGB").quantize(colors=HTML_IMAGE_COLORS, dither=Image.Dither.NONE).save(destination, optimize=True)
+
+
+def run_pandoc(
+    source: Path,
+    target: Path,
+    version: str,
+    css_files: tuple[Path, ...],
+    resource_dir: Path,
+    extra_options: tuple[str, ...] = (),
+) -> None:
     """
     Convert a Markdown source with the options shared by the HTML and PDF manuals.
 
@@ -40,6 +67,8 @@ def run_pandoc(source: Path, target: Path, version: str, extra_options: tuple[st
         source: Markdown file.
         target: Output file (its extension tells pandoc the format).
         version: Application version, shown under the title.
+        css_files: Style sheets embedded in the output.
+        resource_dir: Folder where pandoc looks for the images (``images/<lang>/<name>.png``).
         extra_options: Additional pandoc options (for instance the PDF engine).
     """
     command = [
@@ -52,10 +81,9 @@ def run_pandoc(source: Path, target: Path, version: str, extra_options: tuple[st
         "--toc",
         "--toc-depth=2",
         "--number-sections",
-        "--css",
-        str(STYLE_FILE),
+        *[option for css_file in css_files for option in ("--css", str(css_file))],
         "--resource-path",
-        str(RESOURCE_DIR),
+        str(resource_dir),
         "--metadata",
         "document-css=false",
         "--metadata",
@@ -67,14 +95,18 @@ def run_pandoc(source: Path, target: Path, version: str, extra_options: tuple[st
     print(f"[built] {target.relative_to(ROOT)}")
 
 
-def build_manual(lang: str, version: str, with_pdf: bool) -> bool:
+def build_manual(lang: str, version: str, with_pdf: bool, html_images_dir: Path) -> bool:
     """
     Build the HTML manual, and the PDF manual, of one language.
+
+    The HTML manual uses the reduced screenshots and the fonts of the reader, to stay light;
+    the PDF manual uses the original screenshots and embeds Andika and Hack.
 
     Args:
         lang: Language code (fr, nl, de or en).
         version: Application version, shown under the title.
         with_pdf: Also build the PDF file (requires weasyprint).
+        html_images_dir: Folder holding the reduced screenshots, for the HTML manual.
 
     Returns:
         True when the manual was built, False when its source does not exist yet.
@@ -83,9 +115,9 @@ def build_manual(lang: str, version: str, with_pdf: bool) -> bool:
     if not source.exists():
         print(f"[skipped] {source.relative_to(ROOT)} not found")
         return False
-    run_pandoc(source, OUTPUT_DIR / f"user_manual.{lang}.html", version)
+    run_pandoc(source, OUTPUT_DIR / f"user_manual.{lang}.html", version, (STYLE_FILE,), html_images_dir)
     if with_pdf:
-        run_pandoc(source, OUTPUT_DIR / f"user_manual.{lang}.pdf", version, ("--pdf-engine=weasyprint",))
+        run_pandoc(source, OUTPUT_DIR / f"user_manual.{lang}.pdf", version, (STYLE_FILE, FONTS_FILE), RESOURCE_DIR, ("--pdf-engine=weasyprint",))
     return True
 
 
@@ -100,7 +132,9 @@ def main() -> int:
     if not with_pdf:
         print("[skipped] PDF files: weasyprint not found (for instance: sudo dnf install weasyprint).")
     try:
-        built = [lang for lang in SUPPORTED_LANGUAGES if build_manual(lang, version, with_pdf)]
+        with tempfile.TemporaryDirectory(prefix="asbel_manual_") as temp_dir:
+            optimize_images(Path(temp_dir))
+            built = [lang for lang in SUPPORTED_LANGUAGES if build_manual(lang, version, with_pdf, Path(temp_dir))]
     except subprocess.CalledProcessError as error:
         print(f"pandoc failed: {error}", file=sys.stderr)
         return 1

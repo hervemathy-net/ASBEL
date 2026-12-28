@@ -1,31 +1,3 @@
-@font-face {
-    font-family: "Andika";
-    font-style: normal;
-    font-weight: 400;
-    src: url("../../assets/fonts/Andika-Regular.ttf") format("truetype");
-}
-
-@font-face {
-    font-family: "Andika";
-    font-style: normal;
-    font-weight: 700;
-    src: url("../../assets/fonts/Andika-Bold.ttf") format("truetype");
-}
-
-@font-face {
-    font-family: "Hack";
-    font-style: normal;
-    font-weight: 400;
-    src: url("../../assets/fonts/Hack-Regular.ttf") format("truetype");
-}
-
-@font-face {
-    font-family: "Hack";
-    font-style: normal;
-    font-weight: 700;
-    src: url("../../assets/fonts/Hack-Bold.ttf") format("truetype");
-}
-
 :root {
     color-scheme: light dark;
 }
