@@ -48,15 +48,21 @@ Cliquez sur **Nouveau** (Ctrl+Shift+N). Un assistant vous guide :
 
 Cliquez ensuite sur **Créer l'exercice** et choisissez où enregistrer le fichier `.asbel`.
 
+![L'assistant de création d'un nouvel exercice](images/fr/new_fiscal_year.png)
+
 ## Ouvrir un exercice existant
 
 Cliquez sur **Ouvrir** (Ctrl+O) et choisissez un fichier `.asbel`. Si le fichier est une sauvegarde chiffrée, ASB€L vous demande son mot de passe.
+
+![Demande du mot de passe d'une sauvegarde chiffrée](images/fr/password_open.png)
 
 Si vous utilisez une fonction sans exercice ouvert, ASB€L vous propose d'en ouvrir un ou d'en créer un.
 
 ## Renseigner l'identité de l'association
 
 Le bouton **Identité** permet de saisir le nom, le numéro d'entreprise (BCE), l'IBAN et l'objet de l'association. Ces informations figurent sur l'annexe 8, sur les reçus et sur les documents officiels de l'exercice.
+
+![Les coordonnées de l'association](images/fr/identity.png)
 
 ## L'écran principal
 
@@ -67,6 +73,8 @@ Le bouton **Identité** permet de saisir le nom, le numéro d'entreprise (BCE), 
 Les modules s'ouvrent aussi au clavier : Ctrl+1 à Ctrl+0 (voir la liste des raccourcis en fin de manuel).
 
 Le bouton **Aide** (F1) ouvre les guides intégrés au logiciel. Son bouton **Manuel utilisateur** ouvre le présent manuel dans votre navigateur, dans la langue de l'interface.
+
+![La fenêtre d'aide et ses guides](images/fr/help.png)
 
 ## Enregistrer, exporter, geler
 
@@ -83,19 +91,27 @@ Le tableau de bord résume l'exercice actif :
 - les **dernières écritures** du livre-journal ;
 - un raccourci pour **importer un extrait bancaire** (fichier CSV ou TXT de votre banque).
 
+![L'écran principal et le tableau de bord](images/fr/dashboard.png)
+
 # Livre-Journal
 
 Le livre-journal est le cœur de la comptabilité simplifiée : chaque recette ou dépense est enregistrée avec sa date, son tiers, son motif, sa sous-catégorie, son montant, son compte (banque ou caisse) et son compte du plan comptable (PCMN).
 
+![Le livre-journal](images/fr/journal.png)
+
 ## Encoder une écriture
 
 Cliquez sur **Saisie caisse/banque** (Ctrl+N). Le **motif** choisi adapte la liste des **sous-catégories** et propose un compte du plan comptable. Vous pouvez joindre une **pièce justificative** : facture, reçu, extrait...
+
+![Le formulaire de saisie d'une écriture](images/fr/journal_entry.png)
 
 Pour modifier ou supprimer une écriture, sélectionnez sa ligne dans le tableau, puis cliquez sur **Modifier écriture** ou **Supprimer écriture**. Si l'écriture supprimée avait une pièce justificative qu'aucune autre écriture n'utilise, cette pièce est supprimée avec elle (ASB€L vous le signale avant).
 
 ## Joindre une pièce justificative
 
 Chaque écriture doit correspondre à une pièce. Glissez un fichier sur la ligne de l'écriture, ou utilisez **Pièce existante** dans le formulaire pour rattacher une pièce déjà archivée dans l'exercice. Le menu **Contrôles** et son entrée **Pièces manquantes** listent les écritures sans pièce.
+
+![La liste des écritures sans pièce justificative](images/fr/missing_documents.png)
 
 ## Importer un extrait bancaire
 
@@ -106,9 +122,13 @@ Cliquez sur **Importer extrait** et choisissez le fichier CSV téléchargé depu
 
 Les écritures concernées sont marquées **en rouge** dans le journal. Utilisez **À vérifier** (menu **Contrôles**) pour passer à la suivante, puis **Marquer vérifié** pour retirer la marque une fois l'écart expliqué.
 
+![L'éditeur de modèles d'import bancaire](images/fr/import_presets.png)
+
 ## Rechercher et filtrer
 
 **Recherche et Filtres** (Ctrl+F) permet de chercher par mot-clé, période, type d'écriture, montant, motif ou sous-catégorie. Le résultat peut être exporté en PDF.
+
+![La recherche et les filtres du journal](images/fr/journal_search.png)
 
 ## Les outils du journal
 
@@ -119,20 +139,28 @@ Le menu **Outils** regroupe :
 - la **renumérotation** chronologique, qui remet les numéros d'ordre dans l'ordre des dates (les pièces suivent) ;
 - le **solde d'ouverture** de la banque et de la caisse au 1er janvier. Cette modification est sensible : le solde alimente les annexes 7 et 8 et le contrôle des extraits importés.
 
+![La gestion des motifs et des catégories](images/fr/reasons_categories.png)
+
 # Membres et Cotisations
 
 Ce module tient le registre officiel des membres.
+
+![Le registre des membres](images/fr/members.png)
 
 - **Ajouter un Membre**, **Modifier un Membre**, **Supprimer un Membre** : la fiche contient le nom, la qualité (membre effectif, administrateur, président, trésorier, secrétaire, membre adhérent ou membre d'honneur), les coordonnées, la date d'admission, le montant et le statut de la cotisation.
 - **Appel cotisation** : ouvre dans votre messagerie un e-mail prérempli pour le membre sélectionné, avec le montant, l'IBAN et une **communication structurée** propre à ce membre. Si le membre paie avec cette communication, son paiement est reconnu automatiquement lors de l'import de l'extrait bancaire. Le montant de la cotisation doit être supérieur à 0 € et le membre doit avoir une adresse e-mail.
 - **Registre membres** : génère le registre officiel en PDF.
 - **Export Contacts** : exporte la liste au format CSV.
 
+![La fiche d'un membre](images/fr/member_form.png)
+
 Quand vous supprimez un administrateur ou un membre effectif, ASB€L vous propose d'ajouter un rappel à l'échéancier : la publication au Moniteur belge et la mise à jour du registre UBO sont en effet obligatoires.
 
 # Campagnes
 
 Une campagne organise une vente avec **bons de commande**, paiement par virement et rapprochement automatique.
+
+![Le module Campagnes](images/fr/campaigns.png)
 
 ## Lancer une campagne
 
@@ -146,6 +174,14 @@ Cliquez sur **Lancer campagne** et suivez l'assistant :
 
 ASB€L génère un PDF avec un bon par participant. Chaque bon porte une **communication structurée** unique et un **code QR de paiement SEPA**.
 
+![L'assistant de lancement d'une campagne](images/fr/campaign_wizard.png)
+
+![Modèle 1 : deux bons par page A4 paysage](images/fr/layout_model_1.png)
+
+![Modèle 2 : une zone gauche et une zone droite](images/fr/layout_model_2.png)
+
+![Modèle 3 : un bon par page A4](images/fr/layout_model_3.png)
+
 ## Suivre les commandes
 
 - Le filtre affiche les campagnes actives, clôturées ou toutes.
@@ -156,6 +192,10 @@ ASB€L génère un PDF avec un bon par participant. Chaque bon porte une **comm
 - **Clôturer Campagne** génère un bilan en PDF, rattaché comme pièce justificative aux écritures concernées. Si des commandes ne sont pas soldées, ASB€L vous en avertit.
 - **Supprimer campagne** supprime une commande ou toute une campagne.
 
+![La modification d'une commande](images/fr/order_edit.png)
+
+![Le code QR de versement d'une commande](images/fr/payment_qr.png)
+
 ## Encoder sur un autre appareil
 
 **Export Nomade** crée un fichier `.pasbel` avec les campagnes en cours et la session de la caisse. Ouvrez-le avec **Ouvrir** sur un autre appareil : seuls les campagnes et le comptoir y sont disponibles. Au retour, **Import Nomade** fusionne le fichier dans l'exercice. Il doit concerner le même exercice. Les références de paiement générées sur l'autre appareil ne peuvent pas entrer en conflit avec celles de l'exercice principal.
@@ -163,6 +203,8 @@ ASB€L génère un PDF avec un bon par participant. Chaque bon porte une **comm
 # Comptoir
 
 Le comptoir sert à encaisser les ventes d'un événement, puis à clôturer la caisse.
+
+![Le module Comptoir](images/fr/counter.png)
 
 ## Ouvrir le comptoir
 
@@ -173,13 +215,21 @@ Cliquez sur **Ouvrir Comptoir**, indiquez l'événement et le fond de caisse ini
 
 Pour modifier la configuration d'une session ouverte, revenez à **Ouvrir Comptoir** puis **Modifier la session**.
 
+![La configuration du comptoir](images/fr/counter_config.png)
+
 ## Encaisser
 
 **Encaissement Direct** ouvre l'écran de vente de la formule choisie. Pour un paiement par QR, le client scanne le code, puis vous validez avec **Paiement reçu**.
 
+![La vente par tickets (formule A)](images/fr/counter_sale_tickets.png)
+
+![La vente de produits (formule B)](images/fr/counter_sale_products.png)
+
 ## Clôturer la caisse
 
 **Clôture et comptage** : saisissez le décompte des billets et des pièces. ASB€L calcule la recette nette en espèces et la recette électronique, puis génère une **feuille de caisse** en PDF, qui sert de pièce justificative. La clôture ne se fait pas dans un fichier nomade : fusionnez-le d'abord dans l'exercice principal.
+
+![Le décompte de la caisse à la clôture](images/fr/counter_close.png)
 
 ## Rapprocher avec le journal
 
@@ -202,20 +252,38 @@ Ce module regroupe des outils de contrôle réglementaire :
 
 Les boutons de guide de chaque calculateur expliquent la règle applicable.
 
+![Le module Fiscalité et Calculs](images/fr/regulatory_tools.png)
+
+![Le calculateur de la franchise TVA](images/fr/vat_calculator.png)
+
+![Le registre des immobilisations](images/fr/fixed_assets.png)
+
 # Gouvernance et AG
 
 Ce module prépare vos assemblées et conserve leurs procès-verbaux.
+
+![Le module Gouvernance et AG](images/fr/governance.png)
 
 - **Convocation AG** : choisissez la nature de la séance (assemblée générale ordinaire ou extraordinaire, conseil d'administration, bureau), la date, l'heure, le lieu et l'ordre du jour. Un e-mail de convocation est préparé dans votre messagerie pour tous les membres qui ont une adresse e-mail, en copie cachée, et la convocation est enregistrée. ASB€L vous prévient si le délai de convocation est trop court.
 - **Règles de vote** : majorité et quorum pour chaque type de point (approbation des comptes, décharge, budget, nominations, statuts, objet, dissolution...). Les valeurs proposées sont indicatives : adaptez-les à vos statuts.
 - **Rédaction PV d'AG** : à partir d'une convocation enregistrée. Vous indiquez les présences (avec mandataires), les votes de chaque point (pour, contre, abstentions), la clôture et les annexes. Le résultat de chaque point est calculé selon les règles de vote. ASB€L génère le procès-verbal en PDF et l'archive avec l'acte.
 - **Échéances légales** : le calendrier des formalités (assemblée, dépôt des comptes, TVA, IPM, UBO). Double-cliquez sur une ligne pour changer son statut (à réaliser, effectuée, dispensée), ou ajoutez vos propres échéances.
 
+![La convocation d'une assemblée](images/fr/convocation.png)
+
+![Les règles de vote et de quorum](images/fr/voting_rules.png)
+
+![La rédaction d'un procès-verbal](images/fr/minutes.png)
+
+![Le calendrier des échéances légales](images/fr/deadlines.png)
+
 La procédure de publication au Moniteur belge (JustAct) et la confirmation annuelle du registre UBO sont décrites dans les guides de l'aide (bouton **Aide**).
 
 # Documents et Archives
 
 Ce module conserve dans l'exercice les pièces et les documents officiels, classés par catégorie.
+
+![Le module Documents et Archives](images/fr/documents.png)
 
 - **Joindre un Document** : choisissez un fichier (ou glissez-le dans le tableau), sa catégorie et une note.
 - **Gérer les Catégories** : les catégories par défaut sont les pièces justificatives, les statuts et le Moniteur, les extraits bancaires, les membres et cotisations, les rapports et annexes, et les documents divers. Vous pouvez ajouter les vôtres, les renommer ou les supprimer (une catégorie qui contient des documents ne peut pas être supprimée).
@@ -224,9 +292,15 @@ Ce module conserve dans l'exercice les pièces et les documents officiels, class
 - **Sauvegarder Exercice** : enregistre l'exercice dans son fichier `.asbel`.
 - **Sauvegarde Cloud** : crée une copie externe de l'exercice, **chiffrée par un mot de passe** de votre choix, que vous pouvez déposer sur le support de votre choix. **Conservez ce mot de passe** : sans lui, la sauvegarde est définitivement irrécupérable. Pour la restaurer, ouvrez-la avec **Ouvrir**.
 
+![Le classement d'un document dans une catégorie](images/fr/document_classify.png)
+
+![La gestion des catégories de documents](images/fr/document_categories.png)
+
 ## Rappel des extraits de compte
 
 Les extraits de compte sont obligatoires dans la comptabilité. ASB€L vous rappelle les mois dont les extraits ne sont pas encore confirmés. Archivez les extraits manquants, puis cliquez sur **Tout en ordre** pour confirmer la période.
+
+![Le rappel des extraits de compte](images/fr/statements_reminder.png)
 
 # Rapports PDF
 
@@ -239,6 +313,10 @@ Ce module produit les documents à présenter à l'assemblée générale et à d
 
 La colonne **Statut Impression** indique si un rapport est à jour ou **À régénérer** après une modification du journal. Le contenu des PDF suit la langue choisie dans les paramètres.
 
+![Le module Rapports PDF](images/fr/reports.png)
+
+![La saisie du budget prévisionnel](images/fr/budget.png)
+
 # Paramètres et Thème
 
 Ces préférences sont propres à votre ordinateur.
@@ -249,6 +327,8 @@ Ces préférences sont propres à votre ordinateur.
 - **Densité d'affichage** : confortable ou compacte.
 - **Rappels d'échéance** : affiche, à l'ouverture d'un exercice, les formalités légales en retard.
 - **Raccourcis (F1)** : affiche la liste des raccourcis clavier.
+
+![Les paramètres et le thème](images/fr/settings.png)
 
 # Bonnes pratiques
 
@@ -298,3 +378,5 @@ Vous avez ouvert un fichier nomade `.pasbel` : seuls les campagnes et le comptoi
 | Ctrl+Shift+N | Créer un nouvel exercice |
 | F1 ou Ctrl+H | Ouvrir l'aide |
 | Ctrl+1 à Ctrl+0 | Passer directement à l'un des dix modules |
+
+![La liste des raccourcis clavier](images/fr/shortcuts.png)
