@@ -297,7 +297,7 @@ The user manual is written for the end users of an association, in the four lang
 | :--- | :--- |
 | Developers | `core/managers/`, `ui/`, `tests/`, with the rules of `CONVENTIONS.md`. |
 | Accountants | `core/calculators/`, `core/managers/pcmn.py`, `core/regulatory/pcmn_asbel.json` and the `pcmn_<code>` keys of `TRANSLATIONS`, `core/managers/fiscal_year.py`, PDF reports (`core/managers/pdf_report.py`). |
-| Native speakers | `TRANSLATIONS` in `core/managers/i18n.py` (each key carries `fr`, `nl`, `de` and `en`) and the translated READMEs. |
+| Native speakers | `TRANSLATIONS` in `core/managers/i18n.py` (each key carries `fr`, `nl`, `de` and `en`), the translated READMEs and the user manuals. |
 
 ---
 
