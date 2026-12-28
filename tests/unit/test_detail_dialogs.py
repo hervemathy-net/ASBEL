@@ -60,7 +60,6 @@ Copyright (C) 2026 Hervé Mathy - GNU GPLv3
 
 import unittest
 
-from core.managers.i18n import I18nManager
 from ui.dialogs.detail_dialogs import _VALUE_LABELS, get_account_label
 
 
