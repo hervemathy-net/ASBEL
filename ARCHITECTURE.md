@@ -289,6 +289,7 @@ The user manual is written for the end users of an association, in the four lang
 - **Build**: `uv run python tools/build_manual.py` (requires pandoc) writes `assets/manual/user_manual.<lang>.html`. Each file is self-contained (style sheet and images embedded) and shows the application version read from `main.py`. When `weasyprint` is installed, the same command also writes `assets/manual/user_manual.<lang>.pdf` from the same source and style sheet; without it, the PDF files are skipped.
 - **Shipping**: the generated HTML and PDF files are committed, because the application ships them and the users do not have pandoc. They are never edited by hand. The PDF files are meant for printing and distribution; the application itself opens the HTML file.
 - **Opening**: the "User manual" button of the help dialog (`help_user_manual` key) opens the manual of the language of the interface in the default web browser, through `open_with_system`. When that language has no manual, the English one is used, then the French one.
+- **Fonts**: `docs/manual/style.css` declares Andika and Hack with `@font-face` rules pointing to `assets/fonts/`, so both the HTML and the PDF manuals embed the same fonts as the application, whatever is installed on the machine that builds them.
 - **Rules**: see `CONVENTIONS.md` (chapter 10).
 
 ---
