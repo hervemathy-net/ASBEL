@@ -103,6 +103,10 @@ def validate_nrn(nrn_str: str) -> bool:
     return validate_complement97(digits) or validate_complement97("2" + digits)
 
 
+# Alias for backward compatibility
+validate_national_number = validate_nrn
+
+
 def validate_email(email_str: str) -> bool:
     """Check the basic syntax of an e-mail address (``local@domain.tld``)."""
     pattern = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
