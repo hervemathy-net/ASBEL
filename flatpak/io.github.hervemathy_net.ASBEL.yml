@@ -12,6 +12,10 @@ finish-args:
   - --device=dri
   # The containers (.asbel) and the documents are stored anywhere in the home folder of the user.
   - --filesystem=home
+  # Removable drives and USB mounts (Fedora Kinoite, GNOME/KDE udisks2, standard Linux mounts)
+  - --filesystem=/run/media
+  - --filesystem=/media
+  - --filesystem=/mnt
 modules:
   - name: asbel
     buildsystem: simple

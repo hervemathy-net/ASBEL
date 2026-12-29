@@ -77,18 +77,41 @@ def _log_ignored(err):
 
 def _get_mount_points() -> list[str]:
     """
-    Return the usual mount points of removable drives for the current platform.
+    Return the usual mount points and active mounted drives for the current platform.
 
     Windows is not concerned: its drives are already listed by the file picker under "Computer".
     """
     if sys.platform == "darwin":
-        return ["/Volumes"]
+        volumes = ["/Volumes"]
+        with contextlib.suppress(Exception):
+            volumes.extend(os.path.join("/Volumes", name) for name in os.listdir("/Volumes"))
+        return volumes
+
     if sys.platform.startswith("linux"):
+        candidates = ["/media", "/mnt", "/run/media"]
         user = ""
         with contextlib.suppress(Exception):
             user = getpass.getuser()
-        mounts = [f"/run/media/{user}", f"/media/{user}"] if user else []
-        return [*mounts, "/media", "/mnt"]
+        if user:
+            candidates.extend([f"/run/media/{user}", f"/media/{user}"])
+
+        discovered = list(candidates)
+        # Scan subdirectories where individual removable drives are mounted (e.g. /run/media/$USER/<drive>)
+        for base in ("/run/media", "/media", "/mnt"):
+            if not os.path.isdir(base):
+                continue
+            with contextlib.suppress(Exception):
+                for entry in os.listdir(base):
+                    path = os.path.join(base, entry)
+                    if os.path.isdir(path):
+                        discovered.append(path)
+                        # Also check one level deeper for user-namespaced automounts (/run/media/username/*)
+                        with contextlib.suppress(Exception):
+                            for sub in os.listdir(path):
+                                sub_path = os.path.join(path, sub)
+                                if os.path.isdir(sub_path):
+                                    discovered.append(sub_path)
+        return discovered
     return []
 
 
