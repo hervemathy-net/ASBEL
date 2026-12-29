@@ -24,6 +24,7 @@ from core.models.member import (
     ROLE_TREASURER,
     Member,
 )
+from core.utils.validators import validate_national_number
 from ui.dialogs.fiscal_year_wizard import require_fiscal_year
 from ui.dialogs.messages import show_message
 from ui.managers.dialog import DialogManager
@@ -123,6 +124,9 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
     txt_name = QLineEdit(str(item.get("name", "")) if is_edit else "")
     txt_name.setPlaceholderText(I18nManager.tr("mb_form_name_hint"))
 
+    txt_nn = QLineEdit(str(item.get("national_number", "")) if is_edit else "")
+    txt_nn.setPlaceholderText(I18nManager.tr("mb_form_nn_hint"))
+
     combo_role = QComboBox()
     for role in MEMBER_ROLES:
         combo_role.addItem(get_role_label(role), role)
@@ -165,6 +169,7 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
     FormManager.validate_date_field(txt_admission_date, lbl_date_feedback, required=False)
 
     f_lay.addRow(I18nManager.tr("mb_form_name"), txt_name)
+    f_lay.addRow(I18nManager.tr("mb_form_national_number"), txt_nn)
     f_lay.addRow(I18nManager.tr("mb_form_role"), combo_role)
     f_lay.addRow(I18nManager.tr("mb_form_email"), txt_email)
     f_lay.addRow("", lbl_email_feedback)
@@ -183,6 +188,11 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
             show_message(dlg, I18nManager.tr("mb_form_required_title"), I18nManager.tr("mb_form_name_required"), "error")
             return
 
+        national_num = txt_nn.text().strip()
+        if national_num and not validate_national_number(national_num):
+            show_message(dlg, I18nManager.tr("error"), I18nManager.tr("mb_form_nn_invalid"), "error")
+            return
+
         member = Member(
             name=name,
             member_type=combo_role.currentData(),
@@ -190,6 +200,7 @@ def edit_member(parent_widget, members_data: list, item: dict | None = None, on_
             phone=txt_phone.text().strip(),
             address=txt_address.text().strip(),
             admission_date=txt_admission_date.text().strip(),
+            national_number=national_num,
             dues_amount=Decimal(str(spn_dues.value())).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
             dues_status=combo_dues_status.currentData(),
         )

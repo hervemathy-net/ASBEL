@@ -52,6 +52,7 @@ class Member:
     phone: str = ""
     address: str = ""
     admission_date: str = field(default_factory=lambda: datetime.date.today().strftime("%Y-%m-%d"))
+    national_number: str = ""
     dues_amount: Decimal = Decimal("25.00")
     dues_status: str = DUES_PAID
     structured_reference: str = ""
@@ -69,6 +70,7 @@ class Member:
             "phone": self.phone,
             "address": self.address,
             "admission_date": self.admission_date,
+            "national_number": self.national_number,
             "dues_amount": float(self.dues_amount),
             "dues_status": self.dues_status,
             "structured_reference": self.structured_reference,
@@ -84,6 +86,7 @@ class Member:
             phone=str(data.get("phone", "")),
             address=str(data.get("address", "")),
             admission_date=str(data.get("admission_date", datetime.date.today().strftime("%Y-%m-%d"))),
+            national_number=str(data.get("national_number", "")),
             dues_amount=to_money(data["dues_amount"]) if "dues_amount" in data else Decimal("25.00"),
             dues_status=str(data.get("dues_status", DUES_PAID)),
             structured_reference=str(data.get("structured_reference", "")),

@@ -269,11 +269,12 @@ class MembersDuesView(BaseResponsiveView):
         try:
             with open(csv_path, "w", encoding="utf-8", newline="") as file:
                 writer = csv.writer(file)
-                writer.writerow(["Nom", "Qualite", "Email", "Telephone", "Adresse", "DateAdmission", "StatutCotisation"])
+                writer.writerow(["Nom", "RegistreNational", "Qualite", "Email", "Telephone", "Adresse", "DateAdmission", "StatutCotisation"])
                 for member in self.members_data:
                     writer.writerow(
                         [
                             member.get("name", ""),
+                            member.get("national_number", ""),
                             get_role_label(str(member.get("member_type", ""))),
                             member.get("email", ""),
                             member.get("phone", ""),

@@ -2264,6 +2264,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "<b>Entering a New Member in the Official Register</b>",
     },
     "mb_form_name_hint": {"fr": "ex. Dupont Marc", "nl": "bv. Dupont Marc", "de": "z. B. Dupont Marc", "en": "e.g. Dupont Marc"},
+    "mb_form_nn_hint": {
+        "fr": "ex. 85.07.15-123.45",
+        "nl": "bv. 85.07.15-123.45",
+        "de": "z. B. 85.07.15-123.45",
+        "en": "e.g. 85.07.15-123.45",
+    },
     "mb_form_email_hint": {
         "fr": "ex. marc.dupont@email.be",
         "nl": "bv. marc.dupont@email.be",
@@ -2278,6 +2284,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "en": "e.g. 15 Station Street, 1000 Brussels",
     },
     "mb_form_name": {"fr": "Nom et Prénom :", "nl": "Naam en Voornaam:", "de": "Name und Vorname:", "en": "Name and First name:"},
+    "mb_form_national_number": {
+        "fr": "N° Registre National :",
+        "nl": "Rijksregisternummer:",
+        "de": "Nationalregisternummer:",
+        "en": "National Registry Number:",
+    },
     "mb_form_role": {"fr": "Qualité / Statut :", "nl": "Hoedanigheid / Status:", "de": "Eigenschaft / Status:", "en": "Status / Capacity:"},
     "mb_form_email": {"fr": "Adresse E-mail :", "nl": "E-mailadres:", "de": "E-Mail-Adresse:", "en": "E-mail address:"},
     "mb_form_phone": {"fr": "Numéro Téléphone :", "nl": "Telefoonnummer:", "de": "Telefonnummer:", "en": "Phone number:"},
@@ -2307,6 +2319,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nl": "De naam van het lid is verplicht.",
         "de": "Der Name des Mitglieds ist erforderlich.",
         "en": "The member name is required.",
+    },
+    "mb_form_nn_invalid": {
+        "fr": "Le numéro de registre national est invalide.",
+        "nl": "Het rijksregisternummer is ongeldig.",
+        "de": "Die Nationalregisternummer ist ungültig.",
+        "en": "The national registry number is invalid.",
     },
     "mb_form_saved_title": {"fr": "Membre Enregistré", "nl": "Lid Opgeslagen", "de": "Mitglied Gespeichert", "en": "Member Saved"},
     "mb_form_saved": {
